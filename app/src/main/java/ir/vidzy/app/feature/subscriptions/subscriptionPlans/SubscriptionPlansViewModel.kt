@@ -33,7 +33,8 @@ class SubscriptionPlansViewModel @Inject constructor(
                 updateUiState { copy(voucher = action.voucher) }
 
             is SubscriptionPlansContract.Action.SubmitVoucher -> submitVoucher()
-            is SubscriptionPlansContract.Action.OnPlanCLicked -> buySubscription()
+            is SubscriptionPlansContract.Action.OnPlanCLicked ->
+                emitSideEffect(SubscriptionPlansContract.Effect.NavigateToBill(action.planId))
         }
     }
 

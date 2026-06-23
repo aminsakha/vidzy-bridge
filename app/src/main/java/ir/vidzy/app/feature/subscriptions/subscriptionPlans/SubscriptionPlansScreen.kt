@@ -44,6 +44,7 @@ import kotlinx.collections.immutable.toImmutableList
 
 @Composable
 fun SubscriptionPlansScreenRoot(
+    onNavigateToBill: (Long) -> Unit,
     onNavigateBack: () -> Unit,
 ) {
     val vm = hiltViewModel<SubscriptionPlansViewModel>()
@@ -74,6 +75,7 @@ fun SubscriptionPlansScreenRoot(
 
             is SubscriptionPlansContract.Effect.NavigateBack -> onNavigateBack()
             is SubscriptionPlansContract.Effect.ShowLogin -> {}
+            is SubscriptionPlansContract.Effect.NavigateToBill -> onNavigateToBill(effect.planId)
         }
     }
 

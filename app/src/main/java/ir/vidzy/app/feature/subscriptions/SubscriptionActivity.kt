@@ -13,10 +13,14 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.farsitel.bazaar.ILoginCheckService
 import dagger.hilt.android.AndroidEntryPoint
@@ -26,6 +30,8 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
+import ir.vidzy.app.feature.subscriptions.bill.SubscriptionBillDialogScreenRoot
+import ir.vidzy.app.feature.subscriptions.common.SubscriptionDestination
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.SubscriptionPlansScreenRoot
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.MarketPurchaseState
@@ -136,7 +142,9 @@ class SubscriptionActivity : BaseActivity() {
     }
   }
 
-  override fun onCreate(savedInstanceState: Bundle?) {
+    private var destination: SubscriptionDestination by mutableStateOf(SubscriptionDestination.SubscriptionsPlan)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     binding = ActivitySubscriptionBinding.inflate(layoutInflater)
     setContentView(binding.root)
@@ -151,9 +159,36 @@ class SubscriptionActivity : BaseActivity() {
                           .systemBarsPadding()
                           .background(VidzyTheme.colors.surfaceBackground)
               ) {
-                  SubscriptionPlansScreenRoot(
-                      onNavigateBack = { finish() }
-                  )
+                  AnimatedContent(
+                      targetState = destination
+                  ) { currentDestination ->
+                      when (currentDestination) {
+                          is SubscriptionDestination.SubscriptionsPlan -> {
+                              SubscriptionPlansScreenRoot(
+                                  onNavigateToBill = {
+                                      destination = SubscriptionDestination.SubscriptionBill(it)
+                                  },
+                                  onNavigateBack = { finish() }
+                              )
+                          }
+
+                          is SubscriptionDestination.SubscriptionBill -> {
+                              SubscriptionBillDialogScreenRoot(
+                                  onDismissRequest = {
+                                      destination = SubscriptionDestination.SubscriptionsPlan
+                                  }
+                              )
+                          }
+
+                          is SubscriptionDestination.PaymentSuccess -> {
+
+                          }
+
+                          is SubscriptionDestination.PaymentFailed -> {
+
+                          }
+                      }
+                  }
               }
           }
       }

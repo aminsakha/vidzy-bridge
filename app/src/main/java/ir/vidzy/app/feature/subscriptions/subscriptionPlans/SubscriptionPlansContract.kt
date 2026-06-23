@@ -26,6 +26,7 @@ object SubscriptionPlansContract {
         data class ShowMessage(val message: UiText) : Effect
         data object ShowLogin : Effect
         data object NavigateBack : Effect
+        data class NavigateToBill(val planId: Long) : Effect
     }
 
 }
