@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.activity.ktx)
     implementation(libs.fragment.ktx)
+    implementation(libs.fragment.compose)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.bundles.firebase)
