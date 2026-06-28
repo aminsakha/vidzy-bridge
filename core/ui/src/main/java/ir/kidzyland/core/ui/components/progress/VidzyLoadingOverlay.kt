@@ -9,6 +9,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.VidzyTheme
@@ -36,8 +37,8 @@ fun VidzyLoadingOverlay(modifier: Modifier = Modifier) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun VidzyLoadingIndicator(isLoading: Boolean, modifier: Modifier = Modifier) {
+fun VidzyLoadingIndicator(isLoading: Boolean, modifier: Modifier = Modifier,color: Color=VidzyTheme.colors.onPrimary) {
     if (isLoading) {
-        LoadingIndicator(modifier = modifier.size(64.dp), color = VidzyTheme.colors.onPrimary)
+        LoadingIndicator(modifier = modifier.size(64.dp), color =color )
     }
 }

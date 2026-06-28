@@ -15,6 +15,7 @@ constructor(
     private val profileRemoteDataSource: ProfileRemoteDataSource,
     private val profileLocalDataSource: ProfileLocalDataSource,
 ) : IProfileRepository {
+    private var cachedChildren: List<User>? = null
 
     override fun isUserLogIn(): Boolean = profileLocalDataSource.isUserLogIn()
 
@@ -33,6 +34,13 @@ constructor(
             )
         }
 
-    override suspend fun getAuthorizedChildren(): Result<List<User>> =
-        profileRemoteDataSource.getAuthorizedChildren()
+    override suspend fun getAuthorizedChildren(): Result<List<User>> {
+        cachedChildren?.let { return Result.Success(it) }
+
+        return profileRemoteDataSource.getAuthorizedChildren().also { result ->
+            if (result is Result.Success) {
+                cachedChildren = result.data
+            }
+        }
+    }
 }

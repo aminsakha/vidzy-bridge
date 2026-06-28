@@ -168,10 +168,7 @@ private fun ProfileScreenPreview() {
                         ),
                     isMusicMuted = false,
                     subscriptionState =
-                        SubscriptionState.Active(
-                            name = "اشتراک ماهانه",
-                            remainingTime = FormattedTimeUiModel(12, 3, 20, 45),
-                        ),
+                        SubscriptionState.ZypodCollaboration,
                     favouritesState = FavouritesState.Data,
                     favourites =
                         listOf(

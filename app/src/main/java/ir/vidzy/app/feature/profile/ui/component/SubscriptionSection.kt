@@ -3,12 +3,14 @@ package ir.vidzy.app.feature.profile.ui.component
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -36,10 +38,12 @@ internal fun SubscriptionSection(
             SubscriptionContentState.Hidden -> Unit
             SubscriptionContentState.WithoutSubscription ->
                 WithoutSubscriptionCard(onClick = { onAction(Action.BuySubscriptionClicked) })
+
             SubscriptionContentState.Active ->
                 (subscriptionState as? SubscriptionState.Active)?.let { subscription ->
                     ActiveSubscriptionCard(subscription)
                 }
+
             SubscriptionContentState.ZypodCollaboration -> ZypodSubscriptionCard()
         }
     }
@@ -149,7 +153,10 @@ private fun ActiveSubscriptionCard(subscription: SubscriptionState.Active) {
 
 @Composable
 private fun ZypodSubscriptionCard() {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         ZypodBanner()
         ZypodFreeSubscriptionCard()
     }
@@ -157,37 +164,12 @@ private fun ZypodSubscriptionCard() {
 
 @Composable
 private fun ZypodBanner() {
-    val shape = RoundedCornerShape(8.dp)
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(140.dp)
-                .clip(shape)
-                .background(VidzyTheme.colors.brandPrimary)
-                .border(1.dp, VidzyTheme.colors.borderVariant, shape)
-                .padding(start = 16.dp, end = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            modifier = Modifier.weight(1f),
-            text = stringResource(R.string.profile_fragment_zypod_collaboration),
-            style =
-                VidzyTheme.typography.paragraphSmall.copy(
-                    color = VidzyTheme.colors.textOnPrimary,
-                    fontWeight = FontWeight.Bold,
-                    lineHeight = 20.sp,
-                ),
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Image(
-            painter = painterResource(R.mipmap.zypod_collaboration_image),
-            contentDescription = null,
-            modifier = Modifier.size(112.dp),
-        )
-    }
+    Image(
+        painter = painterResource(R.drawable.zypod_collaboration_image),
+        contentScale = ContentScale.FillWidth,
+        contentDescription = null,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable

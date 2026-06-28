@@ -2,8 +2,14 @@ package ir.vidzy.app.feature.profile.ui.component
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingIndicator
 import ir.kidzyland.core.ui.components.surface.VidzySurface
+import ir.kidzyland.core.ui.theme.VidzyColors
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
@@ -30,28 +37,43 @@ internal fun UserInfoSection(
     state: State,
     onAction: (Action) -> Unit,
 ) {
-    val isExpanded = state.pageState == PageState.ChildLoggedIn && state.childrenExpanded
-    val extraRows =
-        if (isExpanded && !state.areChildrenLoading && !state.showChildrenEmpty) {
-            (state.children.size - 2).coerceAtLeast(0) * 58
-        } else {
-            0
-        }
-    val cardHeight = if (isExpanded) 250.dp + extraRows.dp else 112.dp
-    val bodyHeight = cardHeight - 32.dp
+   // val isExpanded = state.pageState == PageState.ChildLoggedIn && state.childrenExpanded
+//    val extraRows =
+//        if (isExpanded && !state.areChildrenLoading && !state.showChildrenEmpty) {
+//            (state.children.size - 2).coerceAtLeast(0) * 58
+//        } else {
+//            0
+//        }
+//    val cardHeight = if (isExpanded) 250.dp + extraRows.dp else 112.dp
+//    val bodyHeight = cardHeight - 32.dp
 
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .height(cardHeight)
+
+           //     .height(cardHeight)
     ) {
         VidzySurface(
             modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
+                Modifier.animateContentSize(
+                    animationSpec =
+                        spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        )
+                )
+                  //  .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .height(bodyHeight),
+//                    .animateContentSize(
+//                        animationSpec =
+//                            spring(
+//                                dampingRatio = Spring.DampingRatioHighBouncy,
+//                                stiffness = Spring.StiffnessLow,
+//                            )
+//                    )
+                    //.height(bodyHeight)
+            ,
         ) {
             Crossfade(targetState = state.pageState, label = "ProfileUserInfoState") { pageState ->
                 when (pageState) {
@@ -68,6 +90,7 @@ internal fun UserInfoSection(
                                         .padding(start = 80.dp, end = 14.dp),
                             )
                         }
+
                     PageState.ChildLoggedIn ->
                         Column(
                             modifier =
@@ -82,10 +105,14 @@ internal fun UserInfoSection(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .padding(start = 80.dp, end = 14.dp),
+                                        .padding(end = 8.dp, start = 8.dp, top = 32.dp),
                             )
 
-                            AnimatedVisibility(visible = state.childrenExpanded) {
+                            AnimatedVisibility(
+                                visible = state.childrenExpanded,
+                                enter = fadeIn(),
+                                exit = fadeOut(),
+                            ) {
                                 ChildrenContent(
                                     state = state,
                                     onAction = onAction,
@@ -97,6 +124,7 @@ internal fun UserInfoSection(
                                 )
                             }
                         }
+
                     else -> Unit
                 }
             }
@@ -151,49 +179,48 @@ private fun ChildProfileInfo(
     onAction: (Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.Start,
+    Row(
+        modifier = modifier.padding(top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Start
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Text(
+            text = user?.name.orEmpty(),
+            style =
+                VidzyTheme.typography.titleSmall.copy(
+                    color = VidzyTheme.colors.textBrand,
+                    fontWeight = FontWeight.Medium,
+                ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        val age = user?.age ?: 0
+        if (age > 0) {
+            Box(
+                modifier =
+                    Modifier
+                        .padding(horizontal = 8.dp)
+                        .height(16.dp)
+                        .width(1.dp)
+                        .background(VidzyTheme.colors.borderDefault)
+
+            )
             Text(
-                text = user?.name.orEmpty(),
+                text =
+                    buildString {
+                        append(age)
+                        append(stringResource(R.string.activity_profile_user_age_suffix))
+                    },
                 style =
-                    VidzyTheme.typography.paragraphLarge.copy(
+                    VidzyTheme.typography.titleSmall.copy(
                         color = VidzyTheme.colors.textBrand,
-                        fontWeight = FontWeight.Medium,
                     ),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
-
-            val age = user?.age ?: 0
-            if (age > 0) {
-                Box(
-                    modifier =
-                        Modifier
-                            .height(16.dp)
-                            .width(1.dp)
-                            .background(VidzyTheme.colors.borderVariant)
-                )
-                Text(
-                    text =
-                        buildString {
-                            append(age)
-                            append(stringResource(R.string.activity_profile_user_age_suffix))
-                        },
-                    style =
-                        VidzyTheme.typography.paragraphSmall.copy(
-                            color = VidzyTheme.colors.textBrand,
-                        ),
-                    maxLines = 1,
-                )
-            }
         }
+
+        Spacer(Modifier.weight(1f))
 
         Row(
             modifier =
@@ -207,7 +234,7 @@ private fun ChildProfileInfo(
             Text(
                 text = stringResource(R.string.activity_profile_login_with_other_children),
                 style =
-                    VidzyTheme.typography.caption.copy(
+                    VidzyTheme.typography.titleSmall.copy(
                         color = VidzyTheme.colors.textBrand,
                     ),
                 maxLines = 1,
@@ -247,11 +274,14 @@ private fun ChildrenContent(
                     Box(
                         modifier =
                             Modifier
-                                .fillMaxWidth()
-                                .height(126.dp),
+                                .fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        VidzyLoadingIndicator(isLoading = true, modifier = Modifier.size(40.dp))
+                        VidzyLoadingIndicator(
+                            isLoading = true,
+                            modifier = Modifier.size(40.dp),
+                            color = VidzyTheme.colors.brandPrimary
+                        )
                     }
                 }
 
@@ -260,11 +290,11 @@ private fun ChildrenContent(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .height(126.dp)
+                            //    .height(126.dp)
                                 .padding(top = 18.dp),
                         text = stringResource(R.string.activity_profile_no_other_authorized_children),
                         style =
-                            VidzyTheme.typography.paragraphSmall.copy(
+                            VidzyTheme.typography.titleSmall.copy(
                                 color = VidzyTheme.colors.textBrand,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             ),
@@ -272,9 +302,10 @@ private fun ChildrenContent(
                 }
 
                 ChildrenContentState.Data -> {
-                    state.children.forEach { child ->
+                    state.children.forEachIndexed { index, child ->
                         ChildSwitchRow(
                             child = child,
+                            showTopDivider = index > 0,
                             onClick = { onAction(Action.ChildClicked(child)) },
                         )
                     }
@@ -300,6 +331,7 @@ private fun State.toChildrenContentState(): ChildrenContentState =
 @Composable
 private fun ChildSwitchRow(
     child: UserUiModel,
+    showTopDivider: Boolean,
     onClick: () -> Unit,
 ) {
     Column(
@@ -311,13 +343,15 @@ private fun ChildSwitchRow(
                 .clickable(onClick = onClick)
                 .padding(horizontal = 8.dp)
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(VidzyTheme.colors.brandPrimary)
-        )
+        if (showTopDivider) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(VidzyTheme.colors.brandPrimary)
+            )
+        }
         Row(
             modifier =
                 Modifier
@@ -334,7 +368,7 @@ private fun ChildSwitchRow(
             Text(
                 text = child.name.orEmpty(),
                 style =
-                    VidzyTheme.typography.paragraphSmall.copy(
+                    VidzyTheme.typography.titleSmall.copy(
                         color = VidzyTheme.colors.textBrand,
                     ),
                 maxLines = 1,

@@ -101,7 +101,7 @@ internal fun FavouritesSection(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            VidzyLoadingIndicator(isLoading = true)
+                            VidzyLoadingIndicator(isLoading = true, color = VidzyTheme.colors.brandPrimary, modifier = Modifier.size(40.dp))
                         }
                     }
 
