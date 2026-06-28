@@ -113,15 +113,6 @@ class SubscriptionPlansViewModel @Inject constructor(
         }
     }
 
-    private fun buySubscription() {
-        if (uiState.value.isLoading) return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
-
-            updateUiState { copy(isLoading = false) }
-        }
-    }
-
     private fun showError(error: Error) {
         if (error == Error.NotLoggedIn) {
             emitSideEffect(SubscriptionPlansContract.Effect.ShowLogin)

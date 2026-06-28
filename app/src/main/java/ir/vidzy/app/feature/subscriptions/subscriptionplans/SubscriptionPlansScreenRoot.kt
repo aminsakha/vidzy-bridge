@@ -43,7 +43,7 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionBillDialog
+import ir.vidzy.app.feature.subscriptions.subscriptionbill.SubscriptionBillDialogScreenRoot
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionHeader
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionPlanItem
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
@@ -186,7 +186,7 @@ private fun SubscriptionPlansScreen(
         }
 
         if (state.showBillDialog && state.bill != null) {
-            SubscriptionBillDialog(
+            SubscriptionBillDialogScreenRoot(
                 data = state.bill,
                 onDismissRequest = { onAction(SubscriptionPlansContract.Action.DismissBillDialog) }
             )
