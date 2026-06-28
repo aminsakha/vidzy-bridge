@@ -30,7 +30,6 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
-import ir.vidzy.app.feature.subscriptions.bill.SubscriptionBillDialogScreenRoot
 import ir.vidzy.app.feature.subscriptions.common.SubscriptionDestination
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.SubscriptionPlansScreenRoot
 import ir.vidzy.app.model.SubscriptionUiModel
@@ -165,18 +164,7 @@ class SubscriptionActivity : BaseActivity() {
                       when (currentDestination) {
                           is SubscriptionDestination.SubscriptionsPlan -> {
                               SubscriptionPlansScreenRoot(
-                                  onNavigateToBill = {
-                                      destination = SubscriptionDestination.SubscriptionBill(it)
-                                  },
                                   onNavigateBack = { finish() }
-                              )
-                          }
-
-                          is SubscriptionDestination.SubscriptionBill -> {
-                              SubscriptionBillDialogScreenRoot(
-                                  onDismissRequest = {
-                                      destination = SubscriptionDestination.SubscriptionsPlan
-                                  }
                               )
                           }
 

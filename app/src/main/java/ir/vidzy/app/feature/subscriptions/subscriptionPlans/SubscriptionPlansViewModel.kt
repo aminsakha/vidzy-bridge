@@ -6,6 +6,7 @@ import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.toSubscription
+import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.toSubscriptionBill
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.toSubscriptionPlanItemModel
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -33,8 +34,17 @@ class SubscriptionPlansViewModel @Inject constructor(
                 updateUiState { copy(voucher = action.voucher) }
 
             is SubscriptionPlansContract.Action.SubmitVoucher -> submitVoucher()
-            is SubscriptionPlansContract.Action.OnPlanCLicked ->
-                emitSideEffect(SubscriptionPlansContract.Effect.NavigateToBill(action.planId))
+            is SubscriptionPlansContract.Action.OnPlanCLicked -> {
+                updateUiState {
+                    copy(
+                        showBillDialog = true,
+                        bill = action.plan.toSubscriptionBill()
+                    )
+                }
+            }
+
+            SubscriptionPlansContract.Action.DismissBillDialog ->
+                updateUiState { copy(showBillDialog = false) }
         }
     }
 

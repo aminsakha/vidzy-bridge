@@ -1,5 +1,8 @@
 package ir.vidzy.app.feature.subscriptions.subscriptionPlans
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,12 +11,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -36,15 +43,16 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.subscriptions.subscriptionPlans.component.SubscriptionBillDialog
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.component.SubscriptionHeader
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.component.SubscriptionPlanItem
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.delay
 
 @Composable
 fun SubscriptionPlansScreenRoot(
-    onNavigateToBill: (Long) -> Unit,
     onNavigateBack: () -> Unit,
 ) {
     val vm = hiltViewModel<SubscriptionPlansViewModel>()
@@ -75,7 +83,6 @@ fun SubscriptionPlansScreenRoot(
 
             is SubscriptionPlansContract.Effect.NavigateBack -> onNavigateBack()
             is SubscriptionPlansContract.Effect.ShowLogin -> {}
-            is SubscriptionPlansContract.Effect.NavigateToBill -> onNavigateToBill(effect.planId)
         }
     }
 
@@ -99,6 +106,7 @@ private fun SubscriptionPlansScreen(
                     .fillMaxSize()
                     .conditional(state.isLoading) { blur(8.dp) }
                     .background(VidzyTheme.colors.surfaceBackground)
+                    .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -127,16 +135,28 @@ private fun SubscriptionPlansScreen(
                 color = VidzyTheme.colors.textOnPrimary,
             )
 
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 24.dp)
-            ) {
-                items(state.plansList.size) {
+            Spacer(
+                modifier = Modifier.height(24.dp)
+            )
+
+            state.plansList.forEachIndexed { index, plan ->
+                var visible by remember { mutableStateOf(false) }
+
+                LaunchedEffect(Unit) {
+                    delay(index * 80L)
+                    visible = true
+                }
+
+                AnimatedVisibility(
+                    visible = visible,
+                    enter = fadeIn() + slideInVertically(
+                        initialOffsetY = { -it / 3 }
+                    )
+                ) {
                     SubscriptionPlanItem(
-                        data = state.plansList[it],
-                        onItemClick = { planId ->
-                            onAction(SubscriptionPlansContract.Action.OnPlanCLicked(planId))
+                        data = plan,
+                        onItemClick = {
+                            onAction(SubscriptionPlansContract.Action.OnPlanCLicked(plan))
                         }
                     )
                 }
@@ -150,18 +170,25 @@ private fun SubscriptionPlansScreen(
                 state = VidzyInputState.Plain,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 26.dp)
+                    .padding(top = 18.dp)
             )
 
             VidzyButton(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 22.dp),
+                    .padding(top = 28.dp),
                 text = stringResource(R.string.subscription_voucher_button),
                 onClick = { onAction(SubscriptionPlansContract.Action.SubmitVoucher) },
                 style = VidzyButtonStyle.Text.Filled.Secondary,
                 buttonSpec = VidzyButtonSpec.Large,
                 enabled = true,
+            )
+        }
+
+        if (state.showBillDialog && state.bill != null) {
+            SubscriptionBillDialog(
+                data = state.bill,
+                onDismissRequest = { onAction(SubscriptionPlansContract.Action.DismissBillDialog) }
             )
         }
 
@@ -188,7 +215,8 @@ private fun SubscriptionPlansScreenDefaultPreview() {
                         cafeBazarProductId = "monthly_plan_bazaar",
                         myketProductId = "monthly_plan_myket",
                         productId = 101L,
-                        afterDiscountPrice = 88000
+                        afterDiscountPrice = 88000,
+                        taxRate = 10f
                     ),
                     SubscriptionPlanItemModel(
                         id = 2L,
@@ -197,7 +225,8 @@ private fun SubscriptionPlansScreenDefaultPreview() {
                         cafeBazarProductId = "quarterly_plan_bazaar",
                         myketProductId = "quarterly_plan_myket",
                         productId = 102L,
-                        afterDiscountPrice = 88000
+                        afterDiscountPrice = 88000,
+                        taxRate = 10f
                     ),
                     SubscriptionPlanItemModel(
                         id = 3L,
@@ -206,7 +235,8 @@ private fun SubscriptionPlansScreenDefaultPreview() {
                         cafeBazarProductId = "yearly_plan_bazaar",
                         myketProductId = "yearly_plan_myket",
                         productId = 103L,
-                        afterDiscountPrice = 88000
+                        afterDiscountPrice = 88000,
+                        taxRate = 10f
                     ),
                 ).toImmutableList()
             ),

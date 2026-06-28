@@ -192,6 +192,7 @@
     <string name="subscription_detail_unlimited_watch_text">تماشای نامحدود</string>
     <string name="subscription_detail_no_ads_text">بدون تبلیغ</string>
     <string name="subscription_voucher_hint_text">کد رو این‌جا بنویسید</string>
+    <string name="subscription_final_payment_price" formatted="false">مبلغ نهایی پرداخت: %s تومان</string>
 
     <!--grid video list activity -->
     <string name="page_title_character_name" formatted="false"> کارتونهای %s</string>

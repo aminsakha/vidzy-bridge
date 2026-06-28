@@ -1,6 +1,7 @@
 package ir.vidzy.app.feature.subscriptions.subscriptionPlans
 
 import ir.kidzyland.core.ui.common.UiText
+import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.SubscriptionBillModel
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.SubscriptionPlanItemModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -10,12 +11,15 @@ object SubscriptionPlansContract {
     data class State(
         val isLoading: Boolean = false,
         val plansList: ImmutableList<SubscriptionPlanItemModel> = persistentListOf(),
-        val voucher: String = ""
+        val voucher: String = "",
+        val showBillDialog: Boolean = false,
+        val bill: SubscriptionBillModel? = null
     )
 
     sealed interface Action {
         data class OnVoucherChanged(val voucher: String) : Action
-        data class OnPlanCLicked(val planId: Long) : Action
+        data class OnPlanCLicked(val plan: SubscriptionPlanItemModel) : Action
+        data object DismissBillDialog : Action
         data object GetSubSubscriptionsList : Action
         data object SubmitVoucher : Action
         data object BackClicked : Action
@@ -26,7 +30,6 @@ object SubscriptionPlansContract {
         data class ShowMessage(val message: UiText) : Effect
         data object ShowLogin : Effect
         data object NavigateBack : Effect
-        data class NavigateToBill(val planId: Long) : Effect
     }
 
 }
