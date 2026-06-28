@@ -30,7 +30,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
 import ir.vidzy.app.feature.subscriptions.common.SubscriptionDestination
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.SubscriptionPlansScreenRoot
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.SubscriptionPlansScreenRoot
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone

@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.subscriptions.subscriptionPlans
+package ir.vidzy.app.feature.subscriptions.subscriptionplans
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -6,9 +6,9 @@ import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.toSubscription
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.toSubscriptionBill
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.toSubscriptionPlanItemModel
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscription
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscriptionBill
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscriptionPlanItemModel
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase

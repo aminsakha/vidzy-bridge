@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.subscriptions.subscriptionPlans.component
+package ir.vidzy.app.feature.subscriptions.subscriptionplans.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +14,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.VidzyTheme
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.SubscriptionDetailItemModel
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionDetailItemModel
 
 @Composable
 fun SubscriptionDescItem(data: SubscriptionDetailItemModel) {

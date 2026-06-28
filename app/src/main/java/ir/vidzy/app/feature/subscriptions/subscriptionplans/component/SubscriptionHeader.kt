@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.subscriptions.subscriptionPlans.component
+package ir.vidzy.app.feature.subscriptions.subscriptionplans.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.SubscriptionDetailItemModel
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionDetailItemModel
 
 private val subscriptionDetailItem =
     listOf(

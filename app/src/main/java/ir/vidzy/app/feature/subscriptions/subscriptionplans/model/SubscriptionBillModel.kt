@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.subscriptions.subscriptionPlans.model
+package ir.vidzy.app.feature.subscriptions.subscriptionplans.model
 
 data class SubscriptionBillModel(
     val id: Long,

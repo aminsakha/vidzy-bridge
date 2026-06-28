@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.subscriptions.subscriptionPlans
+package ir.vidzy.app.feature.subscriptions.subscriptionplans
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -43,10 +43,10 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.component.SubscriptionBillDialog
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.component.SubscriptionHeader
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.component.SubscriptionPlanItem
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.SubscriptionPlanItemModel
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionBillDialog
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionHeader
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionPlanItem
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay

@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.subscriptions.subscriptionPlans.model
+package ir.vidzy.app.feature.subscriptions.subscriptionplans.model
 
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.domain.model.Subscription

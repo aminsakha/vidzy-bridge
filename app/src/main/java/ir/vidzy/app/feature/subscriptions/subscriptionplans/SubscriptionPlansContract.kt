@@ -1,8 +1,8 @@
-package ir.vidzy.app.feature.subscriptions.subscriptionPlans
+package ir.vidzy.app.feature.subscriptions.subscriptionplans
 
 import ir.kidzyland.core.ui.common.UiText
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.SubscriptionBillModel
-import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.SubscriptionPlanItemModel
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
