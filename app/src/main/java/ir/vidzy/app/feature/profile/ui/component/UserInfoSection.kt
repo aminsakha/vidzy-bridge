@@ -1,0 +1,321 @@
+package ir.vidzy.app.feature.profile.ui.component
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.components.progress.VidzyLoadingIndicator
+import ir.kidzyland.core.ui.components.surface.VidzySurface
+import ir.kidzyland.core.ui.theme.VidzyTheme
+import ir.vidzy.app.R
+import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
+import ir.vidzy.app.feature.profile.ui.ProfileContract.PageState
+import ir.vidzy.app.feature.profile.ui.ProfileContract.State
+import ir.vidzy.app.model.UserUiModel
+
+@Composable
+internal fun UserInfoSection(
+    state: State,
+    onAction: (Action) -> Unit,
+) {
+    val isExpanded = state.pageState == PageState.ChildLoggedIn && state.childrenExpanded
+    val extraRows =
+        if (isExpanded && !state.areChildrenLoading && !state.showChildrenEmpty) {
+            (state.children.size - 2).coerceAtLeast(0) * 58
+        } else {
+            0
+        }
+    val cardHeight = if (isExpanded) 250.dp + extraRows.dp else 112.dp
+    val bodyHeight = cardHeight - 32.dp
+
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(cardHeight)
+    ) {
+        VidzySurface(
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(bodyHeight),
+        ) {
+            when (state.pageState) {
+                PageState.ParentLoggedIn ->
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        ParentProfileInfo(
+                            phoneNumber = state.phoneNumber,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 80.dp, end = 14.dp),
+                        )
+                    }
+                PageState.ChildLoggedIn ->
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(top = 14.dp, bottom = 8.dp),
+                    ) {
+                        ChildProfileInfo(
+                            user = state.user,
+                            childrenExpanded = state.childrenExpanded,
+                            onAction = onAction,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 80.dp, end = 14.dp),
+                        )
+
+                        AnimatedVisibility(visible = state.childrenExpanded) {
+                            ChildrenContent(
+                                state = state,
+                                onAction = onAction,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 8.dp)
+                                        .padding(top = 10.dp),
+                            )
+                        }
+                    }
+                else -> Unit
+            }
+        }
+
+        ProfileAvatar(
+            imageHash = state.user?.avatar,
+            contentDescription = state.user?.name,
+            modifier =
+                Modifier
+                    .align(Alignment.TopStart)
+                    .size(64.dp),
+        )
+    }
+}
+
+@Composable
+private fun ParentProfileInfo(
+    phoneNumber: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.Start),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.fragment_profile_phone_number),
+            style =
+                VidzyTheme.typography.paragraphLarge.copy(
+                    color = VidzyTheme.colors.textBrand,
+                    fontWeight = FontWeight.Medium,
+                ),
+            maxLines = 1,
+        )
+        Text(
+            text = phoneNumber,
+            style =
+                VidzyTheme.typography.titleMedium.copy(
+                    color = VidzyTheme.colors.textBrand,
+                ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun ChildProfileInfo(
+    user: UserUiModel?,
+    childrenExpanded: Boolean,
+    onAction: (Action) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.Start,
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = user?.name.orEmpty(),
+                style =
+                    VidzyTheme.typography.paragraphLarge.copy(
+                        color = VidzyTheme.colors.textBrand,
+                        fontWeight = FontWeight.Medium,
+                    ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            val age = user?.age ?: 0
+            if (age > 0) {
+                Box(
+                    modifier =
+                        Modifier
+                            .height(16.dp)
+                            .width(1.dp)
+                            .background(VidzyTheme.colors.borderVariant)
+                )
+                Text(
+                    text =
+                        buildString {
+                            append(age)
+                            append(stringResource(R.string.activity_profile_user_age_suffix))
+                        },
+                    style =
+                        VidzyTheme.typography.paragraphSmall.copy(
+                            color = VidzyTheme.colors.textBrand,
+                        ),
+                    maxLines = 1,
+                )
+            }
+        }
+
+        Row(
+            modifier =
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onAction(Action.ToggleChildrenClicked) }
+                    .padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
+        ) {
+            Text(
+                text = stringResource(R.string.activity_profile_login_with_other_children),
+                style =
+                    VidzyTheme.typography.caption.copy(
+                        color = VidzyTheme.colors.textBrand,
+                    ),
+                maxLines = 1,
+            )
+            Image(
+                painter = painterResource(R.drawable.ic_arrow_white),
+                contentDescription = null,
+                modifier =
+                    Modifier
+                        .size(18.dp)
+                        .graphicsLayer { rotationZ = if (childrenExpanded) 180f else 0f },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChildrenContent(
+    state: State,
+    onAction: (Action) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(VidzyTheme.colors.brandPrimary)
+        )
+        when {
+            state.areChildrenLoading -> {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(126.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    VidzyLoadingIndicator(isLoading = true, modifier = Modifier.size(40.dp))
+                }
+            }
+
+            state.showChildrenEmpty -> {
+                Text(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(126.dp)
+                            .padding(top = 18.dp),
+                    text = stringResource(R.string.activity_profile_no_other_authorized_children),
+                    style =
+                        VidzyTheme.typography.paragraphSmall.copy(
+                            color = VidzyTheme.colors.textBrand,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        ),
+                )
+            }
+
+            else -> {
+                state.children.forEach { child ->
+                    ChildSwitchRow(child = child, onClick = { onAction(Action.ChildClicked(child)) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChildSwitchRow(
+    child: UserUiModel,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(58.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onClick)
+                .padding(horizontal = 8.dp)
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(VidzyTheme.colors.brandPrimary)
+        )
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(57.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ProfileAvatar(
+                imageHash = child.avatar,
+                contentDescription = child.name,
+                modifier = Modifier.size(48.dp),
+            )
+            Text(
+                text = child.name.orEmpty(),
+                style =
+                    VidzyTheme.typography.paragraphSmall.copy(
+                        color = VidzyTheme.colors.textBrand,
+                    ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
