@@ -10,6 +10,7 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
+import ir.vidzy.app.feature.profile.ui.ProfileContract.DialogState
 import ir.vidzy.app.feature.profile.ui.ProfileContract.Effect
 import ir.vidzy.app.feature.profile.ui.ProfileContract.FavouritesState
 import ir.vidzy.app.feature.profile.ui.ProfileContract.PageState
@@ -67,11 +68,21 @@ constructor(
         when (action) {
             Action.Resumed -> onResumed()
             Action.LoginClicked -> emitSideEffect(Effect.NavigateToLogin)
-            Action.MoreOptionsClicked -> emitSideEffect(Effect.ShowMoreOptionsDialog)
-            Action.LogoutClicked -> emitSideEffect(Effect.ShowLogoutDialog)
-            Action.LogoutConfirmed -> logout()
-            Action.AboutClicked -> emitSideEffect(Effect.NavigateToAbout)
-            Action.PrivacyClicked -> emitSideEffect(Effect.NavigateToPrivacy)
+            Action.MoreOptionsClicked -> showDialog(DialogState.MoreOptions)
+            Action.DialogDismissed -> dismissDialog()
+            Action.LogoutClicked -> showDialog(DialogState.Logout)
+            Action.LogoutConfirmed -> {
+                dismissDialog()
+                logout()
+            }
+            Action.AboutClicked -> {
+                dismissDialog()
+                emitSideEffect(Effect.NavigateToAbout)
+            }
+            Action.PrivacyClicked -> {
+                dismissDialog()
+                emitSideEffect(Effect.NavigateToPrivacy)
+            }
             Action.MusicClicked -> toggleMusic()
             Action.BuySubscriptionClicked -> showSubscription()
             Action.MoreFavouritesClicked -> emitSideEffect(Effect.NavigateToFavourites)
@@ -80,9 +91,20 @@ constructor(
             is Action.SwitchChildConfirmed -> switchAuthorizedChild(action.ssoId)
             is Action.FavouriteClicked -> openFavouriteVideo(action.video)
             is Action.RemoveFavouriteClicked ->
-                emitSideEffect(Effect.ShowRemoveFavouriteDialog(action.video))
-            is Action.RemoveFavouriteConfirmed -> removeFromFavourites(action.video)
+                showDialog(DialogState.RemoveFavourite(action.video))
+            is Action.RemoveFavouriteConfirmed -> {
+                dismissDialog()
+                removeFromFavourites(action.video)
+            }
         }
+    }
+
+    private fun showDialog(dialogState: DialogState) {
+        updateUiState { copy(dialogState = dialogState) }
+    }
+
+    private fun dismissDialog() {
+        updateUiState { copy(dialogState = null) }
     }
 
     private fun onResumed() {
@@ -288,12 +310,13 @@ constructor(
         if (uiState.value.isBlockingLoading) return
 
         sendEventUseCase(AppAnalyticsEvents.SelectChild(SourceScreens.PROFILE))
-        emitSideEffect(Effect.ShowSwitchChildDialog(child))
+        showDialog(DialogState.SwitchChild(child))
     }
 
     private fun switchAuthorizedChild(ssoId: Long) {
         if (uiState.value.isBlockingLoading) return
 
+        dismissDialog()
         updateUiState { copy(isBlockingLoading = true) }
         favouritesJob?.cancel()
         viewModelScope.launch {

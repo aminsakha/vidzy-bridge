@@ -20,6 +20,7 @@ object ProfileContract {
         val favourites: List<Video> = emptyList(),
         val subscriptionState: SubscriptionState = SubscriptionState.Hidden,
         val isBlockingLoading: Boolean = false,
+        val dialogState: DialogState? = null,
     )
 
     enum class PageState {
@@ -48,12 +49,24 @@ object ProfileContract {
         data object ZypodCollaboration : SubscriptionState
     }
 
+    sealed interface DialogState {
+        data object MoreOptions : DialogState
+
+        data object Logout : DialogState
+
+        data class RemoveFavourite(val video: Video) : DialogState
+
+        data class SwitchChild(val child: UserUiModel) : DialogState
+    }
+
     sealed interface Action {
         data object Resumed : Action
 
         data object LoginClicked : Action
 
         data object MoreOptionsClicked : Action
+
+        data object DialogDismissed : Action
 
         data object LogoutClicked : Action
 
@@ -97,15 +110,7 @@ object ProfileContract {
 
         data object NotifyUserSwitched : Effect
 
-        data object ShowMoreOptionsDialog : Effect
-
-        data object ShowLogoutDialog : Effect
-
         data class NavigateToVideo(val video: Video) : Effect
-
-        data class ShowRemoveFavouriteDialog(val video: Video) : Effect
-
-        data class ShowSwitchChildDialog(val child: UserUiModel) : Effect
 
         data class ShowError(val message: UiText) : Effect
 

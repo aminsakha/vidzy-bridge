@@ -9,6 +9,8 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
 import ir.kidzyland.core.ui.extensions.conditional
@@ -38,16 +40,16 @@ fun ProfileScreenRoot(
     onNavigateToPrivacy: () -> Unit,
     onRestartApp: () -> Unit,
     onUserSwitched: () -> Unit,
-    onShowMoreOptionsDialog: () -> Unit,
-    onShowLogoutDialog: () -> Unit,
-    onShowRemoveFavouriteDialog: (Video) -> Unit,
-    onShowSwitchChildDialog: (UserUiModel) -> Unit,
     onInitializeMusic: (Boolean) -> Unit,
     onSetMusicMuted: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        onAction(Action.Resumed)
+    }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
@@ -58,11 +60,7 @@ fun ProfileScreenRoot(
             Effect.NavigateToPrivacy -> onNavigateToPrivacy()
             Effect.RestartApp -> onRestartApp()
             Effect.NotifyUserSwitched -> onUserSwitched()
-            Effect.ShowMoreOptionsDialog -> onShowMoreOptionsDialog()
-            Effect.ShowLogoutDialog -> onShowLogoutDialog()
             is Effect.NavigateToVideo -> onNavigateToVideo(effect.video)
-            is Effect.ShowRemoveFavouriteDialog -> onShowRemoveFavouriteDialog(effect.video)
-            is Effect.ShowSwitchChildDialog -> onShowSwitchChildDialog(effect.child)
             is Effect.InitializeMusic -> onInitializeMusic(effect.isMuted)
             is Effect.SetMusicMuted -> onSetMusicMuted(effect.isMuted)
             is Effect.ShowError -> Toaster.error(context, effect.message.asString(context))
@@ -104,6 +102,8 @@ private fun ProfileScreen(
         if (isLoading) {
             VidzyLoadingOverlay()
         }
+
+        ProfileDialogs(dialogState = state.dialogState, onAction = onAction)
     }
 }
 
