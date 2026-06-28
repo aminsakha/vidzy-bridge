@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.MviViewModel
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.toSubscription
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.toSubscriptionBill
@@ -23,6 +24,10 @@ class SubscriptionPlansViewModel @Inject constructor(
 ) : MviViewModel<SubscriptionPlansContract.State, SubscriptionPlansContract.Action, SubscriptionPlansContract.Effect>(
     initialUiState = SubscriptionPlansContract.State()
 ) {
+
+    companion object {
+        const val MYKET_VERSION = "myket"
+    }
 
     override fun onAction(action: SubscriptionPlansContract.Action) {
         when (action) {
@@ -67,8 +72,14 @@ class SubscriptionPlansViewModel @Inject constructor(
     }
 
     private fun submitVoucher() {
-        val voucher = uiState.value.voucher
         if (uiState.value.isLoading) return
+
+        if (BuildConfig.FLAVOR == MYKET_VERSION) {
+            showErrorToast(UiText.StringResource(R.string.subscription_do_not_use_myket_market))
+            return
+        }
+
+        val voucher = uiState.value.voucher
         if (voucher.isEmpty()) {
             showErrorToast(UiText.StringResource(R.string.subscription_voucher_not_set_error))
             return

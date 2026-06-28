@@ -9,7 +9,6 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity.Companion.isIranianMarket
 import ir.vidzy.app.market.BuySubscription
@@ -17,11 +16,9 @@ import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.subscription.MarketPurchaseState
-import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
-import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
 import ir.vidzy.domain.usecase.subscription.GetAllSubscriptionPlansUseCase
 import ir.vidzy.domain.usecase.subscription.GetLastUserActiveSubscriptionUseCase
@@ -44,7 +41,6 @@ constructor(
   private val subscriptionStatusIsConfirmUseCase: SubscriptionStatusIsConfirmUseCase,
   private val getAllSubscriptionPlansUseCase: GetAllSubscriptionPlansUseCase,
   private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
-  private val checkVoucherUseCase: CheckVoucherUseCase,
   private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
   private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
   private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
@@ -63,7 +59,6 @@ constructor(
 
   var selectedBackgroundColor: Int = 0
   private var selectedPlan: SubscriptionUiModel? = null
-  private var selectedPlanBackground: Int? = null
 
   val subscriptionPlans: MutableLiveData<List<SubscriptionUiModel>> = MutableLiveData()
   val subscriptionPlansAfterVoucher: MutableLiveData<List<SubscriptionUiModel>> = MutableLiveData()
@@ -71,8 +66,6 @@ constructor(
   val paymentIsSuccessful: MutableLiveData<Boolean> = MutableLiveData()
 
   val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
-
-  var marketState: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
   var redirectUrl: String? = null
   var initialSelectedSubscription: Long? = null
@@ -123,17 +116,6 @@ constructor(
   /** State */
   fun setVoucherFlag(isSet: Boolean) {
     voucherIsSet.value = isSet
-  }
-
-  fun showSetVoucherState(
-    productId: String?,
-    context: Context?,
-    activityResultRegistry: ActivityResultRegistry?,
-  ) {
-    selectedPlan?.let {}
-      ?: kotlin.run {
-        errorEvent.value = ErrorEvent(textRes = R.string.subscription_plan_not_selected_error)
-      }
   }
 
   fun hasSubscription(): Boolean = subscriptionStatusIsConfirmUseCase()
@@ -202,91 +184,6 @@ constructor(
 
   fun setSelectedPlan(plan: SubscriptionUiModel?) {
     selectedPlan = plan
-  }
-
-  fun checkVoucher(voucherHash: String) {
-//    if (TextUtils.isEmpty(voucherHash)) {
-//      errorEvent.value = (R.string.subscription_voucher_not_set_error).toErrorEvent()
-//      return
-//    }
-//
-//    if (isLoading()) return
-//
-//    viewModelScope.launch {
-//      startLoading()
-//      when (val response = checkVoucherUseCase(voucherHash).also { stopLoading() }) {
-//        is Result.Success -> {
-//          if (response.data.active) {
-//            calculatePricesAfterVoucher(
-//              response.data.ignoreSubscriptionPlans,
-//              response.data.discountPercentage.toFloat(),
-//              voucherHash,
-//            )
-//            messageEvent.value = MessageEvent(textRes = R.string.subscription_voucher_applied)
-//          } else {
-//            errorEvent.value = (R.string.subscription_voucher_not_active_error).toErrorEvent()
-//          }
-//        }
-//
-//        is Result.Error -> {
-//          when (response.error) {
-//            is Error.NotFound ->
-//              errorEvent.value = (R.string.subscription_voucher_not_found_error).toErrorEvent()
-//
-//            is Error.AlreadyUsed ->
-//              errorEvent.value = (R.string.subscription_voucher_already_used_error).toErrorEvent()
-//
-//            else -> handleError(response.error)
-//          }
-//        }
-//      }
-//    }
-  }
-
-  private fun calculatePricesAfterVoucher(
-    ignoreSubscriptionPlans: MutableList<Int>,
-    discountPercent: Float,
-    voucherHash: String,
-  ) {
-    val subList = subscriptionPlans.value?.map { it.copy() }
-
-    subscriptionPlans.value?.let { subscriptionPlans ->
-      if (
-        ignoreSubscriptionPlans.isNotEmpty() &&
-          ignoreSubscriptionPlans.size < subscriptionPlans.size
-      ) {
-        subscriptionPlansAfterVoucher.value = subList?.map { item ->
-          var thereIs = false
-          ignoreSubscriptionPlans.forEach { ignoreItem ->
-            if (item.productId.toInt() == ignoreItem) {
-              thereIs = true
-            }
-          }
-          if (thereIs) {
-            val discountPrice: Int = (item.price * (discountPercent / 100)).toInt()
-            val price = (item.price - discountPrice)
-            item.beforeDiscountPrice = item.price
-            item.price = price
-            item.voucher = voucherHash
-            item.discountPrice = discountPrice
-          }
-          item.copy()
-        }
-      } else {
-        if (ignoreSubscriptionPlans.isEmpty())
-          subscriptionPlansAfterVoucher.value = subList?.map { item ->
-            val discountPrice: Int = (item.price * (discountPercent / 100)).toInt()
-            val price = (item.price - discountPrice)
-            item.beforeDiscountPrice = item.price
-            item.price = price
-            item.voucher = voucherHash
-            item.discountPrice = discountPrice
-            item.copy()
-          }
-      }
-    }
-
-    setVoucherFlag(true)
   }
 
   fun getAllowedWatchTimeFilm() = getAllowedWatchTimeFilmUseCase()

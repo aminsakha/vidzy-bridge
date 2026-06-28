@@ -10,7 +10,6 @@ import android.os.IBinder
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
@@ -228,17 +227,6 @@ class SubscriptionActivity : BaseActivity() {
       }
     )
 
-    binding.btnSetVoucher.setVidzyClickListener {
-      if (BuildConfig.FLAVOR == MYKET_VERSION)
-        Toaster.message(
-          this,
-          messageRes = R.string.subscription_do_not_use_myket_market,
-          Toast.LENGTH_LONG,
-          false,
-        )
-      else viewModel.checkVoucher(binding.edtVoucher.text.toString())
-    }
-
     binding.btnBack.setVidzyClickListener { onBackPressed() }
   }
 
@@ -383,7 +371,6 @@ class SubscriptionActivity : BaseActivity() {
     viewModel.apply {
       viewModel.sendSubscriptionPlanSelectEvent(plan.name)
       setSelectedPlan(plan)
-      showSetVoucherState(getProductId(), this@SubscriptionActivity, activityResultRegistry)
     }
 
     showInvoiceDialog(plan)
