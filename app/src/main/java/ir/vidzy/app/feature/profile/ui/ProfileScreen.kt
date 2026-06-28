@@ -1,5 +1,6 @@
 package ir.vidzy.app.feature.profile.ui
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
@@ -86,16 +87,18 @@ private fun ProfileScreen(
     ) {
         ProfileBackgroundDecoration()
 
-        when (state.pageState) {
-            PageState.Loading -> Unit
-            PageState.NotLoggedIn -> MustLoginContent(onAction = onAction)
-            PageState.ChildLoggedIn,
-            PageState.ParentLoggedIn -> {
-                LoggedInContent(
-                    state = state,
-                    onAction = onAction,
-                    modifier = Modifier.conditional(isLoading) { blur(8.dp) },
-                )
+        Crossfade(targetState = state.pageState, label = "ProfileContentState") { pageState ->
+            when (pageState) {
+                PageState.Loading -> Unit
+                PageState.NotLoggedIn -> MustLoginContent(onAction = onAction)
+                PageState.ChildLoggedIn,
+                PageState.ParentLoggedIn -> {
+                    LoggedInContent(
+                        state = state,
+                        onAction = onAction,
+                        modifier = Modifier.conditional(isLoading) { blur(8.dp) },
+                    )
+                }
             }
         }
 

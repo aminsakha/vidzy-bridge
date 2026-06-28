@@ -1,6 +1,7 @@
 package ir.vidzy.app.feature.profile.ui.component
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,50 +53,52 @@ internal fun UserInfoSection(
                     .fillMaxWidth()
                     .height(bodyHeight),
         ) {
-            when (state.pageState) {
-                PageState.ParentLoggedIn ->
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        ParentProfileInfo(
-                            phoneNumber = state.phoneNumber,
+            Crossfade(targetState = state.pageState, label = "ProfileUserInfoState") { pageState ->
+                when (pageState) {
+                    PageState.ParentLoggedIn ->
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            ParentProfileInfo(
+                                phoneNumber = state.phoneNumber,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 80.dp, end = 14.dp),
+                            )
+                        }
+                    PageState.ChildLoggedIn ->
+                        Column(
                             modifier =
                                 Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 80.dp, end = 14.dp),
-                        )
-                    }
-                PageState.ChildLoggedIn ->
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .padding(top = 14.dp, bottom = 8.dp),
-                    ) {
-                        ChildProfileInfo(
-                            user = state.user,
-                            childrenExpanded = state.childrenExpanded,
-                            onAction = onAction,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 80.dp, end = 14.dp),
-                        )
-
-                        AnimatedVisibility(visible = state.childrenExpanded) {
-                            ChildrenContent(
-                                state = state,
+                                    .fillMaxSize()
+                                    .padding(top = 14.dp, bottom = 8.dp),
+                        ) {
+                            ChildProfileInfo(
+                                user = state.user,
+                                childrenExpanded = state.childrenExpanded,
                                 onAction = onAction,
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 8.dp)
-                                        .padding(top = 10.dp),
+                                        .padding(start = 80.dp, end = 14.dp),
                             )
+
+                            AnimatedVisibility(visible = state.childrenExpanded) {
+                                ChildrenContent(
+                                    state = state,
+                                    onAction = onAction,
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 8.dp)
+                                            .padding(top = 10.dp),
+                                )
+                            }
                         }
-                    }
-                else -> Unit
+                    else -> Unit
+                }
             }
         }
 
@@ -235,43 +238,64 @@ private fun ChildrenContent(
                     .height(1.dp)
                     .background(VidzyTheme.colors.brandPrimary)
         )
-        when {
-            state.areChildrenLoading -> {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(126.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    VidzyLoadingIndicator(isLoading = true, modifier = Modifier.size(40.dp))
+        Crossfade(
+            targetState = state.toChildrenContentState(),
+            label = "ProfileChildrenState",
+        ) { childrenContentState ->
+            when (childrenContentState) {
+                ChildrenContentState.Loading -> {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(126.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        VidzyLoadingIndicator(isLoading = true, modifier = Modifier.size(40.dp))
+                    }
                 }
-            }
 
-            state.showChildrenEmpty -> {
-                Text(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(126.dp)
-                            .padding(top = 18.dp),
-                    text = stringResource(R.string.activity_profile_no_other_authorized_children),
-                    style =
-                        VidzyTheme.typography.paragraphSmall.copy(
-                            color = VidzyTheme.colors.textBrand,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        ),
-                )
-            }
+                ChildrenContentState.Empty -> {
+                    Text(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(126.dp)
+                                .padding(top = 18.dp),
+                        text = stringResource(R.string.activity_profile_no_other_authorized_children),
+                        style =
+                            VidzyTheme.typography.paragraphSmall.copy(
+                                color = VidzyTheme.colors.textBrand,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            ),
+                    )
+                }
 
-            else -> {
-                state.children.forEach { child ->
-                    ChildSwitchRow(child = child, onClick = { onAction(Action.ChildClicked(child)) })
+                ChildrenContentState.Data -> {
+                    state.children.forEach { child ->
+                        ChildSwitchRow(
+                            child = child,
+                            onClick = { onAction(Action.ChildClicked(child)) },
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+private enum class ChildrenContentState {
+    Loading,
+    Empty,
+    Data,
+}
+
+private fun State.toChildrenContentState(): ChildrenContentState =
+    when {
+        areChildrenLoading -> ChildrenContentState.Loading
+        showChildrenEmpty -> ChildrenContentState.Empty
+        else -> ChildrenContentState.Data
+    }
 
 @Composable
 private fun ChildSwitchRow(

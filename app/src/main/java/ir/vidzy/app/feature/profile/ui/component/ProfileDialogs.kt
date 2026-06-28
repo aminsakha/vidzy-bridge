@@ -11,7 +11,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.dialog.*
@@ -26,13 +25,6 @@ internal fun ProfileDialogs(
     onAction: (Action) -> Unit,
 ) {
     when (dialogState) {
-        DialogState.MoreOptions ->
-            ProfileMoreOptionsDialog(
-                onDismiss = { onAction(Action.DialogDismissed) },
-                onAboutClick = { onAction(Action.AboutClicked) },
-                onPrivacyClick = { onAction(Action.PrivacyClicked) },
-                onLogoutClick = { onAction(Action.LogoutClicked) },
-            )
         DialogState.Logout ->
             ProfileLogoutDialog(
                 onDismiss = { onAction(Action.DialogDismissed) },
@@ -51,79 +43,6 @@ internal fun ProfileDialogs(
                 onConfirm = { onAction(Action.SwitchChildConfirmed(dialogState.child.ssoId)) },
             )
         null -> Unit
-    }
-}
-
-@Composable
-private fun ProfileMoreOptionsDialog(
-    onDismiss: () -> Unit,
-    onAboutClick: () -> Unit,
-    onPrivacyClick: () -> Unit,
-    onLogoutClick: () -> Unit,
-) {
-    VidzyDialog(
-        size = VidzyDialogSize.Medium,
-        sizeMode = DialogSizeMode.WrapHeight,
-        onDismissRequest = onDismiss,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
-            DialogCloseButton(onDismiss = onDismiss)
-            MoreOptionRow(
-                iconRes = R.drawable.ic_about_us,
-                text = stringResource(R.string.login_about_page),
-                onClick = onAboutClick,
-            )
-            MoreOptionRow(
-                iconRes = R.drawable.ic_privacy,
-                text = stringResource(R.string.login_privacy),
-                onClick = onPrivacyClick,
-            )
-            MoreOptionRow(
-                iconRes = R.drawable.ic_logout,
-                text = stringResource(R.string.activity_profile_log_out_title),
-                onClick = onLogoutClick,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-    }
-}
-
-@Composable
-private fun MoreOptionRow(
-    iconRes: Int,
-    text: String,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.Start),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Image(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            modifier = Modifier.size(32.dp),
-        )
-        Text(
-            text = text,
-            style =
-                VidzyTheme.typography.titleMedium.copy(
-                    color = VidzyTheme.colors.textBrand,
-                    fontWeight = FontWeight.Bold,
-                ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

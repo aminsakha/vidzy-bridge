@@ -68,7 +68,6 @@ constructor(
         when (action) {
             Action.Resumed -> onResumed()
             Action.LoginClicked -> emitSideEffect(Effect.NavigateToLogin)
-            Action.MoreOptionsClicked -> showDialog(DialogState.MoreOptions)
             Action.DialogDismissed -> dismissDialog()
             Action.LogoutClicked -> showDialog(DialogState.Logout)
             Action.LogoutConfirmed -> {

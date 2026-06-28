@@ -1,5 +1,6 @@
 package ir.vidzy.app.feature.profile.ui.component
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -89,31 +90,34 @@ internal fun FavouritesSection(
                 }
             }
 
-            when (state.favouritesState) {
-                FavouritesState.Loading -> {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        VidzyLoadingIndicator(isLoading = true)
+            Crossfade(
+                targetState = state.favouritesState,
+                modifier = Modifier.weight(1f),
+                label = "ProfileFavouritesState",
+            ) { favouritesState ->
+                when (favouritesState) {
+                    FavouritesState.Loading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            VidzyLoadingIndicator(isLoading = true)
+                        }
                     }
-                }
 
-                FavouritesState.Empty -> EmptyFavouritesContent()
+                    FavouritesState.Empty -> EmptyFavouritesContent()
 
-                FavouritesState.Data -> {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        state.favourites.take(3).forEach { video ->
-                            FavouriteVideoRow(
-                                video = video,
-                                onClick = { onAction(Action.FavouriteClicked(video)) },
-                                onRemoveClick = {
-                                    onAction(Action.RemoveFavouriteClicked(video))
-                                },
-                            )
+                    FavouritesState.Data -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            state.favourites.take(3).forEach { video ->
+                                FavouriteVideoRow(
+                                    video = video,
+                                    onClick = { onAction(Action.FavouriteClicked(video)) },
+                                    onRemoveClick = {
+                                        onAction(Action.RemoveFavouriteClicked(video))
+                                    },
+                                )
+                            }
                         }
                     }
                 }

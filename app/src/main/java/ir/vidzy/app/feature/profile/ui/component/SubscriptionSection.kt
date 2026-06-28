@@ -1,5 +1,6 @@
 package ir.vidzy.app.feature.profile.ui.component
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,14 +28,37 @@ internal fun SubscriptionSection(
     subscriptionState: SubscriptionState,
     onAction: (Action) -> Unit,
 ) {
-    when (subscriptionState) {
-        SubscriptionState.Hidden -> Unit
-        SubscriptionState.WithoutSubscription ->
-            WithoutSubscriptionCard(onClick = { onAction(Action.BuySubscriptionClicked) })
-        is SubscriptionState.Active -> ActiveSubscriptionCard(subscriptionState)
-        SubscriptionState.ZypodCollaboration -> ZypodSubscriptionCard()
+    Crossfade(
+        targetState = subscriptionState.toSubscriptionContentState(),
+        label = "ProfileSubscriptionState",
+    ) { subscriptionContentState ->
+        when (subscriptionContentState) {
+            SubscriptionContentState.Hidden -> Unit
+            SubscriptionContentState.WithoutSubscription ->
+                WithoutSubscriptionCard(onClick = { onAction(Action.BuySubscriptionClicked) })
+            SubscriptionContentState.Active ->
+                (subscriptionState as? SubscriptionState.Active)?.let { subscription ->
+                    ActiveSubscriptionCard(subscription)
+                }
+            SubscriptionContentState.ZypodCollaboration -> ZypodSubscriptionCard()
+        }
     }
 }
+
+private enum class SubscriptionContentState {
+    Hidden,
+    WithoutSubscription,
+    Active,
+    ZypodCollaboration,
+}
+
+private fun SubscriptionState.toSubscriptionContentState(): SubscriptionContentState =
+    when (this) {
+        SubscriptionState.Hidden -> SubscriptionContentState.Hidden
+        SubscriptionState.WithoutSubscription -> SubscriptionContentState.WithoutSubscription
+        is SubscriptionState.Active -> SubscriptionContentState.Active
+        SubscriptionState.ZypodCollaboration -> SubscriptionContentState.ZypodCollaboration
+    }
 
 @Composable
 private fun WithoutSubscriptionCard(onClick: () -> Unit) {

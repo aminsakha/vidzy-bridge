@@ -50,8 +50,6 @@ object ProfileContract {
     }
 
     sealed interface DialogState {
-        data object MoreOptions : DialogState
-
         data object Logout : DialogState
 
         data class RemoveFavourite(val video: Video) : DialogState
@@ -63,8 +61,6 @@ object ProfileContract {
         data object Resumed : Action
 
         data object LoginClicked : Action
-
-        data object MoreOptionsClicked : Action
 
         data object DialogDismissed : Action
 
