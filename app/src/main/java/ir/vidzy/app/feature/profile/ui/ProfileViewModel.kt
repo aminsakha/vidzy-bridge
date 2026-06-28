@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class ProfileViewModel
@@ -438,7 +439,7 @@ constructor(
                             copy(subscriptionState = SubscriptionState.WithoutSubscription)
                         }
                     }
-                    delay(1000)
+                    delay(1000.milliseconds)
                     remaining--
                 }
             }

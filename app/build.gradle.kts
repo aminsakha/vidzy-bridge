@@ -74,6 +74,8 @@ dependencies {
     testImplementation(libs.androidx.junit)
 
     implementation(libs.paging.runtime)
+    implementation(libs.coil)
+    implementation(libs.coil.net)
     implementation(libs.yoyo.animation) { artifact { type = "aar" } }
     implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 
