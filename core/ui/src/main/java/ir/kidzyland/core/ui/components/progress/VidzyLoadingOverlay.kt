@@ -35,8 +35,8 @@ fun VidzyLoadingOverlay(modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun VidzyLoadingIndicator(
-    isLoading: Boolean,
     modifier: Modifier = Modifier,
+    isLoading: Boolean=true,
     indicatorColor: Color = VidzyTheme.colors.brandPrimary,
     containerColor: Color = VidzyTheme.colors.onPrimary,
     contained: Boolean = false

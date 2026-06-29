@@ -130,7 +130,7 @@ private fun RemoveFavouriteDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    val thumbnailShape = RoundedCornerShape(4.dp)
+    val thumbnailShape = RoundedCornerShape(8.dp)
     val thumbnailModel = video.thumbnail.toProfileImageUrl()
     var isThumbnailLoading by remember(thumbnailModel) { mutableStateOf(false) }
 

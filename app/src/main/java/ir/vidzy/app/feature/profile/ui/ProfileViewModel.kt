@@ -185,7 +185,7 @@ constructor(
         updateUiState { copy(areFavouritesLoading = true) }
         favouritesJob =
             viewModelScope.launch {
-                when (val result = getFavoritesUseCase(pageNum = 1, pageSize = 3)) {
+                when (val result = getFavoritesUseCase(pageNum = 1, pageSize = 5)) {
                     is Result.Success -> showFavourites(result.data)
 
                     is Result.Error -> {

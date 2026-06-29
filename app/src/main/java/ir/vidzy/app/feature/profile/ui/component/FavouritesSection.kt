@@ -51,51 +51,14 @@ internal fun FavouritesSection(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 9.dp, vertical = 16.dp),
+                    .padding(horizontal = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 5.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(R.string.profile_favourites_title),
-                    style =
-                        VidzyTheme.typography.titleMedium.copy(
-                            color = VidzyTheme.colors.textBrand,
-                            fontWeight = FontWeight.Medium,
-                        ),
-                )
-
-                if (favourites.size > 2) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable(onClick = onMoreFavouritesClick)
-                                .padding(horizontal = 4.dp, vertical = 2.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.activity_profile_more_item),
-                            style =
-                                VidzyTheme.typography.labelMedium.copy(
-                                    color = VidzyTheme.colors.textBrand,
-                                ),
-                        )
-                        Image(
-                            painter = painterResource(R.drawable.ic_more_items_purple),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-            }
+            FavouritesHeader(
+                modifier = Modifier.padding(top = 16.dp),
+                favourites = favourites,
+                onMoreFavouritesClick = onMoreFavouritesClick
+            )
 
             Crossfade(
                 targetState =
@@ -112,10 +75,7 @@ internal fun FavouritesSection(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            VidzyLoadingIndicator(
-                                isLoading = true,
-                                modifier = Modifier.size(40.dp)
-                            )
+                            VidzyLoadingIndicator()
                         }
                     }
 
@@ -132,7 +92,6 @@ internal fun FavouritesSection(
                             ) { video ->
                                 FavouriteVideoRow(
                                     video = video,
-                                    modifier = Modifier.animateItem(),
                                     onClick = { onFavouriteClick(video) },
                                     onRemoveClick = { onRemoveFavouriteClick(video) },
                                 )
@@ -140,6 +99,56 @@ internal fun FavouritesSection(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FavouritesHeader(
+    modifier: Modifier = Modifier,
+    favourites: List<Video>,
+    onMoreFavouritesClick: () -> Unit
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 5.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.profile_favourites_title),
+            style =
+                VidzyTheme.typography.titleMedium.copy(
+                    color = VidzyTheme.colors.textBrand,
+                    fontWeight = FontWeight.Medium,
+                ),
+        )
+
+        if (favourites.size > 3) {
+            Row(
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onMoreFavouritesClick)
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.activity_profile_more_item),
+                    style =
+                        VidzyTheme.typography.labelMedium.copy(
+                            color = VidzyTheme.colors.textBrand,
+                        ),
+                )
+                Image(
+                    painter = painterResource(R.drawable.ic_more_items_purple),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
     }
@@ -205,7 +214,7 @@ private fun FavouriteVideoRow(
             modifier
                 .fillMaxWidth()
                 .height(64.dp)
-                .shadow(2.dp, shape = shape, clip = false)
+                .shadow(2.dp, shape = shape)
                 .clip(shape)
                 .background(VidzyTheme.colors.onSurfaceBackground)
                 .border(1.dp, VidzyTheme.colors.borderVariant, shape)

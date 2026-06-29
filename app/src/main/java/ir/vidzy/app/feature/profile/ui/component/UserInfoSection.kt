@@ -40,7 +40,6 @@ internal fun UserInfoSection(
     onChildClick: (UserUiModel) -> Unit,
 ) {
     var childrenExpanded by rememberSaveable(user?.ssoId) { mutableStateOf(false) }
-    val isChildrenExpanded = pageState == PageState.ChildLoggedIn && childrenExpanded
 
     Box(
         modifier =
@@ -86,7 +85,7 @@ internal fun UserInfoSection(
                         ) {
                             ChildProfileInfo(
                                 user = user,
-                                childrenExpanded = isChildrenExpanded,
+                                childrenExpanded = childrenExpanded,
                                 onToggleChildrenClick = {
                                     if (!isBlockingLoading) {
                                         childrenExpanded = !childrenExpanded
@@ -103,7 +102,7 @@ internal fun UserInfoSection(
                                         ),
                             )
 
-                            if (isChildrenExpanded)
+                            if (childrenExpanded)
                                 ChildrenContent(
                                     children = children,
                                     isLoading = areChildrenLoading,
@@ -293,7 +292,6 @@ private fun ChildrenContent(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                //    .height(126.dp)
                                 .padding(top = 18.dp),
                         text = stringResource(R.string.activity_profile_no_other_authorized_children),
                         style =
