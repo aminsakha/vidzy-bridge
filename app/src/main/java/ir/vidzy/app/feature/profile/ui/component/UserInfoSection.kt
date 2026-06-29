@@ -17,6 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.avatar.VidzyAvatar
 import ir.kidzyland.core.ui.components.avatar.VidzyAvatarSize
@@ -45,29 +46,19 @@ internal fun UserInfoSection(
         modifier =
             Modifier
                 .fillMaxWidth()
-
-           //     .height(cardHeight)
     ) {
         VidzySurface(
             modifier =
-                Modifier.animateContentSize(
-                    animationSpec =
-                        spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        )
-                )
-                  //  .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-//                    .animateContentSize(
-//                        animationSpec =
-//                            spring(
-//                                dampingRatio = Spring.DampingRatioHighBouncy,
-//                                stiffness = Spring.StiffnessLow,
-//                            )
-//                    )
-                    //.height(bodyHeight)
-            ,
+                Modifier
+                    .animateContentSize(
+                        animationSpec =
+                            spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMediumLow,
+                            )
+                    )
+                    .padding(top = 32.dp)
+                    .fillMaxWidth(),
         ) {
             Crossfade(targetState = pageState, label = "ProfileUserInfoState") { currentPageState ->
                 when (currentPageState) {
@@ -81,7 +72,7 @@ internal fun UserInfoSection(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .padding(start = 80.dp, end = 14.dp),
+                                        .padding(top = 34.dp, bottom = 24.dp, start = 8.dp),
                             )
                         }
 
@@ -136,6 +127,9 @@ internal fun UserInfoSection(
             contentDescription = user?.name,
             modifier =
                 Modifier
+                    .offset {
+                        IntOffset(x = 8.dp.roundToPx(), y = 0)
+                    }
                     .align(Alignment.TopStart)
         )
     }
@@ -154,7 +148,7 @@ private fun ParentProfileInfo(
         Text(
             text = stringResource(R.string.fragment_profile_phone_number),
             style =
-                VidzyTheme.typography.paragraphLarge.copy(
+                VidzyTheme.typography.titleSmall.copy(
                     color = VidzyTheme.colors.textBrand,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -163,7 +157,7 @@ private fun ParentProfileInfo(
         Text(
             text = phoneNumber,
             style =
-                VidzyTheme.typography.titleMedium.copy(
+                VidzyTheme.typography.titleSmall.copy(
                     color = VidzyTheme.colors.textBrand,
                 ),
             maxLines = 1,
@@ -290,7 +284,7 @@ private fun ChildrenContent(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                            //    .height(126.dp)
+                                //    .height(126.dp)
                                 .padding(top = 18.dp),
                         text = stringResource(R.string.activity_profile_no_other_authorized_children),
                         style =
