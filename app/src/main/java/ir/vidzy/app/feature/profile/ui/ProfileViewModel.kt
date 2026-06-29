@@ -60,12 +60,13 @@ constructor(
     private var deviceId: String? = null
 
     init {
+        initializeMusicState()
         loadFirebaseToken()
     }
 
     override fun onAction(action: Action) {
         when (action) {
-            Action.Resumed -> onResumed()
+            Action.ScreenResumed -> onResumed()
             Action.LoginClicked -> emitSideEffect(Effect.NavigateToLogin)
             Action.DialogDismissed -> dismissDialog()
             Action.LogoutClicked -> showDialog(DialogState.Logout)
@@ -84,7 +85,7 @@ constructor(
                 emitSideEffect(Effect.NavigateToPrivacy)
             }
 
-            Action.MusicClicked -> toggleMusic()
+            Action.MusicToggleClicked -> toggleMusic()
             Action.BuySubscriptionClicked -> showSubscription()
             Action.MoreFavouritesClicked -> emitSideEffect(Effect.NavigateToFavourites)
             is Action.ChildClicked -> onChildClicked(action.child)
@@ -110,7 +111,6 @@ constructor(
 
     private fun onResumed() {
         loadProfile()
-        initializeMusicState()
         loadFavourites()
     }
 

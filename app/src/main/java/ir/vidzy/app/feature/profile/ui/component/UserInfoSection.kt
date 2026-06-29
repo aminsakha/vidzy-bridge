@@ -18,12 +18,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.components.avatar.VidzyAvatar
+import ir.kidzyland.core.ui.components.avatar.VidzyAvatarSize
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingIndicator
 import ir.kidzyland.core.ui.components.surface.VidzySurface
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.profile.ui.ProfileContract.PageState
 import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.util.extension.createImageUrl
 
 @Composable
 internal fun UserInfoSection(
@@ -126,13 +129,14 @@ internal fun UserInfoSection(
             }
         }
 
-        ProfileAvatar(
-            imageHash = user?.avatar,
+        VidzyAvatar(
+            size = VidzyAvatarSize.Large,
+            imageUrl = user?.avatar.toProfileImageUrl(),
+            placeholderRes = R.mipmap.ic_default_avatar,
             contentDescription = user?.name,
             modifier =
                 Modifier
                     .align(Alignment.TopStart)
-                    .size(64.dp),
         )
     }
 }
@@ -360,10 +364,11 @@ private fun ChildSwitchRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ProfileAvatar(
-                imageHash = child.avatar,
+            VidzyAvatar(
+                size = VidzyAvatarSize.Medium,
+                imageUrl = child.avatar.toProfileImageUrl(),
+                placeholderRes = R.mipmap.ic_default_avatar,
                 contentDescription = child.name,
-                modifier = Modifier.size(48.dp),
             )
             Text(
                 text = child.name.orEmpty(),
@@ -377,3 +382,6 @@ private fun ChildSwitchRow(
         }
     }
 }
+
+private fun String?.toProfileImageUrl(): String? =
+    takeUnless { it.isNullOrBlank() }?.let(::createImageUrl)

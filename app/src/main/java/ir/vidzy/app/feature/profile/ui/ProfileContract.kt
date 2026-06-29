@@ -47,7 +47,7 @@ object ProfileContract {
     }
 
     sealed interface Action {
-        data object Resumed : Action
+        data object ScreenResumed : Action
 
         data object LoginClicked : Action
 
@@ -61,7 +61,7 @@ object ProfileContract {
 
         data object PrivacyClicked : Action
 
-        data object MusicClicked : Action
+        data object MusicToggleClicked : Action
 
         data object BuySubscriptionClicked : Action
 

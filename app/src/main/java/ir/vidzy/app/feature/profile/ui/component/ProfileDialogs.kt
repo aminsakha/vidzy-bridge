@@ -3,20 +3,27 @@ package ir.vidzy.app.feature.profile.ui.component
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.dialog.*
+import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.profile.ui.ProfileContract.DialogState
+import ir.vidzy.app.util.extension.createImageUrl
 import ir.vidzy.domain.model.Video
 
 @Composable
@@ -123,6 +130,10 @@ private fun RemoveFavouriteDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
+    val thumbnailShape = RoundedCornerShape(4.dp)
+    val thumbnailModel = video.thumbnail.toProfileImageUrl()
+    var isThumbnailLoading by remember(thumbnailModel) { mutableStateOf(false) }
+
     VidzyDialog(
         size = VidzyDialogSize.Medium,
         sizeMode = DialogSizeMode.WrapHeight,
@@ -136,10 +147,21 @@ private fun RemoveFavouriteDialog(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             DialogCloseButton(onDismiss = onDismiss)
-            VideoThumbnailImage(
-                imageHash = video.thumbnail,
+            AsyncImage(
+                model = thumbnailModel,
                 contentDescription = video.name,
-                modifier = Modifier.size(width = 123.dp, height = 74.dp),
+                modifier =
+                    Modifier
+                        .size(width = 123.dp, height = 74.dp)
+                        .clip(thumbnailShape)
+                        .conditional(isThumbnailLoading) { shimmer() },
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.ic_image_placeholder),
+                fallback = painterResource(R.drawable.ic_image_placeholder),
+                error = painterResource(R.drawable.ic_image_placeholder),
+                onLoading = { isThumbnailLoading = true },
+                onSuccess = { isThumbnailLoading = false },
+                onError = { isThumbnailLoading = false },
             )
             Text(
                 modifier =
@@ -163,6 +185,9 @@ private fun RemoveFavouriteDialog(
         }
     }
 }
+
+private fun String?.toProfileImageUrl(): String? =
+    takeUnless { it.isNullOrBlank() }?.let(::createImageUrl)
 
 @Composable
 private fun SwitchChildDialog(

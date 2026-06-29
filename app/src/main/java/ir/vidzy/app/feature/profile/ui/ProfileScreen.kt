@@ -47,7 +47,7 @@ fun ProfileScreenRoot(
     val onAction = viewModel::onAction
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        onAction(Action.Resumed)
+        onAction(Action.ScreenResumed)
     }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
@@ -106,7 +106,7 @@ private fun ProfileScreen(
                         onAboutClick = { onAction(Action.AboutClicked) },
                         onPrivacyClick = { onAction(Action.PrivacyClicked) },
                         onLogoutClick = { onAction(Action.LogoutClicked) },
-                        onMusicClick = { onAction(Action.MusicClicked) },
+                        onMusicClick = { onAction(Action.MusicToggleClicked) },
                         onChildClick = { onAction(Action.ChildClicked(it)) },
                         onBuySubscriptionClick = { onAction(Action.BuySubscriptionClicked) },
                         onMoreFavouritesClick = { onAction(Action.MoreFavouritesClicked) },

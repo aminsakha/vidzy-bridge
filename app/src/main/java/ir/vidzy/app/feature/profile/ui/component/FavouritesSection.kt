@@ -3,6 +3,8 @@ package ir.vidzy.app.feature.profile.ui.component
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -11,15 +13,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImageContent
+import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingIndicator
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
+import ir.vidzy.app.util.extension.createImageUrl
 import ir.vidzy.domain.model.Video
 
 @Composable
@@ -116,10 +123,17 @@ internal fun FavouritesSection(
                     FavouritesContentState.Empty -> EmptyFavouritesContent()
 
                     FavouritesContentState.Data -> {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            favourites.take(3).forEach { video ->
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            userScrollEnabled = false,
+                        ) {
+                            items(
+                                items = favourites.take(3),
+                                key = { video -> video.entityId },
+                            ) { video ->
                                 FavouriteVideoRow(
                                     video = video,
+                                    modifier = Modifier.animateItem(),
                                     onClick = { onFavouriteClick(video) },
                                     onRemoveClick = { onRemoveFavouriteClick(video) },
                                 )
@@ -179,13 +193,17 @@ private fun EmptyFavouritesContent() {
 @Composable
 private fun FavouriteVideoRow(
     video: Video,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onRemoveClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(6.dp)
+    val thumbnailShape = RoundedCornerShape(4.dp)
+    val thumbnailModel = video.thumbnail.toProfileImageUrl()
+
     Box(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .height(64.dp)
                 .shadow(2.dp, shape = shape, clip = false)
@@ -211,10 +229,36 @@ private fun FavouriteVideoRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            VideoThumbnailImage(
-                imageHash = video.thumbnail,
+            SubcomposeAsyncImage(
+                model = thumbnailModel,
                 contentDescription = video.name,
-                modifier = Modifier.size(56.dp),
+                modifier =
+                    Modifier
+                        .size(56.dp)
+                        .clip(thumbnailShape),
+                contentScale = ContentScale.Crop,
+                loading = {
+                    Image(
+                        painter = painterResource(R.drawable.ic_image_placeholder),
+                        contentDescription = video.name,
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .shimmer(),
+                        contentScale = ContentScale.Crop,
+                    )
+                },
+                error = {
+                    Image(
+                        painter = painterResource(R.drawable.ic_image_placeholder),
+                        contentDescription = video.name,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                },
+                success = {
+                    SubcomposeAsyncImageContent()
+                },
             )
 
             Text(
@@ -246,3 +290,6 @@ private fun FavouriteVideoRow(
         }
     }
 }
+
+private fun String?.toProfileImageUrl(): String? =
+    takeUnless { it.isNullOrBlank() }?.let(::createImageUrl)
