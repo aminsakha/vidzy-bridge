@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.R
@@ -70,24 +71,26 @@ fun VidzyCommonDialog(
                         Image(
                             painter = painterResource(R.drawable.ic_vidzy_close),
                             contentDescription = null,
+                            modifier = Modifier.fillMaxSize()
                         )
                     },
-                    buttonSpec = VidzyButtonSpec.Medium,
+                    buttonSpec = VidzyButtonSpec.Tiny,
                     style = VidzyButtonStyle.Icon.NoBack
                 )
 
                 title?.let {
                     Text(
                         text = it,
-                        style = titleStyle,
-                        color = VidzyTheme.colors.textBrand
+                        style = titleStyle.copy(textDirection = TextDirection.Rtl),
+                        color = VidzyTheme.colors.textBrand,
+                        modifier = Modifier.padding(top = 6.dp)
                     )
                 }
 
                 description?.let {
                     Text(
                         text = it,
-                        style = descriptionStyle,
+                        style = descriptionStyle.copy(textDirection = TextDirection.Rtl),
                         color = VidzyTheme.colors.textBrand,
                         modifier = Modifier.padding(top = 4.dp),
                         textAlign = TextAlign.Center
@@ -105,11 +108,12 @@ fun VidzyCommonDialog(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
-                confirmButtonText?.let {
+
+                deniedButtonText?.let {
                     VidzyButton(
                         text = it,
-                        onClick = { onConfirmClick?.invoke() },
-                        style = VidzyButtonStyle.Text.Filled.Primary,
+                        onClick = { onDeniedClick?.invoke() },
+                        style = VidzyButtonStyle.Text.Tonal,
                         buttonSpec = VidzyButtonSpec.Medium,
                         modifier = Modifier
                             .weight(1f)
@@ -122,11 +126,11 @@ fun VidzyCommonDialog(
                 )
                     Spacer(modifier = Modifier.width(24.dp))
 
-                deniedButtonText?.let {
+                confirmButtonText?.let {
                     VidzyButton(
                         text = it,
-                        onClick = { onDeniedClick?.invoke() },
-                        style = VidzyButtonStyle.Text.Tonal,
+                        onClick = { onConfirmClick?.invoke() },
+                        style = VidzyButtonStyle.Text.Filled.Primary,
                         buttonSpec = VidzyButtonSpec.Medium,
                         modifier = Modifier
                             .weight(1f)

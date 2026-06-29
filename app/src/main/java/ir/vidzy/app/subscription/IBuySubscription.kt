@@ -2,37 +2,25 @@ package ir.vidzy.app.subscription
 
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
-import androidx.lifecycle.MutableLiveData
-import ir.vidzy.app.model.SubscriptionUiModel
-import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.model.Subscription
+import kotlinx.coroutines.flow.StateFlow
 
 interface IBuySubscription {
 
-    suspend fun activeSubscriptionPlan(
-        selectedPlan: SubscriptionUiModel,
-        voucher: String,
-        createRedirectUrl: String,
-        sendLikToParent: Boolean,
-        productId: String?,
-        context: Context?,
-        activityResultRegistry: ActivityResultRegistry?,
-    ): Result<SubscriptionRequest>
+    val purchaseStatus: StateFlow<MarketStatus>
 
-    fun consumeProduct(context: Context, purchaseBazaarToken: String)
+    suspend fun launchPurchaseFlow(
+        context: Context,
+        registry: ActivityResultRegistry,
+        plan: Subscription,
+        voucher: String = ""
+    )
 
-    suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>)
+    suspend fun checkExistingPurchases(context: Context, plans: List<Subscription>)
 
-    fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?>
+    fun consumeProduct(context: Context, token: String)
 
-    fun setCheckMarketPurchase(state: MarketPurchaseState)
-
-    fun getSelectedPlan(): SubscriptionUiModel?
-
-    fun setMarketModelToNull()
-
-    fun getPurchaseErrorMassage(): MutableLiveData<String?>
+    fun resetStatus()
 
     fun dispose()
-
 }

@@ -2,76 +2,58 @@ package ir.vidzy.app.market
 
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
-import androidx.lifecycle.MutableLiveData
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.subscription.IBuySubscription
-import ir.vidzy.app.subscription.MarketPurchaseState
+import ir.vidzy.app.subscription.MarketStatus
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.usecase.subscription.ActiveSubscriptionPlanUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
-
-//direct
 class BuySubscription @Inject constructor(
     private val activeSubscriptionPlanUseCase: ActiveSubscriptionPlanUseCase
 ) : IBuySubscription {
 
+    private val _purchaseStatus = MutableStateFlow<MarketStatus>(MarketStatus.Idle)
+    override val purchaseStatus = _purchaseStatus.asStateFlow()
 
-    private var selectedPlan: SubscriptionUiModel? = null
+    override suspend fun launchPurchaseFlow(
+        context: Context,
+        registry: ActivityResultRegistry,
+        plan: SubscriptionUiModel,
+        voucher: String
+    ) {
+        _purchaseStatus.value = MarketStatus.Loading
 
-    override suspend fun activeSubscriptionPlan(
-        selectedPlan: SubscriptionUiModel,
-        voucher: String,
-        redirectUri: String,
-        sendLinkToParent: Boolean,
-        productId: String?,
-        context: Context?,
-        activityResultRegistry: ActivityResultRegistry?,
-    ): Result<SubscriptionRequest> {
-        return activeSubscriptionPlanUseCase(
-            selectedPlan.toDomain(),
+        val result = activeSubscriptionPlanUseCase(
+            plan.toDomain(),
             voucher,
-            redirectUri,
-            sendLinkToParent
+            "",
+            false
         )
+
+        _purchaseStatus.value = when (result) {
+            is Result.Success -> MarketStatus.Success(result.data.paymentURL.orEmpty(), plan)
+            is Result.Error -> MarketStatus.Error(result.error.message)
+        }
     }
 
-    override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
-        // do nothing ...
+    override suspend fun checkExistingPurchases(
+        context: Context,
+        plans: List<SubscriptionUiModel>
+    ) {
+        _purchaseStatus.value = MarketStatus.NotPurchased
     }
 
-
-    fun getMarketPurchaseToken(): MutableLiveData<String?> {
-        return MutableLiveData(null)
+    override fun consumeProduct(context: Context, token: String) {
+        _purchaseStatus.value = MarketStatus.Consumed
     }
 
-    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>) {
-        //do nothing
+    override fun resetStatus() {
+        _purchaseStatus.value = MarketStatus.Idle
     }
 
-    override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
-        return MutableLiveData(null)
-    }
-
-    override fun setCheckMarketPurchase(state: MarketPurchaseState) {
-        // do nothing
-    }
-
-    override fun getSelectedPlan(): SubscriptionUiModel? {
-        return null
-    }
-
-    override fun setMarketModelToNull() {
-        selectedPlan = null
-    }
-
-    override fun getPurchaseErrorMassage(): MutableLiveData<String?> {
-        return MutableLiveData(null)
-    }
-
-    override fun dispose() {}
-
-
+    override fun dispose() = Unit
 }

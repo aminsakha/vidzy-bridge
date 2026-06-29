@@ -2,20 +2,16 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
-import ir.vidzy.app.feature.subscriptions.SubscriptionActivity.Companion.isIranianMarket
-import ir.vidzy.app.market.BuySubscription
 import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.app.model.SubscriptionUiModel
+import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.subscription.MarketPurchaseState
+import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
@@ -27,439 +23,133 @@ import ir.vidzy.domain.usecase.subscription.SubscriptionStatusIsConfirmUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
 import ir.vidzy.domain.usecase.video.GetAllowedWatchTimeFilmUseCase
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
-class SubscriptionViewModel
-@Inject
-constructor(
-  private val isUserLogInUseCase: IsUserLogInUseCase,
-  private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
-  private val subscriptionStatusIsConfirmUseCase: SubscriptionStatusIsConfirmUseCase,
-  private val getAllSubscriptionPlansUseCase: GetAllSubscriptionPlansUseCase,
-  private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
-  private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
-  private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
-  private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
-  private val buySubscription: BuySubscription,
-  private val getAllowedWatchTimeFilmUseCase: GetAllowedWatchTimeFilmUseCase,
-  private val sendEventUseCase: ISendEventUseCase,
+class SubscriptionViewModel @Inject constructor(
+    private val isUserLogInUseCase: IsUserLogInUseCase,
+    private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
+    private val subscriptionStatusIsConfirmUseCase: SubscriptionStatusIsConfirmUseCase,
+    private val getAllSubscriptionPlansUseCase: GetAllSubscriptionPlansUseCase,
+    private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
+    private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
+    private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
+    private val buySubscription: IBuySubscription,
+    private val getAllowedWatchTimeFilmUseCase: GetAllowedWatchTimeFilmUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
-  enum class PaymentState {
-    PAYMENT_SUCCESS,
-    PAYMENT_FAILED,
-  }
+    private val _subscriptionPlans = MutableStateFlow<List<SubscriptionUiModel>>(emptyList())
+    val subscriptionPlans = _subscriptionPlans.asStateFlow()
 
-  var currentState: MutableLiveData<PaymentState> = MutableLiveData()
-  private var lastStates: MutableList<PaymentState> = mutableListOf()
+    private val _remainTimer = MutableStateFlow<FormattedTimeUiModel?>(null)
+    val remainTimer = _remainTimer.asStateFlow()
 
-  var selectedBackgroundColor: Int = 0
-  private var selectedPlan: SubscriptionUiModel? = null
+    val marketStatus = buySubscription.purchaseStatus
 
-  val subscriptionPlans: MutableLiveData<List<SubscriptionUiModel>> = MutableLiveData()
-  val subscriptionPlansAfterVoucher: MutableLiveData<List<SubscriptionUiModel>> = MutableLiveData()
-  val paymentUrl: MutableLiveData<String?> = MutableLiveData()
-  val paymentIsSuccessful: MutableLiveData<Boolean> = MutableLiveData()
+    private var selectedPlan: SubscriptionUiModel? = null
 
-  val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
-
-  var redirectUrl: String? = null
-  var initialSelectedSubscription: Long? = null
-
-  var needObservePlans: Boolean = true
-
-  var isPayment: Boolean = false
-    private set
-
-  val remainTimer: MutableLiveData<FormattedTimeUiModel> = MutableLiveData()
-  val purchasedSubscriptionName: MutableLiveData<String> = MutableLiveData()
-
-  val voucherIsSet: MutableLiveData<Boolean> = MutableLiveData()
-
-  var entityId: String? = ""
-
-  init {
-    paymentIsSuccessful.value = false
-    getSubscriptionTimeEnds()
-    loadSubscriptionsPlans()
-  }
-
-  private fun changeState(newState: PaymentState) {
-    currentState.value?.let { lastStates.add(it) }
-    currentState.value = newState
-  }
-
-  fun showPaymentSuccess() {
-    changeState(PaymentState.PAYMENT_SUCCESS)
-  }
-
-  fun showPaymentFailed() {
-    changeState(PaymentState.PAYMENT_FAILED)
-  }
-
-  fun backToTheLastState() {
-    try {
-
-      currentState.value = lastStates.last()
-      lastStates.removeAt(lastStates.lastIndex)
-    } catch (e: Exception) {}
-  }
-
-  fun setPayment(isPayment: Boolean) {
-    this.isPayment = isPayment
-  }
-
-  /** State */
-  fun setVoucherFlag(isSet: Boolean) {
-    voucherIsSet.value = isSet
-  }
-
-  fun hasSubscription(): Boolean = subscriptionStatusIsConfirmUseCase()
-
-  /** Timer calculator */
-  private fun calculateLeagueTimer(seconds: Long) {
-    val day = TimeUnit.SECONDS.toDays(seconds).toInt()
-    val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
-    val minute = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
-    val second = TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
-    remainTimer.value = FormattedTimeUiModel(day, hours, minute, second)
-  }
-
-  fun decreaseRemainingTimer() {
-    val decreasedRemainingTimeSeconds = remainTimer.value?.getTimeSec()?.minus(1)
-    decreasedRemainingTimeSeconds?.let { calculateLeagueTimer(decreasedRemainingTimeSeconds) }
-  }
-
-  fun getLastActiveSubscriptionOfUserRemainedTime() {
-    viewModelScope.launch {
-      when (val result = getActiveSubscriptionOfUserInfoUseCase()) {
-        is Result.Success -> {
-          val purchasedSubscription = result.data
-          calculateLeagueTimer(purchasedSubscription.remained / 1000)
-          purchasedSubscriptionName.value = purchasedSubscription.name
-        }
-
-        else -> {}
-      }
+    init {
+        loadSubscriptionsPlans()
+        getLastActiveSubscriptionTime()
     }
-  }
 
-  private fun getSubscriptionTimeEnds() {
-    subscriptionTimeEnds.value = getSubscriptionTimeEndsUseCase()
-  }
-
-  /** Selected plan */
-  fun isUserLogIn(): Boolean = isUserLogInUseCase()
-
-  fun selectedPlanName(): String? = selectedPlan?.name
-
-  fun getSelectedPlan() = selectedPlan
-
-  fun loadSubscriptionsPlans(needObserve: Boolean = false) {
-    needObservePlans = needObserve
-    viewModelScope.launch {
-      if (needObserve) startLoading()
-
-      when (
-        val response =
-          getAllSubscriptionPlansUseCase().also {
-            if (needObserve) {
-              delay(1000)
-              stopLoading()
+    fun loadSubscriptionsPlans() = viewModelScope.launch {
+        startLoading()
+        when (val response = getAllSubscriptionPlansUseCase()) {
+            is Result.Success -> {
+                _subscriptionPlans.value = response.data.map { it.toPresentation() }
             }
-          }
-      ) {
-        is Result.Success -> {
-          subscriptionPlans.value = response.data.map { it.toPresentation() }
+
+            is Result.Error -> handleError(response.error)
         }
-
-        is Result.Error -> handleError(response.error)
-      }
+        stopLoading()
     }
-  }
 
-  fun setSelectedPlan(plan: SubscriptionUiModel?) {
-    selectedPlan = plan
-  }
-
-  fun getAllowedWatchTimeFilm() = getAllowedWatchTimeFilmUseCase()
-
-  /**
-   * Payment process first check with wallet, if it's not successful then in Bazaar version, send an
-   * sms with payment url to the parent and in the other versions open payment url in the browser
-   */
-  var paidByWallet = false
-    private set
-
-  private fun createRedirectUrl(
-    secondsLeft: Long,
-    isFree: Boolean,
-    sendLinkToParent: Boolean,
-    name: String,
-    price: String,
-    trackingId: String?,
-  ): String {
-    when {
-      paidByWallet -> {
-        return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&name=$name&price=$price&trackingId=$trackingId"
-      }
-
-      sendLinkToParent -> {
-        return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&name=$name&price=$price&trackingId=$trackingId"
-      }
-
-      else -> {
-        redirectUrl?.let {
-          return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=$entityId&name=$name&price=$price&trackingId=$trackingId"
+    fun startPurchase(
+        context: Context,
+        registry: ActivityResultRegistry,
+        plan: SubscriptionUiModel,
+        voucher: String = ""
+    ) {
+        selectedPlan = plan
+        sendPurchaseEvent(plan)
+        viewModelScope.launch {
+            buySubscription.launchPurchaseFlow(context, registry, plan.toDomain(), voucher)
         }
-          ?: kotlin.run {
-            return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=$entityId&name=$name&price=$price&trackingId=$trackingId"
-          }
-      }
     }
-  }
 
-  fun payThePrice(
-    sendLikToParent: Boolean,
-    productId: String?,
-    context: Context?,
-    activityResultRegistry: ActivityResultRegistry?,
-  ) {
-    if (isLoading()) return
+    fun verifyMarketPurchase(context: Context, token: String, plan: SubscriptionUiModel) {
+        viewModelScope.launch {
+            startLoading()
+            val result = when (BuildConfig.FLAVOR) {
+                "bazaar" -> validateBazaarPaymentUseCase(
+                    plan.id,
+                    plan.cafeBazarProductId.orEmpty(),
+                    token,
+                    plan.calculateDuration(),
+                    plan.voucher.orEmpty()
+                )
 
-    // first request for payment
-    paidByWallet = false
-    viewModelScope.launch {
-      startLoading()
-      snedSubscriptionPurchaseSelectEvent()
-      val voucherCode = getSelectedPlan()?.voucher ?: kotlin.run { "" }
-      val productPrice =
-        if (selectedPlan!!.discountPrice == 0) selectedPlan!!.price
-        else selectedPlan!!.discountPrice
-      when (
-        val response =
-          buySubscription.activeSubscriptionPlan(
-            selectedPlan!!,
-            voucherCode,
-            createRedirectUrl(
-              selectedPlan!!.seconds,
-              selectedPlan!!.isFree(),
-              sendLikToParent,
-              selectedPlan!!.name,
-              productPrice.toString(),
-              selectedPlan!!.productId.toString(),
-            ),
-            sendLikToParent,
-            productId,
-            context,
-            activityResultRegistry,
-          )
-      ) {
-        is Result.Success -> {
-          response.data.apply {
-            when {
-              sendLikToParent -> {
-                stopLoading()
-                sendSubscriptionPurchaseResultEvent(isSuccess = true)
-                paymentIsSuccessful.value = true
-              }
+                "myket" -> validateMyketPaymentUseCase(
+                    plan.id, plan.myketProductId.orEmpty(), token, plan.calculateDuration()
+                )
 
-              isActivated -> {
-                // it is a free plan, so activated
-                sendSubscriptionPurchaseResultEvent(isSuccess = true)
-                paidByWallet = true
-                paymentUrl.value =
-                  createRedirectUrl(
-                    seconds,
-                    true,
-                    sendLikToParent,
-                    plan.name,
-                    productPrice.toString(),
-                    selectedPlan!!.productId.toString(),
-                  )
-                stopLoading()
-              }
-
-              else -> {
-                paymentUrl.value = this.paymentURL
-                stopLoading()
-              }
+                else -> Result.Error(ir.vidzy.domain.base.Error.Unknown)
             }
-          }
-        }
 
-        is Result.Error -> {
-          stopLoading()
-          if (!isIranianMarket) {
-            sendSubscriptionPurchaseResultEvent(
-              isSuccess = false,
-              errorMessage = response.error.message ?: "",
-            )
-            handleError(response.error)
-          }
-        }
-      }
-    }
-  }
-
-  fun getMarketPurchaseToken(): MutableLiveData<String?> {
-    return buySubscription.getMarketPurchaseToken()
-  }
-
-  fun getMarketSelectedModel() {
-    buySubscription.getSelectedPlan()?.let { selectedPlan = it }
-  }
-
-  private fun setMarketModelToNull() {
-    buySubscription.setMarketModelToNull()
-  }
-
-  fun handleMarketPurchaseVerification(context: Context, purchaseToken: String) {
-    startLoading()
-
-    viewModelScope.launch {
-      when (
-        val result =
-          if (BuildConfig.FLAVOR == SubscriptionActivity.BAZAAR_VERSION) {
-            validateBazaarPaymentUseCase(
-              selectedPlan!!.id,
-              selectedPlan?.cafeBazarProductId ?: kotlin.run { "" },
-              purchaseToken,
-              calculateRemainedTime(selectedPlan!!),
-              getSelectedPlan()?.voucher ?: "",
-            )
-          } else {
-            validateMyketPaymentUseCase(
-              selectedPlan!!.id,
-              selectedPlan?.myketProductId ?: kotlin.run { "" },
-              purchaseToken,
-              calculateRemainedTime(selectedPlan!!),
-            )
-          }
-      ) {
-        is Result.Success -> {
-          setMarketModelToNull()
-          if (result.data) {
-            buySubscription.consumeProduct(context = context, purchaseToken)
-          } else {
-            buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-            Logger.d("bazaar validation api response is false !")
-          }
-        }
-
-        else -> {
-          stopLoading()
-          setMarketModelToNull()
-          buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-          Logger.d("bazaar validation api is not successful  !")
-        }
-      }
-    }
-  }
-
-  fun getPurchaseErrorMassage(): MutableLiveData<String?> {
-    return buySubscription.getPurchaseErrorMassage()
-  }
-
-  private fun calculateRemainedTime(selectedPlan: SubscriptionUiModel): Long {
-    val periodType: SubscriptionDuration = selectedPlan.periodType
-    val periodCount: Int = selectedPlan.periodCount
-
-    val weight: Long =
-      when (periodType) {
-        SubscriptionDuration.DAILY -> {
-          24 * 60 * 60 * 1000L
-        }
-
-        SubscriptionDuration.MONTHLY -> {
-          30 * 24 * 60 * 60 * 1000L
-        }
-
-        SubscriptionDuration.YEARLY -> {
-          12 * 30 * 24 * 60 * 60 * 1000L
-        }
-      }
-
-    return periodCount * weight
-  }
-
-  fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
-    return buySubscription.getCheckMarketPurchaseState()
-  }
-
-  fun getProductId(): String? {
-    return selectedPlan?.id.toString()
-  }
-
-  fun checkMarketPurchase(context: Context) {
-    viewModelScope.launch {
-      subscriptionPlans.value?.let {
-        if (it.isNotEmpty()) buySubscription.checkMarketPurchase(context, it)
-      }
-    }
-  }
-
-  fun checkTryAgainForValidation(context: Context) {
-
-    startLoading()
-
-    viewModelScope.launch {
-      when (val result = getLastUserActiveSubscriptionUseCase()) {
-        is Result.Success -> {
-          buySubscription.getMarketPurchaseToken().value?.let {
-            if (result.data > 0) {
-              buySubscription.consumeProduct(context, purchaseBazaarToken = it)
+            if (result is Result.Success && result.data) {
+                buySubscription.consumeProduct(context, token)
             } else {
-              handleMarketPurchaseVerification(context, it)
             }
-          }
-            ?: kotlin.run {
-              buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-            }
+            stopLoading()
         }
-
-        is Result.Error -> {
-          buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-        }
-      }
     }
-  }
 
-  fun resetVoucherParameters() {
-    selectedPlan = null
-  }
+    private fun getLastActiveSubscriptionTime() = viewModelScope.launch {
+        when (val result = getActiveSubscriptionOfUserInfoUseCase()) {
+            is Result.Success -> {
+                val seconds = result.data.remained / 1000
+                _remainTimer.value = seconds.toFormattedTime()
+            }
 
-  /** Events */
-  fun sendSubscriptionPlanSelectEvent(planName: String) {
-    sendEventUseCase(AppAnalyticsEvents.SubscriptionPlanSelect(planName))
-  }
+            else -> Unit
+        }
+    }
 
-  fun snedSubscriptionPurchaseSelectEvent() {
-    sendEventUseCase(
-      AppAnalyticsEvents.SubscriptionPurchaseSelect(
-        planName = selectedPlan?.name ?: "",
-        marketType = BuildConfig.FLAVOR.lowercase(),
-      )
-    )
-  }
+    private fun Long.toFormattedTime(): FormattedTimeUiModel {
+        val days = TimeUnit.SECONDS.toDays(this)
+        val hours = TimeUnit.SECONDS.toHours(this) % 24
+        val minutes = TimeUnit.SECONDS.toMinutes(this) % 60
+        val seconds = this % 60
+        return FormattedTimeUiModel(days.toInt(), hours, minutes, seconds)
+    }
 
-  fun sendSubscriptionPurchaseResultEvent(isSuccess: Boolean, errorMessage: String = "") {
-    sendEventUseCase(
-      AppAnalyticsEvents.SubscriptionPurchaseResult(
-        planName = selectedPlan?.name ?: "",
-        marketType = BuildConfig.FLAVOR.lowercase(),
-        isSuccess = isSuccess,
-        errorMessage = errorMessage,
-      )
-    )
-  }
+    private fun SubscriptionUiModel.calculateDuration(): Long {
+        val weight = when (periodType) {
+            SubscriptionDuration.DAILY -> 24 * 60 * 60 * 1000L
+            SubscriptionDuration.MONTHLY -> 30 * 24 * 60 * 60 * 1000L
+            SubscriptionDuration.YEARLY -> 365 * 24 * 60 * 60 * 1000L
+        }
+        return periodCount * weight
+    }
 
-  override fun onCleared() {
-    buySubscription.dispose()
-    super.onCleared()
-  }
+    private fun sendPurchaseEvent(plan: SubscriptionUiModel) {
+        sendEventUseCase(
+            AppAnalyticsEvents.SubscriptionPurchaseSelect(
+                planName = plan.name,
+                marketType = BuildConfig.FLAVOR
+            )
+        )
+    }
+
+    override fun onCleared() {
+        buySubscription.dispose()
+        super.onCleared()
+    }
 }

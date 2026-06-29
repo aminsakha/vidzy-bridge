@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.databinding.DialogHasSubscriptionBinding
 import ir.vidzy.app.model.FormattedTimeUiModel
-import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 
@@ -41,7 +40,7 @@ class HasSubscriptionDialog : BaseDialog() {
     }
 
     private fun initObservers() {
-        viewModel.remainTimer.observe(viewLifecycleOwner) { remainTimer ->
+        /*viewModel.remainTimer.observe(viewLifecycleOwner) { remainTimer ->
             if (remainTimer.isPositive()) {
                 binding.timerWidget.timerProgramCountdown.startCountDown(remainTimer.getTimeMilSec())
             } else {
@@ -51,7 +50,7 @@ class HasSubscriptionDialog : BaseDialog() {
 
         viewModel.purchasedSubscriptionName.observe(viewLifecycleOwner) {
             binding.subscriptionName.text = it
-        }
+        }*/
     }
 
     private fun updateLeagueTimerView(timer: FormattedTimeUiModel) {

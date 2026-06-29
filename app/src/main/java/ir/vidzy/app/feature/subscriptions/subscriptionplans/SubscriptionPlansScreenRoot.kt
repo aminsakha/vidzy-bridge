@@ -29,7 +29,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.VidzyButton
 import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
@@ -44,18 +43,18 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.subscriptionbill.SubscriptionBillDialogScreenRoot
+import ir.vidzy.app.feature.subscriptions.subscriptionbill.SubscriptionBillViewModel
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionHeader
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionPlanItem
-import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.view.widget.Toaster
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 
 @Composable
 fun SubscriptionPlansScreenRoot(
+    vm: SubscriptionPlansViewModel,
+    billVm: SubscriptionBillViewModel,
     onNavigateBack: () -> Unit,
 ) {
-    val vm = hiltViewModel<SubscriptionPlansViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val onAction = vm::onAction
     val sideEffect = vm.sideEffect
@@ -87,6 +86,7 @@ fun SubscriptionPlansScreenRoot(
     }
 
     SubscriptionPlansScreen(
+        billVm = billVm,
         state = state,
         onAction = onAction
     )
@@ -95,6 +95,7 @@ fun SubscriptionPlansScreenRoot(
 
 @Composable
 private fun SubscriptionPlansScreen(
+    billVm: SubscriptionBillViewModel,
     state: SubscriptionPlansContract.State,
     onAction: (SubscriptionPlansContract.Action) -> Unit
 ) {
@@ -187,6 +188,7 @@ private fun SubscriptionPlansScreen(
 
         if (state.showBillDialog && state.bill != null) {
             SubscriptionBillDialogScreenRoot(
+                vm = billVm,
                 data = state.bill,
                 onDismissRequest = { onAction(SubscriptionPlansContract.Action.DismissBillDialog) }
             )
@@ -203,44 +205,44 @@ private fun SubscriptionPlansScreen(
 @Composable
 private fun SubscriptionPlansScreenDefaultPreview() {
     ProvideVidzyTheme {
-        SubscriptionPlansScreen(
-            state = SubscriptionPlansContract.State(
-                isLoading = false,
-                plansList = listOf(
-                    SubscriptionPlanItemModel(
-                        id = 1L,
-                        name = "اشتراک ماهانه",
-                        price = 99000,
-                        isDiscountPrice = true,
-                        cafeBazarProductId = "monthly_plan_bazaar",
-                        myketProductId = "monthly_plan_myket",
-                        productId = 101L,
-                        afterDiscountPrice = 88000,
-                        taxRate = 10f
-                    ),
-                    SubscriptionPlanItemModel(
-                        id = 2L,
-                        name = "اشتراک سه ماهه",
-                        price = 249000,
-                        cafeBazarProductId = "quarterly_plan_bazaar",
-                        myketProductId = "quarterly_plan_myket",
-                        productId = 102L,
-                        afterDiscountPrice = 88000,
-                        taxRate = 10f
-                    ),
-                    SubscriptionPlanItemModel(
-                        id = 3L,
-                        name = "اشتراک سالانه",
-                        price = 799000,
-                        cafeBazarProductId = "yearly_plan_bazaar",
-                        myketProductId = "yearly_plan_myket",
-                        productId = 103L,
-                        afterDiscountPrice = 88000,
-                        taxRate = 10f
-                    ),
-                ).toImmutableList()
-            ),
-            onAction = {}
-        )
+//        SubscriptionPlansScreen(
+//            state = SubscriptionPlansContract.State(
+//                isLoading = false,
+//                plansList = listOf(
+//                    SubscriptionPlanItemModel(
+//                        id = 1L,
+//                        name = "اشتراک ماهانه",
+//                        price = 99000,
+//                        isDiscountPrice = true,
+//                        cafeBazarProductId = "monthly_plan_bazaar",
+//                        myketProductId = "monthly_plan_myket",
+//                        productId = 101L,
+//                        afterDiscountPrice = 88000,
+//                        taxRate = 10f
+//                    ),
+//                    SubscriptionPlanItemModel(
+//                        id = 2L,
+//                        name = "اشتراک سه ماهه",
+//                        price = 249000,
+//                        cafeBazarProductId = "quarterly_plan_bazaar",
+//                        myketProductId = "quarterly_plan_myket",
+//                        productId = 102L,
+//                        afterDiscountPrice = 88000,
+//                        taxRate = 10f
+//                    ),
+//                    SubscriptionPlanItemModel(
+//                        id = 3L,
+//                        name = "اشتراک سالانه",
+//                        price = 799000,
+//                        cafeBazarProductId = "yearly_plan_bazaar",
+//                        myketProductId = "yearly_plan_myket",
+//                        productId = 103L,
+//                        afterDiscountPrice = 88000,
+//                        taxRate = 10f
+//                    ),
+//                ).toImmutableList()
+//            ),
+//            onAction = {},
+//        )
     }
 }

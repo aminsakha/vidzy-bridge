@@ -7,7 +7,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -27,7 +26,7 @@ import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.RemoteConfigInfoUiModel
-import ir.vidzy.app.subscription.MarketPurchaseState
+import ir.vidzy.app.subscription.MarketStatus
 import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.deeplink.handleDeepLink
 import ir.vidzy.app.util.extension.gone
@@ -272,45 +271,15 @@ class MainActivity : BaseActivity() {
   }
 
   private fun initObservers() {
-
-    // subscription
-    subscriptionViewModel.subscriptionPlans.observe(this) {
-      if (isMarketType && it.isNotEmpty()) {
-        subscriptionViewModel.checkMarketPurchase(this)
-      }
-    }
-
-    subscriptionViewModel.getMarketPurchaseToken().observe(this) {
-      it?.let { token ->
-        if (token.isNotEmpty() && viewModel.hasPremiumService.value == false) {
-          subscriptionViewModel.getMarketSelectedModel()
-          subscriptionViewModel.handleMarketPurchaseVerification(this, it)
-        }
-      }
-    }
-
-    subscriptionViewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
-      Logger.d("marketState is :  ${marketState?.name}")
-      when (marketState) {
-        MarketPurchaseState.CONSUMED -> {
-          Toaster.message(
-            this,
-            messageRes = R.string.subscription_plan_activated,
-            Toast.LENGTH_LONG,
-            false,
-          )
-        }
-
-        else -> {}
-      }
-    }
-
-    viewModel.isPaymentSuccess.observe(this) { isSuccess ->
-      if (isSuccess) SubscriptionActivity.showPaymentSuccess(this, viewModel.selectedPlane!!)
-    }
-
-    viewModel.isPaymentFailed.observe(this) { isFailed ->
-      if (isFailed) SubscriptionActivity.showPaymentFailed(this)
+      lifecycleScope.launch {
+          subscriptionViewModel.marketStatus.collect { status ->
+              if (status is MarketStatus.Consumed) {
+                  Toaster.message(
+                      this@MainActivity,
+                      getString(R.string.subscription_plan_activated)
+                  )
+              }
+          }
     }
 
     viewModel.mainPageState.observe(this) { mainPageState ->

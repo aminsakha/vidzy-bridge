@@ -193,6 +193,8 @@
     <string name="subscription_detail_no_ads_text">بدون تبلیغ</string>
     <string name="subscription_voucher_hint_text">کد رو این‌جا بنویسید</string>
     <string name="subscription_final_payment_price" formatted="false">مبلغ نهایی پرداخت: %s تومان</string>
+    <string name="subscription_market_not_installed_title" formatted="false">برای خرید اشتراک باید %1$s را نصب داشته باشی!</string>
+    <string name="subscription_market_not_installed_message" formatted="false">بریم برای نصب %1$s؟</string>
 
     <!--grid video list activity -->
     <string name="page_title_character_name" formatted="false"> کارتونهای %s</string>

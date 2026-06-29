@@ -2,185 +2,117 @@ package ir.vidzy.app.market
 
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
-import androidx.lifecycle.MutableLiveData
 import ir.cafebazaar.poolakey.Connection
 import ir.cafebazaar.poolakey.Payment
 import ir.cafebazaar.poolakey.config.PaymentConfiguration
 import ir.cafebazaar.poolakey.config.SecurityCheck
-import ir.cafebazaar.poolakey.entity.PurchaseInfo
 import ir.cafebazaar.poolakey.request.PurchaseRequest
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.IBuySubscription
-import ir.vidzy.app.subscription.MarketPurchaseState
-import ir.vidzy.domain.base.Error
-import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.app.subscription.MarketStatus
+import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.usecase.subscription.GetBazaarJWTUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
-// bazaar
-class BuySubscription @Inject constructor(private val getBazaarJWTUseCase: GetBazaarJWTUseCase) :
-  IBuySubscription {
+class BuySubscription @Inject constructor(
+    private val getBazaarJWTUseCase: GetBazaarJWTUseCase
+) : IBuySubscription {
 
-  private val bazaarRSAKey = BuildConfig.BAZAAR_RSA_KEY
-  private var paymentConnection: Connection? = null
-  var payment: Payment? = null
+    private val bazaarRSAKey = BuildConfig.BAZAAR_RSA_KEY
+    private var payment: Payment? = null
+    private var paymentConnection: Connection? = null
 
-  private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
-  private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
+    private val _purchaseStatus = MutableStateFlow<MarketStatus>(MarketStatus.Idle)
+    override val purchaseStatus = _purchaseStatus.asStateFlow()
 
-  private var selectedPlan: SubscriptionUiModel? = null
-  private val errorMassage: MutableLiveData<String?> = MutableLiveData()
+    private fun getOrInitPayment(context: Context) = payment ?: Payment(
+        context = context,
+        config = PaymentConfiguration(SecurityCheck.Enable(bazaarRSAKey))
+    ).also { payment = it }
 
-  override suspend fun activeSubscriptionPlan(
-    selectedPlan: SubscriptionUiModel,
-    voucher: String,
-    createRedirectUrl: String,
-    sendLikToParent: Boolean,
-    productId: String?,
-    context: Context?,
-    activityResultRegistry: ActivityResultRegistry?,
-  ): Result<SubscriptionRequest> {
+    override suspend fun launchPurchaseFlow(
+        context: Context,
+        registry: ActivityResultRegistry,
+        plan: Subscription,
+        voucher: String
+    ) {
 
-    initializeBazaarPayment(context!!)
+        _purchaseStatus.value = MarketStatus.Loading
+        val paymentApi = getOrInitPayment(context)
 
-    // get dynamicPriceToken if voucher is inserted
-    var dynamicPriceToken: String? = null
-    if (voucher.isNotEmpty()) {
-      dynamicPriceToken =
-        getBazaarJWTUseCase(selectedPlan.id, selectedPlan.cafeBazarProductId ?: "", voucher)
-    }
-
-    Logger.d("dynamicPriceToken is :  $dynamicPriceToken")
-
-    paymentConnection = payment?.connect {
-      connectionSucceed {
-        Logger.d("bazaar connection successful")
-        val purchaseRequest =
-          dynamicPriceToken?.let {
-            PurchaseRequest(
-              productId = selectedPlan.cafeBazarProductId ?: "",
-              payload = "kidzy_vidzy",
-              dynamicPriceToken = it,
-            )
-          }
-            ?: kotlin.run {
-              PurchaseRequest(
-                productId = selectedPlan.cafeBazarProductId ?: "",
-                payload = "kidzy_vidzy",
-              )
-            }
-
-        payment?.purchaseProduct(activityResultRegistry!!, purchaseRequest) {
-          purchaseFlowBegan { Logger.d("purchaseFlowBegan") }
-          failedToBeginFlow { throwable ->
-            Logger.d("throwable is : ${throwable.message}")
-            errorMassage.postValue(throwable.message)
-            Result.Error(Error.Unknown)
-          }
-          purchaseSucceed { purchaseEntity ->
-            Logger.d("token : ${purchaseEntity.purchaseToken}")
-            purchaseToken.value = purchaseEntity.purchaseToken
-          }
-          purchaseCanceled { Result.Error(Error.Unknown) }
-          purchaseFailed { throwable -> Result.Error(Error.Unknown) }
+        val dynamicPriceToken = voucher.takeIf { it.isNotEmpty() }?.let {
+            getBazaarJWTUseCase(plan.id, plan.cafeBazarProductId ?: "", it)?.getOrNull(0)
         }
-      }
-      connectionFailed { throwable -> Logger.d("token : throwable is : ${throwable.message}") }
-      disconnected { Logger.d("bazaar disconnected ! ") }
-    }
-    return Result.Error(Error.Unknown)
-  }
 
-  private fun initializeBazaarPayment(context: Context) {
-    val localSecurityCheck = SecurityCheck.Enable(rsaPublicKey = bazaarRSAKey)
-    val paymentConfiguration = PaymentConfiguration(localSecurityCheck = localSecurityCheck)
-    if (payment == null) payment = Payment(context = context, config = paymentConfiguration)
-  }
+        paymentConnection = paymentApi.connect {
+            connectionSucceed {
+                val purchaseRequest = dynamicPriceToken?.let {
+                    PurchaseRequest(
+                        productId = plan.cafeBazarProductId ?: "",
+                        payload = "kidzy_vidzy",
+                        dynamicPriceToken = dynamicPriceToken.toString()
+                    )
+                } ?: PurchaseRequest(
+                    productId = plan.cafeBazarProductId ?: "",
+                    payload = "kidzy_vidzy",
+                )
 
-  fun getMarketPurchaseToken(): MutableLiveData<String?> {
-    return purchaseToken
-  }
 
-  override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
-    initializeBazaarPayment(context)
-
-    payment?.consumeProduct(purchaseBazaarToken) {
-      consumeSucceed {
-        Logger.d("bazaar consume is succeed !")
-        checkMarketPurchase.setValue(MarketPurchaseState.CONSUMED)
-      }
-      consumeFailed { throwable ->
-        Logger.d("bazaar consume is failed , message is : ${throwable.message} !")
-        checkMarketPurchase.setValue(MarketPurchaseState.FAILED_CONSUMED)
-      }
-    }
-  }
-
-  override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>) {
-    initializeBazaarPayment(context)
-    paymentConnection = payment?.connect {
-      connectionSucceed {
-        Logger.d("bazaar connection successful")
-        payment?.getPurchasedProducts {
-          querySucceed { purchases ->
-            if (!purchases.isNullOrEmpty()) {
-              val subscription = calculateSelectedPlan(plans, purchases[0])
-              subscription?.let {
-                selectedPlan = subscription
-                purchaseToken.value = purchases[0].purchaseToken
-              } ?: kotlin.run { checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING) }
-            } else {
-              checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+                paymentApi.purchaseProduct(registry, purchaseRequest) {
+                    purchaseSucceed {
+                        _purchaseStatus.value =
+                            MarketStatus.Success(context, it.purchaseToken, plan)
+                    }
+                    failedToBeginFlow { _purchaseStatus.value = MarketStatus.Error(it.message) }
+                    purchaseFailed { _purchaseStatus.value = MarketStatus.Error(it.message) }
+                    purchaseCanceled { _purchaseStatus.value = MarketStatus.Idle }
+                }
             }
-          }
-          queryFailed { throwable ->
-            Logger.d(" queryFailed : throwable is : ${throwable.message}")
-            checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
-          }
+            connectionFailed { _purchaseStatus.value = MarketStatus.Error(it.message) }
         }
-      }
-      connectionFailed { throwable ->
-        Logger.d("token : throwable is : ${throwable.message}")
-        checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
-      }
-      disconnected {
-        Logger.d("bazaar disconnected ! ")
-        checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
-      }
     }
-  }
 
-  private fun calculateSelectedPlan(
-    plans: List<SubscriptionUiModel>,
-    purchase: PurchaseInfo,
-  ): SubscriptionUiModel? {
-    for (plan in plans) if (plan.cafeBazarProductId == purchase.productId) return plan
+    override suspend fun checkExistingPurchases(context: Context, plans: List<Subscription>) {
+        val paymentApi = getOrInitPayment(context)
+        paymentConnection = paymentApi.connect {
+            connectionSucceed {
+                paymentApi.getPurchasedProducts {
+                    querySucceed { purchases ->
+                        purchases.firstOrNull { purchase ->
+                            plans.any { it.cafeBazarProductId == purchase.productId }
+                        }?.let { matchedPurchase ->
+                            plans.find { it.cafeBazarProductId == matchedPurchase.productId }
+                                ?.let { plan ->
+                                    _purchaseStatus.value = MarketStatus.Success(
+                                        context,
+                                        matchedPurchase.purchaseToken,
+                                        plan
+                                    )
+                                }
+                        } ?: run { _purchaseStatus.value = MarketStatus.NotPurchased }
+                    }
+                    queryFailed { _purchaseStatus.value = MarketStatus.NotPurchased }
+                }
+            }
+            connectionFailed { _purchaseStatus.value = MarketStatus.NotPurchased }
+        }
+    }
 
-    return null
-  }
+    override fun consumeProduct(context: Context, token: String) {
+        getOrInitPayment(context).consumeProduct(token) {
+            consumeSucceed { _purchaseStatus.value = MarketStatus.Consumed }
+            consumeFailed { _purchaseStatus.value = MarketStatus.Error(it.message) }
+        }
+    }
 
-  override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
-    return checkMarketPurchase
-  }
+    override fun resetStatus() {
+        _purchaseStatus.value = MarketStatus.Idle
+    }
 
-  override fun setCheckMarketPurchase(state: MarketPurchaseState) {
-    checkMarketPurchase.value = state
-  }
-
-  override fun getSelectedPlan(): SubscriptionUiModel? {
-    return selectedPlan
-  }
-
-  override fun setMarketModelToNull() {
-    selectedPlan = null
-  }
-
-  override fun getPurchaseErrorMassage(): MutableLiveData<String?> {
-    return errorMassage
-  }
-
-  override fun dispose() {}
+    override fun dispose() {
+        paymentConnection?.disconnect()
+        payment = null
+    }
 }
