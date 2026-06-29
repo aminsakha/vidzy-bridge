@@ -184,7 +184,7 @@ private fun ZypodFreeSubscriptionCard() {
             Text(
                 text = stringResource(R.string.profile_activity_free_zypod_subscription),
                 style =
-                    VidzyTheme.typography.paragraphSmall.copy(
+                    VidzyTheme.typography.titleSmall.copy(
                         color = VidzyTheme.colors.textBrand,
                         fontWeight = FontWeight.Medium,
                     ),
@@ -192,7 +192,7 @@ private fun ZypodFreeSubscriptionCard() {
             Text(
                 text = stringResource(R.string.profile_activity_subscription_status_active),
                 style =
-                    VidzyTheme.typography.paragraphSmall.copy(
+                    VidzyTheme.typography.paragraphMedium.copy(
                         color = VidzyTheme.colors.brandSecondary,
                         fontWeight = FontWeight.Bold,
                     ),

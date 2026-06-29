@@ -1,8 +1,8 @@
 package ir.vidzy.app.feature.profile.ui.component
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,7 +53,7 @@ internal fun UserInfoSection(
                     .animateContentSize(
                         animationSpec =
                             spring(
-                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
                                 stiffness = Spring.StiffnessMediumLow,
                             )
                     )
@@ -82,6 +82,7 @@ internal fun UserInfoSection(
                                 Modifier
                                     .fillMaxSize()
                                     .padding(top = 14.dp, bottom = 8.dp),
+                            verticalArrangement = Arrangement.Center
                         ) {
                             ChildProfileInfo(
                                 user = user,
@@ -94,14 +95,15 @@ internal fun UserInfoSection(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .padding(end = 8.dp, start = 8.dp, top = 32.dp),
+                                        .padding(
+                                            end = 8.dp,
+                                            start = 8.dp,
+                                            bottom = 20.dp,
+                                            top = 4.dp
+                                        ),
                             )
 
-                            AnimatedVisibility(
-                                visible = isChildrenExpanded,
-                                enter = fadeIn(),
-                                exit = fadeOut(),
-                            ) {
+                            if (isChildrenExpanded)
                                 ChildrenContent(
                                     children = children,
                                     isLoading = areChildrenLoading,
@@ -112,7 +114,6 @@ internal fun UserInfoSection(
                                             .padding(horizontal = 8.dp)
                                             .padding(top = 10.dp),
                                 )
-                            }
                         }
 
                     else -> Unit
@@ -173,6 +174,14 @@ private fun ChildProfileInfo(
     onToggleChildrenClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (childrenExpanded) 180f else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "ProfileChildrenArrowRotation",
+    )
     Row(
         modifier = modifier.padding(top = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -239,7 +248,7 @@ private fun ChildProfileInfo(
                 modifier =
                     Modifier
                         .size(18.dp)
-                        .graphicsLayer { rotationZ = if (childrenExpanded) 180f else 0f },
+                        .graphicsLayer { rotationZ = arrowRotation },
             )
         }
     }

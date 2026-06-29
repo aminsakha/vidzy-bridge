@@ -84,7 +84,7 @@ internal fun FavouritesSection(
                         Text(
                             text = stringResource(R.string.activity_profile_more_item),
                             style =
-                                VidzyTheme.typography.caption.copy(
+                                VidzyTheme.typography.labelMedium.copy(
                                     color = VidzyTheme.colors.textBrand,
                                 ),
                         )
