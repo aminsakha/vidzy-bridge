@@ -302,7 +302,6 @@ constructor(
                     }
                     loadProfile()
                     loadFavourites()
-                    emitSideEffect(Effect.NotifyUserSwitched)
                 }
 
                 is Result.Error -> {

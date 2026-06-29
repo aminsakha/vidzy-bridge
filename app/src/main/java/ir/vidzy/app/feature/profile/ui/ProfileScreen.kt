@@ -38,7 +38,6 @@ fun ProfileScreenRoot(
     onNavigateToAbout: () -> Unit,
     onNavigateToPrivacy: () -> Unit,
     onRestartApp: () -> Unit,
-    onUserSwitched: () -> Unit,
     onInitializeMusic: (Boolean) -> Unit,
     onSetMusicMuted: (Boolean) -> Unit,
 ) {
@@ -58,7 +57,6 @@ fun ProfileScreenRoot(
             Effect.NavigateToAbout -> onNavigateToAbout()
             Effect.NavigateToPrivacy -> onNavigateToPrivacy()
             Effect.RestartApp -> onRestartApp()
-            Effect.NotifyUserSwitched -> onUserSwitched()
             is Effect.NavigateToVideo -> onNavigateToVideo(effect.video)
             is Effect.InitializeMusic -> onInitializeMusic(effect.isMuted)
             is Effect.SetMusicMuted -> onSetMusicMuted(effect.isMuted)

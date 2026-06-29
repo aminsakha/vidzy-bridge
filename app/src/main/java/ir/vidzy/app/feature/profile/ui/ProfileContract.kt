@@ -91,8 +91,6 @@ object ProfileContract {
 
         data object RestartApp : Effect
 
-        data object NotifyUserSwitched : Effect
-
         data class NavigateToVideo(val video: Video) : Effect
 
         data class ShowError(val message: UiText) : Effect

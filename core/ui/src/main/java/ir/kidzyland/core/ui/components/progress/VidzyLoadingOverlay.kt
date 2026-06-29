@@ -1,11 +1,8 @@
 package ir.kidzyland.core.ui.components.progress
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,14 +28,27 @@ fun VidzyLoadingOverlay(modifier: Modifier = Modifier) {
                 },
         contentAlignment = Alignment.Center,
     ) {
-        VidzyLoadingIndicator(isLoading = true)
+        VidzyLoadingIndicator(isLoading = true, contained = true)
     }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun VidzyLoadingIndicator(isLoading: Boolean, modifier: Modifier = Modifier,color: Color=VidzyTheme.colors.onPrimary) {
+fun VidzyLoadingIndicator(
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+    indicatorColor: Color = VidzyTheme.colors.brandPrimary,
+    containerColor: Color = VidzyTheme.colors.onPrimary,
+    contained: Boolean = false
+) {
     if (isLoading) {
-        LoadingIndicator(modifier = modifier.size(64.dp), color =color )
+        if (contained)
+            ContainedLoadingIndicator(
+                modifier = modifier.size(64.dp),
+                containerColor = containerColor,
+                indicatorColor = indicatorColor
+            )
+        else
+            LoadingIndicator(modifier = modifier.size(64.dp), color = indicatorColor)
     }
 }

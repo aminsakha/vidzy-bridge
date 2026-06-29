@@ -114,7 +114,6 @@ internal fun FavouritesSection(
                         ) {
                             VidzyLoadingIndicator(
                                 isLoading = true,
-                                color = VidzyTheme.colors.brandPrimary,
                                 modifier = Modifier.size(40.dp)
                             )
                         }

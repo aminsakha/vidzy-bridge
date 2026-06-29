@@ -22,8 +22,6 @@ class ProfileFragment : BaseFragment() {
 
     override fun fragmentTag(): String = "ProfileFragment"
 
-    private var userSwitched: (() -> Unit)? = null
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -43,16 +41,10 @@ class ProfileFragment : BaseFragment() {
                 onNavigateToAbout = { showAboutUsActivity() },
                 onNavigateToPrivacy = { showPrivacyActivity() },
                 onRestartApp = { resetApp() },
-                onUserSwitched = { userSwitched?.invoke() },
                 onInitializeMusic = { initializeBackgroundMusic(it) },
                 onSetMusicMuted = { applyBackgroundMusicState(it) },
             )
         }
-    }
-
-    fun setValues(userSwitched: () -> Unit): ProfileFragment {
-        this.userSwitched = userSwitched
-        return this
     }
 
     private fun showSingleActivity(video: Video) {

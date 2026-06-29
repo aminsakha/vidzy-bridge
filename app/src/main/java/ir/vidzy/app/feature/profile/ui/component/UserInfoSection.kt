@@ -281,7 +281,6 @@ private fun ChildrenContent(
                         VidzyLoadingIndicator(
                             isLoading = true,
                             modifier = Modifier.size(40.dp),
-                            color = VidzyTheme.colors.brandPrimary
                         )
                     }
                 }
