@@ -12,10 +12,9 @@ import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.surface.VidzySurface
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
 
 @Composable
-internal fun MustLoginContent(onAction: (Action) -> Unit) {
+internal fun MustLoginContent(onLoginClick: () -> Unit) {
     Box(
         modifier =
             Modifier
@@ -43,7 +42,7 @@ internal fun MustLoginContent(onAction: (Action) -> Unit) {
                 )
                 VidzyButton(
                     text = stringResource(R.string.layout_login_register_or_login),
-                    onClick = { onAction(Action.LoginClicked) },
+                    onClick = onLoginClick,
                     style = VidzyButtonStyle.Text.Filled.Primary,
                     buttonSpec = VidzyButtonSpec.Medium,
                 )

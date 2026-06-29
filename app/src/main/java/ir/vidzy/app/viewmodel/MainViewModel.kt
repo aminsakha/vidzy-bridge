@@ -249,7 +249,7 @@ constructor(
                         updateReady.postValue(updateInfoModel)
                     } else {
                         if (updateInfoModel.isForceUpdate) {
-                            // if update not ready, but forceUpdate is true, means user data cleared
+                            // if update not ready, but forceUpdate is true, means currentUser data cleared
                             dataCleared.postValue(true)
                         } else {
                             delay(3000)

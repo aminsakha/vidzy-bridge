@@ -9,17 +9,14 @@ object ProfileContract {
 
     data class State(
         val pageState: PageState = PageState.Loading,
-        val user: UserUiModel? = null,
-        val phoneNumber: String = "",
+        val currentUser: UserUiModel? = null,
         val isMusicMuted: Boolean = true,
-        val childrenExpanded: Boolean = false,
         val children: List<UserUiModel> = emptyList(),
         val areChildrenLoading: Boolean = false,
-        val showChildrenEmpty: Boolean = false,
-        val favouritesState: FavouritesState = FavouritesState.Loading,
+        val areFavouritesLoading: Boolean = true,
         val favourites: List<Video> = emptyList(),
-        val subscriptionState: SubscriptionState = SubscriptionState.Hidden,
-        val isBlockingLoading: Boolean = false,
+        val subscriptionState: SubscriptionState = SubscriptionState.WithoutSubscription,
+        val isFullScreenLoading: Boolean = false,
         val dialogState: DialogState? = null,
     )
 
@@ -30,15 +27,7 @@ object ProfileContract {
         ParentLoggedIn,
     }
 
-    enum class FavouritesState {
-        Loading,
-        Data,
-        Empty,
-    }
-
     sealed interface SubscriptionState {
-        data object Hidden : SubscriptionState
-
         data object WithoutSubscription : SubscriptionState
 
         data class Active(
@@ -77,8 +66,6 @@ object ProfileContract {
         data object BuySubscriptionClicked : Action
 
         data object MoreFavouritesClicked : Action
-
-        data object ToggleChildrenClicked : Action
 
         data class ChildClicked(val child: UserUiModel) : Action
 

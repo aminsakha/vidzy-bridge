@@ -16,31 +16,34 @@ import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.dialog.*
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
 import ir.vidzy.app.feature.profile.ui.ProfileContract.DialogState
+import ir.vidzy.domain.model.Video
 
 @Composable
 internal fun ProfileDialogs(
     dialogState: DialogState?,
-    onAction: (Action) -> Unit,
+    onDismiss: () -> Unit,
+    onLogoutConfirm: () -> Unit,
+    onRemoveFavouriteConfirm: (Video) -> Unit,
+    onSwitchChildConfirm: (Long) -> Unit,
 ) {
     when (dialogState) {
         DialogState.Logout ->
             ProfileLogoutDialog(
-                onDismiss = { onAction(Action.DialogDismissed) },
-                onConfirm = { onAction(Action.LogoutConfirmed) },
+                onDismiss = onDismiss,
+                onConfirm = onLogoutConfirm,
             )
         is DialogState.RemoveFavourite ->
             RemoveFavouriteDialog(
-                dialogState = dialogState,
-                onDismiss = { onAction(Action.DialogDismissed) },
-                onConfirm = { onAction(Action.RemoveFavouriteConfirmed(dialogState.video)) },
+                video = dialogState.video,
+                onDismiss = onDismiss,
+                onConfirm = { onRemoveFavouriteConfirm(dialogState.video) },
             )
         is DialogState.SwitchChild ->
             SwitchChildDialog(
-                dialogState = dialogState,
-                onDismiss = { onAction(Action.DialogDismissed) },
-                onConfirm = { onAction(Action.SwitchChildConfirmed(dialogState.child.ssoId)) },
+                childName = dialogState.child.name.orEmpty(),
+                onDismiss = onDismiss,
+                onConfirm = { onSwitchChildConfirm(dialogState.child.ssoId) },
             )
         null -> Unit
     }
@@ -116,7 +119,7 @@ private fun ProfileLogoutDialog(
 
 @Composable
 private fun RemoveFavouriteDialog(
-    dialogState: DialogState.RemoveFavourite,
+    video: Video,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -134,8 +137,8 @@ private fun RemoveFavouriteDialog(
         ) {
             DialogCloseButton(onDismiss = onDismiss)
             VideoThumbnailImage(
-                imageHash = dialogState.video.thumbnail,
-                contentDescription = dialogState.video.name,
+                imageHash = video.thumbnail,
+                contentDescription = video.name,
                 modifier = Modifier.size(width = 123.dp, height = 74.dp),
             )
             Text(
@@ -163,7 +166,7 @@ private fun RemoveFavouriteDialog(
 
 @Composable
 private fun SwitchChildDialog(
-    dialogState: DialogState.SwitchChild,
+    childName: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
@@ -190,7 +193,7 @@ private fun SwitchChildDialog(
                     text =
                         stringResource(
                             R.string.activity_profile_switch_children_confirm,
-                            dialogState.child.name.orEmpty(),
+                            childName,
                         ),
                     style =
                         VidzyTheme.typography.titleMedium.copy(

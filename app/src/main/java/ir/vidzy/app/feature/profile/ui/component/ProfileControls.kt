@@ -16,7 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
 
 @Composable
 internal fun BoxScope.ProfileBackgroundDecoration() {
@@ -33,7 +32,10 @@ internal fun BoxScope.ProfileBackgroundDecoration() {
 @Composable
 internal fun ProfileTopActions(
     isMusicMuted: Boolean,
-    onAction: (Action) -> Unit,
+    onAboutClick: () -> Unit,
+    onPrivacyClick: () -> Unit,
+    onLogoutClick: () -> Unit,
+    onMusicClick: () -> Unit,
 ) {
     var isMoreOptionsMenuExpanded by remember { mutableStateOf(false) }
 
@@ -53,22 +55,22 @@ internal fun ProfileTopActions(
                 onDismiss = { isMoreOptionsMenuExpanded = false },
                 onAboutClick = {
                     isMoreOptionsMenuExpanded = false
-                    onAction(Action.AboutClicked)
+                    onAboutClick()
                 },
                 onPrivacyClick = {
                     isMoreOptionsMenuExpanded = false
-                    onAction(Action.PrivacyClicked)
+                    onPrivacyClick()
                 },
                 onLogoutClick = {
                     isMoreOptionsMenuExpanded = false
-                    onAction(Action.LogoutClicked)
+                    onLogoutClick()
                 },
             )
         }
         ProfileIconButton(
             iconRes = if (isMusicMuted) R.drawable.ic_mute_bg_song else R.drawable.ic_play_bg_song,
             contentDescription = "background music",
-            onClick = { onAction(Action.MusicClicked) },
+            onClick = onMusicClick,
         )
     }
 }

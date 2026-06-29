@@ -12,7 +12,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
 import ir.vidzy.app.feature.profile.ui.ProfileContract.DialogState
 import ir.vidzy.app.feature.profile.ui.ProfileContract.Effect
-import ir.vidzy.app.feature.profile.ui.ProfileContract.FavouritesState
 import ir.vidzy.app.feature.profile.ui.ProfileContract.PageState
 import ir.vidzy.app.feature.profile.ui.ProfileContract.State
 import ir.vidzy.app.feature.profile.ui.ProfileContract.SubscriptionState
@@ -74,23 +73,26 @@ constructor(
                 dismissDialog()
                 logout()
             }
+
             Action.AboutClicked -> {
                 dismissDialog()
                 emitSideEffect(Effect.NavigateToAbout)
             }
+
             Action.PrivacyClicked -> {
                 dismissDialog()
                 emitSideEffect(Effect.NavigateToPrivacy)
             }
+
             Action.MusicClicked -> toggleMusic()
             Action.BuySubscriptionClicked -> showSubscription()
             Action.MoreFavouritesClicked -> emitSideEffect(Effect.NavigateToFavourites)
-            Action.ToggleChildrenClicked -> toggleChildren()
             is Action.ChildClicked -> onChildClicked(action.child)
             is Action.SwitchChildConfirmed -> switchAuthorizedChild(action.ssoId)
             is Action.FavouriteClicked -> openFavouriteVideo(action.video)
             is Action.RemoveFavouriteClicked ->
                 showDialog(DialogState.RemoveFavourite(action.video))
+
             is Action.RemoveFavouriteConfirmed -> {
                 dismissDialog()
                 removeFromFavourites(action.video)
@@ -134,11 +136,13 @@ constructor(
                     updateUiState {
                         copy(
                             pageState = user.toPageState(),
-                            user = user,
-                            phoneNumber = profile.phoneNumber.orEmpty(),
+                            currentUser = user,
                         )
                     }
                     updateActiveSubscriptionStatus(profile.isAuthorized)
+                    if (user.isChildLoggedIn() && uiState.value.children.isEmpty()) {
+                        loadAuthorizedChildren()
+                    }
                 }
                 .launchIn(viewModelScope)
     }
@@ -156,13 +160,9 @@ constructor(
         updateUiState {
             copy(
                 pageState = PageState.NotLoggedIn,
-                user = null,
-                phoneNumber = "",
-                childrenExpanded = false,
+                currentUser = null,
                 children = emptyList(),
                 areChildrenLoading = false,
-                showChildrenEmpty = false,
-                subscriptionState = SubscriptionState.Hidden,
             )
         }
     }
@@ -182,7 +182,7 @@ constructor(
 
     private fun loadFavourites() {
         favouritesJob?.cancel()
-        updateUiState { copy(favouritesState = FavouritesState.Loading) }
+        updateUiState { copy(areFavouritesLoading = true) }
         favouritesJob =
             viewModelScope.launch {
                 when (val result = getFavoritesUseCase(pageNum = 1, pageSize = 3)) {
@@ -191,8 +191,8 @@ constructor(
                     is Result.Error -> {
                         if (result.error == Error.EmptyResult) {
                             showFavourites(emptyList())
-                        } else if (uiState.value.favouritesState == FavouritesState.Loading) {
-                            updateUiState { copy(favouritesState = FavouritesState.Empty) }
+                        } else if (uiState.value.areFavouritesLoading) {
+                            updateUiState { copy(areFavouritesLoading = false) }
                         }
                     }
                 }
@@ -202,25 +202,24 @@ constructor(
     private fun showFavourites(favourites: List<Video>) {
         updateUiState {
             copy(
-                favouritesState =
-                    if (favourites.isEmpty()) FavouritesState.Empty else FavouritesState.Data,
+                areFavouritesLoading = false,
                 favourites = favourites,
             )
         }
     }
 
     private fun clearFavourites() {
-        updateUiState { copy(favouritesState = FavouritesState.Empty, favourites = emptyList()) }
+        updateUiState { copy(areFavouritesLoading = false, favourites = emptyList()) }
     }
 
     private fun removeFromFavourites(video: Video) {
-        if (uiState.value.isBlockingLoading) return
+        if (uiState.value.isFullScreenLoading) return
 
-        updateUiState { copy(isBlockingLoading = true) }
+        updateUiState { copy(isFullScreenLoading = true) }
         viewModelScope.launch {
             when (val result = removeFromFavoritesUseCase(video.entityId, video.postId)) {
                 is Result.Success -> {
-                    updateUiState { copy(isBlockingLoading = false) }
+                    updateUiState { copy(isFullScreenLoading = false) }
                     sendRemoveFavoriteEvent(video.name, video.type.name.lowercase())
                     emitSideEffect(
                         Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite))
@@ -229,36 +228,10 @@ constructor(
                 }
 
                 is Result.Error -> {
-                    updateUiState { copy(isBlockingLoading = false) }
+                    updateUiState { copy(isFullScreenLoading = false) }
                     emitSideEffect(Effect.ShowError(result.error.toUiText()))
                 }
             }
-        }
-    }
-
-    private fun toggleChildren() {
-        val currentState = uiState.value
-        if (currentState.pageState != PageState.ChildLoggedIn || currentState.isBlockingLoading) {
-            return
-        }
-
-        if (currentState.childrenExpanded) {
-            updateUiState {
-                copy(
-                    childrenExpanded = false,
-                    areChildrenLoading = false,
-                    showChildrenEmpty = false,
-                )
-            }
-        } else {
-            updateUiState {
-                copy(
-                    childrenExpanded = true,
-                    areChildrenLoading = false,
-                    showChildrenEmpty = false,
-                )
-            }
-            loadAuthorizedChildren()
         }
     }
 
@@ -268,14 +241,13 @@ constructor(
         updateUiState {
             copy(
                 areChildrenLoading = true,
-                showChildrenEmpty = false,
                 children = emptyList(),
             )
         }
         viewModelScope.launch {
             when (val result = getAuthorizedChildrenUseCase()) {
                 is Result.Success -> {
-                    val currentChildSsoId = uiState.value.user?.ssoId
+                    val currentChildSsoId = uiState.value.currentUser?.ssoId
                     val children =
                         result.data
                             .map(User::toPresentation)
@@ -284,7 +256,6 @@ constructor(
                         copy(
                             areChildrenLoading = false,
                             children = children,
-                            showChildrenEmpty = children.isEmpty(),
                         )
                     }
                 }
@@ -294,7 +265,6 @@ constructor(
                         copy(
                             areChildrenLoading = false,
                             children = emptyList(),
-                            showChildrenEmpty = result.error == Error.EmptyResult,
                         )
                     }
                     if (result.error != Error.EmptyResult) {
@@ -306,17 +276,17 @@ constructor(
     }
 
     private fun onChildClicked(child: UserUiModel) {
-        if (uiState.value.isBlockingLoading) return
+        if (uiState.value.isFullScreenLoading) return
 
         sendEventUseCase(AppAnalyticsEvents.SelectChild(SourceScreens.PROFILE))
         showDialog(DialogState.SwitchChild(child))
     }
 
     private fun switchAuthorizedChild(ssoId: Long) {
-        if (uiState.value.isBlockingLoading) return
+        if (uiState.value.isFullScreenLoading) return
 
         dismissDialog()
-        updateUiState { copy(isBlockingLoading = true) }
+        updateUiState { copy(isFullScreenLoading = true) }
         favouritesJob?.cancel()
         viewModelScope.launch {
             when (val result = switchAuthorizedChildUseCase(ssoId, deviceId)) {
@@ -325,11 +295,9 @@ constructor(
                     sendSwitchProfileEvent(isSuccess = true)
                     updateUiState {
                         copy(
-                            isBlockingLoading = false,
-                            childrenExpanded = false,
+                            isFullScreenLoading = false,
                             children = emptyList(),
                             areChildrenLoading = false,
-                            showChildrenEmpty = false,
                         )
                     }
                     loadProfile()
@@ -338,7 +306,7 @@ constructor(
                 }
 
                 is Result.Error -> {
-                    updateUiState { copy(isBlockingLoading = false) }
+                    updateUiState { copy(isFullScreenLoading = false) }
                     sendSwitchProfileEvent(
                         isSuccess = false,
                         errorMessage = result.error.message.orEmpty(),
@@ -350,21 +318,21 @@ constructor(
     }
 
     private fun logout() {
-        if (uiState.value.isBlockingLoading) return
+        if (uiState.value.isFullScreenLoading) return
 
-        updateUiState { copy(isBlockingLoading = true) }
+        updateUiState { copy(isFullScreenLoading = true) }
         viewModelScope.launch(Dispatchers.IO) {
             when (val result = logoutUseCase()) {
                 is Result.Success -> {
                     withContext(Dispatchers.Main) {
-                        updateUiState { copy(isBlockingLoading = false) }
+                        updateUiState { copy(isFullScreenLoading = false) }
                         emitSideEffect(Effect.RestartApp)
                     }
                 }
 
                 is Result.Error -> {
                     withContext(Dispatchers.Main) {
-                        updateUiState { copy(isBlockingLoading = false) }
+                        updateUiState { copy(isFullScreenLoading = false) }
                         emitSideEffect(Effect.ShowError(result.error.toUiText()))
                     }
                 }
@@ -475,7 +443,7 @@ constructor(
             TimeUnit.SECONDS.toMinutes(safeSeconds) - TimeUnit.SECONDS.toHours(safeSeconds) * 60
         val second =
             TimeUnit.SECONDS.toSeconds(safeSeconds) -
-                TimeUnit.SECONDS.toMinutes(safeSeconds) * 60
+                    TimeUnit.SECONDS.toMinutes(safeSeconds) * 60
 
         return FormattedTimeUiModel(day = day, hour = hour, minute = minute, seconds = second)
     }

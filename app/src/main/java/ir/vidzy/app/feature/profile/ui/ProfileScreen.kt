@@ -20,12 +20,10 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
 import ir.vidzy.app.feature.profile.ui.ProfileContract.Effect
-import ir.vidzy.app.feature.profile.ui.ProfileContract.FavouritesState
 import ir.vidzy.app.feature.profile.ui.ProfileContract.PageState
 import ir.vidzy.app.feature.profile.ui.ProfileContract.State
 import ir.vidzy.app.feature.profile.ui.ProfileContract.SubscriptionState
 import ir.vidzy.app.feature.profile.ui.component.*
-import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.model.*
@@ -77,7 +75,7 @@ private fun ProfileScreen(
     state: State,
     onAction: (Action) -> Unit,
 ) {
-    val isLoading = state.pageState == PageState.Loading || state.isBlockingLoading
+    val isLoading = state.pageState == PageState.Loading || state.isFullScreenLoading
 
     Box(
         modifier =
@@ -90,12 +88,30 @@ private fun ProfileScreen(
         Crossfade(targetState = state.pageState, label = "ProfileContentState") { pageState ->
             when (pageState) {
                 PageState.Loading -> Unit
-                PageState.NotLoggedIn -> MustLoginContent(onAction = onAction)
+                PageState.NotLoggedIn ->
+                    MustLoginContent(onLoginClick = { onAction(Action.LoginClicked) })
                 PageState.ChildLoggedIn,
                 PageState.ParentLoggedIn -> {
                     LoggedInContent(
-                        state = state,
-                        onAction = onAction,
+                        pageState = state.pageState,
+                        user = state.currentUser,
+                        phoneNumber = state.currentUser?.phoneNumber.orEmpty(),
+                        isMusicMuted = state.isMusicMuted,
+                        children = state.children,
+                        areChildrenLoading = state.areChildrenLoading,
+                        isBlockingLoading = state.isFullScreenLoading,
+                        subscriptionState = state.subscriptionState,
+                        areFavouritesLoading = state.areFavouritesLoading,
+                        favourites = state.favourites,
+                        onAboutClick = { onAction(Action.AboutClicked) },
+                        onPrivacyClick = { onAction(Action.PrivacyClicked) },
+                        onLogoutClick = { onAction(Action.LogoutClicked) },
+                        onMusicClick = { onAction(Action.MusicClicked) },
+                        onChildClick = { onAction(Action.ChildClicked(it)) },
+                        onBuySubscriptionClick = { onAction(Action.BuySubscriptionClicked) },
+                        onMoreFavouritesClick = { onAction(Action.MoreFavouritesClicked) },
+                        onFavouriteClick = { onAction(Action.FavouriteClicked(it)) },
+                        onRemoveFavouriteClick = { onAction(Action.RemoveFavouriteClicked(it)) },
                         modifier = Modifier.conditional(isLoading) { blur(8.dp) },
                     )
                 }
@@ -106,18 +122,40 @@ private fun ProfileScreen(
             VidzyLoadingOverlay()
         }
 
-        ProfileDialogs(dialogState = state.dialogState, onAction = onAction)
+        ProfileDialogs(
+            dialogState = state.dialogState,
+            onDismiss = { onAction(Action.DialogDismissed) },
+            onLogoutConfirm = { onAction(Action.LogoutConfirmed) },
+            onRemoveFavouriteConfirm = { onAction(Action.RemoveFavouriteConfirmed(it)) },
+            onSwitchChildConfirm = { onAction(Action.SwitchChildConfirmed(it)) },
+        )
     }
 }
 
 @Composable
 private fun LoggedInContent(
-    state: State,
-    onAction: (Action) -> Unit,
+    pageState: PageState,
+    user: UserUiModel?,
+    phoneNumber: String,
+    isMusicMuted: Boolean,
+    children: List<UserUiModel>,
+    areChildrenLoading: Boolean,
+    isBlockingLoading: Boolean,
+    subscriptionState: SubscriptionState,
+    areFavouritesLoading: Boolean,
+    favourites: List<Video>,
+    onAboutClick: () -> Unit,
+    onPrivacyClick: () -> Unit,
+    onLogoutClick: () -> Unit,
+    onMusicClick: () -> Unit,
+    onChildClick: (UserUiModel) -> Unit,
+    onBuySubscriptionClick: () -> Unit,
+    onMoreFavouritesClick: () -> Unit,
+    onFavouriteClick: (Video) -> Unit,
+    onRemoveFavouriteClick: (Video) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isZypod = state.subscriptionState == SubscriptionState.ZypodCollaboration
-    val hasSubscriptionSection = state.subscriptionState != SubscriptionState.Hidden
+    val isZypod = subscriptionState == SubscriptionState.ZypodCollaboration
 
     Column(
         modifier =
@@ -128,23 +166,38 @@ private fun LoggedInContent(
                 .padding(top = 16.dp, bottom = 96.dp),
     ) {
         ProfileTopActions(
-            isMusicMuted = state.isMusicMuted,
-            onAction = onAction,
+            isMusicMuted = isMusicMuted,
+            onAboutClick = onAboutClick,
+            onPrivacyClick = onPrivacyClick,
+            onLogoutClick = onLogoutClick,
+            onMusicClick = onMusicClick,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
-        UserInfoSection(state = state, onAction = onAction)
+        UserInfoSection(
+            pageState = pageState,
+            user = user,
+            phoneNumber = phoneNumber,
+            children = children,
+            areChildrenLoading = areChildrenLoading,
+            isBlockingLoading = isBlockingLoading,
+            onChildClick = onChildClick,
+        )
         Spacer(modifier = Modifier.height(if (isZypod) 16.dp else 24.dp))
 
-        if (hasSubscriptionSection) {
-            SubscriptionSection(
-                subscriptionState = state.subscriptionState,
-                onAction = onAction,
-            )
-            Spacer(modifier = Modifier.height(if (isZypod) 16.dp else 24.dp))
-        }
+        SubscriptionSection(
+            subscriptionState = subscriptionState,
+            onBuySubscriptionClick = onBuySubscriptionClick,
+        )
+        Spacer(modifier = Modifier.height(if (isZypod) 16.dp else 24.dp))
 
-        FavouritesSection(state = state, onAction = onAction)
+        FavouritesSection(
+            areFavouritesLoading = areFavouritesLoading,
+            favourites = favourites,
+            onMoreFavouritesClick = onMoreFavouritesClick,
+            onFavouriteClick = onFavouriteClick,
+            onRemoveFavouriteClick = onRemoveFavouriteClick,
+        )
     }
 }
 
@@ -156,7 +209,7 @@ private fun ProfileScreenPreview() {
             state =
                 State(
                     pageState = PageState.ChildLoggedIn,
-                    user =
+                    currentUser =
                         UserUiModel(
                             ssoId = 1,
                             name = "امین سخا",
@@ -169,7 +222,7 @@ private fun ProfileScreenPreview() {
                     isMusicMuted = false,
                     subscriptionState =
                         SubscriptionState.ZypodCollaboration,
-                    favouritesState = FavouritesState.Data,
+                    areFavouritesLoading = false,
                     favourites =
                         listOf(
                             Video(

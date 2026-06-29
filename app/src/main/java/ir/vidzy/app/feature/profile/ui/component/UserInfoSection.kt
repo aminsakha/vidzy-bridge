@@ -1,18 +1,14 @@
 package ir.vidzy.app.feature.profile.ui.component
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.*
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,28 +20,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingIndicator
 import ir.kidzyland.core.ui.components.surface.VidzySurface
-import ir.kidzyland.core.ui.theme.VidzyColors
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
 import ir.vidzy.app.feature.profile.ui.ProfileContract.PageState
-import ir.vidzy.app.feature.profile.ui.ProfileContract.State
 import ir.vidzy.app.model.UserUiModel
 
 @Composable
 internal fun UserInfoSection(
-    state: State,
-    onAction: (Action) -> Unit,
+    pageState: PageState,
+    user: UserUiModel?,
+    phoneNumber: String,
+    children: List<UserUiModel>,
+    areChildrenLoading: Boolean,
+    isBlockingLoading: Boolean,
+    onChildClick: (UserUiModel) -> Unit,
 ) {
-   // val isExpanded = state.pageState == PageState.ChildLoggedIn && state.childrenExpanded
-//    val extraRows =
-//        if (isExpanded && !state.areChildrenLoading && !state.showChildrenEmpty) {
-//            (state.children.size - 2).coerceAtLeast(0) * 58
-//        } else {
-//            0
-//        }
-//    val cardHeight = if (isExpanded) 250.dp + extraRows.dp else 112.dp
-//    val bodyHeight = cardHeight - 32.dp
+    var childrenExpanded by rememberSaveable(user?.ssoId) { mutableStateOf(false) }
+    val isChildrenExpanded = pageState == PageState.ChildLoggedIn && childrenExpanded
 
     Box(
         modifier =
@@ -75,15 +66,15 @@ internal fun UserInfoSection(
                     //.height(bodyHeight)
             ,
         ) {
-            Crossfade(targetState = state.pageState, label = "ProfileUserInfoState") { pageState ->
-                when (pageState) {
+            Crossfade(targetState = pageState, label = "ProfileUserInfoState") { currentPageState ->
+                when (currentPageState) {
                     PageState.ParentLoggedIn ->
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.CenterStart,
                         ) {
                             ParentProfileInfo(
-                                phoneNumber = state.phoneNumber,
+                                phoneNumber = phoneNumber,
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
@@ -99,9 +90,13 @@ internal fun UserInfoSection(
                                     .padding(top = 14.dp, bottom = 8.dp),
                         ) {
                             ChildProfileInfo(
-                                user = state.user,
-                                childrenExpanded = state.childrenExpanded,
-                                onAction = onAction,
+                                user = user,
+                                childrenExpanded = isChildrenExpanded,
+                                onToggleChildrenClick = {
+                                    if (!isBlockingLoading) {
+                                        childrenExpanded = !childrenExpanded
+                                    }
+                                },
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
@@ -109,13 +104,14 @@ internal fun UserInfoSection(
                             )
 
                             AnimatedVisibility(
-                                visible = state.childrenExpanded,
+                                visible = isChildrenExpanded,
                                 enter = fadeIn(),
                                 exit = fadeOut(),
                             ) {
                                 ChildrenContent(
-                                    state = state,
-                                    onAction = onAction,
+                                    children = children,
+                                    isLoading = areChildrenLoading,
+                                    onChildClick = onChildClick,
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
@@ -131,8 +127,8 @@ internal fun UserInfoSection(
         }
 
         ProfileAvatar(
-            imageHash = state.user?.avatar,
-            contentDescription = state.user?.name,
+            imageHash = user?.avatar,
+            contentDescription = user?.name,
             modifier =
                 Modifier
                     .align(Alignment.TopStart)
@@ -176,7 +172,7 @@ private fun ParentProfileInfo(
 private fun ChildProfileInfo(
     user: UserUiModel?,
     childrenExpanded: Boolean,
-    onAction: (Action) -> Unit,
+    onToggleChildrenClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -226,7 +222,7 @@ private fun ChildProfileInfo(
             modifier =
                 Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable { onAction(Action.ToggleChildrenClicked) }
+                    .clickable(onClick = onToggleChildrenClick)
                     .padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
@@ -253,8 +249,9 @@ private fun ChildProfileInfo(
 
 @Composable
 private fun ChildrenContent(
-    state: State,
-    onAction: (Action) -> Unit,
+    children: List<UserUiModel>,
+    isLoading: Boolean,
+    onChildClick: (UserUiModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -266,7 +263,7 @@ private fun ChildrenContent(
                     .background(VidzyTheme.colors.brandPrimary)
         )
         Crossfade(
-            targetState = state.toChildrenContentState(),
+            targetState = getChildrenContentState(isLoading = isLoading, children = children),
             label = "ProfileChildrenState",
         ) { childrenContentState ->
             when (childrenContentState) {
@@ -302,11 +299,11 @@ private fun ChildrenContent(
                 }
 
                 ChildrenContentState.Data -> {
-                    state.children.forEachIndexed { index, child ->
+                    children.forEachIndexed { index, child ->
                         ChildSwitchRow(
                             child = child,
                             showTopDivider = index > 0,
-                            onClick = { onAction(Action.ChildClicked(child)) },
+                            onClick = { onChildClick(child) },
                         )
                     }
                 }
@@ -321,10 +318,13 @@ private enum class ChildrenContentState {
     Data,
 }
 
-private fun State.toChildrenContentState(): ChildrenContentState =
+private fun getChildrenContentState(
+    isLoading: Boolean,
+    children: List<UserUiModel>,
+): ChildrenContentState =
     when {
-        areChildrenLoading -> ChildrenContentState.Loading
-        showChildrenEmpty -> ChildrenContentState.Empty
+        isLoading -> ChildrenContentState.Loading
+        children.isEmpty() -> ChildrenContentState.Empty
         else -> ChildrenContentState.Data
     }
 

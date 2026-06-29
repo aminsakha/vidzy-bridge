@@ -1,15 +1,12 @@
 package ir.vidzy.app.feature.profile.ui.component
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -17,27 +14,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.surface.VidzySurface
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
 import ir.vidzy.app.feature.profile.ui.ProfileContract.SubscriptionState
 
 @Composable
 internal fun SubscriptionSection(
     subscriptionState: SubscriptionState,
-    onAction: (Action) -> Unit,
+    onBuySubscriptionClick: () -> Unit,
 ) {
     Crossfade(
         targetState = subscriptionState.toSubscriptionContentState(),
         label = "ProfileSubscriptionState",
     ) { subscriptionContentState ->
         when (subscriptionContentState) {
-            SubscriptionContentState.Hidden -> Unit
             SubscriptionContentState.WithoutSubscription ->
-                WithoutSubscriptionCard(onClick = { onAction(Action.BuySubscriptionClicked) })
+                WithoutSubscriptionCard(onClick = onBuySubscriptionClick)
 
             SubscriptionContentState.Active ->
                 (subscriptionState as? SubscriptionState.Active)?.let { subscription ->
@@ -50,7 +44,6 @@ internal fun SubscriptionSection(
 }
 
 private enum class SubscriptionContentState {
-    Hidden,
     WithoutSubscription,
     Active,
     ZypodCollaboration,
@@ -58,7 +51,6 @@ private enum class SubscriptionContentState {
 
 private fun SubscriptionState.toSubscriptionContentState(): SubscriptionContentState =
     when (this) {
-        SubscriptionState.Hidden -> SubscriptionContentState.Hidden
         SubscriptionState.WithoutSubscription -> SubscriptionContentState.WithoutSubscription
         is SubscriptionState.Active -> SubscriptionContentState.Active
         SubscriptionState.ZypodCollaboration -> SubscriptionContentState.ZypodCollaboration

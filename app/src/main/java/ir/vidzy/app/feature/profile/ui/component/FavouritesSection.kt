@@ -20,15 +20,15 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingIndicator
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
-import ir.vidzy.app.feature.profile.ui.ProfileContract.FavouritesState
-import ir.vidzy.app.feature.profile.ui.ProfileContract.State
 import ir.vidzy.domain.model.Video
 
 @Composable
 internal fun FavouritesSection(
-    state: State,
-    onAction: (Action) -> Unit,
+    areFavouritesLoading: Boolean,
+    favourites: List<Video>,
+    onMoreFavouritesClick: () -> Unit,
+    onFavouriteClick: (Video) -> Unit,
+    onRemoveFavouriteClick: (Video) -> Unit,
 ) {
     val shape = RoundedCornerShape(8.dp)
     Box(
@@ -64,12 +64,12 @@ internal fun FavouritesSection(
                         ),
                 )
 
-                if (state.favourites.size > 2) {
+                if (favourites.size > 2) {
                     Row(
                         modifier =
                             Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .clickable { onAction(Action.MoreFavouritesClicked) }
+                                .clickable(onClick = onMoreFavouritesClick)
                                 .padding(horizontal = 4.dp, vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -91,31 +91,37 @@ internal fun FavouritesSection(
             }
 
             Crossfade(
-                targetState = state.favouritesState,
+                targetState =
+                    getFavouritesContentState(
+                        isLoading = areFavouritesLoading,
+                        favourites = favourites,
+                    ),
                 modifier = Modifier.weight(1f),
                 label = "ProfileFavouritesState",
-            ) { favouritesState ->
-                when (favouritesState) {
-                    FavouritesState.Loading -> {
+            ) { favouritesContentState ->
+                when (favouritesContentState) {
+                    FavouritesContentState.Loading -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            VidzyLoadingIndicator(isLoading = true, color = VidzyTheme.colors.brandPrimary, modifier = Modifier.size(40.dp))
+                            VidzyLoadingIndicator(
+                                isLoading = true,
+                                color = VidzyTheme.colors.brandPrimary,
+                                modifier = Modifier.size(40.dp)
+                            )
                         }
                     }
 
-                    FavouritesState.Empty -> EmptyFavouritesContent()
+                    FavouritesContentState.Empty -> EmptyFavouritesContent()
 
-                    FavouritesState.Data -> {
+                    FavouritesContentState.Data -> {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            state.favourites.take(3).forEach { video ->
+                            favourites.take(3).forEach { video ->
                                 FavouriteVideoRow(
                                     video = video,
-                                    onClick = { onAction(Action.FavouriteClicked(video)) },
-                                    onRemoveClick = {
-                                        onAction(Action.RemoveFavouriteClicked(video))
-                                    },
+                                    onClick = { onFavouriteClick(video) },
+                                    onRemoveClick = { onRemoveFavouriteClick(video) },
                                 )
                             }
                         }
@@ -125,6 +131,22 @@ internal fun FavouritesSection(
         }
     }
 }
+
+private enum class FavouritesContentState {
+    Loading,
+    Empty,
+    Data,
+}
+
+private fun getFavouritesContentState(
+    isLoading: Boolean,
+    favourites: List<Video>,
+) =
+    when {
+        isLoading -> FavouritesContentState.Loading
+        favourites.isEmpty() -> FavouritesContentState.Empty
+        else -> FavouritesContentState.Data
+    }
 
 @Composable
 private fun EmptyFavouritesContent() {
