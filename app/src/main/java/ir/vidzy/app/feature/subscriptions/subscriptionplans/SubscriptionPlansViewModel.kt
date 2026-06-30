@@ -50,6 +50,9 @@ class SubscriptionPlansViewModel @Inject constructor(
 
             SubscriptionPlansContract.Action.DismissBillDialog ->
                 updateUiState { copy(showBillDialog = false) }
+
+            SubscriptionPlansContract.Action.ShowPaymentSuccessScreen ->
+                emitSideEffect(SubscriptionPlansContract.Effect.NavigateToSuccess)
         }
     }
 

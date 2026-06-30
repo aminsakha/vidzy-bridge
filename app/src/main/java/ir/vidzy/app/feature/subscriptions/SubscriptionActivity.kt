@@ -25,8 +25,9 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
 import ir.vidzy.app.feature.subscriptions.common.SubscriptionDestination
 import ir.vidzy.app.feature.subscriptions.subscriptionbill.SubscriptionBillViewModel
-import ir.vidzy.app.feature.subscriptions.subscriptionplans.SubscriptionPlansScreenRoot
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.SubscriptionPlansViewModel
+import ir.vidzy.app.feature.subscriptions.successpayment.SuccessPaymentScreenRoot
+import ir.vidzy.app.feature.subscriptions.successpayment.SuccessPaymentViewModel
 import ir.vidzy.app.util.extension.isPackageInstalled
 import ir.vidzy.app.view.activity.BaseActivity
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
@@ -75,6 +76,7 @@ class SubscriptionActivity : BaseActivity() {
 
     private val subsPlansViewModel: SubscriptionPlansViewModel by viewModels()
     private val subsBillViewModel: SubscriptionBillViewModel by viewModels()
+    private val subsSuccessPaymentViewModel: SuccessPaymentViewModel by viewModels()
 
     private var destination: SubscriptionDestination by mutableStateOf(SubscriptionDestination.SubscriptionsPlan)
 
@@ -98,13 +100,26 @@ class SubscriptionActivity : BaseActivity() {
                   ) { currentDestination ->
                       when (currentDestination) {
                           is SubscriptionDestination.SubscriptionsPlan -> {
-                              SubscriptionPlansScreenRoot(
-                                  vm = subsPlansViewModel,
-                                  billVm = subsBillViewModel,
-                                  onNavigateBack = { finish() })
+                              SuccessPaymentScreenRoot(
+                                  vm = subsSuccessPaymentViewModel,
+                                  onNavigateBack = { finish() }
+                              )
+//                              SubscriptionPlansScreenRoot(
+//                                  vm = subsPlansViewModel,
+//                                  billVm = subsBillViewModel,
+//                                  onNavigateBack = { finish() },
+//                                  onNavigateToSuccess = {
+//                                      destination = SubscriptionDestination.PaymentSuccess
+//                                  }
+//                              )
                           }
 
-                          else -> Unit
+                          is SubscriptionDestination.PaymentSuccess -> {
+                              SuccessPaymentScreenRoot(
+                                  vm = subsSuccessPaymentViewModel,
+                                  onNavigateBack = { finish() }
+                              )
+                          }
                       }
                   }
               }

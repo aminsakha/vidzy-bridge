@@ -38,7 +38,8 @@ import ir.vidzy.app.view.widget.Toaster
 fun SubscriptionBillDialogScreenRoot(
     vm: SubscriptionBillViewModel,
     data: SubscriptionBillModel,
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
+    onNavigateToSuccess: () -> Unit
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val onAction = vm::onAction
@@ -70,8 +71,9 @@ fun SubscriptionBillDialogScreenRoot(
             }
 
             SubscriptionBillContract.Effect.NavigateToSuccess -> {
-                onDismissRequest()
                 Toaster.message(context, context.getString(R.string.subscription_plan_activated))
+                onDismissRequest()
+                onNavigateToSuccess()
             }
         }
     }

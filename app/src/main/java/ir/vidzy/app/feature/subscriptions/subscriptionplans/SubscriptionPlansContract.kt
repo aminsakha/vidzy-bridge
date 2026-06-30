@@ -23,6 +23,7 @@ object SubscriptionPlansContract {
         data object GetSubSubscriptionsList : Action
         data object SubmitVoucher : Action
         data object BackClicked : Action
+        data object ShowPaymentSuccessScreen : Action
     }
 
     sealed interface Effect {
@@ -30,6 +31,7 @@ object SubscriptionPlansContract {
         data class ShowMessage(val message: UiText) : Effect
         data object ShowLogin : Effect
         data object NavigateBack : Effect
+        data object NavigateToSuccess : Effect
     }
 
 }

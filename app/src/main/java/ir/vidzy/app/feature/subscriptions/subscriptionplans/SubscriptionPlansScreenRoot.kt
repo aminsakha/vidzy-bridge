@@ -54,6 +54,7 @@ fun SubscriptionPlansScreenRoot(
     vm: SubscriptionPlansViewModel,
     billVm: SubscriptionBillViewModel,
     onNavigateBack: () -> Unit,
+    onNavigateToSuccess: () -> Unit
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val onAction = vm::onAction
@@ -82,6 +83,7 @@ fun SubscriptionPlansScreenRoot(
 
             is SubscriptionPlansContract.Effect.NavigateBack -> onNavigateBack()
             is SubscriptionPlansContract.Effect.ShowLogin -> {}
+            is SubscriptionPlansContract.Effect.NavigateToSuccess -> onNavigateToSuccess()
         }
     }
 
@@ -190,7 +192,8 @@ private fun SubscriptionPlansScreen(
             SubscriptionBillDialogScreenRoot(
                 vm = billVm,
                 data = state.bill,
-                onDismissRequest = { onAction(SubscriptionPlansContract.Action.DismissBillDialog) }
+                onDismissRequest = { onAction(SubscriptionPlansContract.Action.DismissBillDialog) },
+                onNavigateToSuccess = { onAction(SubscriptionPlansContract.Action.ShowPaymentSuccessScreen) }
             )
         }
 
