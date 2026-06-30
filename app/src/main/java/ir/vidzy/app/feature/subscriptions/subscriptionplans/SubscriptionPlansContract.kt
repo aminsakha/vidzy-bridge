@@ -3,6 +3,7 @@ package ir.vidzy.app.feature.subscriptions.subscriptionplans
 import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
+import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -23,7 +24,7 @@ object SubscriptionPlansContract {
         data object GetSubSubscriptionsList : Action
         data object SubmitVoucher : Action
         data object BackClicked : Action
-        data object ShowPaymentSuccessScreen : Action
+        data class ShowPaymentSuccessScreen(val receipt: SubscriptionPaymentReceiptModel) : Action
     }
 
     sealed interface Effect {
@@ -31,7 +32,7 @@ object SubscriptionPlansContract {
         data class ShowMessage(val message: UiText) : Effect
         data object ShowLogin : Effect
         data object NavigateBack : Effect
-        data object NavigateToSuccess : Effect
+        data class NavigateToSuccess(val receipt: SubscriptionPaymentReceiptModel) : Effect
     }
 
 }

@@ -51,8 +51,10 @@ class SubscriptionPlansViewModel @Inject constructor(
             SubscriptionPlansContract.Action.DismissBillDialog ->
                 updateUiState { copy(showBillDialog = false) }
 
-            SubscriptionPlansContract.Action.ShowPaymentSuccessScreen ->
-                emitSideEffect(SubscriptionPlansContract.Effect.NavigateToSuccess)
+            is SubscriptionPlansContract.Action.ShowPaymentSuccessScreen -> {
+                updateUiState { copy(showBillDialog = false) }
+                emitSideEffect(SubscriptionPlansContract.Effect.NavigateToSuccess(action.receipt))
+            }
         }
     }
 
@@ -67,7 +69,6 @@ class SubscriptionPlansViewModel @Inject constructor(
                             .toImmutableList())
                     }
                 }
-
                 is Result.Error -> showError(result.error)
             }
             updateUiState { copy(isLoading = false) }
@@ -90,8 +91,7 @@ class SubscriptionPlansViewModel @Inject constructor(
 
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (
-                val result = checkVoucherUseCase(
+            when (val result = checkVoucherUseCase(
                     voucherHash = voucher,
                     subscriptionPlans = uiState.value.plansList.map { it.toSubscription(voucher) }
                 )
@@ -103,13 +103,12 @@ class SubscriptionPlansViewModel @Inject constructor(
                     }
                     showToast(UiText.StringResource(R.string.subscription_voucher_applied))
                 }
-
                 is Result.Error -> {
                     if (result.error == Error.AlreadyUsed) {
                         showErrorToast(UiText.StringResource(R.string.subscription_voucher_already_used_error))
-                        return@launch
+                    } else {
+                        showError(result.error)
                     }
-                    showError(result.error)
                 }
             }
             updateUiState { copy(isLoading = false) }

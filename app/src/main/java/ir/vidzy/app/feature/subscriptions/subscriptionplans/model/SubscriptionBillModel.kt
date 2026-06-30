@@ -33,3 +33,20 @@ internal fun SubscriptionBillModel.toSubscription(voucher: String) = Subscriptio
     isDiscountPrice = price != afterDiscountPrice,
     voucher = voucher
 )
+
+internal fun SubscriptionBillModel.toDomain(voucher: String) = Subscription(
+    id = id,
+    productId = productId,
+    name = name,
+    price = price,
+    taxRate = taxRate,
+    afterDiscountPrice = afterDiscountPrice,
+    cafeBazarProductId = marketProductId,
+    myketProductId = marketProductId,
+    periodCount = 0,
+    periodType = SubscriptionDuration.DAILY,
+    seconds = 0,
+    imageHash = "",
+    isDiscountPrice = price != afterDiscountPrice,
+    voucher = voucher
+)

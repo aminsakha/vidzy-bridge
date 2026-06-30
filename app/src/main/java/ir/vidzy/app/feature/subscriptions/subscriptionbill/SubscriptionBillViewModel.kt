@@ -7,10 +7,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscription
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toDomain
+import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import ir.vidzy.app.subscription.IBuySubscription
+import ir.vidzy.app.subscription.MarketOptions
 import ir.vidzy.app.subscription.MarketStatus
 import ir.vidzy.app.util.extension.isPackageInstalled
+import ir.vidzy.app.util.extension.toCurrency
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
@@ -32,7 +36,7 @@ class SubscriptionBillViewModel @Inject constructor(
     initialUiState = SubscriptionBillContract.State()
 ) {
 
-    companion object {
+    private companion object {
         const val FLAVOR_BAZAAR = "bazaar"
         const val FLAVOR_MYKET = "myket"
         const val PACKAGE_BAZAAR = "com.farsitel.bazaar"
@@ -49,8 +53,25 @@ class SubscriptionBillViewModel @Inject constructor(
                 action.context,
                 action.registry
             )
-
             is SubscriptionBillContract.Action.SetBillData -> updateUiState { copy(bill = action.bill) }
+            is SubscriptionBillContract.Action.SetInitialData -> updateUiState {
+                copy(
+                    entityId = action.entityId,
+                    customRedirectUrl = action.redirectUrl,
+                    voucher = action.voucher ?: ""
+                )
+            }
+
+            is SubscriptionBillContract.Action.OnSendLinkToParentChanged -> updateUiState {
+                copy(
+                    sendLinkToParent = action.send
+                )
+            }
+
+            is SubscriptionBillContract.Action.CheckMarketInstallation -> checkMarketInstallation(
+                action.context
+            )
+
             SubscriptionBillContract.Action.DismissMarketDialog -> updateUiState {
                 copy(
                     showMarketNotInstalledDialog = false
@@ -65,9 +86,12 @@ class SubscriptionBillViewModel @Inject constructor(
                 is MarketStatus.Loading -> updateUiState { copy(isLoading = true) }
                 is MarketStatus.Success -> {
                     updateUiState { copy(isLoading = false) }
-                    verifyMarketPurchase(status.context, status.purchaseToken, status.plan)
+                    if (BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "playstore") {
+                        emitSideEffect(SubscriptionBillContract.Effect.OpenBrowser(status.purchaseToken))
+                    } else {
+                        verifyMarketPurchase(status.context, status.purchaseToken, status.plan)
+                    }
                 }
-
                 is MarketStatus.Error -> {
                     updateUiState { copy(isLoading = false) }
                     showErrorToast(UiText.DynamicString(status.message.orEmpty()))
@@ -75,12 +99,11 @@ class SubscriptionBillViewModel @Inject constructor(
 
                 is MarketStatus.Consumed -> {
                     updateUiState { copy(isLoading = false) }
-                    emitSideEffect(SubscriptionBillContract.Effect.NavigateToSuccess)
+                    val receipt = createReceipt(uiState.value.bill)
+                    emitSideEffect(SubscriptionBillContract.Effect.NavigateToSuccess(receipt))
                 }
 
-                is MarketStatus.Idle, is MarketStatus.NotPurchased -> {
-                    updateUiState { copy(isLoading = false) }
-                }
+                else -> updateUiState { copy(isLoading = false) }
             }
         }
     }
@@ -95,16 +118,39 @@ class SubscriptionBillViewModel @Inject constructor(
 
         if (!checkMarketInstallation(context)) return
 
-        uiState.value.bill?.let { bill ->
-            viewModelScope.launch {
-                buySubscription.launchPurchaseFlow(
-                    context = context,
-                    registry = registry,
-                    plan = bill.toSubscription(uiState.value.voucher),
-                    voucher = uiState.value.voucher
+        val bill = uiState.value.bill ?: return
+
+        viewModelScope.launch {
+            val redirectUrl = createRedirectUrl(bill)
+
+            buySubscription.launchPurchaseFlow(
+                context = context,
+                registry = registry,
+                plan = bill.toDomain(uiState.value.voucher),
+                voucher = uiState.value.voucher,
+                options = MarketOptions(
+                    redirectUrl = redirectUrl,
+                    sendLinkToParent = uiState.value.sendLinkToParent,
+                    entityId = uiState.value.entityId
                 )
-            }
+            )
         }
+    }
+
+    private fun createReceipt(bill: SubscriptionBillModel?): SubscriptionPaymentReceiptModel {
+        return SubscriptionPaymentReceiptModel(
+            trackingCode = System.currentTimeMillis().toString(),
+            amountPaid = bill?.finalPrice?.toCurrency() ?: "0",
+            productName = bill?.name ?: "اشتراک ویدزی"
+        )
+    }
+
+    private fun createRedirectUrl(bill: SubscriptionBillModel): String {
+        val secondsLeft = 0L
+        val isFree = bill.finalPrice == 0
+        val baseUrl = uiState.value.customRedirectUrl ?: BuildConfig.PAYMENT_REDIRECT_URL
+
+        return "$baseUrl?timeLeft=$secondsLeft&isFree=$isFree&entityId=${uiState.value.entityId.orEmpty()}&name=${bill.name}&price=${bill.finalPrice}&trackingId=${bill.productId}"
     }
 
     private fun checkMarketInstallation(context: Context): Boolean {
@@ -116,12 +162,7 @@ class SubscriptionBillViewModel @Inject constructor(
 
         return context.isPackageInstalled(packageName).also { isInstalled ->
             if (!isInstalled) {
-                updateUiState {
-                    copy(
-                        showMarketNotInstalledDialog = true,
-                        marketName = marketName
-                    )
-                }
+                updateUiState { copy(showMarketNotInstalledDialog = true, marketName = marketName) }
             }
         }
     }
@@ -165,10 +206,5 @@ class SubscriptionBillViewModel @Inject constructor(
 
     private fun showErrorToast(message: UiText) {
         emitSideEffect(SubscriptionBillContract.Effect.ShowErrorMessage(message))
-    }
-
-    override fun onCleared() {
-        buySubscription.dispose()
-        super.onCleared()
     }
 }

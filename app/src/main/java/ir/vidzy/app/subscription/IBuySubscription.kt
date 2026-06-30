@@ -13,7 +13,8 @@ interface IBuySubscription {
         context: Context,
         registry: ActivityResultRegistry,
         plan: Subscription,
-        voucher: String = ""
+        voucher: String = "",
+        options: MarketOptions = MarketOptions()
     )
 
     suspend fun checkExistingPurchases(context: Context, plans: List<Subscription>)
@@ -24,3 +25,9 @@ interface IBuySubscription {
 
     fun dispose()
 }
+
+data class MarketOptions(
+    val redirectUrl: String? = null,
+    val sendLinkToParent: Boolean = false,
+    val entityId: String? = null
+)

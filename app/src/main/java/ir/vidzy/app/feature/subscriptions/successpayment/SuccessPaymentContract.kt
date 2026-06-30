@@ -9,6 +9,7 @@ object SuccessPaymentContract {
     )
 
     sealed interface Action {
+        data class SetReceipt(val receipt: SubscriptionPaymentReceiptModel) : Action
         data object BackClicked : Action
     }
 

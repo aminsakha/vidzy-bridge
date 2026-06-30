@@ -23,8 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.VidzyButton
 import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
@@ -36,7 +36,6 @@ import ir.kidzyland.core.ui.components.toast.VidzyToastSize
 import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
-import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.common.component.DelayedAnimatedVisibility
@@ -46,12 +45,18 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun SuccessPaymentScreenRoot(
-    vm: SuccessPaymentViewModel,
+    receipt: SubscriptionPaymentReceiptModel,
     onNavigateBack: () -> Unit
 ) {
+    val vm = hiltViewModel<SuccessPaymentViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val onAction = vm::onAction
     val sideEffect = vm.sideEffect
+
+    // تنظیم اطلاعات رسید در ویومدل
+    LaunchedEffect(receipt) {
+        onAction(SuccessPaymentContract.Action.SetReceipt(receipt))
+    }
 
     CollectSideEffect(sideEffect) { effect ->
         when (effect) {
@@ -71,6 +76,7 @@ private fun SuccessPaymentScreen(
     onAction: (SuccessPaymentContract.Action) -> Unit
 ) {
     val progress = remember { Animatable(0f) }
+
     LaunchedEffect(Unit) {
         delay(1000)
         progress.animateTo(
@@ -168,22 +174,5 @@ private fun SuccessPaymentScreen(
                 )
             }
         }
-    }
-}
-
-@Preview
-@Composable
-private fun SuccessPaymentScreenPreview() {
-    ProvideVidzyTheme {
-        SuccessPaymentScreen(
-            state = SuccessPaymentContract.State(
-                subscriptionPayment = SubscriptionPaymentReceiptModel(
-                    trackingCode = "237453453",
-                    amountPaid = "27500 تومان",
-                    productName = "اشتراک یک ماهه"
-                )
-            ),
-            onAction = {}
-        )
     }
 }

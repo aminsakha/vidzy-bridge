@@ -19,28 +19,31 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.dialog.VidzyCommonDialog
 import ir.kidzyland.core.ui.components.dialog.VidzyDialogSize
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
-import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
+import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.toCurrency
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
 fun SubscriptionBillDialogScreenRoot(
-    vm: SubscriptionBillViewModel,
     data: SubscriptionBillModel,
+    entityId: String? = null,
+    redirectUrl: String? = null,
+    voucher: String? = null,
     onDismissRequest: () -> Unit,
-    onNavigateToSuccess: () -> Unit
+    onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit
 ) {
+    val vm = hiltViewModel<SubscriptionBillViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val onAction = vm::onAction
     val sideEffect = vm.sideEffect
@@ -48,32 +51,28 @@ fun SubscriptionBillDialogScreenRoot(
 
     LaunchedEffect(Unit) {
         onAction(SubscriptionBillContract.Action.SetBillData(data))
+        onAction(SubscriptionBillContract.Action.SetInitialData(entityId, redirectUrl, voucher))
     }
 
     CollectSideEffect(sideEffect) { effect ->
         when (effect) {
             is SubscriptionBillContract.Effect.ShowErrorMessage -> {
-                val text = effect.message.asString(context)
-                if (text.isNotBlank()) {
-                    Toaster.error(context, text)
-                }
+                Toaster.error(context, effect.message.asString(context))
             }
-
             is SubscriptionBillContract.Effect.ShowMessage -> {
-                val text = effect.message.asString(context)
-                if (text.isNotBlank()) {
-                    Toaster.message(context, text)
-                }
+                Toaster.message(context, effect.message.asString(context))
             }
 
-            SubscriptionBillContract.Effect.ShowLogin -> {
-                // Navigate to Login screen
+            SubscriptionBillContract.Effect.ShowLogin -> { /* Navigate to Login */
             }
 
-            SubscriptionBillContract.Effect.NavigateToSuccess -> {
-                Toaster.message(context, context.getString(R.string.subscription_plan_activated))
+            is SubscriptionBillContract.Effect.NavigateToSuccess -> {
+                onNavigateToSuccess(effect.receipt)
+            }
+
+            is SubscriptionBillContract.Effect.OpenBrowser -> {
+                (context as? Activity)?.openUrlInBrowser(effect.url)
                 onDismissRequest()
-                onNavigateToSuccess()
             }
         }
     }
@@ -231,36 +230,38 @@ private fun SubscriptionBillDialog(
             ),
             confirmButtonText = stringResource(R.string.button_confirm_text),
             deniedButtonText = stringResource(R.string.button_cancel_text),
-            onDismissRequest = {
-                onAction(SubscriptionBillContract.Action.DismissMarketDialog)
-            },
+            onDismissRequest = { onAction(SubscriptionBillContract.Action.DismissMarketDialog) },
             onConfirmClick = {
-                val installUrl = when (BuildConfig.FLAVOR) {
-                    SubscriptionBillViewModel.FLAVOR_BAZAAR -> "https://cafebazaar.ir/install"
-                    SubscriptionBillViewModel.FLAVOR_MYKET -> "https://myket.ir/download"
+                val url = when (BuildConfig.FLAVOR) {
+                    "bazaar" -> "https://cafebazaar.ir/install"
+                    "myket" -> "https://myket.ir/download"
                     else -> ""
                 }
-                if (installUrl.isNotEmpty()) {
-                    (context as? Activity)?.openUrlInBrowser(installUrl)
-                }
+                if (url.isNotEmpty()) (context as? Activity)?.openUrlInBrowser(url)
                 onAction(SubscriptionBillContract.Action.DismissMarketDialog)
             },
-            onDeniedClick = {
-                onAction(SubscriptionBillContract.Action.DismissMarketDialog)
-            }
+            onDeniedClick = { onAction(SubscriptionBillContract.Action.DismissMarketDialog) }
         )
     }
-
 }
 
-@Preview
 @Composable
-private fun VidzyCommonDialogScreenRootPreview() {
-    ProvideVidzyTheme {
-        SubscriptionBillDialog(
-            state = SubscriptionBillContract.State(),
-            onAction = {},
-            onDismissRequest = {}
+private fun BillRow(label: String, value: String, isHighlighted: Boolean = false) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = value,
+            style = VidzyTheme.typography.titleSmall.copy(textDirection = TextDirection.Rtl),
+            color = if (isHighlighted) VidzyTheme.colors.textBrand else VidzyTheme.colors.textOnSurface
+        )
+        Text(
+            text = label, style = VidzyTheme.typography.titleSmall,
+            color = if (isHighlighted) VidzyTheme.colors.textBrand else VidzyTheme.colors.textOnSurface
         )
     }
 }

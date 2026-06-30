@@ -2,11 +2,11 @@ package ir.vidzy.app.market
 
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
-import ir.vidzy.app.model.SubscriptionUiModel
-import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.subscription.IBuySubscription
+import ir.vidzy.app.subscription.MarketOptions
 import ir.vidzy.app.subscription.MarketStatus
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.usecase.subscription.ActiveSubscriptionPlanUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,28 +22,32 @@ class BuySubscription @Inject constructor(
     override suspend fun launchPurchaseFlow(
         context: Context,
         registry: ActivityResultRegistry,
-        plan: SubscriptionUiModel,
-        voucher: String
+        plan: Subscription,
+        voucher: String,
+        options: MarketOptions
     ) {
         _purchaseStatus.value = MarketStatus.Loading
 
         val result = activeSubscriptionPlanUseCase(
-            plan.toDomain(),
-            voucher,
-            "",
-            false
+            selectedPlan = plan,
+            voucher = voucher,
+            redirectUri = options.redirectUrl.orEmpty(),
+            sendLinkToParent = options.sendLinkToParent
         )
 
         _purchaseStatus.value = when (result) {
-            is Result.Success -> MarketStatus.Success(result.data.paymentURL.orEmpty(), plan)
+            is Result.Success -> {
+                MarketStatus.Success(
+                    context = context,
+                    purchaseToken = result.data.paymentURL.orEmpty(),
+                    plan = plan
+                )
+            }
             is Result.Error -> MarketStatus.Error(result.error.message)
         }
     }
 
-    override suspend fun checkExistingPurchases(
-        context: Context,
-        plans: List<SubscriptionUiModel>
-    ) {
+    override suspend fun checkExistingPurchases(context: Context, plans: List<Subscription>) {
         _purchaseStatus.value = MarketStatus.NotPurchased
     }
 
