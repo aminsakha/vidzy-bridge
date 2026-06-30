@@ -395,9 +395,14 @@ constructor(
                         }
 
                         is Result.Error -> {
-                            if (result.error == Error.EmptyResult) {
-                                updateUiState {
-                                    copy(subscriptionState = SubscriptionState.WithoutSubscription)
+                            when (result.error) {
+                                Error.EmptyResult,
+                                Error.Unknown -> {
+                                    updateUiState { copy(subscriptionState = SubscriptionState.WithoutSubscription) }
+                                }
+
+                                else -> {
+                                    emitSideEffect(Effect.ShowError(result.error.toUiText()))
                                 }
                             }
                         }

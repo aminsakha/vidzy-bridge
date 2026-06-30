@@ -3,8 +3,10 @@ package ir.vidzy.app.feature.profile.ui
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
@@ -25,7 +27,6 @@ import ir.vidzy.app.feature.profile.ui.ProfileContract.State
 import ir.vidzy.app.feature.profile.ui.ProfileContract.SubscriptionState
 import ir.vidzy.app.feature.profile.ui.component.*
 import ir.vidzy.app.model.UserUiModel
-import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.model.*
 
 @Composable
@@ -40,6 +41,8 @@ fun ProfileScreenRoot(
     onRestartApp: () -> Unit,
     onInitializeMusic: (Boolean) -> Unit,
     onSetMusicMuted: (Boolean) -> Unit,
+    onShowError: (String) -> Unit,
+    onShowMessage: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -60,8 +63,8 @@ fun ProfileScreenRoot(
             is Effect.NavigateToVideo -> onNavigateToVideo(effect.video)
             is Effect.InitializeMusic -> onInitializeMusic(effect.isMuted)
             is Effect.SetMusicMuted -> onSetMusicMuted(effect.isMuted)
-            is Effect.ShowError -> Toaster.error(context, effect.message.asString(context))
-            is Effect.ShowMessage -> Toaster.message(context, effect.message.asString(context))
+            is Effect.ShowError -> onShowError(effect.message.asString(context))
+            is Effect.ShowMessage -> onShowMessage(effect.message.asString(context))
         }
     }
 
@@ -81,13 +84,25 @@ private fun ProfileScreen(
                 .fillMaxSize()
                 .background(VidzyTheme.colors.surfaceBackground)
     ) {
-        ProfileBackgroundDecoration()
+        Box(
+            modifier =
+                Modifier
+                    .size(528.dp)
+                    .align(Alignment.BottomCenter)
+                    .offset(y = 264.dp)
+                    .blur(60.dp)
+                    .background(
+                        color = VidzyTheme.colors.backgroundBrand,
+                        shape = CircleShape,
+                    )
+        )
 
         Crossfade(targetState = state.pageState, label = "ProfileContentState") { pageState ->
             when (pageState) {
                 PageState.Loading -> Unit
                 PageState.NotLoggedIn ->
                     MustLoginContent(onLoginClick = { onAction(Action.LoginClicked) })
+
                 PageState.ChildLoggedIn,
                 PageState.ParentLoggedIn -> {
                     LoggedInContent(
@@ -199,7 +214,7 @@ private fun LoggedInContent(
     }
 }
 
-@Preview(name = "Profile Logged In", showBackground = true, widthDp = 360, heightDp = 800)
+@Preview(name = "Profile Logged In")
 @Composable
 private fun ProfileScreenPreview() {
     ProvideVidzyTheme {

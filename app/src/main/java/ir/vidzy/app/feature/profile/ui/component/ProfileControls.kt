@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,18 +18,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-
-@Composable
-internal fun BoxScope.ProfileBackgroundDecoration() {
-    Box(
-        modifier =
-            Modifier
-                .size(528.dp)
-                .align(Alignment.BottomCenter)
-                .offset(y = 264.dp)
-                .background(VidzyTheme.colors.backgroundBrand, CircleShape)
-    )
-}
 
 @Composable
 internal fun ProfileTopActions(

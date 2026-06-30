@@ -15,6 +15,7 @@ import ir.vidzy.app.feature.profile.ui.ProfileViewModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.model.Video
 
 @AndroidEntryPoint
@@ -43,6 +44,8 @@ class ProfileFragment : BaseFragment() {
                 onRestartApp = { resetApp() },
                 onInitializeMusic = { initializeBackgroundMusic(it) },
                 onSetMusicMuted = { applyBackgroundMusicState(it) },
+                onShowError = { Toaster.error(requireActivity(), it) },
+                onShowMessage = { Toaster.message(requireActivity(), it) },
             )
         }
     }
