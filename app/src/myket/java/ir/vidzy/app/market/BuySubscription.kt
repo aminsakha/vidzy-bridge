@@ -6,18 +6,29 @@ import androidx.activity.result.ActivityResultRegistry
 import ir.myket.billingclient.IabHelper
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.subscription.IBuySubscription
+import ir.vidzy.app.subscription.MarketOptions
 import ir.vidzy.app.subscription.MarketStatus
+import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.SubscriptionDuration
+import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-class BuySubscription @Inject constructor() : IBuySubscription {
+class BuySubscription @Inject constructor(
+    private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase
+) : IBuySubscription {
 
     private var mHelper: IabHelper? = null
 
     private val _purchaseStatus = MutableStateFlow<MarketStatus>(MarketStatus.Idle)
     override val purchaseStatus = _purchaseStatus.asStateFlow()
+    private var job: Job = Job()
 
     private fun getOrInitMyket(context: Context) =
         mHelper ?: IabHelper(context, BuildConfig.IAB_PUBLIC_KEY).also {
@@ -39,7 +50,8 @@ class BuySubscription @Inject constructor() : IBuySubscription {
         context: Context,
         registry: ActivityResultRegistry,
         plan: Subscription,
-        voucher: String
+        voucher: String,
+        options: MarketOptions
     ) {
         _purchaseStatus.value = MarketStatus.Loading
         getOrInitMyket(context)
@@ -52,6 +64,9 @@ class BuySubscription @Inject constructor() : IBuySubscription {
                         plan.myketProductId
                     ) { result, purchase ->
                         _purchaseStatus.value = if (result.isSuccess && purchase != null) {
+                            job = CoroutineScope(Dispatchers.IO).launch {
+                                verifyMarketPurchase(context, purchase.token, plan)
+                            }
                             MarketStatus.Success(context, purchase.token, plan)
                         } else {
                             MarketStatus.Error(result.message)
@@ -77,16 +92,19 @@ class BuySubscription @Inject constructor() : IBuySubscription {
                             }
                             activePurchase?.let { p ->
                                 plans.find { it.myketProductId == p.sku }?.let { plan ->
+                                    job = CoroutineScope(Dispatchers.IO).launch {
+                                        verifyMarketPurchase(context, p.token, plan)
+                                    }
                                     MarketStatus.Success(context, p.token, plan)
                                 }
-                            } ?: MarketStatus.NotPurchased
+                            } ?: MarketStatus.NotPurchased(context)
                         } else {
-                            MarketStatus.NotPurchased
+                            MarketStatus.NotPurchased(context)
                         }
                     }
-                }.onFailure { _purchaseStatus.value = MarketStatus.NotPurchased }
+                }.onFailure { _purchaseStatus.value = MarketStatus.NotPurchased(context) }
             },
-            onFailure = { _purchaseStatus.value = MarketStatus.NotPurchased }
+            onFailure = { _purchaseStatus.value = MarketStatus.NotPurchased(context) }
         )
     }
 
@@ -112,5 +130,36 @@ class BuySubscription @Inject constructor() : IBuySubscription {
     override fun dispose() {
         mHelper?.dispose()
         mHelper = null
+        job.cancel()
+    }
+
+    private suspend fun verifyMarketPurchase(context: Context, token: String, plan: Subscription) {
+        _purchaseStatus.value = MarketStatus.Loading
+        when (
+            val result = validateMyketPaymentUseCase(
+                plan.id,
+                plan.cafeBazarProductId.orEmpty(),
+                token,
+                plan.calculateDuration()
+            )
+        ) {
+            is Result.Success -> {
+                consumeProduct(context, token)
+            }
+
+            is Result.Error -> {
+                _purchaseStatus.value = MarketStatus.Error(result.error.message)
+            }
+        }
+        _purchaseStatus.value = MarketStatus.Idle
+    }
+
+    private fun Subscription.calculateDuration(): Long {
+        val weight = when (periodType) {
+            SubscriptionDuration.DAILY -> 24 * 60 * 60 * 1000L
+            SubscriptionDuration.MONTHLY -> 30 * 24 * 60 * 60 * 1000L
+            SubscriptionDuration.YEARLY -> 365 * 24 * 60 * 60 * 1000L
+        }
+        return periodCount * weight
     }
 }

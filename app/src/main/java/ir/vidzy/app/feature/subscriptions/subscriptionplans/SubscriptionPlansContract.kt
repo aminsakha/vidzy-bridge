@@ -25,6 +25,7 @@ object SubscriptionPlansContract {
         data object SubmitVoucher : Action
         data object BackClicked : Action
         data class ShowPaymentSuccessScreen(val receipt: SubscriptionPaymentReceiptModel) : Action
+        data class ShowPaymentErrorScreen(val plans: List<SubscriptionPlanItemModel>) : Action
     }
 
     sealed interface Effect {
@@ -33,6 +34,7 @@ object SubscriptionPlansContract {
         data object ShowLogin : Effect
         data object NavigateBack : Effect
         data class NavigateToSuccess(val receipt: SubscriptionPaymentReceiptModel) : Effect
+        data class NavigateToError(val plans: List<SubscriptionPlanItemModel>) : Effect
     }
 
 }

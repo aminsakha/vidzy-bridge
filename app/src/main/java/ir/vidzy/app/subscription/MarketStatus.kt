@@ -11,5 +11,5 @@ sealed interface MarketStatus {
 
     data class Error(val message: String?) : MarketStatus
     data object Consumed : MarketStatus
-    data object NotPurchased : MarketStatus
+    data class NotPurchased(val context: Context) : MarketStatus
 }

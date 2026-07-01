@@ -44,6 +44,7 @@ object SubscriptionBillContract {
         data class ShowMessage(val message: UiText) : Effect
         data object ShowLogin : Effect
         data class NavigateToSuccess(val receipt: SubscriptionPaymentReceiptModel) : Effect
+        data object NavigateToError : Effect
         data class OpenBrowser(val url: String) : Effect
     }
 }

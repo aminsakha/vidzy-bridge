@@ -44,6 +44,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.subscriptionbill.SubscriptionBillDialogScreenRoot
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionHeader
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionPlanItem
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
@@ -51,7 +52,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun SubscriptionPlansScreenRoot(
     onNavigateBack: () -> Unit,
-    onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit
+    onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit,
+    onNavigateToError: (List<SubscriptionPlanItemModel>) -> Unit
 ) {
     val vm = hiltViewModel<SubscriptionPlansViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -75,6 +77,8 @@ fun SubscriptionPlansScreenRoot(
             is SubscriptionPlansContract.Effect.NavigateToSuccess -> onNavigateToSuccess(effect.receipt)
             is SubscriptionPlansContract.Effect.ShowLogin -> { /* Navigate to Login */
             }
+
+            is SubscriptionPlansContract.Effect.NavigateToError -> onNavigateToError(effect.plans)
         }
     }
 
@@ -164,6 +168,9 @@ private fun SubscriptionPlansScreen(
                 onDismissRequest = { onAction(SubscriptionPlansContract.Action.DismissBillDialog) },
                 onNavigateToSuccess = { receipt ->
                     onAction(SubscriptionPlansContract.Action.ShowPaymentSuccessScreen(receipt))
+                },
+                onNavigateToError = {
+                    onAction(SubscriptionPlansContract.Action.ShowPaymentErrorScreen(state.plansList))
                 }
             )
         }

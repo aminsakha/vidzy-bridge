@@ -41,7 +41,8 @@ fun SubscriptionBillDialogScreenRoot(
     redirectUrl: String? = null,
     voucher: String? = null,
     onDismissRequest: () -> Unit,
-    onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit
+    onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit,
+    onNavigateToError: () -> Unit
 ) {
     val vm = hiltViewModel<SubscriptionBillViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -74,6 +75,8 @@ fun SubscriptionBillDialogScreenRoot(
                 (context as? Activity)?.openUrlInBrowser(effect.url)
                 onDismissRequest()
             }
+
+            SubscriptionBillContract.Effect.NavigateToError -> onNavigateToError()
         }
     }
 

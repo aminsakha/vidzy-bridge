@@ -9,20 +9,30 @@ import ir.cafebazaar.poolakey.config.SecurityCheck
 import ir.cafebazaar.poolakey.request.PurchaseRequest
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.subscription.IBuySubscription
+import ir.vidzy.app.subscription.MarketOptions
 import ir.vidzy.app.subscription.MarketStatus
+import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.usecase.subscription.GetBazaarJWTUseCase
+import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class BuySubscription @Inject constructor(
-    private val getBazaarJWTUseCase: GetBazaarJWTUseCase
+    private val getBazaarJWTUseCase: GetBazaarJWTUseCase,
+    private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase
 ) : IBuySubscription {
 
     private val bazaarRSAKey = BuildConfig.BAZAAR_RSA_KEY
     private var payment: Payment? = null
     private var paymentConnection: Connection? = null
+    private var job: Job = Job()
 
     private val _purchaseStatus = MutableStateFlow<MarketStatus>(MarketStatus.Idle)
     override val purchaseStatus = _purchaseStatus.asStateFlow()
@@ -36,7 +46,8 @@ class BuySubscription @Inject constructor(
         context: Context,
         registry: ActivityResultRegistry,
         plan: Subscription,
-        voucher: String
+        voucher: String,
+        options: MarketOptions
     ) {
 
         _purchaseStatus.value = MarketStatus.Loading
@@ -62,8 +73,9 @@ class BuySubscription @Inject constructor(
 
                 paymentApi.purchaseProduct(registry, purchaseRequest) {
                     purchaseSucceed {
-                        _purchaseStatus.value =
-                            MarketStatus.Success(context, it.purchaseToken, plan)
+                        job = CoroutineScope(Dispatchers.IO).launch {
+                            verifyMarketPurchase(context, it.purchaseToken, plan)
+                        }
                     }
                     failedToBeginFlow { _purchaseStatus.value = MarketStatus.Error(it.message) }
                     purchaseFailed { _purchaseStatus.value = MarketStatus.Error(it.message) }
@@ -91,12 +103,12 @@ class BuySubscription @Inject constructor(
                                         plan
                                     )
                                 }
-                        } ?: run { _purchaseStatus.value = MarketStatus.NotPurchased }
+                        } ?: run { _purchaseStatus.value = MarketStatus.NotPurchased(context) }
                     }
-                    queryFailed { _purchaseStatus.value = MarketStatus.NotPurchased }
+                    queryFailed { _purchaseStatus.value = MarketStatus.NotPurchased(context) }
                 }
             }
-            connectionFailed { _purchaseStatus.value = MarketStatus.NotPurchased }
+            connectionFailed { _purchaseStatus.value = MarketStatus.NotPurchased(context) }
         }
     }
 
@@ -114,5 +126,37 @@ class BuySubscription @Inject constructor(
     override fun dispose() {
         paymentConnection?.disconnect()
         payment = null
+        job.cancel()
+    }
+
+    private suspend fun verifyMarketPurchase(context: Context, token: String, plan: Subscription) {
+        _purchaseStatus.value = MarketStatus.Loading
+        when (
+            val result = validateBazaarPaymentUseCase(
+                plan.id,
+                plan.cafeBazarProductId.orEmpty(),
+                token,
+                plan.calculateDuration(),
+                plan.voucher
+            )
+        ) {
+            is Result.Success -> {
+                consumeProduct(context, token)
+            }
+
+            is Result.Error -> {
+                _purchaseStatus.value = MarketStatus.Error(result.error.message)
+            }
+        }
+        _purchaseStatus.value = MarketStatus.Idle
+    }
+
+    private fun Subscription.calculateDuration(): Long {
+        val weight = when (periodType) {
+            SubscriptionDuration.DAILY -> 24 * 60 * 60 * 1000L
+            SubscriptionDuration.MONTHLY -> 30 * 24 * 60 * 60 * 1000L
+            SubscriptionDuration.YEARLY -> 365 * 24 * 60 * 60 * 1000L
+        }
+        return periodCount * weight
     }
 }

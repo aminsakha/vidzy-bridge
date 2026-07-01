@@ -1,0 +1,108 @@
+package ir.vidzy.app.feature.subscriptions.failedpayment
+
+import android.content.Context
+import androidx.activity.result.ActivityResultRegistry
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.mvi.MviViewModel
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.feature.subscriptions.common.createReceipt
+import ir.vidzy.app.feature.subscriptions.common.createRedirectUrl
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toDomain
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscription
+import ir.vidzy.app.subscription.IBuySubscription
+import ir.vidzy.app.subscription.MarketOptions
+import ir.vidzy.app.subscription.MarketStatus
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class FailedPaymentViewModel @Inject constructor(
+    private val buySubscription: IBuySubscription
+) : MviViewModel<FailedPaymentContract.State, FailedPaymentContract.Action, FailedPaymentContract.Effect>(
+    initialUiState = FailedPaymentContract.State()
+) {
+    override fun onAction(action: FailedPaymentContract.Action) {
+        when (action) {
+            FailedPaymentContract.Action.BackClicked ->
+                emitSideEffect(FailedPaymentContract.Effect.NavigateBack)
+
+            is FailedPaymentContract.Action.RetryClicked -> {
+                updateUiState { copy(registry = action.registry) }
+                checkExistingPurchases(action.context)
+            }
+        }
+    }
+
+    init {
+        observeMarketStatus()
+    }
+
+    private fun observeMarketStatus() = viewModelScope.launch {
+        buySubscription.purchaseStatus.collectLatest { status ->
+            when (status) {
+                is MarketStatus.Loading -> updateUiState { copy(isLoading = true) }
+                is MarketStatus.Success -> {
+                    updateUiState { copy(isLoading = false) }
+                    if (BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "playstore") {
+                        emitSideEffect(FailedPaymentContract.Effect.OpenBrowser(status.purchaseToken))
+                    }
+                }
+
+                is MarketStatus.Error -> {
+                    updateUiState { copy(isLoading = false) }
+                    emitSideEffect(FailedPaymentContract.Effect.NavigateToError)
+                }
+
+                is MarketStatus.Consumed -> {
+                    updateUiState { copy(isLoading = false) }
+                    val receipt = createReceipt(uiState.value.bill)
+                    emitSideEffect(FailedPaymentContract.Effect.NavigateToSuccess(receipt))
+                }
+
+                is MarketStatus.NotPurchased ->
+                    uiState.value.registry?.let { retryPayment(status.context, it) }
+
+                else -> updateUiState { copy(isLoading = false) }
+            }
+        }
+    }
+
+    private fun checkExistingPurchases(context: Context) {
+        viewModelScope.launch {
+            buySubscription.checkExistingPurchases(
+                context,
+                uiState.value.planList.map { it.toSubscription(uiState.value.voucher) }
+            )
+        }
+    }
+
+    private fun retryPayment(context: Context, registry: ActivityResultRegistry) {
+        if (uiState.value.isLoading) return
+
+        val bill = uiState.value.bill ?: return
+
+        viewModelScope.launch {
+            buySubscription.checkExistingPurchases(
+                context,
+                uiState.value.planList.map { it.toSubscription(uiState.value.voucher) })
+
+            val redirectUrl =
+                createRedirectUrl(bill, uiState.value.customRedirectUrl, uiState.value.entityId)
+
+            buySubscription.launchPurchaseFlow(
+                context = context,
+                registry = registry,
+                plan = bill.toDomain(uiState.value.voucher),
+                voucher = uiState.value.voucher,
+                options = MarketOptions(
+                    redirectUrl = redirectUrl,
+                    sendLinkToParent = uiState.value.sendLinkToParent,
+                    entityId = uiState.value.entityId
+                )
+            )
+        }
+    }
+
+}

@@ -22,6 +22,7 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
 import ir.vidzy.app.feature.subscriptions.common.SubscriptionDestination
+import ir.vidzy.app.feature.subscriptions.failedpayment.FailedPaymentScreenRoot
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.SubscriptionPlansScreenRoot
 import ir.vidzy.app.feature.subscriptions.successpayment.SuccessPaymentScreenRoot
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
@@ -85,6 +86,9 @@ class SubscriptionActivity : BaseActivity() {
                                     onNavigateToSuccess = { receipt ->
                                         destination =
                                             SubscriptionDestination.PaymentSuccess(receipt)
+                                    },
+                                    onNavigateToError = { plans ->
+                                        destination = SubscriptionDestination.PaymentFailed(plans)
                                     }
                                 )
                             }
@@ -96,8 +100,18 @@ class SubscriptionActivity : BaseActivity() {
                                 )
                             }
 
-                            SubscriptionDestination.PaymentFailed -> {
-
+                            is SubscriptionDestination.PaymentFailed -> {
+                                FailedPaymentScreenRoot(
+                                    plans = currentDestination.plans,
+                                    onNavigateToSuccess = { receipt ->
+                                        destination =
+                                            SubscriptionDestination.PaymentSuccess(receipt)
+                                    },
+                                    onNavigateBack = {
+                                        destination =
+                                            SubscriptionDestination.SubscriptionsPlan
+                                    }
+                                )
                             }
                         }
                     }
@@ -124,7 +138,7 @@ class SubscriptionActivity : BaseActivity() {
                 )
                 destination = SubscriptionDestination.PaymentSuccess(receipt)
             } else if (uri.toString().contains("payment/failed")) {
-                destination = SubscriptionDestination.PaymentFailed
+                destination = SubscriptionDestination.PaymentFailed(emptyList())
             }
         }
     }

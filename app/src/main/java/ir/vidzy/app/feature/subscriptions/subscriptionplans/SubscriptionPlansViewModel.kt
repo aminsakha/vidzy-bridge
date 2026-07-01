@@ -6,6 +6,7 @@ import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.subscriptions.common.FLAVOR_MYKET
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscription
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscriptionBill
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscriptionPlanItemModel
@@ -24,10 +25,6 @@ class SubscriptionPlansViewModel @Inject constructor(
 ) : MviViewModel<SubscriptionPlansContract.State, SubscriptionPlansContract.Action, SubscriptionPlansContract.Effect>(
     initialUiState = SubscriptionPlansContract.State()
 ) {
-
-    companion object {
-        const val MYKET_VERSION = "myket"
-    }
 
     override fun onAction(action: SubscriptionPlansContract.Action) {
         when (action) {
@@ -55,6 +52,9 @@ class SubscriptionPlansViewModel @Inject constructor(
                 updateUiState { copy(showBillDialog = false) }
                 emitSideEffect(SubscriptionPlansContract.Effect.NavigateToSuccess(action.receipt))
             }
+
+            is SubscriptionPlansContract.Action.ShowPaymentErrorScreen ->
+                emitSideEffect(SubscriptionPlansContract.Effect.NavigateToError(action.plans))
         }
     }
 
@@ -78,7 +78,7 @@ class SubscriptionPlansViewModel @Inject constructor(
     private fun submitVoucher() {
         if (uiState.value.isLoading) return
 
-        if (BuildConfig.FLAVOR == MYKET_VERSION) {
+        if (BuildConfig.FLAVOR == FLAVOR_MYKET) {
             showErrorToast(UiText.StringResource(R.string.subscription_do_not_use_myket_market))
             return
         }

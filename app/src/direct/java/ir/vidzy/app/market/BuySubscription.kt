@@ -48,7 +48,7 @@ class BuySubscription @Inject constructor(
     }
 
     override suspend fun checkExistingPurchases(context: Context, plans: List<Subscription>) {
-        _purchaseStatus.value = MarketStatus.NotPurchased
+        _purchaseStatus.value = MarketStatus.NotPurchased(context)
     }
 
     override fun consumeProduct(context: Context, token: String) {

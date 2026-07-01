@@ -53,7 +53,6 @@ fun SuccessPaymentScreenRoot(
     val onAction = vm::onAction
     val sideEffect = vm.sideEffect
 
-    // تنظیم اطلاعات رسید در ویومدل
     LaunchedEffect(receipt) {
         onAction(SuccessPaymentContract.Action.SetReceipt(receipt))
     }
