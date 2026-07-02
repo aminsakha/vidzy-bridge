@@ -24,9 +24,9 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.subscriptions.common.MarketStatus
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.RemoteConfigInfoUiModel
-import ir.vidzy.app.subscription.MarketStatus
 import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.deeplink.handleDeepLink
 import ir.vidzy.app.util.extension.gone

@@ -7,11 +7,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.feature.subscriptions.common.IBuySubscription
 import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase

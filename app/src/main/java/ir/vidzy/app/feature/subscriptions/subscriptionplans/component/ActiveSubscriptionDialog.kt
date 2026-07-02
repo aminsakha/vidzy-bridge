@@ -53,7 +53,7 @@ fun ActiveSubscriptionDialog(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "فعال",
+                    text = stringResource(R.string.profile_activity_subscription_status_active),
                     color = VidzyTheme.colors.brandSecondary,
                     style = VidzyTheme.typography.titleSmall
                 )
@@ -71,15 +71,27 @@ fun ActiveSubscriptionDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 8.dp)
                 ) {
-                    FlipClockUnit(remainTimer.day.toString(), "روز")
-                    FlipClockUnit(remainTimer.getHour(), "ساعت")
-                    FlipClockUnit(remainTimer.getMinute(), "دقیقه")
-                    FlipClockUnit(remainTimer.seconds.toString(), "ثانیه")
+                    FlipClockUnit(
+                        remainTimer.day.toString(),
+                        stringResource(R.string.layout_count_down_timer_day)
+                    )
+                    FlipClockUnit(
+                        remainTimer.getHour(),
+                        stringResource(R.string.layout_count_down_timer_hour)
+                    )
+                    FlipClockUnit(
+                        remainTimer.getMinute(),
+                        stringResource(R.string.layout_count_down_timer_minute)
+                    )
+                    FlipClockUnit(
+                        remainTimer.seconds.toString(),
+                        stringResource(R.string.layout_count_down_timer_second)
+                    )
                 }
             }
 
             Text(
-                text = "نیاز به خرید اشتراک جدید نیست",
+                text = stringResource(R.string.subscription_no_need_to_purchase),
                 style = VidzyTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
                 color = VidzyTheme.colors.textBrand,
@@ -87,7 +99,7 @@ fun ActiveSubscriptionDialog(
             )
 
             Text(
-                text = "از اشتراک شما باقی مونده!",
+                text = stringResource(R.string.subscription_time_remaining),
                 style = VidzyTheme.typography.titleSmall.copy(textDirection = TextDirection.Rtl),
                 textAlign = TextAlign.Center,
                 color = VidzyTheme.colors.textBrand,
@@ -95,7 +107,7 @@ fun ActiveSubscriptionDialog(
             )
 
             VidzyButton(
-                text = stringResource(R.string.button_cancel_text),
+                text = stringResource(R.string.ok),
                 onClick = onDismiss,
                 style = VidzyButtonStyle.Text.Filled.Primary,
                 buttonSpec = VidzyButtonSpec.Medium,

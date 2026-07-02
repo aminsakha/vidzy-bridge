@@ -15,7 +15,8 @@ object SubscriptionBillContract {
         val marketName: String = "",
         val sendLinkToParent: Boolean = false,
         val entityId: String? = null,
-        val customRedirectUrl: String? = null
+        val customRedirectUrl: String? = null,
+        val showLoginDialog: Boolean = false
     )
 
     sealed interface Action {
@@ -37,6 +38,8 @@ object SubscriptionBillContract {
         data class CheckMarketInstallation(val context: Context) : Action
         
         data object DismissMarketDialog : Action
+        data object DismissLoginDialog : Action
+        data object OnLoginClicked : Action
     }
 
     sealed interface Effect {

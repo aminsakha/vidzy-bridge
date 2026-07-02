@@ -5,9 +5,9 @@ import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
 import ir.myket.billingclient.IabHelper
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.subscription.IBuySubscription
-import ir.vidzy.app.subscription.MarketOptions
-import ir.vidzy.app.subscription.MarketStatus
+import ir.vidzy.app.feature.subscriptions.common.IBuySubscription
+import ir.vidzy.app.feature.subscriptions.common.MarketOptions
+import ir.vidzy.app.feature.subscriptions.common.MarketStatus
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionDuration
@@ -18,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class BuySubscription @Inject constructor(
@@ -144,7 +145,9 @@ class BuySubscription @Inject constructor(
             )
         ) {
             is Result.Success -> {
-                consumeProduct(context, token)
+                withContext(Dispatchers.Main) {
+                    consumeProduct(context, token)
+                }
             }
 
             is Result.Error -> {

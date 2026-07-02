@@ -6,13 +6,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.feature.subscriptions.common.IBuySubscription
+import ir.vidzy.app.feature.subscriptions.common.MarketOptions
+import ir.vidzy.app.feature.subscriptions.common.MarketStatus
 import ir.vidzy.app.feature.subscriptions.common.checkMarketInstallation
 import ir.vidzy.app.feature.subscriptions.common.createReceipt
 import ir.vidzy.app.feature.subscriptions.common.createRedirectUrl
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toDomain
-import ir.vidzy.app.subscription.IBuySubscription
-import ir.vidzy.app.subscription.MarketOptions
-import ir.vidzy.app.subscription.MarketStatus
 import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -68,6 +68,17 @@ class SubscriptionBillViewModel @Inject constructor(
                     showMarketNotInstalledDialog = false
                 )
             }
+
+            SubscriptionBillContract.Action.DismissLoginDialog -> updateUiState {
+                copy(
+                    showLoginDialog = false
+                )
+            }
+
+            SubscriptionBillContract.Action.OnLoginClicked -> {
+                updateUiState { copy(showLoginDialog = false) }
+                emitSideEffect(SubscriptionBillContract.Effect.ShowLogin)
+            }
         }
     }
 
@@ -101,7 +112,7 @@ class SubscriptionBillViewModel @Inject constructor(
         if (uiState.value.isLoading) return
 
         if (!isUserLogInUseCase()) {
-            emitSideEffect(SubscriptionBillContract.Effect.ShowLogin)
+            updateUiState { copy(showLoginDialog = true) }
             return
         }
 

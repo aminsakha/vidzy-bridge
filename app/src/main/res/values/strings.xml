@@ -269,6 +269,8 @@
     <string name="layout_count_down_timer_minute">دقیقه</string>
     <string name="layout_count_down_timer_second">ثانیه</string>
     <string name="layout_count_down_timer_preview">-</string>
+    <string name="subscription_no_need_to_purchase">نیاز به خرید اشتراک جدید نیست</string>
+    <string name="subscription_time_remaining">از اشتراک شما باقی مونده!</string>
     <!--voice detection-->
     <string name="voice_detection_not_active">تشخیص صدا فعال نیست</string>
     <string name="voice_detection_video_name">اسم ویدیو رو بگو</string>

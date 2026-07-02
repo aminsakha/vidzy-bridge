@@ -20,9 +20,10 @@ object SubscriptionPlansContract {
         val activeSubscription: PurchasedSubscription? = null,
         val remainTimer: FormattedTimeUiModel? = null,
         val showActiveSubscriptionDialog: Boolean = false,
-        val showZipadDialog: Boolean = false
+        val showZipadDialog: Boolean = false,
+        val showLoginDialog: Boolean = false
     ) {
-        val isBlur = isLoading || showActiveSubscriptionDialog || showZipadDialog
+        val isBlur = isLoading || showActiveSubscriptionDialog || showZipadDialog || showLoginDialog
     }
 
     sealed interface Action {
@@ -34,8 +35,8 @@ object SubscriptionPlansContract {
         data object BackClicked : Action
         data class ShowPaymentSuccessScreen(val receipt: SubscriptionPaymentReceiptModel) : Action
         data class ShowPaymentErrorScreen(val plans: List<SubscriptionPlanItemModel>) : Action
-        data object DismissActiveSubscriptionDialog : Action
-        data object DismissZipadDialog : Action
+        data object DismissLoginDialog : Action
+        data object OnLoginClicked : Action
     }
 
     sealed interface Effect {

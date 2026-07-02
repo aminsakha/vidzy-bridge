@@ -1,4 +1,4 @@
-package ir.vidzy.app.subscription
+package ir.vidzy.app.feature.subscriptions.common
 
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry

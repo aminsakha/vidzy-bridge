@@ -1,5 +1,6 @@
 package ir.vidzy.app.feature.subscriptions.subscriptionplans
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -34,6 +35,7 @@ import ir.kidzyland.core.ui.components.button.VidzyButton
 import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
 import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
 import ir.kidzyland.core.ui.components.button.VidzyIconButton
+import ir.kidzyland.core.ui.components.dialog.LoginDialog
 import ir.kidzyland.core.ui.components.input.VidzyInput
 import ir.kidzyland.core.ui.components.input.VidzyInputState
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
@@ -48,6 +50,7 @@ import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.Subscripti
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.ZypodCollaborationDialog
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
+import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
 
@@ -77,9 +80,9 @@ fun SubscriptionPlansScreenRoot(
             }
             is SubscriptionPlansContract.Effect.NavigateBack -> onNavigateBack()
             is SubscriptionPlansContract.Effect.NavigateToSuccess -> onNavigateToSuccess(effect.receipt)
-            is SubscriptionPlansContract.Effect.ShowLogin -> { /* Navigate to Login */
+            is SubscriptionPlansContract.Effect.ShowLogin -> {
+                context.startActivity(Intent(context, LoginActivity::class.java))
             }
-
             is SubscriptionPlansContract.Effect.NavigateToError -> onNavigateToError(effect.plans)
         }
     }
@@ -181,13 +184,20 @@ private fun SubscriptionPlansScreen(
             ActiveSubscriptionDialog(
                 subscriptionName = state.activeSubscription.name,
                 remainTimer = state.remainTimer,
-                onDismiss = { onAction(SubscriptionPlansContract.Action.DismissActiveSubscriptionDialog) }
+                onDismiss = { onAction(SubscriptionPlansContract.Action.BackClicked) }
             )
         }
 
         if (state.showZipadDialog) {
             ZypodCollaborationDialog(
-                onDismiss = { onAction(SubscriptionPlansContract.Action.DismissZipadDialog) }
+                onDismiss = { onAction(SubscriptionPlansContract.Action.BackClicked) }
+            )
+        }
+
+        if (state.showLoginDialog) {
+            LoginDialog(
+                onLoginClick = { onAction(SubscriptionPlansContract.Action.OnLoginClicked) },
+                onDismissRequest = { onAction(SubscriptionPlansContract.Action.DismissLoginDialog) }
             )
         }
 

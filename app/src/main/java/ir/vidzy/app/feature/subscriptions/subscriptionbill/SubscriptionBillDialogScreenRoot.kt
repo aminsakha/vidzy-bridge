@@ -1,6 +1,7 @@
 package ir.vidzy.app.feature.subscriptions.subscriptionbill
 
 import android.app.Activity
+import android.content.Intent
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ir.kidzyland.core.ui.components.dialog.LoginDialog
 import ir.kidzyland.core.ui.components.dialog.VidzyCommonDialog
 import ir.kidzyland.core.ui.components.dialog.VidzyDialogSize
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
@@ -32,6 +34,7 @@ import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBi
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.toCurrency
+import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
@@ -64,7 +67,8 @@ fun SubscriptionBillDialogScreenRoot(
                 Toaster.message(context, effect.message.asString(context))
             }
 
-            SubscriptionBillContract.Effect.ShowLogin -> { /* Navigate to Login */
+            SubscriptionBillContract.Effect.ShowLogin -> {
+                context.startActivity(Intent(context, LoginActivity::class.java))
             }
 
             is SubscriptionBillContract.Effect.NavigateToSuccess -> {
@@ -246,25 +250,11 @@ private fun SubscriptionBillDialog(
             onDeniedClick = { onAction(SubscriptionBillContract.Action.DismissMarketDialog) }
         )
     }
-}
 
-@Composable
-private fun BillRow(label: String, value: String, isHighlighted: Boolean = false) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            text = value,
-            style = VidzyTheme.typography.titleSmall.copy(textDirection = TextDirection.Rtl),
-            color = if (isHighlighted) VidzyTheme.colors.textBrand else VidzyTheme.colors.textOnSurface
-        )
-        Text(
-            text = label, style = VidzyTheme.typography.titleSmall,
-            color = if (isHighlighted) VidzyTheme.colors.textBrand else VidzyTheme.colors.textOnSurface
+    if (state.showLoginDialog) {
+        LoginDialog(
+            onLoginClick = { onAction(SubscriptionBillContract.Action.OnLoginClicked) },
+            onDismissRequest = { onAction(SubscriptionBillContract.Action.DismissLoginDialog) }
         )
     }
 }

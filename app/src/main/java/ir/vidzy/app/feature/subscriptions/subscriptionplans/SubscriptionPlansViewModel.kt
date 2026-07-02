@@ -44,8 +44,10 @@ class SubscriptionPlansViewModel @Inject constructor(
                 getSubSubscriptions()
                 checkUserStatus()
             }
-            is SubscriptionPlansContract.Action.BackClicked ->
+            is SubscriptionPlansContract.Action.BackClicked -> {
+                timerJob?.cancel()
                 emitSideEffect(SubscriptionPlansContract.Effect.NavigateBack)
+            }
 
             is SubscriptionPlansContract.Action.OnVoucherChanged ->
                 updateUiState { copy(voucher = action.voucher) }
@@ -71,13 +73,13 @@ class SubscriptionPlansViewModel @Inject constructor(
             is SubscriptionPlansContract.Action.ShowPaymentErrorScreen ->
                 emitSideEffect(SubscriptionPlansContract.Effect.NavigateToError(action.plans))
 
-            SubscriptionPlansContract.Action.DismissActiveSubscriptionDialog -> {
-                timerJob?.cancel()
-                updateUiState { copy(showActiveSubscriptionDialog = false) }
-            }
+            SubscriptionPlansContract.Action.DismissLoginDialog ->
+                updateUiState { copy(showLoginDialog = false) }
 
-            SubscriptionPlansContract.Action.DismissZipadDialog ->
-                updateUiState { copy(showZipadDialog = false) }
+            SubscriptionPlansContract.Action.OnLoginClicked -> {
+                updateUiState { copy(showLoginDialog = false) }
+                emitSideEffect(SubscriptionPlansContract.Effect.ShowLogin)
+            }
         }
     }
 
@@ -187,7 +189,7 @@ class SubscriptionPlansViewModel @Inject constructor(
 
     private fun showError(error: Error) {
         if (error == Error.NotLoggedIn) {
-            emitSideEffect(SubscriptionPlansContract.Effect.ShowLogin)
+            updateUiState { copy(showLoginDialog = true) }
             return
         }
         updateUiState { copy(isLoading = false) }
