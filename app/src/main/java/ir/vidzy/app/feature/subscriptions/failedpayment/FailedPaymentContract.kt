@@ -23,6 +23,13 @@ object FailedPaymentContract {
     sealed interface Action {
         data object BackClicked : Action
         data class RetryClicked(val context: Context, val registry: ActivityResultRegistry) : Action
+        data class SetInitialData(
+            val bill: SubscriptionBillModel?,
+            val plans: List<SubscriptionPlanItemModel>,
+            val voucher: String,
+            val entityId: String?,
+            val redirectUrl: String?
+        ) : Action
     }
 
     sealed interface Effect {

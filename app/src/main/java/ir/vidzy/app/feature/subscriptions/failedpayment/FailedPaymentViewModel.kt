@@ -15,6 +15,7 @@ import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscription
 import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.app.subscription.MarketOptions
 import ir.vidzy.app.subscription.MarketStatus
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -33,6 +34,18 @@ class FailedPaymentViewModel @Inject constructor(
             is FailedPaymentContract.Action.RetryClicked -> {
                 updateUiState { copy(registry = action.registry) }
                 checkExistingPurchases(action.context)
+            }
+
+            is FailedPaymentContract.Action.SetInitialData -> {
+                updateUiState {
+                    copy(
+                        bill = action.bill,
+                        planList = action.plans.toImmutableList(),
+                        voucher = action.voucher,
+                        entityId = action.entityId,
+                        customRedirectUrl = action.redirectUrl
+                    )
+                }
             }
         }
     }
@@ -101,8 +114,7 @@ class FailedPaymentViewModel @Inject constructor(
                     entityId = uiState.value.entityId
                 )
             )
-            updateUiState { copy(isLoading = true) }
+            updateUiState { copy(isLoading = false) }
         }
     }
-
 }
