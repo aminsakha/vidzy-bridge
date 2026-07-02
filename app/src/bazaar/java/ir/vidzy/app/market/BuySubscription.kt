@@ -97,11 +97,13 @@ class BuySubscription @Inject constructor(
                         }?.let { matchedPurchase ->
                             plans.find { it.cafeBazarProductId == matchedPurchase.productId }
                                 ?.let { plan ->
-                                    _purchaseStatus.value = MarketStatus.Success(
-                                        context,
-                                        matchedPurchase.purchaseToken,
-                                        plan
-                                    )
+                                    job = CoroutineScope(Dispatchers.IO).launch {
+                                        verifyMarketPurchase(
+                                            context,
+                                            matchedPurchase.purchaseToken,
+                                            plan
+                                        )
+                                    }
                                 }
                         } ?: run { _purchaseStatus.value = MarketStatus.NotPurchased(context) }
                     }

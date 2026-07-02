@@ -11,6 +11,8 @@ import ir.vidzy.domain.model.SubscriptionDuration
 
 const val FLAVOR_BAZAAR = "bazaar"
 const val FLAVOR_MYKET = "myket"
+const val FLAVOR_DIRECT = "direct"
+const val FLAVOR_PLAY_STORE = "playstore"
 const val PACKAGE_BAZAAR = "com.farsitel.bazaar"
 const val PACKAGE_MYKET = "ir.mservices.market"
 

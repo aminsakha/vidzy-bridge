@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.feature.subscriptions.common.FLAVOR_DIRECT
+import ir.vidzy.app.feature.subscriptions.common.FLAVOR_PLAY_STORE
 import ir.vidzy.app.feature.subscriptions.common.createReceipt
 import ir.vidzy.app.feature.subscriptions.common.createRedirectUrl
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toDomain
@@ -45,7 +47,7 @@ class FailedPaymentViewModel @Inject constructor(
                 is MarketStatus.Loading -> updateUiState { copy(isLoading = true) }
                 is MarketStatus.Success -> {
                     updateUiState { copy(isLoading = false) }
-                    if (BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "playstore") {
+                    if (BuildConfig.FLAVOR == FLAVOR_DIRECT || BuildConfig.FLAVOR == FLAVOR_PLAY_STORE) {
                         emitSideEffect(FailedPaymentContract.Effect.OpenBrowser(status.purchaseToken))
                     }
                 }
@@ -84,10 +86,7 @@ class FailedPaymentViewModel @Inject constructor(
         val bill = uiState.value.bill ?: return
 
         viewModelScope.launch {
-            buySubscription.checkExistingPurchases(
-                context,
-                uiState.value.planList.map { it.toSubscription(uiState.value.voucher) })
-
+            updateUiState { copy(isLoading = true) }
             val redirectUrl =
                 createRedirectUrl(bill, uiState.value.customRedirectUrl, uiState.value.entityId)
 
@@ -102,6 +101,7 @@ class FailedPaymentViewModel @Inject constructor(
                     entityId = uiState.value.entityId
                 )
             )
+            updateUiState { copy(isLoading = true) }
         }
     }
 
