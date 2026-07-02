@@ -10,25 +10,40 @@ import ir.vidzy.app.feature.subscriptions.common.FLAVOR_MYKET
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscription
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscriptionBill
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscriptionPlanItemModel
+import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.UserType
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
+import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
 import ir.vidzy.domain.usecase.subscription.GetAllSubscriptionPlansUseCase
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionPlansViewModel @Inject constructor(
     private val getAllSubscriptionPlansUseCase: GetAllSubscriptionPlansUseCase,
     private val checkVoucherUseCase: CheckVoucherUseCase,
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
 ) : MviViewModel<SubscriptionPlansContract.State, SubscriptionPlansContract.Action, SubscriptionPlansContract.Effect>(
     initialUiState = SubscriptionPlansContract.State()
 ) {
 
+    private var timerJob: Job? = null
+
     override fun onAction(action: SubscriptionPlansContract.Action) {
         when (action) {
-            is SubscriptionPlansContract.Action.GetSubSubscriptionsList -> getSubSubscriptions()
+            is SubscriptionPlansContract.Action.GetSubSubscriptionsList -> {
+                getSubSubscriptions()
+                checkUserStatus()
+            }
             is SubscriptionPlansContract.Action.BackClicked ->
                 emitSideEffect(SubscriptionPlansContract.Effect.NavigateBack)
 
@@ -55,6 +70,14 @@ class SubscriptionPlansViewModel @Inject constructor(
 
             is SubscriptionPlansContract.Action.ShowPaymentErrorScreen ->
                 emitSideEffect(SubscriptionPlansContract.Effect.NavigateToError(action.plans))
+
+            SubscriptionPlansContract.Action.DismissActiveSubscriptionDialog -> {
+                timerJob?.cancel()
+                updateUiState { copy(showActiveSubscriptionDialog = false) }
+            }
+
+            SubscriptionPlansContract.Action.DismissZipadDialog ->
+                updateUiState { copy(showZipadDialog = false) }
         }
     }
 
@@ -73,6 +96,53 @@ class SubscriptionPlansViewModel @Inject constructor(
             }
             updateUiState { copy(isLoading = false) }
         }
+    }
+
+    private fun checkUserStatus() = viewModelScope.launch {
+        val user = getUserProfileUseCase().firstOrNull()
+        if (user != null && user.userType == UserType.CHILD && user.isAuthorized) {
+            updateUiState { copy(showZipadDialog = true) }
+            return@launch
+        }
+
+        when (val result = getActiveSubscriptionOfUserInfoUseCase()) {
+            is Result.Success -> {
+                val remainingMillis = result.data.remained
+                if (remainingMillis > 0) {
+                    updateUiState {
+                        copy(
+                            activeSubscription = result.data,
+                            showActiveSubscriptionDialog = true
+                        )
+                    }
+                    startCountdown(remainingMillis)
+                }
+            }
+
+            else -> Unit
+        }
+    }
+
+    private fun startCountdown(initialMillis: Long) {
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch {
+            var currentMillis = initialMillis
+            while (currentMillis > 0) {
+                val seconds = currentMillis / 1000
+                updateUiState { copy(remainTimer = seconds.toFormattedTime()) }
+                delay(1000)
+                currentMillis -= 1000
+            }
+            updateUiState { copy(showActiveSubscriptionDialog = false) }
+        }
+    }
+
+    private fun Long.toFormattedTime(): FormattedTimeUiModel {
+        val days = TimeUnit.SECONDS.toDays(this)
+        val hours = TimeUnit.SECONDS.toHours(this) % 24
+        val minutes = TimeUnit.SECONDS.toMinutes(this) % 60
+        val seconds = this % 60
+        return FormattedTimeUiModel(days.toInt(), hours, minutes, seconds)
     }
 
     private fun submitVoucher() {
@@ -130,5 +200,10 @@ class SubscriptionPlansViewModel @Inject constructor(
 
     private fun showToast(message: UiText) {
         emitSideEffect(SubscriptionPlansContract.Effect.ShowMessage(message))
+    }
+
+    override fun onCleared() {
+        timerJob?.cancel()
+        super.onCleared()
     }
 }

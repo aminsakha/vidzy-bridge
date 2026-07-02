@@ -150,7 +150,6 @@ class BuySubscription @Inject constructor(
                 _purchaseStatus.value = MarketStatus.Error(result.error.message)
             }
         }
-        _purchaseStatus.value = MarketStatus.Idle
     }
 
     private fun Subscription.calculateDuration(): Long {

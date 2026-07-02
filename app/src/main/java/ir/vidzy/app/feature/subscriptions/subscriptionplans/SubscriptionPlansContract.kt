@@ -4,6 +4,8 @@ import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
+import ir.vidzy.app.model.FormattedTimeUiModel
+import ir.vidzy.domain.model.PurchasedSubscription
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -14,8 +16,14 @@ object SubscriptionPlansContract {
         val plansList: ImmutableList<SubscriptionPlanItemModel> = persistentListOf(),
         val voucher: String = "",
         val showBillDialog: Boolean = false,
-        val bill: SubscriptionBillModel? = null
-    )
+        val bill: SubscriptionBillModel? = null,
+        val activeSubscription: PurchasedSubscription? = null,
+        val remainTimer: FormattedTimeUiModel? = null,
+        val showActiveSubscriptionDialog: Boolean = false,
+        val showZipadDialog: Boolean = false
+    ) {
+        val isBlur = isLoading || showActiveSubscriptionDialog || showZipadDialog
+    }
 
     sealed interface Action {
         data class OnVoucherChanged(val voucher: String) : Action
@@ -26,6 +34,8 @@ object SubscriptionPlansContract {
         data object BackClicked : Action
         data class ShowPaymentSuccessScreen(val receipt: SubscriptionPaymentReceiptModel) : Action
         data class ShowPaymentErrorScreen(val plans: List<SubscriptionPlanItemModel>) : Action
+        data object DismissActiveSubscriptionDialog : Action
+        data object DismissZipadDialog : Action
     }
 
     sealed interface Effect {

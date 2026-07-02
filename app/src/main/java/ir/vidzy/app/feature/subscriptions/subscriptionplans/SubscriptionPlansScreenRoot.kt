@@ -42,8 +42,10 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.subscriptionbill.SubscriptionBillDialogScreenRoot
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.ActiveSubscriptionDialog
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionHeader
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionPlanItem
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.ZypodCollaborationDialog
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import ir.vidzy.app.view.widget.Toaster
@@ -97,7 +99,7 @@ private fun SubscriptionPlansScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .conditional(state.isLoading) { blur(8.dp) }
+                .conditional(state.isBlur) { blur(8.dp) }
                 .background(VidzyTheme.colors.surfaceBackground)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
@@ -172,6 +174,20 @@ private fun SubscriptionPlansScreen(
                 onNavigateToError = {
                     onAction(SubscriptionPlansContract.Action.ShowPaymentErrorScreen(state.plansList))
                 }
+            )
+        }
+
+        if (state.showActiveSubscriptionDialog && state.activeSubscription != null) {
+            ActiveSubscriptionDialog(
+                subscriptionName = state.activeSubscription.name,
+                remainTimer = state.remainTimer,
+                onDismiss = { onAction(SubscriptionPlansContract.Action.DismissActiveSubscriptionDialog) }
+            )
+        }
+
+        if (state.showZipadDialog) {
+            ZypodCollaborationDialog(
+                onDismiss = { onAction(SubscriptionPlansContract.Action.DismissZipadDialog) }
             )
         }
 

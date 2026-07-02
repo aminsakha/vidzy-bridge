@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,7 @@ import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
 import ir.kidzyland.core.ui.components.button.VidzyIconButton
 import ir.kidzyland.core.ui.components.dialog.DialogSizeMode
 import ir.kidzyland.core.ui.components.dialog.VidzyDialog
+import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
 import ir.kidzyland.core.ui.components.toast.VidzyToast
 import ir.kidzyland.core.ui.components.toast.VidzyToastSize
 import ir.kidzyland.core.ui.components.toast.VidzyToastState
@@ -61,10 +63,23 @@ fun FailedPaymentScreenRoot(
     val sideEffect = vm.sideEffect
     val context = LocalContext.current
 
+    LaunchedEffect(plans) {
+        onAction(
+            FailedPaymentContract.Action.SetInitialData(
+                bill = null,
+                plans = plans,
+                voucher = "",
+                entityId = null,
+                redirectUrl = null
+            )
+        )
+    }
+
     CollectSideEffect(sideEffect) { effect ->
         when (effect) {
             FailedPaymentContract.Effect.NavigateBack -> onNavigateBack()
-            FailedPaymentContract.Effect.NavigateToError -> TODO()
+            FailedPaymentContract.Effect.NavigateToError -> { /* Handle Error Toast */
+            }
             is FailedPaymentContract.Effect.NavigateToSuccess -> onNavigateToSuccess(effect.receipt)
             is FailedPaymentContract.Effect.OpenBrowser -> {
                 (context as? Activity)?.openUrlInBrowser(effect.url)
@@ -83,22 +98,19 @@ private fun FailedPaymentScreen(
     state: FailedPaymentContract.State,
     onAction: (FailedPaymentContract.Action) -> Unit
 ) {
-
     val context = LocalContext.current
     val registryOwner = LocalActivityResultRegistryOwner.current
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .conditional(state.isLoading) { blur(8.dp) }
-                    .background(VidzyTheme.colors.surfaceBackground)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .conditional(state.isLoading) { blur(8.dp) }
+                .background(VidzyTheme.colors.surfaceBackground)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
             VidzyIconButton(
                 onClick = { onAction(FailedPaymentContract.Action.BackClicked) },
                 icon = {
@@ -187,6 +199,9 @@ private fun FailedPaymentScreen(
                     )
                 }
             }
+        }
+        if (state.isLoading) {
+            VidzyLoadingOverlay()
         }
     }
 }
