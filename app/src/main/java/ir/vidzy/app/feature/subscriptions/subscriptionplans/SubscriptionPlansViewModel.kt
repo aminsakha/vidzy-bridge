@@ -3,6 +3,8 @@ package ir.vidzy.app.feature.subscriptions.subscriptionplans
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -32,6 +34,7 @@ class SubscriptionPlansViewModel @Inject constructor(
     private val checkVoucherUseCase: CheckVoucherUseCase,
     private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<SubscriptionPlansContract.State, SubscriptionPlansContract.Action, SubscriptionPlansContract.Effect>(
     initialUiState = SubscriptionPlansContract.State()
 ) {
@@ -54,6 +57,7 @@ class SubscriptionPlansViewModel @Inject constructor(
 
             is SubscriptionPlansContract.Action.SubmitVoucher -> submitVoucher()
             is SubscriptionPlansContract.Action.OnPlanCLicked -> {
+                sendEventUseCase(AppAnalyticsEvents.SubscriptionPlanSelect(action.plan.name))
                 updateUiState {
                     copy(
                         showBillDialog = true,
@@ -109,33 +113,34 @@ class SubscriptionPlansViewModel @Inject constructor(
 
         when (val result = getActiveSubscriptionOfUserInfoUseCase()) {
             is Result.Success -> {
-                val remainingMillis = result.data.remained
-                if (remainingMillis > 0) {
+                val expiryTimestamp = System.currentTimeMillis() + result.data.remained
+                if (result.data.remained > 0) {
                     updateUiState {
                         copy(
                             activeSubscription = result.data,
                             showActiveSubscriptionDialog = true
                         )
                     }
-                    startCountdown(remainingMillis)
+                    startCountdown(expiryTimestamp)
                 }
             }
-
             else -> Unit
         }
     }
 
-    private fun startCountdown(initialMillis: Long) {
+    private fun startCountdown(expiryTimestamp: Long) {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
-            var currentMillis = initialMillis
-            while (currentMillis > 0) {
-                val seconds = currentMillis / 1000
+            while (true) {
+                val remaining = expiryTimestamp - System.currentTimeMillis()
+                if (remaining <= 0) {
+                    updateUiState { copy(showActiveSubscriptionDialog = false, remainTimer = null) }
+                    break
+                }
+                val seconds = remaining / 1000
                 updateUiState { copy(remainTimer = seconds.toFormattedTime()) }
                 delay(1000)
-                currentMillis -= 1000
             }
-            updateUiState { copy(showActiveSubscriptionDialog = false) }
         }
     }
 
@@ -175,13 +180,7 @@ class SubscriptionPlansViewModel @Inject constructor(
                     }
                     showToast(UiText.StringResource(R.string.subscription_voucher_applied))
                 }
-                is Result.Error -> {
-                    if (result.error == Error.AlreadyUsed) {
-                        showErrorToast(UiText.StringResource(R.string.subscription_voucher_already_used_error))
-                    } else {
-                        showError(result.error)
-                    }
-                }
+                is Result.Error -> showError(result.error)
             }
             updateUiState { copy(isLoading = false) }
         }
