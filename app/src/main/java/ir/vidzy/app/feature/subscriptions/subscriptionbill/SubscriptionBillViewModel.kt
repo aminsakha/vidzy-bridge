@@ -105,7 +105,7 @@ class SubscriptionBillViewModel @Inject constructor(
                             errorMessage = status.message ?: "Market Error"
                         )
                     )
-                    emitSideEffect(SubscriptionBillContract.Effect.NavigateToError)
+//                    emitSideEffect(SubscriptionBillContract.Effect.NavigateToError)
                 }
 
                 is MarketStatus.Consumed -> {

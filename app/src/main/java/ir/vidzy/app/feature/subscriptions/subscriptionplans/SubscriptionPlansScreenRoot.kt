@@ -48,6 +48,7 @@ import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.ActiveSubs
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionHeader
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionPlanItem
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.ZypodCollaborationDialog
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import ir.vidzy.app.view.activity.LoginActivity
@@ -58,7 +59,7 @@ import kotlinx.coroutines.delay
 fun SubscriptionPlansScreenRoot(
     onNavigateBack: () -> Unit,
     onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit,
-    onNavigateToError: (List<SubscriptionPlanItemModel>) -> Unit
+    onNavigateToError: (List<SubscriptionPlanItemModel>, SubscriptionBillModel?) -> Unit
 ) {
     val vm = hiltViewModel<SubscriptionPlansViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -83,7 +84,10 @@ fun SubscriptionPlansScreenRoot(
             is SubscriptionPlansContract.Effect.ShowLogin -> {
                 context.startActivity(Intent(context, LoginActivity::class.java))
             }
-            is SubscriptionPlansContract.Effect.NavigateToError -> onNavigateToError(effect.plans)
+            is SubscriptionPlansContract.Effect.NavigateToError -> onNavigateToError(
+                effect.plans,
+                effect.bill
+            )
         }
     }
 
@@ -175,7 +179,12 @@ private fun SubscriptionPlansScreen(
                     onAction(SubscriptionPlansContract.Action.ShowPaymentSuccessScreen(receipt))
                 },
                 onNavigateToError = {
-                    onAction(SubscriptionPlansContract.Action.ShowPaymentErrorScreen(state.plansList))
+                    onAction(
+                        SubscriptionPlansContract.Action.ShowPaymentErrorScreen(
+                            state.plansList,
+                            state.bill
+                        )
+                    )
                 }
             )
         }

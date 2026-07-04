@@ -24,9 +24,9 @@ import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.domain.usecase.video.GetHomeDataUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel
@@ -72,12 +72,11 @@ constructor(
   }
 
   init {
-    // set initial values
+      // set initial values
     homeVideos.value = arrayListOf()
-    loadHomeData()
-    updateActiveSubscriptionStatus()
-    changePageState(PageState.VIDEOS)
-    changeSearchButtonState(SearchButtonMode.SEARCH_READY)
+      loadHomeData()
+      changePageState(PageState.VIDEOS)
+      changeSearchButtonState(SearchButtonMode.SEARCH_READY)
   }
 
   /** search state */

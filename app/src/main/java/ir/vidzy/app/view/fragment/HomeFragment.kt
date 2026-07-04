@@ -90,6 +90,11 @@ class HomeFragment : BaseFragment() {
     initObservers()
   }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.updateActiveSubscriptionStatus()
+    }
+
   fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>): HomeFragment {
     this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
     return this

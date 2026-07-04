@@ -87,8 +87,9 @@ class SubscriptionActivity : BaseActivity() {
                                         destination =
                                             SubscriptionDestination.PaymentSuccess(receipt)
                                     },
-                                    onNavigateToError = { plans ->
-                                        destination = SubscriptionDestination.PaymentFailed(plans)
+                                    onNavigateToError = { plans, bill ->
+                                        destination =
+                                            SubscriptionDestination.PaymentFailed(plans, bill)
                                     }
                                 )
                             }
@@ -103,6 +104,7 @@ class SubscriptionActivity : BaseActivity() {
                             is SubscriptionDestination.PaymentFailed -> {
                                 FailedPaymentScreenRoot(
                                     plans = currentDestination.plans,
+                                    bill = currentDestination.bill,
                                     onNavigateToSuccess = { receipt ->
                                         destination =
                                             SubscriptionDestination.PaymentSuccess(receipt)
@@ -138,7 +140,7 @@ class SubscriptionActivity : BaseActivity() {
                 )
                 destination = SubscriptionDestination.PaymentSuccess(receipt)
             } else if (uri.toString().contains("payment/failed")) {
-                destination = SubscriptionDestination.PaymentFailed(emptyList())
+                destination = SubscriptionDestination.PaymentFailed(emptyList(), null)
             }
         }
     }

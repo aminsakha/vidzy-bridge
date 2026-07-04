@@ -75,7 +75,12 @@ class SubscriptionPlansViewModel @Inject constructor(
             }
 
             is SubscriptionPlansContract.Action.ShowPaymentErrorScreen ->
-                emitSideEffect(SubscriptionPlansContract.Effect.NavigateToError(action.plans))
+                emitSideEffect(
+                    SubscriptionPlansContract.Effect.NavigateToError(
+                        action.plans,
+                        action.bill
+                    )
+                )
 
             SubscriptionPlansContract.Action.DismissLoginDialog ->
                 updateUiState { copy(showLoginDialog = false) }

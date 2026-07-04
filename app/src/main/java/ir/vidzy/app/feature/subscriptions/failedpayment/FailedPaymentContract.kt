@@ -34,7 +34,6 @@ object FailedPaymentContract {
 
     sealed interface Effect {
         data object NavigateBack : Effect
-        data object NavigateToError : Effect
         data class NavigateToSuccess(val receipt: SubscriptionPaymentReceiptModel) : Effect
         data class OpenBrowser(val url: String) : Effect
     }

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.feature.subscriptions.common.FLAVOR_DIRECT
@@ -22,7 +24,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FailedPaymentViewModel @Inject constructor(
-    private val buySubscription: IBuySubscription
+    private val buySubscription: IBuySubscription,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<FailedPaymentContract.State, FailedPaymentContract.Action, FailedPaymentContract.Effect>(
     initialUiState = FailedPaymentContract.State()
 ) {
@@ -67,11 +70,26 @@ class FailedPaymentViewModel @Inject constructor(
 
                 is MarketStatus.Error -> {
                     updateUiState { copy(isLoading = false) }
-                    emitSideEffect(FailedPaymentContract.Effect.NavigateToError)
+                    sendEventUseCase(
+                        AppAnalyticsEvents.SubscriptionPurchaseResult(
+                            planName = uiState.value.bill?.name ?: "Retry-Unknown",
+                            marketType = BuildConfig.FLAVOR,
+                            isSuccess = false,
+                            errorMessage = status.message ?: "Retry Error"
+                        )
+                    )
                 }
 
                 is MarketStatus.Consumed -> {
                     updateUiState { copy(isLoading = false) }
+                    sendEventUseCase(
+                        AppAnalyticsEvents.SubscriptionPurchaseResult(
+                            planName = uiState.value.bill?.name ?: "Retry-Unknown",
+                            marketType = BuildConfig.FLAVOR,
+                            isSuccess = true,
+                            errorMessage = ""
+                        )
+                    )
                     val receipt = createReceipt(uiState.value.bill)
                     emitSideEffect(FailedPaymentContract.Effect.NavigateToSuccess(receipt))
                 }
@@ -98,6 +116,13 @@ class FailedPaymentViewModel @Inject constructor(
 
         val bill = uiState.value.bill ?: return
 
+        sendEventUseCase(
+            AppAnalyticsEvents.SubscriptionPurchaseSelect(
+                planName = bill.name,
+                marketType = BuildConfig.FLAVOR
+            )
+        )
+
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
             val redirectUrl =
@@ -114,7 +139,6 @@ class FailedPaymentViewModel @Inject constructor(
                     entityId = uiState.value.entityId
                 )
             )
-            updateUiState { copy(isLoading = false) }
         }
     }
 }

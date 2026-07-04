@@ -47,6 +47,7 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.common.component.DelayedAnimatedVisibility
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import ir.vidzy.app.util.extension.openUrlInBrowser
@@ -54,6 +55,7 @@ import ir.vidzy.app.util.extension.openUrlInBrowser
 @Composable
 fun FailedPaymentScreenRoot(
     plans: List<SubscriptionPlanItemModel>,
+    bill: SubscriptionBillModel?,
     onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit,
     onNavigateBack: () -> Unit
 ) {
@@ -66,7 +68,7 @@ fun FailedPaymentScreenRoot(
     LaunchedEffect(plans) {
         onAction(
             FailedPaymentContract.Action.SetInitialData(
-                bill = null,
+                bill = bill,
                 plans = plans,
                 voucher = "",
                 entityId = null,
@@ -78,8 +80,6 @@ fun FailedPaymentScreenRoot(
     CollectSideEffect(sideEffect) { effect ->
         when (effect) {
             FailedPaymentContract.Effect.NavigateBack -> onNavigateBack()
-            FailedPaymentContract.Effect.NavigateToError -> { /* Handle Error Toast */
-            }
             is FailedPaymentContract.Effect.NavigateToSuccess -> onNavigateToSuccess(effect.receipt)
             is FailedPaymentContract.Effect.OpenBrowser -> {
                 (context as? Activity)?.openUrlInBrowser(effect.url)

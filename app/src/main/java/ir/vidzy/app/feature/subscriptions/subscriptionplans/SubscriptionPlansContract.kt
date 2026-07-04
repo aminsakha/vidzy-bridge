@@ -34,7 +34,10 @@ object SubscriptionPlansContract {
         data object SubmitVoucher : Action
         data object BackClicked : Action
         data class ShowPaymentSuccessScreen(val receipt: SubscriptionPaymentReceiptModel) : Action
-        data class ShowPaymentErrorScreen(val plans: List<SubscriptionPlanItemModel>) : Action
+        data class ShowPaymentErrorScreen(
+            val plans: List<SubscriptionPlanItemModel>,
+            val bill: SubscriptionBillModel?
+        ) : Action
         data object DismissLoginDialog : Action
         data object OnLoginClicked : Action
     }
@@ -45,7 +48,10 @@ object SubscriptionPlansContract {
         data object ShowLogin : Effect
         data object NavigateBack : Effect
         data class NavigateToSuccess(val receipt: SubscriptionPaymentReceiptModel) : Effect
-        data class NavigateToError(val plans: List<SubscriptionPlanItemModel>) : Effect
+        data class NavigateToError(
+            val plans: List<SubscriptionPlanItemModel>,
+            val bill: SubscriptionBillModel?
+        ) : Effect
     }
 
 }
