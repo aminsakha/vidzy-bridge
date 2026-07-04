@@ -153,7 +153,7 @@ internal fun Subscription.toPresentation(): SubscriptionModel {
         myketProductId ?: "",
         productId,
         imageHash,
-        beforeDiscountPrice,
+        afterDiscountPrice,
     )
 }
 

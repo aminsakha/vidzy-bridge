@@ -15,13 +15,14 @@ data class SubscriptionModel(
     val myketProductId: String,
     val productId: Long,
     val imageHash: String?,
-    var beforeDiscountPrice: Int,
+    var afterDiscountPrice: Int,
+    var isDiscountPrice: Boolean = false,
     var discountPrice: Int = 0,
     var voucher: String? = null,
 ) {
     fun isFree(): Boolean = price == 0
 
-    fun formatBalanceBeforeDiscount() = "$beforeDiscountPrice تومان"
+    fun formatBalanceBeforeDiscount() = "$price تومان"
 
     fun formatBalanceAfterDiscount() = "$discountPrice تومان"
 }
@@ -39,6 +40,8 @@ fun SubscriptionModel.toDomain(): Subscription {
         cafeBazarProductId,
         myketProductId,
         imageHash,
-        beforeDiscountPrice,
+        afterDiscountPrice,
+        isDiscountPrice,
+        voucher ?: ""
     )
 }

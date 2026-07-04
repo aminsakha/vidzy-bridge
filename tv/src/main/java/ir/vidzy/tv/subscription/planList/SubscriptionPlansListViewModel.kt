@@ -14,7 +14,6 @@ import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
@@ -27,20 +26,21 @@ import ir.vidzy.tv.common.ext.onData
 import ir.vidzy.tv.common.ext.onError
 import ir.vidzy.tv.common.model.FormattedTimeModel
 import ir.vidzy.tv.common.model.SubscriptionModel
+import ir.vidzy.tv.common.model.toDomain
 import ir.vidzy.tv.common.model.toPresentation
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
 import ir.vidzy.tv.subscription.subscriptionStore.BuySubscription
 import ir.vidzy.tv.subscription.subscriptionStore.MarketPurchaseState
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionPlansListViewModel
@@ -76,7 +76,7 @@ constructor(
         val paymentIsSuccessful: Boolean = false,
         val activeSubscriptionState: UiState<PurchasedSubscription> = UiState.NotLoaded,
         val activeSubscriptionRequestState: UiState<SubscriptionRequest> = UiState.NotLoaded,
-        val checkVoucherState: UiState<Voucher> = UiState.NotLoaded,
+        val checkVoucherState: UiState<List<Subscription>> = UiState.NotLoaded,
         val validatePaymentState: UiState<Boolean> = UiState.NotLoaded,
         val lastActiveSubscriptionState: UiState<Long> = UiState.NotLoaded,
         val isAuthorized: Boolean = false,
@@ -228,34 +228,27 @@ constructor(
 
         loadResult(
             state = currentState.checkVoucherState,
-            call = { checkVoucherUseCase(currentState.voucher) },
+            call = {
+                checkVoucherUseCase(
+                    currentState.voucher,
+                    currentState.subscriptionPlans.map { it.toDomain() })
+            },
             result = {
                 setState { copy(checkVoucherState = it) }
                 it.onData { data ->
-                    if (data.active) {
-                        calculatePricesAfterVoucher(
-                            data.ignoreSubscriptionPlans,
-                            data.discountPercentage.toFloat(),
-                            currentState.voucher,
-                        )
-                        sendEvent(
-                            Event.Toast(
-                                VidzyToastModel(
-                                    textRes = R.string.subscription_voucher_applied,
-                                    state = VidzyToastState.Error,
-                                )
-                            )
-                        )
-                    } else {
-                        sendEvent(
-                            Event.Toast(
-                                VidzyToastModel(
-                                    textRes = R.string.subscription_voucher_not_active_error,
-                                    state = VidzyToastState.Error,
-                                )
-                            )
+                    setState {
+                        copy(
+                            subscriptionPlans = data.map { it.toPresentation() }.toImmutableList()
                         )
                     }
+                    sendEvent(
+                        Event.Toast(
+                            VidzyToastModel(
+                                textRes = R.string.subscription_voucher_applied,
+                                state = VidzyToastState.Error,
+                            )
+                        )
+                    )
                 }
                 it.onError { e ->
                     when (e.error) {
@@ -287,68 +280,6 @@ constructor(
                 }
             },
         )
-    }
-
-    private fun calculatePricesAfterVoucher(
-        ignoreSubscriptionPlans: MutableList<Int>,
-        discountPercent: Float,
-        voucherHash: String,
-    ) {
-        val subList = currentState.subscriptionPlans.map { it.copy() }
-
-        currentState.subscriptionPlans.let { subscriptionPlans ->
-            if (
-                ignoreSubscriptionPlans.isNotEmpty() &&
-                ignoreSubscriptionPlans.size < subscriptionPlans.size
-            ) {
-                setState {
-                    copy(
-                        subscriptionPlansAfterVoucher =
-                            subList
-                                .map { item ->
-                                    var thereIs = false
-                                    ignoreSubscriptionPlans.forEach { ignoreItem ->
-                                        if (item.productId.toInt() == ignoreItem) {
-                                            thereIs = true
-                                        }
-                                    }
-                                    if (thereIs) {
-                                        val discountPrice: Int =
-                                            (item.price * (discountPercent / 100)).toInt()
-                                        val price = (item.price - discountPrice)
-                                        item.beforeDiscountPrice = item.price
-                                        item.price = price
-                                        item.voucher = voucherHash
-                                        item.discountPrice = discountPrice
-                                    }
-                                    item.copy()
-                                }
-                                .toImmutableList()
-                    )
-                }
-            } else {
-                if (ignoreSubscriptionPlans.isEmpty())
-                    setState {
-                        copy(
-                            subscriptionPlansAfterVoucher =
-                                subList
-                                    .map { item ->
-                                        val discountPrice: Int =
-                                            (item.price * (discountPercent / 100)).toInt()
-                                        val price = (item.price - discountPrice)
-                                        item.beforeDiscountPrice = item.price
-                                        item.price = price
-                                        item.voucher = voucherHash
-                                        item.discountPrice = discountPrice
-                                        item.copy()
-                                    }
-                                    .toImmutableList()
-                        )
-                    }
-            }
-        }
-
-        setVoucherFlag(true)
     }
 
     /**
