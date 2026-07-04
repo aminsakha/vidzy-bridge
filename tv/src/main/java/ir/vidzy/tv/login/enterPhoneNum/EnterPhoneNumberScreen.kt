@@ -29,6 +29,7 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.component.dialogs.FeatureDisableDialog
 import ir.vidzy.tv.common.ext.noRippleClick
 import ir.vidzy.tv.common.ext.tvFocusableScale
 import ir.vidzy.tv.common.navigation.Screen
@@ -61,6 +62,7 @@ fun EnterPhoneNumberScreen() {
         state = state,
         onChangeValue = viewModel::setMobileNumber,
         onSendClick = viewModel::requestForOtpCode,
+        onCloseLoginClick = { navigation.popBackStack() }
     )
 }
 
@@ -69,6 +71,7 @@ fun EnterPhoneNumberScreenContent(
     state: EnterPhoneNumberViewModel.State,
     onChangeValue: (String) -> Unit,
     onSendClick: () -> Unit,
+    onCloseLoginClick: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -116,6 +119,10 @@ fun EnterPhoneNumberScreenContent(
                 )
             }
         }
+
+        if (!state.loginEnabled) {
+            FeatureDisableDialog { onCloseLoginClick() }
+        }
     }
 }
 
@@ -127,6 +134,7 @@ private fun EnterPhoneNumberScreenPreview() {
             state = EnterPhoneNumberViewModel.State(),
             onChangeValue = {},
             onSendClick = {},
+            onCloseLoginClick = {}
         )
     }
 }
