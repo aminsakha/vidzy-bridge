@@ -18,39 +18,39 @@ import ir.vidzy.tv.common.component.model.VideoItemModel
 
 @Composable
 fun ProfileFavoriteList(
-  data: List<VideoItemModel>,
-  onFilmItemClick: (Long) -> Unit,
-  onSerialItemClick: (Long) -> Unit,
-  onSeasonItemClick: (Long) -> Unit,
+    data: List<VideoItemModel>,
+    onFilmItemClick: (Long) -> Unit,
+    onSerialItemClick: (Long) -> Unit,
+    onSeasonItemClick: (Long) -> Unit,
 ) {
 
-  if (data.isNotEmpty())
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = AbsoluteAlignment.Right) {
-      Text(
-        text = stringResource(R.string.profile_favorite_list_title_text),
-        style = VidzyTheme.typography.titleMedium,
-        color = VidzyTheme.colors.textOnPrimary,
-        modifier = Modifier.padding(start = 24.dp),
-      )
+    if (data.isNotEmpty())
+        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = AbsoluteAlignment.Right) {
+            Text(
+                text = stringResource(R.string.profile_favorite_list_title_text),
+                style = VidzyTheme.typography.titleMedium,
+                color = VidzyTheme.colors.textOnPrimary,
+                modifier = Modifier.padding(start = 24.dp),
+            )
 
-      LazyRow {
-        items(data.size) {
-          VideoDetailItemList(
-            data = data[it],
-            index = it,
-            startPadding = 24,
-            endPadding = 80,
-            dataSize = data.size,
-            onFocusedItem = {},
-            onItemClick = { id ->
-              when (data[it].type) {
-                ProductType.Serial -> onSerialItemClick(id)
-                ProductType.Season -> onSeasonItemClick(id)
-                else -> onFilmItemClick(id)
-              }
-            },
-          )
+            LazyRow {
+                items(data.size) {
+                    VideoDetailItemList(
+                        data = data[it],
+                        index = it,
+                        startPadding = 24,
+                        endPadding = 80,
+                        dataSize = data.size,
+                        onFocusedItem = {},
+                        onItemClick = { id ->
+                            when (data[it].type) {
+                                ProductType.Serial -> onSerialItemClick(id)
+                                ProductType.Season -> onSeasonItemClick(id)
+                                else -> onFilmItemClick(id)
+                            }
+                        },
+                    )
+                }
+            }
         }
-      }
-    }
 }

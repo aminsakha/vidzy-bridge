@@ -4,7 +4,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.vidzy.domain.usecase.setting.CalculateUsedUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.GetUsedUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.GetWholeUsageTimeUseCase
@@ -18,72 +17,65 @@ import kotlinx.coroutines.launch
 class UsageTimerViewModel
 @Inject
 constructor(
-  private val getUsedUsageTimeUseCase: GetUsedUsageTimeUseCase,
-  private val isPermittedToUseAppUseCase: IsPermittedToUseAppUseCase,
-  private val calculateUsedUsageTimeUseCase: CalculateUsedUsageTimeUseCase,
-  private val getWholeUsageTimeUseCase: GetWholeUsageTimeUseCase,
+    private val getUsedUsageTimeUseCase: GetUsedUsageTimeUseCase,
+    private val isPermittedToUseAppUseCase: IsPermittedToUseAppUseCase,
+    private val calculateUsedUsageTimeUseCase: CalculateUsedUsageTimeUseCase,
+    private val getWholeUsageTimeUseCase: GetWholeUsageTimeUseCase,
 ) : ViewModel() {
 
-  /** usage timer */
-  val usageTimerIsFinished = MutableLiveData<Boolean>()
-  val showEndingAppUsageInterval = MutableLiveData<Boolean>()
-  var startResumeTime: Long = 0
+    /** usage timer */
+    val usageTimerIsFinished = MutableLiveData<Boolean>()
+    val showEndingAppUsageInterval = MutableLiveData<Boolean>()
+    var startResumeTime: Long = 0
 
-  private var usageTimerJob: Job? = null
+    private var usageTimerJob: Job? = null
 
-  private val SHOW_ENDIG_APP_USAGE_TIME_INTERVAL = 600
+    private val SHOW_ENDIG_APP_USAGE_TIME_INTERVAL = 600
 
-  init {
-    usageTimerIsFinished.value = false
-    showEndingAppUsageInterval.value = false
-  }
-
-  /** setting(timer) */
-  fun checkAppUsagePermission() {
-    usageTimerIsFinished.value = !isPermittedToUseAppUseCase()
-  }
-
-  fun calculateUsedUsageTime(usageTime: Long) = calculateUsedUsageTimeUseCase(usageTime)
-
-  fun checkAppUsageTimer() {
-    if (usageTimerJob == null || usageTimerJob != null && !usageTimerJob!!.isActive)
-      usageTimerJob = viewModelScope.launch {
-        delay(240000)
-        while (true) {
-          Logger.d("checkBeforeFinishingAppUsageTimer", " checkAppUsageTimer")
-          calculateUsedUsageTime(System.currentTimeMillis() / 1000 - startResumeTime)
-          startResumeTime = System.currentTimeMillis() / 1000
-          checkAppUsagePermission()
-          checkBeforeFinishingAppUsageTimer()
-          delay(240000)
-        }
-      }
-  }
-
-  private fun checkBeforeFinishingAppUsageTimer() {
-    val usedUsageTime = getUsedUsageTimeUseCase()
-    val wholeUsageTime = getWholeUsageTimeUseCase()
-    if (
-      wholeUsageTime >= usedUsageTime &&
-        wholeUsageTime - usedUsageTime > 0 &&
-        wholeUsageTime - usedUsageTime < SHOW_ENDIG_APP_USAGE_TIME_INTERVAL
-    ) {
-      showEndingAppUsageInterval.value = true
-      Logger.d("checkBeforeFinishingAppUsageTimer", " usedUsageTime : $usedUsageTime")
-      Logger.d("checkBeforeFinishingAppUsageTimer", " wholeUsageTime : $wholeUsageTime")
-      Logger.d(
-        "checkBeforeFinishingAppUsageTimer",
-        " showEndingAppUsageInterval : ${showEndingAppUsageInterval.value}",
-      )
+    init {
+        usageTimerIsFinished.value = false
+        showEndingAppUsageInterval.value = false
     }
-  }
 
-  override fun onCleared() {
-    super.onCleared()
-    usageTimerJob?.cancel()
-  }
+    /** setting(timer) */
+    fun checkAppUsagePermission() {
+        usageTimerIsFinished.value = !isPermittedToUseAppUseCase()
+    }
 
-  fun stopCheckingAppUsageTimer() {
-    usageTimerJob?.cancel()
-  }
+    fun calculateUsedUsageTime(usageTime: Long) = calculateUsedUsageTimeUseCase(usageTime)
+
+    fun checkAppUsageTimer() {
+        if (usageTimerJob == null || usageTimerJob != null && !usageTimerJob!!.isActive)
+            usageTimerJob = viewModelScope.launch {
+                delay(240000)
+                while (true) {
+                    calculateUsedUsageTime(System.currentTimeMillis() / 1000 - startResumeTime)
+                    startResumeTime = System.currentTimeMillis() / 1000
+                    checkAppUsagePermission()
+                    checkBeforeFinishingAppUsageTimer()
+                    delay(240000)
+                }
+            }
+    }
+
+    private fun checkBeforeFinishingAppUsageTimer() {
+        val usedUsageTime = getUsedUsageTimeUseCase()
+        val wholeUsageTime = getWholeUsageTimeUseCase()
+        if (
+            wholeUsageTime >= usedUsageTime &&
+            wholeUsageTime - usedUsageTime > 0 &&
+            wholeUsageTime - usedUsageTime < SHOW_ENDIG_APP_USAGE_TIME_INTERVAL
+        ) {
+            showEndingAppUsageInterval.value = true
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        usageTimerJob?.cancel()
+    }
+
+    fun stopCheckingAppUsageTimer() {
+        usageTimerJob?.cancel()
+    }
 }

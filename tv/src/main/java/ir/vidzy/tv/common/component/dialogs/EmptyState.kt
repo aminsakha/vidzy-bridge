@@ -25,54 +25,56 @@ import ir.vidzy.app.tv.R
 
 @Composable
 fun EmptyState(
-  @DrawableRes image: Int? = R.drawable.ic_no_data,
-  @StringRes title: Int? = R.string.empty_state_desc_text,
-  @StringRes description: Int? = null,
+    @DrawableRes image: Int? = R.drawable.ic_no_data,
+    @StringRes title: Int? = R.string.empty_state_desc_text,
+    @StringRes description: Int? = null,
 ) {
-  Column(
-    modifier = Modifier.background(VidzyTheme.colors.brandPrimary),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    image?.let {
-      Image(
-        painter = painterResource(it),
-        contentDescription = null,
-        modifier = Modifier.align(Alignment.CenterHorizontally).size(170.dp),
-      )
-    }
+    Column(
+        modifier = Modifier.background(VidzyTheme.colors.brandPrimary),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        image?.let {
+            Image(
+                painter = painterResource(it),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .size(170.dp),
+            )
+        }
 
-    title?.let {
-      Text(
-        text = stringResource(it),
-        style = VidzyTheme.typography.titleLarge,
-        color = VidzyTheme.colors.textOnPrimary,
-        textAlign = TextAlign.Center,
-      )
-    }
+        title?.let {
+            Text(
+                text = stringResource(it),
+                style = VidzyTheme.typography.titleLarge,
+                color = VidzyTheme.colors.textOnPrimary,
+                textAlign = TextAlign.Center,
+            )
+        }
 
-    Spacer(modifier = Modifier.height(15.dp))
+        Spacer(modifier = Modifier.height(15.dp))
 
-    description?.let {
-      Text(
-        text = stringResource(it),
-        style = VidzyTheme.typography.bodyMedium,
-        color = VidzyTheme.colors.textOnPrimary,
-        textAlign = TextAlign.Center,
-      )
+        description?.let {
+            Text(
+                text = stringResource(it),
+                style = VidzyTheme.typography.bodyMedium,
+                color = VidzyTheme.colors.textOnPrimary,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
-  }
 }
 
 @PreviewLightDark
 @Composable
 fun EmptyStatePreview() {
-  ProvideVidzyTheme {
-    Column(
-      Modifier.fillMaxSize(),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.Top,
-    ) {
-      EmptyState()
+    ProvideVidzyTheme {
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top,
+        ) {
+            EmptyState()
+        }
     }
-  }
 }

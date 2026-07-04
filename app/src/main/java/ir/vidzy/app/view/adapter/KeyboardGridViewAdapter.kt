@@ -16,7 +16,7 @@ import ir.vidzy.app.util.extension.show
 class KeyboardGridViewAdapter(
     private val courseList: List<String>,
     private val context: Context,
-    val onClick: (String) -> Unit
+    val onClick: (String) -> Unit,
 ) : BaseAdapter() {
     private var layoutInflater: LayoutInflater? = null
     private lateinit var courseTV: TextView
@@ -52,9 +52,7 @@ class KeyboardGridViewAdapter(
         numberImageView = convertView!!.findViewById(R.id.numberImageView)
         keyboardHolder = convertView!!.findViewById(R.id.keyboardHolder)
 
-        keyboardHolder.setVidzyClickListener {
-            onClick(courseList[position])
-        }
+        keyboardHolder.setVidzyClickListener { onClick(courseList[position]) }
         courseTV.text = courseList[position]
         if (position == 11) {
             numberImageView.show()

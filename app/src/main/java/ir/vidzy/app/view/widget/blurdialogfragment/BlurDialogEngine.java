@@ -18,7 +18,6 @@ import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.AsyncTask;
 import android.os.Build;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -445,24 +444,11 @@ public class BlurDialogEngine {
         overlay = Bitmap.createScaledBitmap(overlay, overlay.getWidth(), (int) overlayHeight, true);
 
 
-        Log.d("javadView", "view width is :" + view.getWidth());
-        Log.d("javadView", "view height is :" + view.getHeight());
-        Log.d("javadView", "view ratio is :" + (float) view.getWidth() / view.getHeight());
 
-        Log.d("javadView", "overlay width is :" + overlay.getWidth());
-        Log.d("javadView", "overlay height is :" + overlay.getHeight());
-        Log.d("javadView", "overlay ratio is :" + (float) overlay.getWidth() / overlay.getHeight());
 
 
         if (mDebugEnable) {
             String blurTime = (System.currentTimeMillis() - startMs) + " ms";
-            Log.d(TAG, "Blur method : " + (mUseRenderScript ? "RenderScript" : "FastBlur"));
-            Log.d(TAG, "Radius : " + mBlurRadius);
-            Log.d(TAG, "Down Scale Factor : " + mDownScaleFactor);
-            Log.d(TAG, "Blurred achieved in : " + blurTime);
-            Log.d(TAG, "Allocation : " + bkg.getRowBytes() + "ko (screen capture) + "
-                    + overlay.getRowBytes() + "ko (blurred bitmap)"
-                    + (!mUseRenderScript ? " + temp buff " + overlay.getRowBytes() + "ko." : "."));
             Rect bounds = new Rect();
             Canvas canvas1 = new Canvas(overlay);
             paint.setColor(Color.BLACK);

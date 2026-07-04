@@ -12,7 +12,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresPermission
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
@@ -147,7 +146,6 @@ class NotificationManager @Inject constructor(private val navigator: Notificatio
         )
             return
 
-        Log.d("DOWNLOAD_MANAGER", "notif completin inside safely ${notificationId}")
         notificationManager.notify(notificationId, notification)
     }
 

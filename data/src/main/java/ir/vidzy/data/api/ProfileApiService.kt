@@ -11,6 +11,7 @@ interface ProfileApiService {
 
     /**
      * Get user meta data
+     *
      * @return user profile data
      */
     @NeedAuthentication
@@ -19,7 +20,6 @@ interface ProfileApiService {
 
     @GET("api/account/authorized-children-based-on-token-type")
     suspend fun getAuthorizedChildren(
-        @Header("accessToken") accessToken: String,
+        @Header("accessToken") accessToken: String
     ): GenericResponse<UserResponseDto>
-
 }

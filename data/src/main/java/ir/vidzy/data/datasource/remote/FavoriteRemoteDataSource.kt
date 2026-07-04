@@ -11,23 +11,16 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FavoriteRemoteDataSource @Inject constructor(
-    private val videoApiService: VideoApiService
-) {
+class FavoriteRemoteDataSource @Inject constructor(private val videoApiService: VideoApiService) {
 
     suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> =
         videoApiService
             .getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)
-            .mapEntitiesOrError(
-                getList = { it.result },
-                mapItem = { it.toDomain() }
-            )
+            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
 
     suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> =
-        videoApiService.addToFavourites(entityId, postId)
-            .mapSuccessOrError()
+        videoApiService.addToFavourites(entityId, postId).mapSuccessOrError()
 
     suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> =
-        videoApiService.removeFromFavourites(entityId, postId)
-            .mapSuccessOrError()
+        videoApiService.removeFromFavourites(entityId, postId).mapSuccessOrError()
 }

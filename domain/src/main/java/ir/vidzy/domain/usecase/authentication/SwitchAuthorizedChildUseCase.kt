@@ -6,10 +6,12 @@ import ir.vidzy.domain.usecase.favorite.GetFavouritesAndCacheUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import javax.inject.Inject
 
-class SwitchAuthorizedChildUseCase @Inject constructor(
+class SwitchAuthorizedChildUseCase
+@Inject
+constructor(
     private val repository: IAuthRepository,
     private val getFavouritesAndCacheUseCase: GetFavouritesAndCacheUseCase,
-    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
 ) {
     suspend operator fun invoke(childSSOId: Long, deviceId: String?): Result<String> {
         return getFavoriteAndCache(childSSOId, deviceId)

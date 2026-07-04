@@ -19,23 +19,23 @@ import ir.vidzy.tv.common.model.SubscriptionDetailItemModel
 @Composable
 fun SubscriptionDescItem(data: SubscriptionDetailItemModel) {
 
-  Column(
-    modifier = Modifier.padding(horizontal = 18.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Icon(
-      painter = painterResource(data.icon),
-      contentDescription = null,
-      tint = VidzyTheme.colors.onPrimary,
-      modifier = Modifier.size(25.dp),
-    )
+    Column(
+        modifier = Modifier.padding(horizontal = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            painter = painterResource(data.icon),
+            contentDescription = null,
+            tint = VidzyTheme.colors.onPrimary,
+            modifier = Modifier.size(25.dp),
+        )
 
-    Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-    Text(
-      text = stringResource(data.title),
-      style = VidzyTheme.typography.labelSmall,
-      color = VidzyTheme.colors.textOnPrimary,
-    )
-  }
+        Text(
+            text = stringResource(data.title),
+            style = VidzyTheme.typography.labelSmall,
+            color = VidzyTheme.colors.textOnPrimary,
+        )
+    }
 }

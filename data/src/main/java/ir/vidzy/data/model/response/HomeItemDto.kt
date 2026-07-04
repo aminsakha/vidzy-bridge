@@ -3,7 +3,6 @@ package ir.vidzy.data.model.response
 import ir.vidzy.domain.model.HomeProduct
 import ir.vidzy.domain.model.ProductType
 
-
 data class HomeItemDto(
     override val postId: Long,
     override val entityId: Long,
@@ -19,18 +18,19 @@ data class HomeItemDto(
     val gifHash: String?,
     val order: Long,
     val ageRange: Int?,
-    val publishYear: Long?
+    val publishYear: Long?,
 ) : ProductItemDto()
 
 internal fun HomeItemDto.toDomain(): HomeProduct {
     var productType: ProductType = ProductType.Banner
     if (!cmsProductTypeUniqueId.isNullOrBlank()) {
-        productType = when (cmsProductTypeUniqueId) {
-            "serial" -> ProductType.Serial
-            "season" -> ProductType.Season
-            "episode" -> ProductType.Episode
-            else -> ProductType.Film
-        }
+        productType =
+            when (cmsProductTypeUniqueId) {
+                "serial" -> ProductType.Serial
+                "season" -> ProductType.Season
+                "episode" -> ProductType.Episode
+                else -> ProductType.Film
+            }
     }
 
     return HomeProduct(
@@ -45,6 +45,6 @@ internal fun HomeItemDto.toDomain(): HomeProduct {
         link = link,
         gifHash = gifHash,
         ageRange = ageRange,
-        postId = postId
+        postId = postId,
     )
 }

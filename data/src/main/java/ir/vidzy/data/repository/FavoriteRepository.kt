@@ -9,17 +9,18 @@ import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IFavoriteRepository
 import javax.inject.Inject
 
-class FavoriteRepository @Inject constructor(
+class FavoriteRepository
+@Inject
+constructor(
     private val favRemoteDataSource: FavoriteRemoteDataSource,
-    private val favLocalDataSource: FavoriteLocalDataSource
+    private val favLocalDataSource: FavoriteLocalDataSource,
 ) : IFavoriteRepository {
 
     override suspend fun getFavouritesFromServerAndSaveInDb() {
-        favRemoteDataSource.getFavouriteVideos(page = 1, pageSize = 100)
-            .mapSuccessResultOrError {
-                val faves = it.map { item -> item.postId }
-                favLocalDataSource.insertAllFav(faves)
-            }
+        favRemoteDataSource.getFavouriteVideos(page = 1, pageSize = 100).mapSuccessResultOrError {
+            val faves = it.map { item -> item.postId }
+            favLocalDataSource.insertAllFav(faves)
+        }
     }
 
     override suspend fun getFavorites(pageNum: Int, pageSize: Int): Result<List<Video>> =
@@ -29,22 +30,19 @@ class FavoriteRepository @Inject constructor(
 
     override suspend fun addToFavorites(entityId: Long, postId: Long): Result<Unit> =
         requireLogin(favLocalDataSource::userNotLoggedIn) {
-            favRemoteDataSource.addToFavourites(entityId, postId)
-                .mapSuccessResultOrError {
-                    favLocalDataSource.insertFav(postId)
-                }
+            favRemoteDataSource.addToFavourites(entityId, postId).mapSuccessResultOrError {
+                favLocalDataSource.insertFav(postId)
+            }
         }
 
     override suspend fun removeFromFavorites(entityId: Long, postId: Long): Result<Unit> =
         requireLogin(favLocalDataSource::userNotLoggedIn) {
-            favRemoteDataSource.removeFromFavourites(entityId, postId)
-                .mapSuccessResultOrError {
-                    favLocalDataSource.deleteFav(postId)
-                }
+            favRemoteDataSource.removeFromFavourites(entityId, postId).mapSuccessResultOrError {
+                favLocalDataSource.deleteFav(postId)
+            }
         }
 
     override suspend fun isFav(postId: Long): Boolean {
         return favLocalDataSource.isFav(postId)
     }
-
 }

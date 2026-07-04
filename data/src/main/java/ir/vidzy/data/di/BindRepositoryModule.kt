@@ -15,37 +15,45 @@ import ir.vidzy.domain.util.ITokenRefresher
 @InstallIn(SingletonComponent::class)
 abstract class BindRepositoryModule {
 
-  @Binds abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository
+    @Binds
+    abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository
 
-  @Binds
-  abstract fun bindGeneralRepository(generalRepository: GeneralRepository): IGeneralRepository
+    @Binds
+    abstract fun bindGeneralRepository(generalRepository: GeneralRepository): IGeneralRepository
 
-  @Binds
-  abstract fun bindCharacterRepository(serialRepository: CharacterRepository): ICharacterRepository
+    @Binds
+    abstract fun bindCharacterRepository(
+        serialRepository: CharacterRepository
+    ): ICharacterRepository
 
-  @Binds
-  abstract fun bindProfileRepository(profileRepository: ProfileRepository): IProfileRepository
+    @Binds
+    abstract fun bindProfileRepository(profileRepository: ProfileRepository): IProfileRepository
 
-  @Binds abstract fun bindSerialRepository(serialRepository: SerialRepository): ISerialRepository
+    @Binds
+    abstract fun bindSerialRepository(serialRepository: SerialRepository): ISerialRepository
 
-  @Binds
-  abstract fun bindSettingRepository(settingRepository: SettingRepository): ISettingRepository
+    @Binds
+    abstract fun bindSettingRepository(settingRepository: SettingRepository): ISettingRepository
 
-  @Binds abstract fun bindVideoRepository(videoRepository: VideoRepository): IVideoRepository
+    @Binds
+    abstract fun bindVideoRepository(videoRepository: VideoRepository): IVideoRepository
 
-  @Binds abstract fun bindFavRepository(favoriteRepository: FavoriteRepository): IFavoriteRepository
+    @Binds
+    abstract fun bindFavRepository(favoriteRepository: FavoriteRepository): IFavoriteRepository
 
-  @Binds
-  abstract fun bindSubscriptionRepository(
-    subscriptionRepository: SubscriptionRepository
-  ): ISubscriptionRepository
+    @Binds
+    abstract fun bindSubscriptionRepository(
+        subscriptionRepository: SubscriptionRepository
+    ): ISubscriptionRepository
 
-  @Binds
-  abstract fun bindUSearchRepository(
-    searchVideoRepository: SearchVideoRepository
-  ): ISearchVideoRepository
+    @Binds
+    abstract fun bindUSearchRepository(
+        searchVideoRepository: SearchVideoRepository
+    ): ISearchVideoRepository
 
-  @Binds abstract fun bindApiMonitor(interceptor: ApiMonitorInterceptor): IApiMonitor
+    @Binds
+    abstract fun bindApiMonitor(interceptor: ApiMonitorInterceptor): IApiMonitor
 
-  @Binds abstract fun bindTokenRefresher(tokenRefresher: TokenRefresher): ITokenRefresher
+    @Binds
+    abstract fun bindTokenRefresher(tokenRefresher: TokenRefresher): ITokenRefresher
 }

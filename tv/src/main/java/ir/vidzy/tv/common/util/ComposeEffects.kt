@@ -9,13 +9,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun <T> SingleEventEffect(
-  sideEffectFlow: Flow<T>,
-  lifeCycleState: Lifecycle.State = Lifecycle.State.STARTED,
-  collector: (T) -> Unit,
+    sideEffectFlow: Flow<T>,
+    lifeCycleState: Lifecycle.State = Lifecycle.State.STARTED,
+    collector: (T) -> Unit,
 ) {
-  val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-  LaunchedEffect(sideEffectFlow) {
-    lifecycleOwner.repeatOnLifecycle(lifeCycleState) { sideEffectFlow.collect(collector) }
-  }
+    LaunchedEffect(sideEffectFlow) {
+        lifecycleOwner.repeatOnLifecycle(lifeCycleState) { sideEffectFlow.collect(collector) }
+    }
 }

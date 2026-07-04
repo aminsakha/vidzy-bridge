@@ -37,107 +37,116 @@ import ir.vidzy.tv.common.ext.tvFocusableScale
 
 @Composable
 fun ConfirmationDialog(
-  @DrawableRes image: Int? = null,
-  @StringRes title: Int? = null,
-  @StringRes description: Int,
-  @StringRes buttonAcceptText: Int = R.string.home_more_item_text,
-  @StringRes buttonDeniedText: Int = R.string.home_more_item_text,
-  onDismiss: (() -> Unit)? = null,
-  onConfirm: (() -> Unit)? = null,
-  onDenied: (() -> Unit)? = null,
+    @DrawableRes image: Int? = null,
+    @StringRes title: Int? = null,
+    @StringRes description: Int,
+    @StringRes buttonAcceptText: Int = R.string.home_more_item_text,
+    @StringRes buttonDeniedText: Int = R.string.home_more_item_text,
+    onDismiss: (() -> Unit)? = null,
+    onConfirm: (() -> Unit)? = null,
+    onDenied: (() -> Unit)? = null,
 ) {
-  VidzyDialog(
-    onDismissRequest = { onDismiss?.invoke() },
-    size = VidzyDialogSize.Giant,
-    sizeMode = DialogSizeMode.WrapHeight,
-  ) {
-    Column(
-      modifier = Modifier.padding(bottom = 18.dp).fillMaxWidth(),
-      horizontalAlignment = Alignment.CenterHorizontally,
+    VidzyDialog(
+        onDismissRequest = { onDismiss?.invoke() },
+        size = VidzyDialogSize.Giant,
+        sizeMode = DialogSizeMode.WrapHeight,
     ) {
-      Image(
-        painter = painterResource(R.drawable.ic_close_purple),
-        contentDescription = null,
-        modifier =
-          Modifier.align(AbsoluteAlignment.Left)
-            .padding(10.dp)
-            .tvFocusableScale(1.15f)
-            .noRippleClick { onDismiss?.invoke() },
-      )
+        Column(
+            modifier = Modifier
+                .padding(bottom = 18.dp)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_close_purple),
+                contentDescription = null,
+                modifier =
+                    Modifier
+                        .align(AbsoluteAlignment.Left)
+                        .padding(10.dp)
+                        .tvFocusableScale(1.15f)
+                        .noRippleClick { onDismiss?.invoke() },
+            )
 
-      Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-      title?.let {
-        Text(
-          text = stringResource(it),
-          style = VidzyTheme.typography.titleLarge,
-          color = VidzyTheme.colors.brandPrimary,
-          textAlign = TextAlign.Center,
-        )
-      }
+            title?.let {
+                Text(
+                    text = stringResource(it),
+                    style = VidzyTheme.typography.titleLarge,
+                    color = VidzyTheme.colors.brandPrimary,
+                    textAlign = TextAlign.Center,
+                )
+            }
 
-      Spacer(modifier = Modifier.height(15.dp))
+            Spacer(modifier = Modifier.height(15.dp))
 
-      Text(
-        text = stringResource(description),
-        style = VidzyTheme.typography.bodyLarge,
-        color = VidzyTheme.colors.brandPrimary,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 24.dp),
-      )
+            Text(
+                text = stringResource(description),
+                style = VidzyTheme.typography.bodyLarge,
+                color = VidzyTheme.colors.brandPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
 
-      Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-      image?.let {
-        Image(
-          painter = painterResource(id = it),
-          contentDescription = null,
-          modifier = Modifier.size(150.dp),
-        )
-      }
+            image?.let {
+                Image(
+                    painter = painterResource(id = it),
+                    contentDescription = null,
+                    modifier = Modifier.size(150.dp),
+                )
+            }
 
-      Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-      Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly,
-      ) {
-        onDenied?.let {
-          VidzyButton(
-            text = stringResource(buttonDeniedText),
-            modifier = Modifier.tvFocusableScale().noRippleClick { it() },
-            style = VidzyButtonStyle.Text.Tonal,
-            buttonSpec = VidzyButtonSpec.Medium,
-            onClick = { it() },
-          )
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                onDenied?.let {
+                    VidzyButton(
+                        text = stringResource(buttonDeniedText),
+                        modifier = Modifier
+                            .tvFocusableScale()
+                            .noRippleClick { it() },
+                        style = VidzyButtonStyle.Text.Tonal,
+                        buttonSpec = VidzyButtonSpec.Medium,
+                        onClick = { it() },
+                    )
+                }
+
+                onConfirm?.let {
+                    VidzyButton(
+                        text = stringResource(buttonAcceptText),
+                        modifier = Modifier
+                            .tvFocusableScale()
+                            .noRippleClick { it() },
+                        buttonSpec = VidzyButtonSpec.Medium,
+                        onClick = { it() },
+                    )
+                }
+            }
         }
-
-        onConfirm?.let {
-          VidzyButton(
-            text = stringResource(buttonAcceptText),
-            modifier = Modifier.tvFocusableScale().noRippleClick { it() },
-            buttonSpec = VidzyButtonSpec.Medium,
-            onClick = { it() },
-          )
-        }
-      }
     }
-  }
 }
 
 @Preview(device = "id:tv_4k")
 @Composable
 private fun ConfirmationDialogPreview() {
-  ProvideVidzyTheme {
-    Column(Modifier.fillMaxSize().background(VidzyTheme.colors.brandPrimary)) {
-      ConfirmationDialog(
-        image = R.drawable.ic_no_data,
-        title = R.string.dialog_download_try_again,
-        description = R.string.dialog_download_description_text,
-        onConfirm = {},
-        onDenied = {},
-      )
+    ProvideVidzyTheme {
+        Column(Modifier
+            .fillMaxSize()
+            .background(VidzyTheme.colors.brandPrimary)) {
+            ConfirmationDialog(
+                image = R.drawable.ic_no_data,
+                title = R.string.dialog_download_try_again,
+                description = R.string.dialog_download_description_text,
+                onConfirm = {},
+                onDenied = {},
+            )
+        }
     }
-  }
 }

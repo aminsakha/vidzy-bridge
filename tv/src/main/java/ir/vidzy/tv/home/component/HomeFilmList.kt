@@ -15,26 +15,29 @@ import ir.vidzy.tv.common.model.HomeGroupModel
 
 @Composable
 fun HomeFilmList(
-  videoList: List<HomeGroupModel>,
-  onItemGroupClick: (String) -> Unit,
-  onItemFilmClick: (Long) -> Unit,
-  onItemSerialClick: (Long) -> Unit,
-  onItemCharacterClick: (String) -> Unit,
+    videoList: List<HomeGroupModel>,
+    onItemGroupClick: (String) -> Unit,
+    onItemFilmClick: (Long) -> Unit,
+    onItemSerialClick: (Long) -> Unit,
+    onItemCharacterClick: (String) -> Unit,
 ) {
 
-  val topFade =
-    Brush.verticalGradient(0f to Color.Transparent, 0.03f to VidzyTheme.colors.brandPrimary)
+    val topFade =
+        Brush.verticalGradient(0f to Color.Transparent, 0.03f to VidzyTheme.colors.brandPrimary)
 
-  LazyColumn(modifier = Modifier.padding(top = 4.dp).fillMaxSize().fadingEdge(topFade)) {
-    items(videoList.size) {
-      if (videoList[it].type != HomeProductType.Banners)
-        HomeFilmListItem(
-          data = videoList[it],
-          onItemGroupClick = onItemGroupClick,
-          onItemFilmClick = onItemFilmClick,
-          onItemSerialClick = onItemSerialClick,
-          onItemCharacterClick = onItemCharacterClick,
-        )
+    LazyColumn(modifier = Modifier
+        .padding(top = 4.dp)
+        .fillMaxSize()
+        .fadingEdge(topFade)) {
+        items(videoList.size) {
+            if (videoList[it].type != HomeProductType.Banners)
+                HomeFilmListItem(
+                    data = videoList[it],
+                    onItemGroupClick = onItemGroupClick,
+                    onItemFilmClick = onItemFilmClick,
+                    onItemSerialClick = onItemSerialClick,
+                    onItemCharacterClick = onItemCharacterClick,
+                )
+        }
     }
-  }
 }

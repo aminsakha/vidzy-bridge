@@ -9,14 +9,14 @@ import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun <SideEffect> CollectSideEffect(
-  sideEffect: Flow<SideEffect>,
-  lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current,
-  minActiveState: Lifecycle.State = Lifecycle.State.STARTED,
-  onSideEffect: suspend CoroutineScope.(effect: SideEffect) -> Unit,
+    sideEffect: Flow<SideEffect>,
+    lifecycleOwner: LifecycleOwner = LocalLifecycleOwner.current,
+    minActiveState: Lifecycle.State = Lifecycle.State.STARTED,
+    onSideEffect: suspend CoroutineScope.(effect: SideEffect) -> Unit,
 ) {
-  LaunchedEffect(sideEffect, lifecycleOwner, minActiveState) {
-    lifecycleOwner.lifecycle.repeatOnLifecycle(minActiveState) {
-      sideEffect.collect { effect -> onSideEffect(effect) }
+    LaunchedEffect(sideEffect, lifecycleOwner, minActiveState) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(minActiveState) {
+            sideEffect.collect { effect -> onSideEffect(effect) }
+        }
     }
-  }
 }

@@ -21,43 +21,45 @@ import ir.vidzy.tv.common.model.SubscriptionModel
 @Composable
 fun SubscriptionListItem(data: SubscriptionModel, onItemClick: (plan: SubscriptionModel) -> Unit) {
 
-  Column(
-    modifier =
-      Modifier.padding(horizontal = 10.dp)
-        .padding(top = 20.dp)
-        .width(180.dp)
-        .tvFocusableScale()
-        .noRippleClick { onItemClick(data) }
-        .clip(RoundedCornerShape(4.dp))
-        .background(VidzyTheme.colors.primaryContainer)
-        .padding(horizontal = 10.dp)
-        .padding(vertical = 15.dp),
-    verticalArrangement = Arrangement.Top,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      text = data.name,
-      style = VidzyTheme.typography.labelMedium,
-      color = VidzyTheme.colors.surfaceCardDesktop,
-    )
+    Column(
+        modifier =
+            Modifier
+                .padding(horizontal = 10.dp)
+                .padding(top = 20.dp)
+                .width(180.dp)
+                .tvFocusableScale()
+                .noRippleClick { onItemClick(data) }
+                .clip(RoundedCornerShape(4.dp))
+                .background(VidzyTheme.colors.primaryContainer)
+                .padding(horizontal = 10.dp)
+                .padding(vertical = 15.dp),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = data.name,
+            style = VidzyTheme.typography.labelMedium,
+            color = VidzyTheme.colors.surfaceCardDesktop,
+        )
 
-    Text(
-      text = data.formatBalanceBeforeDiscount(),
-      style =
-        VidzyTheme.typography.labelMedium.copy(
-          textDecoration =
-            if (data.discountPrice != 0) TextDecoration.LineThrough else TextDecoration.None
-        ),
-      color = VidzyTheme.colors.textBrand,
-      modifier = Modifier.padding(top = 14.dp),
-    )
+        Text(
+            text = data.formatBalanceBeforeDiscount(),
+            style =
+                VidzyTheme.typography.labelMedium.copy(
+                    textDecoration =
+                        if (data.discountPrice != 0) TextDecoration.LineThrough
+                        else TextDecoration.None
+                ),
+            color = VidzyTheme.colors.textBrand,
+            modifier = Modifier.padding(top = 14.dp),
+        )
 
-    if (data.discountPrice != 0)
-      Text(
-        text = data.formatBalanceAfterDiscount(),
-        style = VidzyTheme.typography.labelMedium,
-        color = VidzyTheme.colors.textBrand,
-        modifier = Modifier.padding(top = 8.dp),
-      )
-  }
+        if (data.discountPrice != 0)
+            Text(
+                text = data.formatBalanceAfterDiscount(),
+                style = VidzyTheme.typography.labelMedium,
+                color = VidzyTheme.colors.textBrand,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+    }
 }

@@ -13,33 +13,33 @@ import ir.vidzy.tv.common.model.DownloadStateUiModel
 @Composable
 fun StateAndDownloadedSize(state: DownloadStateUiModel, size: Long, totalsSize: Long) {
 
-  val stateTextColor =
-    if (state == DownloadStateUiModel.HAS_ERROR) VidzyTheme.colors.error
-    else VidzyTheme.colors.textVariant
+    val stateTextColor =
+        if (state == DownloadStateUiModel.HAS_ERROR) VidzyTheme.colors.error
+        else VidzyTheme.colors.textVariant
 
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    Text(
-      text = state.toPersianState(),
-      style = VidzyTheme.typography.overline,
-      color = stateTextColor,
-    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = state.toPersianState(),
+            style = VidzyTheme.typography.overline,
+            color = stateTextColor,
+        )
 
-    Text(
-      text = "${size / (1024 * 1024)}/ ${totalsSize / (1024 * 1024)} Mb",
-      style = VidzyTheme.typography.overline,
-      color = VidzyTheme.colors.textVariant,
-    )
-  }
+        Text(
+            text = "${size / (1024 * 1024)}/ ${totalsSize / (1024 * 1024)} Mb",
+            style = VidzyTheme.typography.overline,
+            color = VidzyTheme.colors.textVariant,
+        )
+    }
 }
 
 private fun DownloadStateUiModel.toPersianState(): String =
-  when (this) {
-    DownloadStateUiModel.DOWNLOAD_COMPLETED -> "دانلود شده"
-    DownloadStateUiModel.IS_DOWNLOADING -> "در حال دانلود"
-    DownloadStateUiModel.IS_PAUSED -> "در انتظار دانلود"
-    DownloadStateUiModel.HAS_ERROR -> "دانلود با خطا مواجه شد"
-  }
+    when (this) {
+        DownloadStateUiModel.DOWNLOAD_COMPLETED -> "دانلود شده"
+        DownloadStateUiModel.IS_DOWNLOADING -> "در حال دانلود"
+        DownloadStateUiModel.IS_PAUSED -> "در انتظار دانلود"
+        DownloadStateUiModel.HAS_ERROR -> "دانلود با خطا مواجه شد"
+    }

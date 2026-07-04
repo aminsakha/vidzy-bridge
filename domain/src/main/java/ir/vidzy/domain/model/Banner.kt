@@ -6,5 +6,5 @@ data class Banner(
     val gifHash: String?,
     val jsonAnimationHash: String?,
     val link: String?,
-    val type: BannerType
+    val type: BannerType,
 )

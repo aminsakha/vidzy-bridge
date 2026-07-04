@@ -17,7 +17,7 @@ cd "$ROOT_DIR"
 
 # Auto-increment VERSION_DEBUG
 echo -e "${YELLOW}Auto-incrementing VERSION_DEBUG...${NC}"
-APP_VERSION_FILE="gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/appVersions/AppVersion.kt"
+APP_VERSION_FILE="gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt"
 if [ -f "$APP_VERSION_FILE" ]; then
     CURRENT_DEBUG=$(grep 'const val VERSION_DEBUG' "$APP_VERSION_FILE" | grep -o '[0-9]\+$')
     if [ -n "$CURRENT_DEBUG" ]; then
@@ -37,7 +37,7 @@ fi
 
 
 echo -e "${YELLOW}Auto-incrementing VERSION_DEBUG_TV...${NC}"
-TV_VERSION_FILE="gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/tvVersions/TvVersion.kt"
+TV_VERSION_FILE="gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/TvVersion.kt"
 if [ -f "$TV_VERSION_FILE" ]; then
     CURRENT_DEBUG_TV=$(grep 'const val VERSION_DEBUG' "$TV_VERSION_FILE" | grep -o '[0-9]\+$')
     if [ -n "$CURRENT_DEBUG_TV" ]; then
@@ -78,8 +78,7 @@ fi
 
 # Apply formatting using the JAR directly
 echo -e "${YELLOW}Applying formatting...${NC}"
-# Note: Using --google-style as it's the standard for Kotlin/Android projects
-java -jar "$KTFMT_JAR" --kotlinlang-style --remove-unused-imports $STAGED_KOTLIN_FILES
+java -jar "$KTFMT_JAR" --kotlinlang-style "$STAGED_KOTLIN_FILES"
 
 # Check if any of the staged files were modified by ktfmt
 MODIFIED=false

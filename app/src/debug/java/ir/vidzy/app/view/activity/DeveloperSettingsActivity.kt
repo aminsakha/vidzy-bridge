@@ -19,193 +19,202 @@ import ir.vidzy.domain.runtime.RuntimeConfig
 @AndroidEntryPoint
 class DeveloperSettingsActivity : BaseActivity() {
 
-  private lateinit var binding: ActivityDeveloperSettingsBinding
+    private lateinit var binding: ActivityDeveloperSettingsBinding
 
-  private val viewModel: DeveloperSettingsViewModel by viewModels()
+    private val viewModel: DeveloperSettingsViewModel by viewModels()
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    if (!BuildConfig.DEBUG) {
-      finish()
-      return
-    }
-    binding = ActivityDeveloperSettingsBinding.inflate(layoutInflater)
-    binding.btnBack.setVidzyClickListener { onBackPressedDispatcher.onBackPressed() }
-    setContentView(binding.root)
-    binding.lifecycleOwner = this
-    initViews()
-    observeViewModel()
-  }
-
-  private fun observeViewModel() = binding.apply {
-    viewModel.isProduction.observe(this@DeveloperSettingsActivity) {
-      rbProduction.isChecked = it
-      rbSandbox.isChecked = it.not()
-    }
-
-    viewModel.restartEventFromScratch.observe(this@DeveloperSettingsActivity) { restartApp() }
-
-    viewModel.messageEvent.observe(this@DeveloperSettingsActivity) { messageEvent ->
-      messageEvent?.showToast(this@DeveloperSettingsActivity)
-    }
-    viewModel.userAndDeviceInfo.observe(this@DeveloperSettingsActivity) {
-      txtUserInfoDescription.text = it
-    }
-
-    viewModel.copyTokenEvent.observe(this@DeveloperSettingsActivity) {
-      if (it == true) {
-        val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-        val clip =
-          android.content.ClipData.newPlainText("Refresh Token", viewModel.refreshToken.value)
-        clipboard.setPrimaryClip(clip)
-        viewModel.copyTokenEvent.value = false
-        android.widget.Toast.makeText(
-            this@DeveloperSettingsActivity,
-            "Token Copied",
-            android.widget.Toast.LENGTH_SHORT,
-          )
-          .show()
-      }
-    }
-
-    viewModel.pasteTokenEvent.observe(this@DeveloperSettingsActivity) {
-      if (it == true) {
-        val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-        val clip = clipboard.primaryClip
-        if (clip != null && clip.itemCount > 0) {
-          viewModel.refreshToken.value = clip.getItemAt(0).text.toString()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (!BuildConfig.DEBUG) {
+            finish()
+            return
         }
-        viewModel.pasteTokenEvent.value = false
-      }
+        binding = ActivityDeveloperSettingsBinding.inflate(layoutInflater)
+        binding.btnBack.setVidzyClickListener { onBackPressedDispatcher.onBackPressed() }
+        setContentView(binding.root)
+        binding.lifecycleOwner = this
+        initViews()
+        observeViewModel()
     }
 
-    viewModel.exportTokensEvent.observe(this@DeveloperSettingsActivity) { tokensString ->
-      val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-      val clip = android.content.ClipData.newPlainText("Saved Tokens", tokensString)
-      clipboard.setPrimaryClip(clip)
-      android.widget.Toast.makeText(
-          this@DeveloperSettingsActivity,
-          "Tokens exported to clipboard",
-          android.widget.Toast.LENGTH_SHORT,
+    private fun observeViewModel() = binding.apply {
+        viewModel.isProduction.observe(this@DeveloperSettingsActivity) {
+            rbProduction.isChecked = it
+            rbSandbox.isChecked = it.not()
+        }
+
+        viewModel.restartEventFromScratch.observe(this@DeveloperSettingsActivity) { restartApp() }
+
+        viewModel.messageEvent.observe(this@DeveloperSettingsActivity) { messageEvent ->
+            messageEvent?.showToast(this@DeveloperSettingsActivity)
+        }
+        viewModel.userAndDeviceInfo.observe(this@DeveloperSettingsActivity) {
+            txtUserInfoDescription.text = it
+        }
+
+        viewModel.copyTokenEvent.observe(this@DeveloperSettingsActivity) {
+            if (it == true) {
+                val clipboard =
+                    getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                val clip =
+                    android.content.ClipData.newPlainText(
+                        "Refresh Token",
+                        viewModel.refreshToken.value,
+                    )
+                clipboard.setPrimaryClip(clip)
+                viewModel.copyTokenEvent.value = false
+                android.widget.Toast.makeText(
+                    this@DeveloperSettingsActivity,
+                    "Token Copied",
+                    android.widget.Toast.LENGTH_SHORT,
+                )
+                    .show()
+            }
+        }
+
+        viewModel.pasteTokenEvent.observe(this@DeveloperSettingsActivity) {
+            if (it == true) {
+                val clipboard =
+                    getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                val clip = clipboard.primaryClip
+                if (clip != null && clip.itemCount > 0) {
+                    viewModel.refreshToken.value = clip.getItemAt(0).text.toString()
+                }
+                viewModel.pasteTokenEvent.value = false
+            }
+        }
+
+        viewModel.exportTokensEvent.observe(this@DeveloperSettingsActivity) { tokensString ->
+            val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            val clip = android.content.ClipData.newPlainText("Saved Tokens", tokensString)
+            clipboard.setPrimaryClip(clip)
+            android.widget.Toast.makeText(
+                this@DeveloperSettingsActivity,
+                "Tokens exported to clipboard",
+                android.widget.Toast.LENGTH_SHORT,
+            )
+                .show()
+        }
+
+        viewModel.importTokensEvent.observe(this@DeveloperSettingsActivity) {
+            if (it == true) {
+                showImportTokensDialog()
+                viewModel.importTokensEvent.value = false
+            }
+        }
+
+        viewModel.savedTokens.observe(this@DeveloperSettingsActivity) { tokens ->
+            updateSavedTokensList(tokens)
+        }
+
+        viewModel.refreshToken.observe(this@DeveloperSettingsActivity) {
+            if (edtRefreshToken.text.toString() != it) {
+                edtRefreshToken.setText(it)
+            }
+        }
+    }
+
+    private fun updateSavedTokensList(tokens: List<ir.vidzy.domain.model.SavedToken>) {
+        binding.llSavedTokenList.removeAllViews()
+        tokens.forEach { savedToken ->
+            val itemView =
+                layoutInflater.inflate(
+                    R.layout.item_dev_saved_token,
+                    binding.llSavedTokenList,
+                    false,
+                )
+            val txtName = itemView.findViewById<android.widget.TextView>(R.id.txtName)
+            val txtToken = itemView.findViewById<android.widget.TextView>(R.id.txtToken)
+            val btnUse = itemView.findViewById<android.view.View>(R.id.btnUseToken)
+            val btnRemove = itemView.findViewById<android.view.View>(R.id.btnRemoveToken)
+
+            txtName.text = savedToken.name ?: "Unknown User"
+            txtToken.text = savedToken.token
+            btnUse.setOnClickListener { viewModel.refreshToken.value = savedToken.token }
+            btnRemove.setOnClickListener { viewModel.onRemoveTokenClick(savedToken.token) }
+
+            binding.llSavedTokenList.addView(itemView)
+        }
+    }
+
+    private fun initViews() = binding.apply {
+        vm = viewModel
+        lifecycleOwner = this@DeveloperSettingsActivity
+        rgEnvironment.setOnCheckedChangeListener { _, checkedId ->
+            val currentIsProduction = RuntimeConfig.env.isProduction
+
+            when (checkedId) {
+                R.id.rbProduction -> {
+                    if (!currentIsProduction) {
+                        showChangeEnvironmentConfirmDialog(isProduction = true)
+                    }
+                }
+
+                R.id.rbSandbox -> {
+                    if (currentIsProduction) {
+                        showChangeEnvironmentConfirmDialog(isProduction = false)
+                    }
+                }
+            }
+        }
+        edtAccessToken.setText(viewModel.accessToken.value)
+
+        edtRefreshToken.setText(viewModel.refreshToken.value)
+
+        btnApiLogs.setOnClickListener {
+            startActivity(Intent(this@DeveloperSettingsActivity, ApiLogActivity::class.java))
+        }
+    }
+
+    private fun showChangeEnvironmentConfirmDialog(isProduction: Boolean) {
+        val envName =
+            if (isProduction) {
+                getString(R.string.dev_settings_env_production)
+            } else {
+                getString(R.string.dev_settings_env_sandbox)
+            }
+        val message = getString(R.string.dev_settings_change_env_message, envName)
+        DialogManager.showConfirmationDialog(
+            context = this,
+            message = message,
+            onPositive = { viewModel.setEnvironmentVariables(isProduction) },
+            onNegative = { resetEnvironmentSelection() },
         )
-        .show()
     }
 
-    viewModel.importTokensEvent.observe(this@DeveloperSettingsActivity) {
-      if (it == true) {
-        showImportTokensDialog()
-        viewModel.importTokensEvent.value = false
-      }
+    private fun resetEnvironmentSelection() {
+        binding.apply {
+            val isProduction = viewModel.isProduction.value ?: false
+            rbProduction.isChecked = isProduction
+            rbSandbox.isChecked = isProduction.not()
+        }
     }
 
-    viewModel.savedTokens.observe(this@DeveloperSettingsActivity) { tokens ->
-      updateSavedTokensList(tokens)
-    }
+    private fun showImportTokensDialog() {
+        val dialogBinding = DialogDevImportTokensBinding.inflate(LayoutInflater.from(this))
 
-    viewModel.refreshToken.observe(this@DeveloperSettingsActivity) {
-      if (edtRefreshToken.text.toString() != it) {
-        edtRefreshToken.setText(it)
-      }
-    }
-  }
+        val dialog = AlertDialog.Builder(this).setView(dialogBinding.root).create()
 
-  private fun updateSavedTokensList(tokens: List<ir.vidzy.domain.model.SavedToken>) {
-    binding.llSavedTokenList.removeAllViews()
-    tokens.forEach { savedToken ->
-      val itemView =
-        layoutInflater.inflate(R.layout.item_dev_saved_token, binding.llSavedTokenList, false)
-      val txtName = itemView.findViewById<android.widget.TextView>(R.id.txtName)
-      val txtToken = itemView.findViewById<android.widget.TextView>(R.id.txtToken)
-      val btnUse = itemView.findViewById<android.view.View>(R.id.btnUseToken)
-      val btnRemove = itemView.findViewById<android.view.View>(R.id.btnRemoveToken)
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-      txtName.text = savedToken.name ?: "Unknown User"
-      txtToken.text = savedToken.token
-      btnUse.setOnClickListener { viewModel.refreshToken.value = savedToken.token }
-      btnRemove.setOnClickListener { viewModel.onRemoveTokenClick(savedToken.token) }
+        dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
 
-      binding.llSavedTokenList.addView(itemView)
-    }
-  }
-
-  private fun initViews() = binding.apply {
-    vm = viewModel
-    lifecycleOwner = this@DeveloperSettingsActivity
-    rgEnvironment.setOnCheckedChangeListener { _, checkedId ->
-      val currentIsProduction = RuntimeConfig.env.isProduction
-
-      when (checkedId) {
-        R.id.rbProduction -> {
-          if (!currentIsProduction) {
-            showChangeEnvironmentConfirmDialog(isProduction = true)
-          }
+        dialogBinding.btnImport.setOnClickListener {
+            val tokens = dialogBinding.edtImportTokens.text.toString()
+            if (tokens.isNotEmpty()) {
+                viewModel.importTokens(tokens)
+                dialog.dismiss()
+            }
         }
 
-        R.id.rbSandbox -> {
-          if (currentIsProduction) {
-            showChangeEnvironmentConfirmDialog(isProduction = false)
-          }
-        }
-      }
-    }
-    edtAccessToken.setText(viewModel.accessToken.value)
-
-    edtRefreshToken.setText(viewModel.refreshToken.value)
-
-    btnApiLogs.setOnClickListener {
-      startActivity(Intent(this@DeveloperSettingsActivity, ApiLogActivity::class.java))
-    }
-  }
-
-  private fun showChangeEnvironmentConfirmDialog(isProduction: Boolean) {
-    val envName =
-      if (isProduction) {
-        getString(R.string.dev_settings_env_production)
-      } else {
-        getString(R.string.dev_settings_env_sandbox)
-      }
-    val message = getString(R.string.dev_settings_change_env_message, envName)
-    DialogManager.showConfirmationDialog(
-      context = this,
-      message = message,
-      onPositive = { viewModel.setEnvironmentVariables(isProduction) },
-      onNegative = { resetEnvironmentSelection() },
-    )
-  }
-
-  private fun resetEnvironmentSelection() {
-    binding.apply {
-      val isProduction = viewModel.isProduction.value ?: false
-      rbProduction.isChecked = isProduction
-      rbSandbox.isChecked = isProduction.not()
-    }
-  }
-
-  private fun showImportTokensDialog() {
-    val dialogBinding = DialogDevImportTokensBinding.inflate(LayoutInflater.from(this))
-
-    val dialog = AlertDialog.Builder(this).setView(dialogBinding.root).create()
-
-    dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-
-    dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
-
-    dialogBinding.btnImport.setOnClickListener {
-      val tokens = dialogBinding.edtImportTokens.text.toString()
-      if (tokens.isNotEmpty()) {
-        viewModel.importTokens(tokens)
-        dialog.dismiss()
-      }
+        dialog.show()
     }
 
-    dialog.show()
-  }
-
-  private fun restartApp() {
-    val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return
-    val restartIntent = Intent.makeRestartActivityTask(launchIntent.component)
-    restartIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
-    startActivity(restartIntent)
-    Runtime.getRuntime().exit(0)
-  }
+    private fun restartApp() {
+        val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return
+        val restartIntent = Intent.makeRestartActivityTask(launchIntent.component)
+        restartIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(restartIntent)
+        Runtime.getRuntime().exit(0)
+    }
 }

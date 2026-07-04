@@ -11,17 +11,21 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 
 @Composable
 fun NameAndPercent(name: String, percent: Float) {
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    Text(text = name, style = VidzyTheme.typography.labelSmall, color = VidzyTheme.colors.textBrand)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = name,
+            style = VidzyTheme.typography.labelSmall,
+            color = VidzyTheme.colors.textBrand,
+        )
 
-    Text(
-      text = "${percent.toInt()}%",
-      style = VidzyTheme.typography.labelSmall,
-      color = VidzyTheme.colors.textBrand,
-    )
-  }
+        Text(
+            text = "${percent.toInt()}%",
+            style = VidzyTheme.typography.labelSmall,
+            color = VidzyTheme.colors.textBrand,
+        )
+    }
 }

@@ -29,47 +29,51 @@ import ir.vidzy.tv.profile.components.model.ChildrenItemModel
 
 @Composable
 fun ChildrenListItem(
-  data: ChildrenItemModel,
-  isLastIndex: Boolean = false,
-  onItemClick: (Long) -> Unit,
+    data: ChildrenItemModel,
+    isLastIndex: Boolean = false,
+    onItemClick: (Long) -> Unit,
 ) {
 
-  Row(
-    modifier =
-      Modifier.padding(vertical = 6.dp)
-        .fillMaxWidth()
-        .padding(horizontal = 6.dp)
-        .tvFocusableScale(1.05f)
-        .noRippleClick { onItemClick(data.id) },
-    horizontalArrangement = Arrangement.Absolute.Right,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      text = data.name ?: "",
-      style = VidzyTheme.typography.titleSmall,
-      color = VidzyTheme.colors.textBrand,
-    )
-
-    Spacer(modifier = Modifier.width(6.dp))
-
-    AsyncImage(
-      model = data.avatar.createImageUrl(),
-      contentDescription = null,
-      placeholder = painterResource(R.drawable.ic_children_profile_place_holder),
-      contentScale = ContentScale.Crop,
-      error = painterResource(R.drawable.ic_children_profile_place_holder),
-      modifier = Modifier.size(55.dp).clip(RoundedCornerShape(100.dp)),
-    )
-
-    if (!isLastIndex)
-      VerticalDivider(
-        thickness = 1.dp,
+    Row(
         modifier =
-          Modifier.padding(vertical = 8.dp)
-            .background(VidzyTheme.colors.borderDefault)
-            .height(1.dp)
-            .fillMaxWidth(),
-        color = VidzyTheme.colors.borderDefault,
-      )
-  }
+            Modifier
+                .padding(vertical = 6.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp)
+                .tvFocusableScale(1.05f)
+                .noRippleClick { onItemClick(data.id) },
+        horizontalArrangement = Arrangement.Absolute.Right,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = data.name ?: "",
+            style = VidzyTheme.typography.titleSmall,
+            color = VidzyTheme.colors.textBrand,
+        )
+
+        Spacer(modifier = Modifier.width(6.dp))
+
+        AsyncImage(
+            model = data.avatar.createImageUrl(),
+            contentDescription = null,
+            placeholder = painterResource(R.drawable.ic_children_profile_place_holder),
+            contentScale = ContentScale.Crop,
+            error = painterResource(R.drawable.ic_children_profile_place_holder),
+            modifier = Modifier
+                .size(55.dp)
+                .clip(RoundedCornerShape(100.dp)),
+        )
+
+        if (!isLastIndex)
+            VerticalDivider(
+                thickness = 1.dp,
+                modifier =
+                    Modifier
+                        .padding(vertical = 8.dp)
+                        .background(VidzyTheme.colors.borderDefault)
+                        .height(1.dp)
+                        .fillMaxWidth(),
+                color = VidzyTheme.colors.borderDefault,
+            )
+    }
 }

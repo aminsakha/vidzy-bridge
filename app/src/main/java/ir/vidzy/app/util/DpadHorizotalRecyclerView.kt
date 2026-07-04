@@ -6,16 +6,16 @@ import android.view.KeyEvent
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
-class DPadHorizontalRecyclerView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyle: Int = 0
-) : RecyclerView(context, attrs, defStyle) {
+class DPadHorizontalRecyclerView
+@JvmOverloads
+constructor(context: Context, attrs: AttributeSet? = null, defStyle: Int = 0) :
+    RecyclerView(context, attrs, defStyle) {
 
     override fun dispatchKeyEvent(event: KeyEvent?): Boolean {
         if (event?.action == KeyEvent.ACTION_DOWN) {
             when (event.keyCode) {
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                KeyEvent.KEYCODE_DPAD_LEFT,
+                KeyEvent.KEYCODE_DPAD_RIGHT -> {
                     if (handleDpadNavigation(event.keyCode)) {
                         return true
                     }
@@ -33,15 +33,11 @@ class DPadHorizontalRecyclerView @JvmOverloads constructor(
 
         if (currentPosition == NO_POSITION) return false
 
-        val nextPosition = calculateNextPosition(
-            currentPosition,
-            keyCode,
-            lm.orientation,
-            lm.reverseLayout
-        )
+        val nextPosition =
+            calculateNextPosition(currentPosition, keyCode, lm.orientation, lm.reverseLayout)
 
         // Allow focus to leave RecyclerView at boundaries
-        if (nextPosition < 0 ) {
+        if (nextPosition < 0) {
             return false
         }
 
@@ -62,7 +58,7 @@ class DPadHorizontalRecyclerView @JvmOverloads constructor(
         currentPosition: Int,
         keyCode: Int,
         orientation: Int,
-        reverseLayout: Boolean
+        reverseLayout: Boolean,
     ): Int {
         return when (keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> {

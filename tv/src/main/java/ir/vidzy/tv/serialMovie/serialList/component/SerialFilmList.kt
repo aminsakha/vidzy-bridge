@@ -13,25 +13,25 @@ import ir.vidzy.tv.common.model.VideoModel
 
 @Composable
 fun SerialFilmList(
-  pagingData: LazyPagingItems<VideoModel>,
-  onFocusedItem: (VideoItemModel) -> Unit,
-  onItemClick: (Long) -> Unit,
+    pagingData: LazyPagingItems<VideoModel>,
+    onFocusedItem: (VideoItemModel) -> Unit,
+    onItemClick: (Long) -> Unit,
 ) {
 
-  pagingData.PagingTvLazyVerticalGrid(
-    item = { serial, index, dataSize ->
-      VideoItemList(
-        data = serial.toVideoItemModel(),
-        index = index,
-        startPadding = 6,
-        endPadding = 3,
-        dataSize = dataSize,
-        onFocusedItem = onFocusedItem,
-        onItemClick = { id, _, _ -> onItemClick(id) },
-      )
-    },
-    itemShimmer = { VideoItemLoadingShimmer() },
-    errorItem = { LoadMoreItemError { pagingData.retry() } },
-    fullPageError = { error -> error.HandlePagingScreenError(pagingData) },
-  )
+    pagingData.PagingTvLazyVerticalGrid(
+        item = { serial, index, dataSize ->
+            VideoItemList(
+                data = serial.toVideoItemModel(),
+                index = index,
+                startPadding = 6,
+                endPadding = 3,
+                dataSize = dataSize,
+                onFocusedItem = onFocusedItem,
+                onItemClick = { id, _, _ -> onItemClick(id) },
+            )
+        },
+        itemShimmer = { VideoItemLoadingShimmer() },
+        errorItem = { LoadMoreItemError { pagingData.retry() } },
+        fullPageError = { error -> error.HandlePagingScreenError(pagingData) },
+    )
 }

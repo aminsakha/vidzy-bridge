@@ -7,5 +7,5 @@ data class SubscriptionRequest(
     val invoiceId: Long?,
     val seconds: Long,
     val paymentURL: String?,
-    val purchaseBazaarToken: String = ""
+    val purchaseBazaarToken: String = "",
 )

@@ -11,9 +11,8 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class HorizontalVideoListAdapter(
     objects: MutableList<VideoUiModel>,
-    val onClick: (VideoUiModel) -> Unit
-) :
-    BaseRecyclerAdapter<VideoUiModel, HorizontalVideoListAdapter.VideoViewHolder>(objects) {
+    val onClick: (VideoUiModel) -> Unit,
+) : BaseRecyclerAdapter<VideoUiModel, HorizontalVideoListAdapter.VideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -29,7 +28,6 @@ class HorizontalVideoListAdapter(
         holder.bind(getItem(position), position)
     }
 
-
     inner class VideoViewHolder(private val binding: RowVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
@@ -39,14 +37,14 @@ class HorizontalVideoListAdapter(
 
             binding.parent.setVidzyClickListener { onClick(video) }
 
-            //this item is the last item
+            // this item is the last item
             if (position == itemCount - 1) {
                 val margin =
-                    binding.root.context.resources.getDimension(R.dimen.margin_padding_normal)
+                    binding.root.context.resources
+                        .getDimension(R.dimen.margin_padding_normal)
                         .toInt()
                 binding.root.setMargins(leftMarginPx = margin)
             }
         }
     }
-
 }

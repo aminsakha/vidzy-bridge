@@ -12,27 +12,27 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AboutUsViewModel @Inject constructor(private val getAboutUsUseCase: GetAboutUsUseCase) :
-  BaseViewModel<AboutUsViewModel.State, AboutUsViewModel.Event>(State()) {
+    BaseViewModel<AboutUsViewModel.State, AboutUsViewModel.Event>(State()) {
 
-  data class State(val aboutUsState: UiState<String> = UiState.NotLoaded)
+    data class State(val aboutUsState: UiState<String> = UiState.NotLoaded)
 
-  sealed interface Event {
-    data class Toast(val message: VidzyToastModel) : Event
-  }
+    sealed interface Event {
+        data class Toast(val message: VidzyToastModel) : Event
+    }
 
-  fun onLaunch() {
-    getAboutUsText()
-  }
+    fun onLaunch() {
+        getAboutUsText()
+    }
 
-  private fun getAboutUsText() {
-    loadResult(
-      state = currentState.aboutUsState,
-      call = { getAboutUsUseCase() },
-      result = {
-        setState { copy(aboutUsState = it) }
-        it.onData { data -> setState { copy(aboutUsState = UiState.Data(data)) } }
-        it.onError { e -> sendEvent(Event.Toast(VidzyToastModel(e.error.message))) }
-      },
-    )
-  }
+    private fun getAboutUsText() {
+        loadResult(
+            state = currentState.aboutUsState,
+            call = { getAboutUsUseCase() },
+            result = {
+                setState { copy(aboutUsState = it) }
+                it.onData { data -> setState { copy(aboutUsState = UiState.Data(data)) } }
+                it.onError { e -> sendEvent(Event.Toast(VidzyToastModel(e.error.message))) }
+            },
+        )
+    }
 }

@@ -7,7 +7,6 @@ import ir.vidzy.app.databinding.RowSerialBinding
 import ir.vidzy.app.model.SeasonUiModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-
 class SerialAdapter(objects: MutableList<SeasonUiModel>, val onClick: (SeasonUiModel) -> Unit) :
     BaseRecyclerAdapter<SeasonUiModel, SerialAdapter.CategoryViewHolder>(objects) {
 
@@ -25,7 +24,6 @@ class SerialAdapter(objects: MutableList<SeasonUiModel>, val onClick: (SeasonUiM
         holder.bind(getItem(position))
     }
 
-
     inner class CategoryViewHolder(private val binding: RowSerialBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
@@ -38,10 +36,7 @@ class SerialAdapter(objects: MutableList<SeasonUiModel>, val onClick: (SeasonUiM
             binding.serialNameTextView.setSelected(true)
             binding.seasonNameTextView.text = seasonName
 
-            binding.root.setVidzyClickListener {
-                onClick(season)
-            }
-
+            binding.root.setVidzyClickListener { onClick(season) }
         }
     }
 }

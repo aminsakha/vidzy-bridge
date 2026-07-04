@@ -13,8 +13,7 @@ class SearchedHomeAdapter(
     val itemWidth: Int,
     objects: MutableList<VideoUiModel>,
     val onClick: (VideoUiModel) -> Unit,
-) :
-    BaseRecyclerAdapter<VideoUiModel, SearchedHomeAdapter.FilmViewHolder>(objects) {
+) : BaseRecyclerAdapter<VideoUiModel, SearchedHomeAdapter.FilmViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -31,7 +30,6 @@ class SearchedHomeAdapter(
     override fun onBindViewHolder(holder: FilmViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
-
 
     inner class FilmViewHolder(private val binding: RowSearchedVideoItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -60,9 +58,6 @@ class SearchedHomeAdapter(
     override fun onViewRecycled(holder: FilmViewHolder) {
         super.onViewRecycled(holder)
 
-        if (::binding.isInitialized)
-            GlideApp.with(binding.root.context).clear(binding.videoPicture)
-
+        if (::binding.isInitialized) GlideApp.with(binding.root.context).clear(binding.videoPicture)
     }
-
 }

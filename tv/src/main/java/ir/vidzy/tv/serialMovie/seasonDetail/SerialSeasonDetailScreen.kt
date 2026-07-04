@@ -29,83 +29,89 @@ import ir.vidzy.tv.serialMovie.seasonDetail.component.OtherSeasonList
 
 @Composable
 fun SerialSeasonDetailScreen(serialId: Long) {
-  val viewModel = hiltViewModel<SerialSeasonDetailViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val navigation = LocalNavigation.current
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<SerialSeasonDetailViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val navigation = LocalNavigation.current
+    val toast = LocalToast.current
 
-  LaunchedEffect(Unit) { viewModel.setSerialIdAndLoadSeasons(serialId) }
+    LaunchedEffect(Unit) { viewModel.setSerialIdAndLoadSeasons(serialId) }
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    when (event) {
-      Event.NotLoggedIn -> {
-        navigation.navigate(Screen.NeedLoginDialog.route)
-      }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        when (event) {
+            Event.NotLoggedIn -> {
+                navigation.navigate(Screen.NeedLoginDialog.route)
+            }
 
-      is Event.Toast -> {
-        toast.showToast(event.message)
-      }
+            is Event.Toast -> {
+                toast.showToast(event.message)
+            }
+        }
     }
-  }
 
-  SerialSeasonDetailScreenComponent(
-    state = state,
-    onBackPress = { navigation.popBackStack() },
-    onItemClick = { id -> navigation.navigate(Screen.SerialEpisodeDetail.withArg(id)) },
-    onDismiss = viewModel::onLaunch,
-    onRetry = viewModel::onLaunch,
-  )
+    SerialSeasonDetailScreenComponent(
+        state = state,
+        onBackPress = { navigation.popBackStack() },
+        onItemClick = { id -> navigation.navigate(Screen.SerialEpisodeDetail.withArg(id)) },
+        onDismiss = viewModel::onLaunch,
+        onRetry = viewModel::onLaunch,
+    )
 }
 
 @Composable
 fun SerialSeasonDetailScreenComponent(
-  state: SerialSeasonDetailViewModel.State,
-  onBackPress: () -> Unit,
-  onItemClick: (Long) -> Unit,
-  onDismiss: () -> Unit,
-  onRetry: () -> Unit,
+    state: SerialSeasonDetailViewModel.State,
+    onBackPress: () -> Unit,
+    onItemClick: (Long) -> Unit,
+    onDismiss: () -> Unit,
+    onRetry: () -> Unit,
 ) {
 
-  MainBackground {
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-      HeaderBanner(
-        banner = state.serial?.image,
-        isBackPressVisible = true,
-        onBackPress = onBackPress,
-        onWhiteButtonClicked = {},
-        onPurpleButtonClicked = {},
-      )
-
-      if (!state.isLoading) {
+    MainBackground {
         Column(
-          modifier =
-            Modifier.fillMaxSize().padding(vertical = 14.dp).verticalScroll(rememberScrollState()),
-          horizontalAlignment = AbsoluteAlignment.Right,
-          verticalArrangement = Arrangement.Top,
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-          state.detail?.let { detail ->
-            FilmDetail(
-              detail = detail,
-              modifier = Modifier.padding(start = 50.dp, end = 54.dp),
-              isDownloadButtonVisible = false,
-              isFavoriteButtonVisible = false,
-              onDownloadClick = {},
-              onFavoriteClick = {},
+            HeaderBanner(
+                banner = state.serial?.image,
+                isBackPressVisible = true,
+                onBackPress = onBackPress,
+                onWhiteButtonClicked = {},
+                onPurpleButtonClicked = {},
             )
-          }
 
-          if (!state.isNoData) {
-            OtherSeasonList(seasons = state.seasons, onItemClick = onItemClick)
-          }
+            if (!state.isLoading) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(vertical = 14.dp)
+                            .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = AbsoluteAlignment.Right,
+                    verticalArrangement = Arrangement.Top,
+                ) {
+                    state.detail?.let { detail ->
+                        FilmDetail(
+                            detail = detail,
+                            modifier = Modifier.padding(start = 50.dp, end = 54.dp),
+                            isDownloadButtonVisible = false,
+                            isFavoriteButtonVisible = false,
+                            onDownloadClick = {},
+                            onFavoriteClick = {},
+                        )
+                    }
+
+                    if (!state.isNoData) {
+                        OtherSeasonList(seasons = state.seasons, onItemClick = onItemClick)
+                    }
+                }
+            }
         }
-      }
+
+        if (state.isLoading) Loading()
+
+        if (state.isInternetError)
+            NoInternetDialog(onDismiss = onDismiss, onDenied = onDismiss, onConfirm = onRetry)
+
+        if (state.isServerError) ServerErrorDialog(onRetry = onRetry, onDismiss = onDismiss)
     }
-
-    if (state.isLoading) Loading()
-
-    if (state.isInternetError)
-      NoInternetDialog(onDismiss = onDismiss, onDenied = onDismiss, onConfirm = onRetry)
-
-    if (state.isServerError) ServerErrorDialog(onRetry = onRetry, onDismiss = onDismiss)
-  }
 }

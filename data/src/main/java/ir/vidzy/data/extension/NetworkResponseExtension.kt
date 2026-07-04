@@ -5,12 +5,15 @@ import ir.vidzy.data.model.response.adapter.ResponseErrorDto
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 
-fun <DTO : Any> handleError(response: NetworkResponse<DTO, ResponseErrorDto>) = when (response) {
-    is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-    is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-    is NetworkResponse.SuccessWithOutBody -> Result.Error(Error.EmptyResult)
-    else -> Result.Error(Error.Unknown)
-}
+fun <DTO : Any> handleError(response: NetworkResponse<DTO, ResponseErrorDto>) =
+    when (response) {
+        is NetworkResponse.ApiError ->
+            Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+
+        is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+        is NetworkResponse.SuccessWithOutBody -> Result.Error(Error.EmptyResult)
+        else -> Result.Error(Error.Unknown)
+    }
 
 suspend inline fun <T : Any> requireLogin(
     crossinline userNotLoggedIn: () -> Boolean,
@@ -101,7 +104,7 @@ suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<DTO, ResponseError
     getOne: suspend (DTO) -> ENTITY?,
     mapOne: suspend (ENTITY) -> DOMAIN,
     nullError: Error = Error.NotFound,
-    onApiError: (code: Int?, body: ResponseErrorDto?, message: String?) -> Error
+    onApiError: (code: Int?, body: ResponseErrorDto?, message: String?) -> Error,
 ): Result<DOMAIN> =
     when (this) {
         is NetworkResponse.Success -> {
@@ -110,16 +113,16 @@ suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<DTO, ResponseError
         }
 
         is NetworkResponse.ApiError -> {
-            Result.Error(
-                onApiError(code, body, body?.getErrorMessage())
-            )
+            Result.Error(onApiError(code, body, body?.getErrorMessage()))
         }
 
         is NetworkResponse.SuccessWithOutBody -> Result.Error(nullError)
         else -> handleError(this)
     }
 
-suspend fun <DTO : Any> NetworkResponse<DTO, ResponseErrorDto>.mapSuccessOrError(block: suspend () -> Unit): Result<Unit> =
+suspend fun <DTO : Any> NetworkResponse<DTO, ResponseErrorDto>.mapSuccessOrError(
+    block: suspend () -> Unit
+): Result<Unit> =
     when (this) {
         is NetworkResponse.Success,
         NetworkResponse.SuccessWithOutBody -> {
@@ -137,7 +140,6 @@ fun <DTO : Any> NetworkResponse<DTO, ResponseErrorDto>.mapSuccessOrError(): Resu
 
         else -> handleError(this)
     }
-
 
 fun <DOMAIN : Any> Result<DOMAIN>.getOrThrow(): DOMAIN {
     return when (this) {

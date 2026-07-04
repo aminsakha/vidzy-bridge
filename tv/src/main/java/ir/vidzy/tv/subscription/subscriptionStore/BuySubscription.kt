@@ -14,58 +14,58 @@ import javax.inject.Inject
 class BuySubscription
 @Inject
 constructor(private val activeSubscriptionPlanUseCase: ActiveSubscriptionPlanUseCase) :
-  IBuySubscription {
+    IBuySubscription {
 
-  private var selectedPlan: SubscriptionModel? = null
+    private var selectedPlan: SubscriptionModel? = null
 
-  override suspend fun activeSubscriptionPlan(
-    selectedPlan: SubscriptionModel,
-    voucher: String,
-    redirectUri: String,
-    sendLinkToParent: Boolean,
-    productId: String?,
-    context: Context?,
-    activityResultRegistry: ActivityResultRegistry?,
-  ): Result<SubscriptionRequest> {
-    return activeSubscriptionPlanUseCase(
-      selectedPlan.toDomain(),
-      voucher,
-      redirectUri,
-      sendLinkToParent,
-    )
-  }
+    override suspend fun activeSubscriptionPlan(
+        selectedPlan: SubscriptionModel,
+        voucher: String,
+        redirectUri: String,
+        sendLinkToParent: Boolean,
+        productId: String?,
+        context: Context?,
+        activityResultRegistry: ActivityResultRegistry?,
+    ): Result<SubscriptionRequest> {
+        return activeSubscriptionPlanUseCase(
+            selectedPlan.toDomain(),
+            voucher,
+            redirectUri,
+            sendLinkToParent,
+        )
+    }
 
-  override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
-    // do nothing ...
-  }
+    override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
+        // do nothing ...
+    }
 
-  fun getMarketPurchaseToken(): MutableLiveData<String?> {
-    return MutableLiveData(null)
-  }
+    fun getMarketPurchaseToken(): MutableLiveData<String?> {
+        return MutableLiveData(null)
+    }
 
-  override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
-    // do nothing
-  }
+    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
+        // do nothing
+    }
 
-  override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
-    return MutableLiveData(null)
-  }
+    override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
+        return MutableLiveData(null)
+    }
 
-  override fun setCheckMarketPurchase(state: MarketPurchaseState) {
-    // do nothing
-  }
+    override fun setCheckMarketPurchase(state: MarketPurchaseState) {
+        // do nothing
+    }
 
-  override fun getSelectedPlan(): SubscriptionModel? {
-    return null
-  }
+    override fun getSelectedPlan(): SubscriptionModel? {
+        return null
+    }
 
-  override fun setMarketModelToNull() {
-    selectedPlan = null
-  }
+    override fun setMarketModelToNull() {
+        selectedPlan = null
+    }
 
-  override fun getPurchaseErrorMassage(): MutableLiveData<String?> {
-    return MutableLiveData(null)
-  }
+    override fun getPurchaseErrorMassage(): MutableLiveData<String?> {
+        return MutableLiveData(null)
+    }
 
-  override fun dispose() {}
+    override fun dispose() {}
 }

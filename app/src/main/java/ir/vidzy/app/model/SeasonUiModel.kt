@@ -7,7 +7,7 @@ data class SeasonUiModel(
     val id: Long,
     val title: String,
     val image: String?,
-    val episodes: List<VideoUiModel>?
+    val episodes: List<VideoUiModel>?,
 ) {
 
     fun getSerialName() = this.title.substringBefore("فصل").replace("-", " ")
@@ -20,6 +20,6 @@ fun Season.toPresentation(): SeasonUiModel {
         id = entityId,
         title = name,
         image = thumbnail,
-        episodes = episodes?.map { it.toPresentation() }
+        episodes = episodes?.map { it.toPresentation() },
     )
 }

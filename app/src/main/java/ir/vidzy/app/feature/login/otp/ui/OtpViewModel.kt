@@ -23,242 +23,245 @@ import kotlinx.coroutines.*
 class OtpViewModel
 @Inject
 constructor(
-  private val requestParentOtpUseCase: RequestParentOtpUseCase,
-  private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase,
-  private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-  private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
-  private val sendEventUseCase: ISendEventUseCase,
+    private val requestParentOtpUseCase: RequestParentOtpUseCase,
+    private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+    private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) :
-  MviViewModel<OtpContract.State, OtpContract.Action, OtpContract.Effect>(
-    initialUiState = OtpContract.State()
-  ) {
+    MviViewModel<OtpContract.State, OtpContract.Action, OtpContract.Effect>(
+        initialUiState = OtpContract.State()
+    ) {
 
-  private var timerJob: Job? = null
-  private var deviceId: String? = null
+    private var timerJob: Job? = null
+    private var deviceId: String? = null
 
-  init {
-    loadFirebaseToken()
-  }
-
-  override fun onAction(action: OtpContract.Action) {
-    when (action) {
-      is OtpContract.Action.InitializeOtpSession ->
-        initializeOtpScreen(phoneNumber = action.phoneNumber)
-
-      is OtpContract.Action.OtpCodeChanged -> updateOtpCodeField(otpCode = action.otpCode)
-
-      OtpContract.Action.SubmitOtp -> submitOtp()
-
-      OtpContract.Action.ResendOtpClicked -> resendOtp()
-
-      OtpContract.Action.BackClicked -> emitSideEffect(OtpContract.Effect.NavigateBack)
-
-      OtpContract.Action.EditPhoneNumberClicked ->
-        emitSideEffect(OtpContract.Effect.NavigateToPhoneNumber)
-    }
-  }
-
-  private fun loadFirebaseToken() {
-    FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-      if (task.isSuccessful) {
-        deviceId = task.result
-      }
-    }
-  }
-
-  private fun initializeOtpScreen(phoneNumber: String) {
-    if (phoneNumber.isBlank()) {
-      emitSideEffect(OtpContract.Effect.NavigateToPhoneNumber)
-      return
+    init {
+        loadFirebaseToken()
     }
 
-    if (uiState.value.phoneNumber == phoneNumber && uiState.value.remainingSeconds > 0) {
-      return
+    override fun onAction(action: OtpContract.Action) {
+        when (action) {
+            is OtpContract.Action.InitializeOtpSession ->
+                initializeOtpScreen(phoneNumber = action.phoneNumber)
+
+            is OtpContract.Action.OtpCodeChanged -> updateOtpCodeField(otpCode = action.otpCode)
+
+            OtpContract.Action.SubmitOtp -> submitOtp()
+
+            OtpContract.Action.ResendOtpClicked -> resendOtp()
+
+            OtpContract.Action.BackClicked -> emitSideEffect(OtpContract.Effect.NavigateBack)
+
+            OtpContract.Action.EditPhoneNumberClicked ->
+                emitSideEffect(OtpContract.Effect.NavigateToPhoneNumber)
+        }
     }
 
-    updateUiState { copy(phoneNumber = phoneNumber, otpCode = "", hasOtpError = false) }
-    resetAndStartTimer()
-  }
-
-  private fun updateOtpCodeField(otpCode: String) {
-    val limitedOtpCode = otpCode.filter { it.isDigit() }.take(OTP_CODE_LENGTH)
-    if (limitedOtpCode == uiState.value.otpCode) return
-
-    updateUiState { copy(otpCode = limitedOtpCode, hasOtpError = false) }
-
-    if (limitedOtpCode.length == OTP_CODE_LENGTH) {
-      confirmParentOtpCode(limitedOtpCode)
-    }
-  }
-
-  private fun submitOtp() {
-    val currentState = uiState.value
-    val validationMessage = getOtpValidationError(currentState.otpCode)
-    if (validationMessage != null) {
-      updateUiState { copy(hasOtpError = true) }
-      emitSideEffect(OtpContract.Effect.ShowMessage(validationMessage))
-      return
+    private fun loadFirebaseToken() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                deviceId = task.result
+            }
+        }
     }
 
-    confirmParentOtpCode(currentState.otpCode)
-  }
-
-  private fun getOtpValidationError(otpCode: String): UiText? {
-    return when {
-      otpCode.isEmpty() -> UiText.StringResource(R.string.login_otp_code_error_empty)
-
-      otpCode.length < OTP_CODE_LENGTH -> UiText.StringResource(R.string.login_otp_code_error_short)
-
-      else -> null
-    }
-  }
-
-  private fun confirmParentOtpCode(otpCode: String) {
-    val currentState = uiState.value
-    if (currentState.isLoading) return
-
-    if (currentState.phoneNumber.isBlank()) {
-      emitSideEffect(OtpContract.Effect.NavigateToPhoneNumber)
-      return
-    }
-
-    updateUiState { copy(isLoading = true) }
-
-    viewModelScope.launch {
-      when (val result = confirmParentOtpCodeUseCase(otpCode, currentState.phoneNumber)) {
-        is Result.Success -> {
-          sendEventUseCase(AppAnalyticsEvents.VerifyOtp)
-          resolveLoginAfterParentOtpVerified()
+    private fun initializeOtpScreen(phoneNumber: String) {
+        if (phoneNumber.isBlank()) {
+            emitSideEffect(OtpContract.Effect.NavigateToPhoneNumber)
+            return
         }
 
-        is Result.Error -> showError(result.error)
-      }
-    }
-  }
-
-  private suspend fun resolveLoginAfterParentOtpVerified() {
-    when (val result = getAuthorizedChildrenUseCase()) {
-      is Result.Success -> continueLoginWithAuthorizedChildren(result.data)
-
-      is Result.Error -> {
-        when (result.error) {
-          Error.EmptyResult -> {
-            sendLoginResultEvent(userType = UserType.PARENT, isSuccess = true)
-            finishLoginSuccessfully()
-          }
-
-          else -> showError(result.error)
+        if (uiState.value.phoneNumber == phoneNumber && uiState.value.remainingSeconds > 0) {
+            return
         }
-      }
+
+        updateUiState { copy(phoneNumber = phoneNumber, otpCode = "", hasOtpError = false) }
+        resetAndStartTimer()
     }
-  }
 
-  private fun continueLoginWithAuthorizedChildren(children: List<User>) {
-    when (children.size) {
-      0 -> {
-        sendLoginResultEvent(userType = UserType.PARENT, isSuccess = true)
-        finishLoginSuccessfully()
-      }
+    private fun updateOtpCodeField(otpCode: String) {
+        val limitedOtpCode = otpCode.filter { it.isDigit() }.take(OTP_CODE_LENGTH)
+        if (limitedOtpCode == uiState.value.otpCode) return
 
-      1 -> autoLoginSingleAuthorizedChild(children.first())
-      else -> {
+        updateUiState { copy(otpCode = limitedOtpCode, hasOtpError = false) }
+
+        if (limitedOtpCode.length == OTP_CODE_LENGTH) {
+            confirmParentOtpCode(limitedOtpCode)
+        }
+    }
+
+    private fun submitOtp() {
+        val currentState = uiState.value
+        val validationMessage = getOtpValidationError(currentState.otpCode)
+        if (validationMessage != null) {
+            updateUiState { copy(hasOtpError = true) }
+            emitSideEffect(OtpContract.Effect.ShowMessage(validationMessage))
+            return
+        }
+
+        confirmParentOtpCode(currentState.otpCode)
+    }
+
+    private fun getOtpValidationError(otpCode: String): UiText? {
+        return when {
+            otpCode.isEmpty() -> UiText.StringResource(R.string.login_otp_code_error_empty)
+
+            otpCode.length < OTP_CODE_LENGTH ->
+                UiText.StringResource(R.string.login_otp_code_error_short)
+
+            else -> null
+        }
+    }
+
+    private fun confirmParentOtpCode(otpCode: String) {
+        val currentState = uiState.value
+        if (currentState.isLoading) return
+
+        if (currentState.phoneNumber.isBlank()) {
+            emitSideEffect(OtpContract.Effect.NavigateToPhoneNumber)
+            return
+        }
+
+        updateUiState { copy(isLoading = true) }
+
+        viewModelScope.launch {
+            when (val result = confirmParentOtpCodeUseCase(otpCode, currentState.phoneNumber)) {
+                is Result.Success -> {
+                    sendEventUseCase(AppAnalyticsEvents.VerifyOtp)
+                    resolveLoginAfterParentOtpVerified()
+                }
+
+                is Result.Error -> showError(result.error)
+            }
+        }
+    }
+
+    private suspend fun resolveLoginAfterParentOtpVerified() {
+        when (val result = getAuthorizedChildrenUseCase()) {
+            is Result.Success -> continueLoginWithAuthorizedChildren(result.data)
+
+            is Result.Error -> {
+                when (result.error) {
+                    Error.EmptyResult -> {
+                        sendLoginResultEvent(userType = UserType.PARENT, isSuccess = true)
+                        finishLoginSuccessfully()
+                    }
+
+                    else -> showError(result.error)
+                }
+            }
+        }
+    }
+
+    private fun continueLoginWithAuthorizedChildren(children: List<User>) {
+        when (children.size) {
+            0 -> {
+                sendLoginResultEvent(userType = UserType.PARENT, isSuccess = true)
+                finishLoginSuccessfully()
+            }
+
+            1 -> autoLoginSingleAuthorizedChild(children.first())
+            else -> {
+                updateUiState { copy(isLoading = false) }
+                emitSideEffect(OtpContract.Effect.NavigateToSelectChild(children))
+            }
+        }
+    }
+
+    private fun autoLoginSingleAuthorizedChild(child: User) {
+        viewModelScope.launch {
+            when (val result = loginAuthorizedChildUseCase(child.ssoId, deviceId)) {
+                is Result.Success -> {
+                    sendLoginResultEvent(userType = UserType.CHILD, isSuccess = true)
+                    finishLoginSuccessfully()
+                }
+
+                is Result.Error -> {
+                    sendLoginResultEvent(
+                        userType = UserType.CHILD,
+                        isSuccess = false,
+                        errorMessage = result.error.message ?: "",
+                    )
+                    showError(result.error)
+                }
+            }
+        }
+    }
+
+    private fun resendOtp() {
+        val currentState = uiState.value
+        if (currentState.isLoading) return
+
+        if (currentState.remainingSeconds > 0) {
+            emitSideEffect(
+                OtpContract.Effect.ShowMessage(UiText.StringResource(R.string.please_wait))
+            )
+            return
+        }
+
+        if (currentState.phoneNumber.isBlank()) {
+            emitSideEffect(OtpContract.Effect.NavigateToPhoneNumber)
+            return
+        }
+
+        updateUiState { copy(isLoading = true) }
+
+        viewModelScope.launch {
+            when (val result = requestParentOtpUseCase(currentState.phoneNumber)) {
+                is Result.Success -> {
+                    sendEventUseCase(AppAnalyticsEvents.RequestOtp)
+                    updateUiState { copy(isLoading = false) }
+                    resetAndStartTimer()
+                    emitSideEffect(OtpContract.Effect.StartListeningForOtp)
+                }
+
+                is Result.Error -> showError(result.error)
+            }
+        }
+    }
+
+    private fun resetAndStartTimer() {
+        timerJob?.cancel()
+        updateUiState {
+            copy(otpCode = "", remainingSeconds = SEND_OTP_CODE_LIMIT, hasOtpError = false)
+        }
+
+        timerJob = viewModelScope.launch {
+            while (uiState.value.remainingSeconds > 0) {
+                delay(ONE_SECOND_MILLIS.milliseconds)
+                updateUiState { copy(remainingSeconds = (remainingSeconds - 1).coerceAtLeast(0)) }
+            }
+        }
+    }
+
+    private fun showError(error: Error) {
         updateUiState { copy(isLoading = false) }
-        emitSideEffect(OtpContract.Effect.NavigateToSelectChild(children))
-      }
-    }
-  }
-
-  private fun autoLoginSingleAuthorizedChild(child: User) {
-    viewModelScope.launch {
-      when (val result = loginAuthorizedChildUseCase(child.ssoId, deviceId)) {
-        is Result.Success -> {
-          sendLoginResultEvent(userType = UserType.CHILD, isSuccess = true)
-          finishLoginSuccessfully()
-        }
-
-        is Result.Error -> {
-          sendLoginResultEvent(
-            userType = UserType.CHILD,
-            isSuccess = false,
-            errorMessage = result.error.message ?: "",
-          )
-          showError(result.error)
-        }
-      }
-    }
-  }
-
-  private fun resendOtp() {
-    val currentState = uiState.value
-    if (currentState.isLoading) return
-
-    if (currentState.remainingSeconds > 0) {
-      emitSideEffect(OtpContract.Effect.ShowMessage(UiText.StringResource(R.string.please_wait)))
-      return
+        emitSideEffect(OtpContract.Effect.ShowMessage(error.toUiText()))
     }
 
-    if (currentState.phoneNumber.isBlank()) {
-      emitSideEffect(OtpContract.Effect.NavigateToPhoneNumber)
-      return
+    private fun finishLoginSuccessfully() {
+        updateUiState { copy(isLoading = false) }
+        emitSideEffect(OtpContract.Effect.FinishLogin)
     }
 
-    updateUiState { copy(isLoading = true) }
-
-    viewModelScope.launch {
-      when (val result = requestParentOtpUseCase(currentState.phoneNumber)) {
-        is Result.Success -> {
-          sendEventUseCase(AppAnalyticsEvents.RequestOtp)
-          updateUiState { copy(isLoading = false) }
-          resetAndStartTimer()
-          emitSideEffect(OtpContract.Effect.StartListeningForOtp)
-        }
-
-        is Result.Error -> showError(result.error)
-      }
-    }
-  }
-
-  private fun resetAndStartTimer() {
-    timerJob?.cancel()
-    updateUiState {
-      copy(otpCode = "", remainingSeconds = SEND_OTP_CODE_LIMIT, hasOtpError = false)
+    private fun sendLoginResultEvent(
+        userType: UserType,
+        isSuccess: Boolean,
+        errorMessage: String = "",
+    ) {
+        sendEventUseCase(
+            AppAnalyticsEvents.LoginResult(
+                userType = userType.name.lowercase(),
+                isSuccess = isSuccess,
+                errorMessage = errorMessage,
+            )
+        )
     }
 
-    timerJob = viewModelScope.launch {
-      while (uiState.value.remainingSeconds > 0) {
-        delay(ONE_SECOND_MILLIS.milliseconds)
-        updateUiState { copy(remainingSeconds = (remainingSeconds - 1).coerceAtLeast(0)) }
-      }
+    companion object {
+        private const val OTP_CODE_LENGTH = 6
+        private const val SEND_OTP_CODE_LIMIT = 120
+        private const val ONE_SECOND_MILLIS = 1000L
     }
-  }
-
-  private fun showError(error: Error) {
-    updateUiState { copy(isLoading = false) }
-    emitSideEffect(OtpContract.Effect.ShowMessage(error.toUiText()))
-  }
-
-  private fun finishLoginSuccessfully() {
-    updateUiState { copy(isLoading = false) }
-    emitSideEffect(OtpContract.Effect.FinishLogin)
-  }
-
-  private fun sendLoginResultEvent(
-    userType: UserType,
-    isSuccess: Boolean,
-    errorMessage: String = "",
-  ) {
-    sendEventUseCase(
-      AppAnalyticsEvents.LoginResult(
-        userType = userType.name.lowercase(),
-        isSuccess = isSuccess,
-        errorMessage = errorMessage,
-      )
-    )
-  }
-
-  companion object {
-    private const val OTP_CODE_LENGTH = 6
-    private const val SEND_OTP_CODE_LIMIT = 120
-    private const val ONE_SECOND_MILLIS = 1000L
-  }
 }

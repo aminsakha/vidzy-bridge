@@ -9,6 +9,6 @@ data class User(
     var gender: Int?,
     val userType: UserType,
     val isAuthorized: Boolean,
-    val phoneNumber:String?,
-    val isCached: Boolean
+    val phoneNumber: String?,
+    val isCached: Boolean,
 )

@@ -15,26 +15,26 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 fun SearchFilmList(
-  data: MutableStateFlow<PagingData<VideoModel>>,
-  onItemClick: (Long, ProductType) -> Unit,
+    data: MutableStateFlow<PagingData<VideoModel>>,
+    onItemClick: (Long, ProductType) -> Unit,
 ) {
 
-  val pagingData = data.collectAsLazyPagingItems()
+    val pagingData = data.collectAsLazyPagingItems()
 
-  pagingData.PagingTvLazyVerticalGrid(
-    item = { item, index, _ ->
-      VideoItemList(
-        data = item.toVideoItemModel(),
-        index = index,
-        dataSize = pagingData.itemCount,
-        startPadding = 6,
-        endPadding = 3,
-        onFocusedItem = {},
-        onItemClick = { id, type, _ -> onItemClick(id, type) },
-      )
-    },
-    itemShimmer = { VideoItemLoadingShimmer() },
-    errorItem = { LoadMoreItemError { pagingData.retry() } },
-    fullPageError = { error -> error.HandlePagingScreenError(pagingData) },
-  )
+    pagingData.PagingTvLazyVerticalGrid(
+        item = { item, index, _ ->
+            VideoItemList(
+                data = item.toVideoItemModel(),
+                index = index,
+                dataSize = pagingData.itemCount,
+                startPadding = 6,
+                endPadding = 3,
+                onFocusedItem = {},
+                onItemClick = { id, type, _ -> onItemClick(id, type) },
+            )
+        },
+        itemShimmer = { VideoItemLoadingShimmer() },
+        errorItem = { LoadMoreItemError { pagingData.retry() } },
+        fullPageError = { error -> error.HandlePagingScreenError(pagingData) },
+    )
 }

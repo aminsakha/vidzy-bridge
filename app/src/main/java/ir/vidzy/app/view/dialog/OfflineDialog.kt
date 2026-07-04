@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import ir.vidzy.app.databinding.DialogOfflineBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-
 class OfflineDialog : BaseDialog() {
 
     private lateinit var onDownloadsAction: () -> Unit
@@ -15,10 +14,7 @@ class OfflineDialog : BaseDialog() {
 
     private lateinit var binding: DialogOfflineBinding
 
-    fun setValues(
-        onDownloadsAction: () -> Unit,
-        onTryAgainAction: () -> Unit
-    ): OfflineDialog {
+    fun setValues(onDownloadsAction: () -> Unit, onTryAgainAction: () -> Unit): OfflineDialog {
         this.onDownloadsAction = onDownloadsAction
         this.onTryAgainAction = onTryAgainAction
         return this
@@ -27,7 +23,7 @@ class OfflineDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogOfflineBinding.inflate(inflater)
         return binding.root
@@ -36,27 +32,20 @@ class OfflineDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         showDialog(binding.dialogParent)
 
-        //click listeners
+        // click listeners
         binding.btnAction.setVidzyClickListener {
-            if (::onDownloadsAction.isInitialized)
-                onDownloadsAction()
+            if (::onDownloadsAction.isInitialized) onDownloadsAction()
             dismiss()
         }
-
 
         binding.btnTryAgain.setVidzyClickListener {
-            if (::onTryAgainAction.isInitialized)
-                onTryAgainAction()
+            if (::onTryAgainAction.isInitialized) onTryAgainAction()
             dismiss()
         }
 
-        binding.btnClose.setVidzyClickListener {
-            dismiss()
-        }
-
-
+        binding.btnClose.setVidzyClickListener { dismiss() }
     }
 }

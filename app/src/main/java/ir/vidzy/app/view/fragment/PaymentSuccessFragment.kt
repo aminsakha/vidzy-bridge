@@ -24,19 +24,16 @@ class PaymentSuccessFragment : BaseFragment() {
     private var planData: SubscriptionUiModel? = null
     private var onBackClick: (() -> Unit)? = null
 
-    fun setValue(
-        planData: SubscriptionUiModel?,
-        onBackClick: () -> Unit
-    ): PaymentSuccessFragment {
+    fun setValue(planData: SubscriptionUiModel?, onBackClick: () -> Unit): PaymentSuccessFragment {
         this.planData = planData
         this.onBackClick = onBackClick
         return this
     }
 
-
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
     ): View? {
         binding = FragmentPaymentSuccessBinding.inflate(layoutInflater, container, false)
         return binding.root
@@ -47,55 +44,48 @@ class PaymentSuccessFragment : BaseFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         initView()
-
     }
 
     @SuppressLint("StringFormatMatches")
     @RequiresApi(value = Build.VERSION_CODES.M)
-    private fun initView() = with(binding) {
-
-        paymentStatusMessage.txtMessage.text =
-            getString(R.string.subscription_payment_success_status_message_text)
-        paymentStatusMessage.root.setCardBackgroundColor(
-            resources.getColor(
-                R.color.color_success_green,
-                null
+    private fun initView() =
+        with(binding) {
+            paymentStatusMessage.txtMessage.text =
+                getString(R.string.subscription_payment_success_status_message_text)
+            paymentStatusMessage.root.setCardBackgroundColor(
+                resources.getColor(R.color.color_success_green, null)
             )
-        )
 
-        planData?.let { data ->
-            txtTrackingCode.text = data.voucher
-            txtAmountPaid.text = getString(
-                R.string.subscription_product_price_text,
-                if (data.discountPrice != 0) data.discountPrice else data.price
-            )
-            txtSubscriptionType.text = data.name
+            planData?.let { data ->
+                txtTrackingCode.text = data.voucher
+                txtAmountPaid.text =
+                    getString(
+                        R.string.subscription_product_price_text,
+                        if (data.discountPrice != 0) data.discountPrice else data.price,
+                    )
+                txtSubscriptionType.text = data.name
+            }
+
+            btnBack.setVidzyClickListener { onBackClick?.invoke() }
+
+            initProgressBar()
         }
 
-        btnBack.setVidzyClickListener {
-            onBackClick?.invoke()
-        }
+    private fun initProgressBar() =
+        with(binding) {
+            lifecycleScope.launch {
+                (1..7).forEach { i ->
+                    val progress = i / 7f
 
-        initProgressBar()
+                    paymentProgressBar.setSmoothProgress(progress, 500)
 
-    }
+                    if (i == 7) {
+                        onBackClick?.invoke()
+                        return@launch
+                    }
 
-    private fun initProgressBar() = with(binding) {
-        lifecycleScope.launch {
-            (1..7).forEach { i ->
-
-                val progress = i / 7f
-
-                paymentProgressBar.setSmoothProgress(progress, 500)
-
-                if (i == 7) {
-                    onBackClick?.invoke()
-                    return@launch
+                    delay(1000)
                 }
-
-                delay(1000)
             }
         }
-    }
-
 }

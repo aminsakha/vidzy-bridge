@@ -16,9 +16,7 @@ interface ChallengeApiService {
     ): GenericResponse<ChallengeDto>
 
     @GET("api/challenge/{id}")
-    suspend fun getChallengeDetail(
-        @Path("id") id: Long
-    ): GenericResponse<ChallengeDto>
+    suspend fun getChallengeDetail(@Path("id") id: Long): GenericResponse<ChallengeDto>
 
     @NeedAuthentication
     @POST("api/challenge/next/remind")
@@ -41,5 +39,4 @@ interface ChallengeApiService {
     suspend fun hasUserParticipatedInChallenge(
         @Path("challengeId") challengeId: Long
     ): GenericResponse<Boolean>
-
 }

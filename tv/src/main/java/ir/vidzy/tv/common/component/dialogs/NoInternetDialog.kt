@@ -14,32 +14,34 @@ import ir.vidzy.app.tv.R
 
 @Composable
 fun NoInternetDialog(
-  onDismiss: (() -> Unit)? = null,
-  onConfirm: (() -> Unit)? = null,
-  onDenied: (() -> Unit)? = null,
+    onDismiss: (() -> Unit)? = null,
+    onConfirm: (() -> Unit)? = null,
+    onDenied: (() -> Unit)? = null,
 ) {
-  ConfirmationDialog(
-    image = R.drawable.bg_download_dialog,
-    title = R.string.download_dialog_title,
-    description = R.string.dialog_download_description_text,
-    buttonAcceptText = R.string.dialog_download_downloads,
-    buttonDeniedText = R.string.dialog_download_try_again,
-    onDismiss = onDismiss,
-    onConfirm = onConfirm,
-    onDenied = onDenied,
-  )
+    ConfirmationDialog(
+        image = R.drawable.bg_download_dialog,
+        title = R.string.download_dialog_title,
+        description = R.string.dialog_download_description_text,
+        buttonAcceptText = R.string.dialog_download_downloads,
+        buttonDeniedText = R.string.dialog_download_try_again,
+        onDismiss = onDismiss,
+        onConfirm = onConfirm,
+        onDenied = onDenied,
+    )
 }
 
 @Preview(device = "id:tv_4k")
 @Composable
 fun NoInternetDialogPreview() {
-  ProvideVidzyTheme {
-    Column(
-      modifier = Modifier.fillMaxSize().background(VidzyTheme.colors.brandPrimary),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.Top,
-    ) {
-      NoInternetDialog(onDenied = {}, onConfirm = {}, onDismiss = {})
+    ProvideVidzyTheme {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(VidzyTheme.colors.brandPrimary),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Top,
+        ) {
+            NoInternetDialog(onDenied = {}, onConfirm = {}, onDismiss = {})
+        }
     }
-  }
 }

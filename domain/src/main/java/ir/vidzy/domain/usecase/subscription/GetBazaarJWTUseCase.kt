@@ -7,7 +7,7 @@ class GetBazaarJWTUseCase @Inject constructor(private val repository: ISubscript
     suspend operator fun invoke(
         subscriptionPlanId: Long,
         bazarProductId: String,
-        voucher: String
+        voucher: String,
     ): String? {
         return repository.getBazaarJWT(subscriptionPlanId, bazarProductId, voucher)
     }

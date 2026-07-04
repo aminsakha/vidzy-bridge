@@ -13,29 +13,28 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ProfileRemoteDataSource @Inject constructor(
-    private val profileApiService: ProfileApiService
-) : BaseDataSource() {
+class ProfileRemoteDataSource
+@Inject
+constructor(private val profileApiService: ProfileApiService) : BaseDataSource() {
 
     suspend fun updateUserProfile(): Result<MetaDataDto> =
-        profileApiService.getUserMetaData()
+        profileApiService
+            .getUserMetaData()
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it },
-                nullError = Error.Unknown
+                nullError = Error.Unknown,
             )
 
     suspend fun getAuthorizedChildren(): Result<List<User>> {
         val parentAccessToken =
-            getParentTokenData()?.accessToken
-                ?: return Result.Error(Error.NotLoggedIn)
+            getParentTokenData()?.accessToken ?: return Result.Error(Error.NotLoggedIn)
 
-        return profileApiService.getAuthorizedChildren(accessToken = parentAccessToken)
+        return profileApiService
+            .getAuthorizedChildren(accessToken = parentAccessToken)
             .mapEntitiesOrError(
                 getList = { it.result },
-                mapItem = { it.toDomain(isCached = false) }
+                mapItem = { it.toDomain(isCached = false) },
             )
     }
-
-
 }

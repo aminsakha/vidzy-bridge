@@ -15,7 +15,6 @@ import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_4_5
 import ir.vidzy.data.db.dao.*
 import javax.inject.Singleton
 
-
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
@@ -23,11 +22,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideAppDatabase(@ApplicationContext appContext: Context): AppDatabase {
-        return Room.databaseBuilder(
-            appContext,
-            AppDatabase::class.java,
-            "vidzy.db"
-        )
+        return Room.databaseBuilder(appContext, AppDatabase::class.java, "vidzy.db")
             .addMigrations(MIGRATION_1_2)
             .addMigrations(MIGRATION_2_3)
             .addMigrations(MIGRATION_3_4)

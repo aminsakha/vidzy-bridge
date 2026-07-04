@@ -9,7 +9,7 @@ data class PromotionUiModel(
     val description: String?,
     val link: String?,
     val hash: String,
-    val type: BannerType
+    val type: BannerType,
 )
 
 internal fun Banner.toPromotionModel(): PromotionUiModel {
@@ -19,6 +19,6 @@ internal fun Banner.toPromotionModel(): PromotionUiModel {
         description = "",
         link = link,
         hash = imageHash,
-        type = type
+        type = type,
     )
 }

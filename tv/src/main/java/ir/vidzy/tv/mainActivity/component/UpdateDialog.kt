@@ -29,101 +29,111 @@ import ir.vidzy.tv.common.ext.tvFocusableScale
 @Composable
 fun UpdateDialog(newFeatures: List<String>, onUpdateClick: () -> Unit, onDeniedClick: () -> Unit) {
 
-  VidzyDialog(
-    modifier = Modifier,
-    onDismissRequest = { onDeniedClick() },
-    size = VidzyDialogSize.Giant,
-  ) {
-    Column(
-      modifier = Modifier.fillMaxSize().padding(vertical = 14.dp).padding(horizontal = 18.dp),
-      verticalArrangement = Arrangement.SpaceBetween,
-      horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-      Column(
+    VidzyDialog(
         modifier = Modifier,
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally,
-      ) {
-        Text(
-          text = stringResource(R.string.dialog_update_app_default_title),
-          style = VidzyTheme.typography.titleLarge,
-          color = VidzyTheme.colors.brandPrimary,
-          textAlign = TextAlign.Center,
-          modifier = Modifier.padding(top = 12.dp),
-        )
+        onDismissRequest = { onDeniedClick() },
+        size = VidzyDialogSize.Giant,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = 14.dp)
+                .padding(horizontal = 18.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                modifier = Modifier,
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(R.string.dialog_update_app_default_title),
+                    style = VidzyTheme.typography.titleLarge,
+                    color = VidzyTheme.colors.brandPrimary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
 
-        Text(
-          text = stringResource(R.string.dialog_update_app_default_description),
-          style = VidzyTheme.typography.bodyMedium,
-          color = VidzyTheme.colors.brandPrimary,
-          textAlign = TextAlign.Center,
-          modifier = Modifier.padding(top = 12.dp),
-        )
-      }
+                Text(
+                    text = stringResource(R.string.dialog_update_app_default_description),
+                    style = VidzyTheme.typography.bodyMedium,
+                    color = VidzyTheme.colors.brandPrimary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
 
-      LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = 12.dp)) {
-        items(newFeatures.size) {
-          Text(
-            text = newFeatures[it],
-            style = VidzyTheme.typography.labelMedium,
-            color = VidzyTheme.colors.brandPrimary,
-          )
+            LazyColumn(modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(vertical = 12.dp)) {
+                items(newFeatures.size) {
+                    Text(
+                        text = newFeatures[it],
+                        style = VidzyTheme.typography.labelMedium,
+                        color = VidzyTheme.colors.brandPrimary,
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                VidzyButton(
+                    text = stringResource(R.string.dialog_update_app_default_denied_button),
+                    modifier = Modifier
+                        .tvFocusableScale()
+                        .noRippleClick { onDeniedClick() },
+                    style = VidzyButtonStyle.Text.Tonal,
+                    buttonSpec = VidzyButtonSpec.Medium,
+                    onClick = { onDeniedClick() },
+                )
+
+                VidzyButton(
+                    text = stringResource(R.string.dialog_update_app_default_accept_button),
+                    modifier = Modifier
+                        .tvFocusableScale()
+                        .noRippleClick { onUpdateClick() },
+                    buttonSpec = VidzyButtonSpec.Medium,
+                    onClick = { onUpdateClick() },
+                )
+            }
         }
-      }
-
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly,
-      ) {
-        VidzyButton(
-          text = stringResource(R.string.dialog_update_app_default_denied_button),
-          modifier = Modifier.tvFocusableScale().noRippleClick { onDeniedClick() },
-          style = VidzyButtonStyle.Text.Tonal,
-          buttonSpec = VidzyButtonSpec.Medium,
-          onClick = { onDeniedClick() },
-        )
-
-        VidzyButton(
-          text = stringResource(R.string.dialog_update_app_default_accept_button),
-          modifier = Modifier.tvFocusableScale().noRippleClick { onUpdateClick() },
-          buttonSpec = VidzyButtonSpec.Medium,
-          onClick = { onUpdateClick() },
-        )
-      }
     }
-  }
 }
 
 @Preview(device = "id:tv_4k")
 @Composable
 private fun UpdateDialogPreview() {
-  ProvideVidzyTheme {
-    Column(modifier = Modifier.fillMaxSize()) {
-      UpdateDialog(
-        newFeatures =
-          listOf(
-            "اضافه شدن چالش",
-            "بهبود پلیر",
-            "بهبود نویگیشن آیتم ها",
-            "اضافه شدن اشتراک",
-            "کلیکیبل شدن بنر ها",
-            "اضافه شدن نمایش تبلیغ در پلیر",
-            "امکان زدن به قسمت یا فیلم بعدی از طریق پلیر",
-            "بهبود پروفایل",
-            "بهبود دانلودها",
-            "اضافه شدن سرچ",
-            "رفع باگ های گزارش شده",
-            "اضافه شدن نمایش تبلیغ در پلیر",
-            "امکان زدن به قسمت یا فیلم بعدی از طریق پلیر",
-            "بهبود پروفایل",
-            "بهبود دانلودها",
-            "اضافه شدن سرچ",
-            "رفع باگ های گزارش شده",
-          ),
-        onUpdateClick = {},
-        onDeniedClick = {},
-      )
+    ProvideVidzyTheme {
+        Column(modifier = Modifier.fillMaxSize()) {
+            UpdateDialog(
+                newFeatures =
+                    listOf(
+                        "اضافه شدن چالش",
+                        "بهبود پلیر",
+                        "بهبود نویگیشن آیتم ها",
+                        "اضافه شدن اشتراک",
+                        "کلیکیبل شدن بنر ها",
+                        "اضافه شدن نمایش تبلیغ در پلیر",
+                        "امکان زدن به قسمت یا فیلم بعدی از طریق پلیر",
+                        "بهبود پروفایل",
+                        "بهبود دانلودها",
+                        "اضافه شدن سرچ",
+                        "رفع باگ های گزارش شده",
+                        "اضافه شدن نمایش تبلیغ در پلیر",
+                        "امکان زدن به قسمت یا فیلم بعدی از طریق پلیر",
+                        "بهبود پروفایل",
+                        "بهبود دانلودها",
+                        "اضافه شدن سرچ",
+                        "رفع باگ های گزارش شده",
+                    ),
+                onUpdateClick = {},
+                onDeniedClick = {},
+            )
+        }
     }
-  }
 }

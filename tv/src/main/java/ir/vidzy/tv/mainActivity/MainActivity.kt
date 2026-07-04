@@ -32,58 +32,60 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-  @Inject lateinit var toastDispatcher: ToastDispatcher
-  private val mainViewModel: MainViewModel by viewModels()
+    @Inject
+    lateinit var toastDispatcher: ToastDispatcher
+    private val mainViewModel: MainViewModel by viewModels()
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    mainViewModel.onLaunch()
-    setContent {
-      ProvideVidzyTheme {
-        val toastState = remember { ToastState() }
-        val navController = rememberNavController()
-        val state by mainViewModel.uiState.collectAsStateWithLifecycle()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        mainViewModel.onLaunch()
+        setContent {
+            ProvideVidzyTheme {
+                val toastState = remember { ToastState() }
+                val navController = rememberNavController()
+                val state by mainViewModel.uiState.collectAsStateWithLifecycle()
 
-        val locals =
-          buildList {
-              add(LocalNavigation provides navController)
-              add(LocalToast provides toastState)
+                val locals =
+                    buildList {
+                        add(LocalNavigation provides navController)
+                        add(LocalToast provides toastState)
+                    }
+                        .toTypedArray()
+
+                CompositionLocalProvider(values = locals) {
+                    HandleDeepLink(intent)
+                    val toast = LocalToast.current
+
+                    LaunchedEffect(Unit) { toastDispatcher.events.collect { toast.showToast(it) } }
+
+                    Box {
+                        ToastProvider(toastState) { SideNavigationDrawer { MainNavHost() } }
+                        state.updateReadyState.onDataComposable { update ->
+                            if (update.isUpdateReady) {
+                                UpdateDialog(
+                                    newFeatures = update.newFeatures,
+                                    onUpdateClick = {
+                                        openAppPageInMarket(
+                                            packageName = BuildConfig.APPLICATION_ID,
+                                            link = update.link,
+                                            storeType = getAvailableStore(),
+                                        )
+                                    },
+                                    onDeniedClick = {
+                                        if (update.isForceUpdate) finish()
+                                        else mainViewModel.goneUpdateDialog()
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
             }
-            .toTypedArray()
-
-        CompositionLocalProvider(values = locals) {
-          HandleDeepLink(intent)
-          val toast = LocalToast.current
-
-          LaunchedEffect(Unit) { toastDispatcher.events.collect { toast.showToast(it) } }
-
-          Box {
-            ToastProvider(toastState) { SideNavigationDrawer { MainNavHost() } }
-            state.updateReadyState.onDataComposable { update ->
-              if (update.isUpdateReady) {
-                UpdateDialog(
-                  newFeatures = update.newFeatures,
-                  onUpdateClick = {
-                    openAppPageInMarket(
-                      packageName = BuildConfig.APPLICATION_ID,
-                      link = update.link,
-                      storeType = getAvailableStore(),
-                    )
-                  },
-                  onDeniedClick = {
-                    if (update.isForceUpdate) finish() else mainViewModel.goneUpdateDialog()
-                  },
-                )
-              }
-            }
-          }
         }
-      }
     }
-  }
 
-  override fun onNewIntent(intent: Intent) {
-    super.onNewIntent(intent)
-    setIntent(intent)
-  }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
 }

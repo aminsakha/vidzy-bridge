@@ -21,15 +21,22 @@ import com.valentinilk.shimmer.shimmer
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun VideoItemLoadingShimmer() {
-  val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.View)
-  Column(
-    modifier =
-      Modifier.height(190.dp)
-        .width(200.dp)
-        .padding(start = 12.dp, top = 12.dp)
-        .clip(RoundedCornerShape(8.dp))
-        .shimmer(shimmer)
-  ) {
-    Box(modifier = Modifier.fillMaxWidth().height(120.dp).background(Color.Gray.copy(alpha = 0.9f)))
-  }
+    val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.View)
+    Column(
+        modifier =
+            Modifier
+                .height(190.dp)
+                .width(200.dp)
+                .padding(start = 12.dp, top = 12.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .shimmer(shimmer)
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(120.dp)
+                    .background(Color.Gray.copy(alpha = 0.9f))
+        )
+    }
 }

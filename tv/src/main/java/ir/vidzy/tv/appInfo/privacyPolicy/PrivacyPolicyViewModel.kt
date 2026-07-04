@@ -12,27 +12,27 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PrivacyPolicyViewModel @Inject constructor(private val getPrivacyUseCase: GetPrivacyUseCase) :
-  BaseViewModel<PrivacyPolicyViewModel.State, PrivacyPolicyViewModel.Event>(State()) {
+    BaseViewModel<PrivacyPolicyViewModel.State, PrivacyPolicyViewModel.Event>(State()) {
 
-  data class State(val privacyPolicy: UiState<String> = UiState.NotLoaded)
+    data class State(val privacyPolicy: UiState<String> = UiState.NotLoaded)
 
-  sealed interface Event {
-    data class Toast(val message: VidzyToastModel) : Event
-  }
+    sealed interface Event {
+        data class Toast(val message: VidzyToastModel) : Event
+    }
 
-  fun onLaunch() {
-    getPrivacyPolicyText()
-  }
+    fun onLaunch() {
+        getPrivacyPolicyText()
+    }
 
-  private fun getPrivacyPolicyText() {
-    loadResult(
-      state = currentState.privacyPolicy,
-      call = { getPrivacyUseCase() },
-      result = {
-        setState { copy(privacyPolicy = it) }
-        it.onData { data -> setState { copy(privacyPolicy = UiState.Data(data)) } }
-        it.onError { e -> sendEvent(Event.Toast(VidzyToastModel(e.error.message))) }
-      },
-    )
-  }
+    private fun getPrivacyPolicyText() {
+        loadResult(
+            state = currentState.privacyPolicy,
+            call = { getPrivacyUseCase() },
+            result = {
+                setState { copy(privacyPolicy = it) }
+                it.onData { data -> setState { copy(privacyPolicy = UiState.Data(data)) } }
+                it.onError { e -> sendEvent(Event.Toast(VidzyToastModel(e.error.message))) }
+            },
+        )
+    }
 }

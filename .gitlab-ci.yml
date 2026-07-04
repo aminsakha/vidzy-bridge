@@ -1,21 +1,37 @@
 workflow:
   rules:
     # 1. Debug Flow: Merge/Push to develop OR your test branch OR Web trigger
-    - if: '($CI_COMMIT_BRANCH == "develop") && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+    - if: '($CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "refactor/ci-pipeline") && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
       variables:
         FLOW: "debug"
       when: always
 
-    # 2. RC Flow: Tags starting with rc- (works on any branch where the tag is created)
+    # 2. TV RC Flow: Tags starting with rc-tv-
+    - if: '$CI_COMMIT_TAG =~ /^rc-tv-/'
+      variables:
+        FLOW: "rc"
+        TARGET: "tv"
+      when: always
+
+    # 3. RC Flow: Tags starting with rc-
     - if: '$CI_COMMIT_TAG =~ /^rc-/'
       variables:
         FLOW: "rc"
+        TARGET: "app"
       when: always
 
-    # 3. Production Flow: Tags starting with vX.Y.Z (works on any branch where the tag is created)
+    # 4. TV Production Flow: Tags starting with tv-
+    - if: '$CI_COMMIT_TAG =~ /^tv-/'
+      variables:
+        FLOW: "production"
+        TARGET: "tv"
+      when: always
+
+    # 5. Production Flow: Tags starting with vX.Y.Z
     - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+/'
       variables:
         FLOW: "production"
+        TARGET: "app"
       when: always
 
     - when: never

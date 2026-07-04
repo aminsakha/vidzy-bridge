@@ -2,7 +2,6 @@ package ir.vidzy.app.view.activity
 
 import android.content.Context
 import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,7 +21,6 @@ class VidzyInformationActivity : BaseActivity() {
         const val ABOUT_US_TYPE = "about_us_type"
         const val PRIVACY_TYPE = "privacy_type"
 
-
         fun showAboutUsActivity(context: Context) {
             val intent = Intent(context, VidzyInformationActivity::class.java)
             intent.putExtra(ACTIVITY_TYPE_KEY, ABOUT_US_TYPE)
@@ -39,7 +37,6 @@ class VidzyInformationActivity : BaseActivity() {
     lateinit var binding: ActivityVidzyInformationBinding
 
     private val viewModel: VidzyInformationViewModel by viewModels()
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,11 +58,15 @@ class VidzyInformationActivity : BaseActivity() {
         type?.let {
             when (it) {
                 ABOUT_US_TYPE -> {
-                    viewModel.changePageType(VidzyInformationViewModel.VidzyInformationPageType.ABOUT_US)
+                    viewModel.changePageType(
+                        VidzyInformationViewModel.VidzyInformationPageType.ABOUT_US
+                    )
                 }
 
                 PRIVACY_TYPE -> {
-                    viewModel.changePageType(VidzyInformationViewModel.VidzyInformationPageType.PRIVACY)
+                    viewModel.changePageType(
+                        VidzyInformationViewModel.VidzyInformationPageType.PRIVACY
+                    )
                 }
             }
         }
@@ -73,13 +74,10 @@ class VidzyInformationActivity : BaseActivity() {
 
     private fun initViews() {
 
-        binding.toolBar.backButton.setVidzyClickListener {
-            onBackPressed()
-        }
+        binding.toolBar.backButton.setVidzyClickListener { onBackPressed() }
     }
 
     private fun initObservers() {
-
 
         viewModel.pageType.observe(this) {
             when (it) {
@@ -88,7 +86,8 @@ class VidzyInformationActivity : BaseActivity() {
                 }
 
                 VidzyInformationViewModel.VidzyInformationPageType.ABOUT_US -> {
-                    binding.toolBar.titleTextView.text = resources.getString(R.string.login_about_page)
+                    binding.toolBar.titleTextView.text =
+                        resources.getString(R.string.login_about_page)
                 }
             }
         }

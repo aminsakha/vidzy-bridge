@@ -1,6 +1,5 @@
 package ir.vidzy.domain.repository
 
-
 import ir.vidzy.domain.model.environment.EnvironmentConfig
 import ir.vidzy.domain.model.environment.EnvironmentType
 

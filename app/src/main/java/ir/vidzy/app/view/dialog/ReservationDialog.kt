@@ -21,7 +21,7 @@ class ReservationDialog : BaseDialog() {
         message: String,
         tittle: String,
         onAction: () -> Unit,
-        onClose: () -> Unit
+        onClose: () -> Unit,
     ): ReservationDialog {
         this.message = message
         this.onAction = onAction
@@ -33,7 +33,7 @@ class ReservationDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogReservationBinding.inflate(inflater)
         return inflater.inflate(R.layout.dialog_reservation, container)
@@ -42,18 +42,17 @@ class ReservationDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         binding.txtTittle.text = tittle
         binding.dialogDescription.text = message
 
         showDialog(binding.dialogParent)
 
-        //click listeners
+        // click listeners
         binding.btnAction.setVidzyClickListener {
             onAction()
             dismiss()
         }
-
 
         binding.btnClose.setVidzyClickListener {
             onClose()

@@ -20,118 +20,121 @@ import kotlinx.coroutines.launch
 class SelectChildViewModel
 @Inject
 constructor(
-  private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
-  private val sendEventUseCase: ISendEventUseCase,
+    private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) :
-  MviViewModel<SelectChildContract.State, SelectChildContract.Action, SelectChildContract.Effect>(
-    initialUiState = SelectChildContract.State()
-  ) {
+    MviViewModel<SelectChildContract.State, SelectChildContract.Action, SelectChildContract.Effect>(
+        initialUiState = SelectChildContract.State()
+    ) {
 
-  private var deviceId: String? = null
+    private var deviceId: String? = null
 
-  init {
-    loadFirebaseToken()
-  }
-
-  override fun onAction(action: SelectChildContract.Action) {
-    when (action) {
-      is SelectChildContract.Action.Initialize -> showAuthorizedChildren(action.authorizedChildren)
-
-      is SelectChildContract.Action.ChildClicked -> selectChild(action.authorizedChildUiModel)
-
-      SelectChildContract.Action.SubmitClicked -> submitSelectedChild()
-
-      SelectChildContract.Action.BackClicked ->
-        emitSideEffect(SelectChildContract.Effect.NavigateBack)
+    init {
+        loadFirebaseToken()
     }
-  }
 
-  private fun loadFirebaseToken() {
-    FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-      if (task.isSuccessful) {
-        deviceId = task.result
-      }
-    }
-  }
+    override fun onAction(action: SelectChildContract.Action) {
+        when (action) {
+            is SelectChildContract.Action.Initialize ->
+                showAuthorizedChildren(action.authorizedChildren)
 
-  private fun showAuthorizedChildren(children: List<User>) {
-    if (uiState.value.isLoading) return
+            is SelectChildContract.Action.ChildClicked -> selectChild(action.authorizedChildUiModel)
 
-    updateUiState {
-      copy(authorizedChildUiModels = children.toChildUiModels(), selectedChildSsoId = null)
-    }
-  }
+            SelectChildContract.Action.SubmitClicked -> submitSelectedChild()
 
-  private fun selectChild(authorizedChildUiModel: AuthorizedChildUiModel) {
-    if (uiState.value.isLoading) return
-
-    sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
-    updateUiState { copy(selectedChildSsoId = authorizedChildUiModel.ssoId) }
-  }
-
-  private fun submitSelectedChild() {
-    val currentState = uiState.value
-    if (currentState.isLoading) return
-
-    val selectedChild =
-      currentState.authorizedChildUiModels.firstOrNull {
-        it.ssoId == currentState.selectedChildSsoId
-      } ?: return
-
-    loginWithChild(selectedChild)
-  }
-
-  private fun loginWithChild(authorizedChildUiModel: AuthorizedChildUiModel) {
-    updateUiState { copy(isLoading = true) }
-
-    viewModelScope.launch {
-      when (val result = loginAuthorizedChildUseCase(authorizedChildUiModel.ssoId, deviceId)) {
-        is Result.Success -> {
-          sendLoginResultEvent(userType = UserType.CHILD, isSuccess = true)
-          finishLoginSuccessfully()
+            SelectChildContract.Action.BackClicked ->
+                emitSideEffect(SelectChildContract.Effect.NavigateBack)
         }
-
-        is Result.Error -> {
-          sendLoginResultEvent(
-            userType = UserType.CHILD,
-            isSuccess = false,
-            errorMessage = result.error.message ?: "",
-          )
-          showError(result.error)
-        }
-      }
     }
-  }
 
-  private fun List<User>.toChildUiModels(): List<AuthorizedChildUiModel> = map { child ->
-    AuthorizedChildUiModel(
-      ssoId = child.ssoId,
-      name = child.name?.takeIf { it.isNotBlank() } ?: child.username,
-      avatar = child.avatar,
-    )
-  }
+    private fun loadFirebaseToken() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                deviceId = task.result
+            }
+        }
+    }
 
-  private fun showError(error: Error) {
-    updateUiState { copy(isLoading = false, selectedChildSsoId = null) }
-    emitSideEffect(SelectChildContract.Effect.ShowMessage(error.toUiText()))
-  }
+    private fun showAuthorizedChildren(children: List<User>) {
+        if (uiState.value.isLoading) return
 
-  private fun finishLoginSuccessfully() {
-    updateUiState { copy(isLoading = false) }
-    emitSideEffect(SelectChildContract.Effect.FinishLogin)
-  }
+        updateUiState {
+            copy(authorizedChildUiModels = children.toChildUiModels(), selectedChildSsoId = null)
+        }
+    }
 
-  private fun sendLoginResultEvent(
-    userType: UserType,
-    isSuccess: Boolean,
-    errorMessage: String = "",
-  ) {
-    sendEventUseCase(
-      AppAnalyticsEvents.LoginResult(
-        userType = userType.name.lowercase(),
-        isSuccess = isSuccess,
-        errorMessage = errorMessage,
-      )
-    )
-  }
+    private fun selectChild(authorizedChildUiModel: AuthorizedChildUiModel) {
+        if (uiState.value.isLoading) return
+
+        sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
+        updateUiState { copy(selectedChildSsoId = authorizedChildUiModel.ssoId) }
+    }
+
+    private fun submitSelectedChild() {
+        val currentState = uiState.value
+        if (currentState.isLoading) return
+
+        val selectedChild =
+            currentState.authorizedChildUiModels.firstOrNull {
+                it.ssoId == currentState.selectedChildSsoId
+            } ?: return
+
+        loginWithChild(selectedChild)
+    }
+
+    private fun loginWithChild(authorizedChildUiModel: AuthorizedChildUiModel) {
+        updateUiState { copy(isLoading = true) }
+
+        viewModelScope.launch {
+            when (
+                val result = loginAuthorizedChildUseCase(authorizedChildUiModel.ssoId, deviceId)
+            ) {
+                is Result.Success -> {
+                    sendLoginResultEvent(userType = UserType.CHILD, isSuccess = true)
+                    finishLoginSuccessfully()
+                }
+
+                is Result.Error -> {
+                    sendLoginResultEvent(
+                        userType = UserType.CHILD,
+                        isSuccess = false,
+                        errorMessage = result.error.message ?: "",
+                    )
+                    showError(result.error)
+                }
+            }
+        }
+    }
+
+    private fun List<User>.toChildUiModels(): List<AuthorizedChildUiModel> = map { child ->
+        AuthorizedChildUiModel(
+            ssoId = child.ssoId,
+            name = child.name?.takeIf { it.isNotBlank() } ?: child.username,
+            avatar = child.avatar,
+        )
+    }
+
+    private fun showError(error: Error) {
+        updateUiState { copy(isLoading = false, selectedChildSsoId = null) }
+        emitSideEffect(SelectChildContract.Effect.ShowMessage(error.toUiText()))
+    }
+
+    private fun finishLoginSuccessfully() {
+        updateUiState { copy(isLoading = false) }
+        emitSideEffect(SelectChildContract.Effect.FinishLogin)
+    }
+
+    private fun sendLoginResultEvent(
+        userType: UserType,
+        isSuccess: Boolean,
+        errorMessage: String = "",
+    ) {
+        sendEventUseCase(
+            AppAnalyticsEvents.LoginResult(
+                userType = userType.name.lowercase(),
+                isSuccess = isSuccess,
+                errorMessage = errorMessage,
+            )
+        )
+    }
 }

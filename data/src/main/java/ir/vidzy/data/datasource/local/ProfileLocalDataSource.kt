@@ -4,17 +4,16 @@ import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.model.entity.toDomain
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.model.User
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
-class ProfileLocalDataSource @Inject constructor(
-    private val userDAO: UserDAO,
-    private val vidzyPreferences: VidzyPreferences
-) {
+class ProfileLocalDataSource
+@Inject
+constructor(private val userDAO: UserDAO, private val vidzyPreferences: VidzyPreferences) {
 
     fun isUserLogIn(): Boolean = vidzyPreferences.isUserLoggedIn()
 
@@ -27,7 +26,7 @@ class ProfileLocalDataSource @Inject constructor(
         newAge: Int,
         newAvatar: String?,
         isAuthorized: Boolean,
-        isChild: Boolean
+        isChild: Boolean,
     ) {
         val user = userDAO.getUser().firstOrNull()
         user?.let {
@@ -39,5 +38,4 @@ class ProfileLocalDataSource @Inject constructor(
             userDAO.saveUser(it)
         }
     }
-
 }
