@@ -222,14 +222,6 @@ object DialogManager {
         )
     }
 
-    fun showHasSubDialog(context: Context, onDismissClicked: () -> Unit) {
-        showDialogFragment(
-            context,
-            HasSubscriptionDialog().setValues(onDismissClicked),
-            "HasSubscriptionDialog",
-        )
-    }
-
     fun showMustLoginDialog(
         context: Context,
         onLoginAction: () -> Unit,

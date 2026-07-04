@@ -12,6 +12,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents.NavigationItem
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.subscriptions.common.IBuySubscription
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.RemoteConfigInfoUiModel
 import ir.vidzy.app.model.SubscriptionUiModel
@@ -36,13 +37,13 @@ import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUse
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.SetZypodSubscriptionDialogSkippedUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel
@@ -60,6 +61,7 @@ constructor(
   private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
   private val logoutUseCase: LogoutUseCase,
   private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+  private val buySubscription: IBuySubscription,
   private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -94,6 +96,8 @@ constructor(
   val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
   val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
   var selectedPlane: SubscriptionUiModel? = null
+
+    val marketStatus = buySubscription.purchaseStatus
 
   enum class MainPageState {
     PROFILE,

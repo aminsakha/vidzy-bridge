@@ -43,7 +43,6 @@ import ir.vidzy.app.view.fragment.ChallengeFragment
 import ir.vidzy.app.view.fragment.HomeFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
-import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -80,7 +79,6 @@ class MainActivity : BaseActivity() {
   }
 
   private val viewModel: MainViewModel by viewModels()
-  private val subscriptionViewModel: SubscriptionViewModel by viewModels()
   lateinit var binding: ActivityMainBinding
 
   private var backedOnce = false
@@ -272,7 +270,7 @@ class MainActivity : BaseActivity() {
 
   private fun initObservers() {
       lifecycleScope.launch {
-          subscriptionViewModel.marketStatus.collect { status ->
+          viewModel.marketStatus.collect { status ->
               if (status is MarketStatus.Consumed) {
                   Toaster.message(
                       this@MainActivity,
