@@ -19,18 +19,10 @@ import androidx.media3.datasource.TransferListener
 import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
 import ir.vidzy.domain.util.ITokenRefresher
-import java.io.IOException
-import java.io.InputStream
-import java.io.InterruptedIOException
-import java.net.HttpURLConnection
-import java.net.MalformedURLException
-import java.net.NoRouteToHostException
-import java.net.URL
+import kotlinx.coroutines.*
+import java.io.*
+import java.net.*
 import java.util.zip.GZIPInputStream
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.runBlocking
 
 /**
  * An [HttpDataSource] that uses Android's [HttpURLConnection].
@@ -87,12 +79,12 @@ private constructor(
         }
 
         /**
-         * Sets the user agent that will be used.
+         * Sets the currentUser agent that will be used.
          *
-         * The default is `null`, which causes the default user agent of the underlying platform to
+         * The default is `null`, which causes the default currentUser agent of the underlying platform to
          * be used.
          *
-         * @param userAgent The user agent that will be used, or `null` to use the default user
+         * @param userAgent The currentUser agent that will be used, or `null` to use the default currentUser
          *   agent of* the underlying platform.
          * @return This factory.
          */
