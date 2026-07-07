@@ -119,6 +119,7 @@ kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activityKtx" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
+fragment-compose = { module = "androidx.fragment:fragment-compose", version.ref = "fragmentKtx" }
 app-compat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 constraint-layout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintLayout" }

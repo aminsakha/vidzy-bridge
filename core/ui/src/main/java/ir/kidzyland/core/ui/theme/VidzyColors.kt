@@ -47,6 +47,8 @@ data class VidzyColors(
     val borderDisable: Color,
     val borderVariant: Color,
     val backgroundBrand: Color,
+    val countdownContainer: Color,
+    val countdownContainerVariant: Color,
 )
 
 val LightVidzyColors =
@@ -93,4 +95,6 @@ val LightVidzyColors =
         borderDisable = Color(0xFFD2D2D2),
         borderVariant = Color(0xFFD1BCF2),
         backgroundBrand = Color(0xFF4E1F9A),
+        countdownContainer = Color(0xFF9B73DD),
+        countdownContainerVariant = Color(0xFFA37AE5),
     )

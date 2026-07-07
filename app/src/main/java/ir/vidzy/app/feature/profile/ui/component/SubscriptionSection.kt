@@ -1,0 +1,202 @@
+package ir.vidzy.app.feature.profile.ui.component
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.components.button.*
+import ir.kidzyland.core.ui.components.surface.VidzySurface
+import ir.kidzyland.core.ui.theme.VidzyTheme
+import ir.vidzy.app.R
+import ir.vidzy.app.feature.profile.ui.ProfileContract.SubscriptionState
+
+@Composable
+internal fun SubscriptionSection(
+    subscriptionState: SubscriptionState,
+    onBuySubscriptionClick: () -> Unit,
+) {
+    Crossfade(
+        targetState = subscriptionState.toSubscriptionContentState(),
+        label = "ProfileSubscriptionState",
+    ) { subscriptionContentState ->
+        when (subscriptionContentState) {
+            SubscriptionContentState.WithoutSubscription ->
+                WithoutSubscriptionCard(onClick = onBuySubscriptionClick)
+
+            SubscriptionContentState.Active ->
+                (subscriptionState as? SubscriptionState.Active)?.let { subscription ->
+                    ActiveSubscriptionCard(subscription)
+                }
+
+            SubscriptionContentState.ZypodCollaboration -> ZypodSubscriptionCard()
+        }
+    }
+}
+
+private enum class SubscriptionContentState {
+    WithoutSubscription,
+    Active,
+    ZypodCollaboration,
+}
+
+private fun SubscriptionState.toSubscriptionContentState(): SubscriptionContentState =
+    when (this) {
+        SubscriptionState.WithoutSubscription -> SubscriptionContentState.WithoutSubscription
+        is SubscriptionState.Active -> SubscriptionContentState.Active
+        SubscriptionState.ZypodCollaboration -> SubscriptionContentState.ZypodCollaboration
+    }
+
+@Composable
+private fun WithoutSubscriptionCard(onClick: () -> Unit) {
+    VidzySurface(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(108.dp),
+        elevation = 2.dp,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 15.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.dialog_update_profile_no_subscription),
+                style =
+                    VidzyTheme.typography.paragraphSmall.copy(
+                        color = VidzyTheme.colors.textOnSurface,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center,
+                    ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            VidzyButton(
+                text = stringResource(R.string.dialog_update_buy_subscription),
+                onClick = onClick,
+                style = VidzyButtonStyle.Text.Filled.Secondary,
+                buttonSpec = VidzyButtonSpec.Medium,
+                buttonWidth = 312.dp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActiveSubscriptionCard(subscription: SubscriptionState.Active) {
+    VidzySurface(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(108.dp),
+        elevation = 2.dp,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 13.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = subscription.name,
+                    style =
+                        VidzyTheme.typography.paragraphSmall.copy(
+                            color = VidzyTheme.colors.textBrand,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(R.string.profile_activity_subscription_status_active),
+                    style =
+                        VidzyTheme.typography.paragraphSmall.copy(
+                            color = VidzyTheme.colors.brandSecondary,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                )
+            }
+
+            ProfileCountdownTimer(remainingTime = subscription.remainingTime)
+        }
+    }
+}
+
+@Composable
+private fun ZypodSubscriptionCard() {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        ZypodBanner()
+        ZypodFreeSubscriptionCard()
+    }
+}
+
+@Composable
+private fun ZypodBanner() {
+    Image(
+        painter = painterResource(R.drawable.zypod_collaboration_image),
+        contentScale = ContentScale.FillWidth,
+        contentDescription = null,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun ZypodFreeSubscriptionCard() {
+    VidzySurface(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(54.dp),
+        elevation = 2.dp,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.profile_activity_free_zypod_subscription),
+                style =
+                    VidzyTheme.typography.titleSmall.copy(
+                        color = VidzyTheme.colors.textBrand,
+                        fontWeight = FontWeight.Medium,
+                    ),
+            )
+            Text(
+                text = stringResource(R.string.profile_activity_subscription_status_active),
+                style =
+                    VidzyTheme.typography.paragraphMedium.copy(
+                        color = VidzyTheme.colors.brandSecondary,
+                        fontWeight = FontWeight.Bold,
+                    ),
+            )
+        }
+    }
+}

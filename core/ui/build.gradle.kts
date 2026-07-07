@@ -13,6 +13,7 @@ android {
 
 dependencies {
     implementation(libs.coil)
+    implementation(libs.compose.shimmer)
     implementation(libs.lifecycle.runtime)
 
     // hilt
