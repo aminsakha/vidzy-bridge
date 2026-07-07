@@ -3,7 +3,7 @@ package ir.vidzy.app.market
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
 import ir.vidzy.app.subscription.IBuySubscription
-import ir.vidzy.app.subscription.MarketOptions
+import ir.vidzy.app.subscription.model.MarketOptions
 import ir.vidzy.app.subscription.MarketStatus
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription

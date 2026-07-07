@@ -225,15 +225,16 @@ private fun SubscriptionBillDialog(
     )
 
     if (state.showMarketNotInstalledDialog) {
+        val marketName = stringResource(state.marketName ?: R.string.bazaar)
         VidzyCommonDialog(
             size = VidzyDialogSize.Small,
             title = stringResource(
                 R.string.subscription_market_not_installed_title,
-                state.marketName
+                marketName
             ),
             description = stringResource(
                 R.string.subscription_market_not_installed_message,
-                state.marketName
+                marketName
             ),
             confirmButtonText = stringResource(R.string.button_confirm_text),
             deniedButtonText = stringResource(R.string.button_cancel_text),

@@ -9,11 +9,11 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.feature.subscriptions.common.IBuySubscription
-import ir.vidzy.app.feature.subscriptions.common.MarketOptions
 import ir.vidzy.app.feature.subscriptions.common.MarketStatus
 import ir.vidzy.app.feature.subscriptions.common.checkMarketInstallation
 import ir.vidzy.app.feature.subscriptions.common.createReceipt
 import ir.vidzy.app.feature.subscriptions.common.createRedirectUrl
+import ir.vidzy.app.feature.subscriptions.common.model.MarketOptions
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toDomain
 import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
 import kotlinx.coroutines.flow.collectLatest

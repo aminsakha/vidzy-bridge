@@ -12,6 +12,8 @@
     <string name="Button_back_text">بازگشت</string>
     <string name="Button_retry_text">تلاش مجدد</string>
     <string name="Button_login_text">وارد شدن</string>
+    <string name="bazaar">بازار</string>
+    <string name="myket">مایکت</string>
     <!--errors-->
     <string name="error_no_network">ای بابا، انگار اینترنت قطع شد!!</string>
     <string name="error_server_timeout">
@@ -193,6 +195,7 @@
     <string name="subscription_detail_unlimited_watch_text">تماشای نامحدود</string>
     <string name="subscription_detail_no_ads_text">بدون تبلیغ</string>
     <string name="subscription_voucher_hint_text">کد رو این‌جا بنویسید</string>
+    <string name="subscription_pro_text">اشتراک ویژه</string>
     <string name="subscription_final_payment_price" formatted="false">مبلغ نهایی پرداخت: %s تومان</string>
     <string name="subscription_market_not_installed_title" formatted="false">برای خرید اشتراک باید %1$s را نصب داشته باشی!</string>
     <string name="subscription_market_not_installed_message" formatted="false">بریم برای نصب %1$s؟</string>

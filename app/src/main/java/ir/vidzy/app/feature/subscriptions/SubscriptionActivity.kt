@@ -20,6 +20,7 @@ import com.farsitel.bazaar.ILoginCheckService
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
+import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
 import ir.vidzy.app.feature.subscriptions.common.SubscriptionDestination
 import ir.vidzy.app.feature.subscriptions.failedpayment.FailedPaymentScreenRoot
@@ -136,7 +137,8 @@ class SubscriptionActivity : BaseActivity() {
                 val receipt = SubscriptionPaymentReceiptModel(
                     trackingCode = uri.getQueryParameter("trackingId") ?: "",
                     amountPaid = uri.getQueryParameter("price") ?: "",
-                    productName = uri.getQueryParameter("name") ?: "اشتراک ویژه"
+                    productName = uri.getQueryParameter("name")
+                        ?: getString(R.string.subscription_pro_text)
                 )
                 destination = SubscriptionDestination.PaymentSuccess(receipt)
             } else if (uri.toString().contains("payment/failed")) {

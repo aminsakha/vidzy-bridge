@@ -12,7 +12,7 @@ object SubscriptionBillContract {
         val bill: SubscriptionBillModel? = null,
         val voucher: String = "",
         val showMarketNotInstalledDialog: Boolean = false,
-        val marketName: String = "",
+        val marketName: Int? = null,
         val sendLinkToParent: Boolean = false,
         val entityId: String? = null,
         val customRedirectUrl: String? = null,

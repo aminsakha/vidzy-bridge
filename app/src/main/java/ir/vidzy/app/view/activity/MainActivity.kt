@@ -23,14 +23,22 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
-import ir.vidzy.app.feature.subscriptions.common.MarketStatus
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.RemoteConfigInfoUiModel
 import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.isLandscapeDevice
+import ir.vidzy.app.util.extension.loadAvatar
+import ir.vidzy.app.util.extension.openAppPageInMarket
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.switchFragment
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.*
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.ChallengeFragment
+import ir.vidzy.app.view.fragment.HomeFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.coroutines.delay
@@ -261,17 +269,6 @@ class MainActivity : BaseActivity() {
     }
 
   private fun initObservers() {
-      lifecycleScope.launch {
-          viewModel.marketStatus.collect { status ->
-              if (status is MarketStatus.Consumed) {
-                  Toaster.message(
-                      this@MainActivity,
-                      getString(R.string.subscription_plan_activated)
-                  )
-              }
-          }
-    }
-
         viewModel.mainPageState.observe(this) { mainPageState ->
             when (mainPageState) {
                 MainViewModel.MainPageState.HOME -> {

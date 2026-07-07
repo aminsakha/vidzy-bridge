@@ -6,8 +6,8 @@ import androidx.activity.result.ActivityResultRegistry
 import ir.myket.billingclient.IabHelper
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.feature.subscriptions.common.IBuySubscription
-import ir.vidzy.app.feature.subscriptions.common.MarketOptions
 import ir.vidzy.app.feature.subscriptions.common.MarketStatus
+import ir.vidzy.app.feature.subscriptions.common.model.MarketOptions
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionDuration

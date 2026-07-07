@@ -10,8 +10,12 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents.NavigationItem
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.subscriptions.common.IBuySubscription
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.PromotionUiModel
+import ir.vidzy.app.model.RemoteConfigInfoUiModel
+import ir.vidzy.app.model.SubscriptionUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.toPromotionModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
@@ -54,7 +58,6 @@ constructor(
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val buySubscription: IBuySubscription,
   private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -89,8 +92,6 @@ constructor(
     val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
     var selectedPlane: SubscriptionUiModel? = null
-
-    val marketStatus = buySubscription.purchaseStatus
 
   enum class MainPageState {
     PROFILE,

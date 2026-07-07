@@ -2,6 +2,7 @@ package ir.vidzy.app.feature.subscriptions.common
 
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
+import ir.vidzy.app.feature.subscriptions.common.model.MarketOptions
 import ir.vidzy.domain.model.Subscription
 import kotlinx.coroutines.flow.StateFlow
 
@@ -25,9 +26,3 @@ interface IBuySubscription {
 
     fun dispose()
 }
-
-data class MarketOptions(
-    val redirectUrl: String? = null,
-    val sendLinkToParent: Boolean = false,
-    val entityId: String? = null
-)

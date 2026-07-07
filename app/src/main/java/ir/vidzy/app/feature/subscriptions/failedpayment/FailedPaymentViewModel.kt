@@ -11,10 +11,10 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.feature.subscriptions.common.FLAVOR_DIRECT
 import ir.vidzy.app.feature.subscriptions.common.FLAVOR_PLAY_STORE
 import ir.vidzy.app.feature.subscriptions.common.IBuySubscription
-import ir.vidzy.app.feature.subscriptions.common.MarketOptions
 import ir.vidzy.app.feature.subscriptions.common.MarketStatus
 import ir.vidzy.app.feature.subscriptions.common.createReceipt
 import ir.vidzy.app.feature.subscriptions.common.createRedirectUrl
+import ir.vidzy.app.feature.subscriptions.common.model.MarketOptions
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toDomain
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.toSubscription
 import kotlinx.collections.immutable.toImmutableList

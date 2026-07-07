@@ -2,6 +2,7 @@ package ir.vidzy.app.feature.subscriptions.common
 
 import android.content.Context
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import ir.vidzy.app.util.extension.isPackageInstalled
@@ -38,11 +39,11 @@ fun createRedirectUrl(
 
 fun checkMarketInstallation(
     context: Context,
-    onAction: (showMarketNotInstalledDialog: Boolean, marketName: String) -> Unit
+    onAction: (showMarketNotInstalledDialog: Boolean, marketName: Int) -> Unit
 ): Boolean {
     val (packageName, marketName) = when (BuildConfig.FLAVOR) {
-        FLAVOR_BAZAAR -> PACKAGE_BAZAAR to "بازار"
-        FLAVOR_MYKET -> PACKAGE_MYKET to "مایکت"
+        FLAVOR_BAZAAR -> PACKAGE_BAZAAR to R.string.bazaar
+        FLAVOR_MYKET -> PACKAGE_MYKET to R.string.myket
         else -> return true
     }
 
