@@ -80,10 +80,17 @@ dependencies {
     implementation(libs.yoyo.animation) { artifact { type = "aar" } }
     implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 
-    debugImplementation(libs.material.icons.extended)
-    debugImplementation(libs.androidx.navigation.compose)
-    debugImplementation(libs.androidx.hilt.navigation.compose)
-    debugImplementation(libs.kotlinx.collections.immutable)
-    debugImplementation(libs.retrofit.moshi.converter)
-    debugImplementation(libs.androidx.ui.test.manifest)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.ui.tooling.preview)
+    implementation(libs.androidx.material3)
+    implementation(libs.material.icons.extended)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.kotlinx.collections.immutable)
+    implementation(libs.retrofit.moshi.converter)
+    implementation(libs.androidx.ui.tooling)
+    implementation(libs.androidx.ui.test.manifest)
 }

@@ -25,6 +25,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySingleVideoBinding
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.ActivityInfoUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager

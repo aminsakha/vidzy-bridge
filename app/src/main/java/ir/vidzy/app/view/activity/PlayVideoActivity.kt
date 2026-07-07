@@ -43,6 +43,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPlayVideoBinding
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.deeplink.handleDeepLink
@@ -62,8 +63,8 @@ import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.domain.util.ITokenRefresher
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @UnstableApi
 @AndroidEntryPoint

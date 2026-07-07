@@ -23,6 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.HomeGroupUiModel
 import ir.vidzy.app.model.HomeUiModel
@@ -45,7 +46,6 @@ import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
-import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.adapter.HomeDataAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -89,10 +89,15 @@ class HomeFragment : BaseFragment() {
         initObservers()
     }
 
-    fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>): HomeFragment {
-        this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
-        return this
+    override fun onResume() {
+        super.onResume()
+        viewModel.updateActiveSubscriptionStatus()
     }
+
+  fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>): HomeFragment {
+    this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
+    return this
+  }
 
     private fun initObservers() {
 

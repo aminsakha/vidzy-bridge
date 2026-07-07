@@ -4,7 +4,11 @@ import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
-import ir.vidzy.app.view.activity.*
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.view.activity.ChallengeActivity
+import ir.vidzy.app.view.activity.GridVideoListActivity
+import ir.vidzy.app.view.activity.SerialActivity
+import ir.vidzy.app.view.activity.SingleVideoActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

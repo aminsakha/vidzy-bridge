@@ -12,6 +12,8 @@
     <string name="Button_back_text">بازگشت</string>
     <string name="Button_retry_text">تلاش مجدد</string>
     <string name="Button_login_text">وارد شدن</string>
+    <string name="bazaar">بازار</string>
+    <string name="myket">مایکت</string>
     <!--errors-->
     <string name="error_no_network">ای بابا، انگار اینترنت قطع شد!!</string>
     <string name="error_server_timeout">
@@ -176,7 +178,7 @@
     <string name="subscription_invoice_plan_label">اشتراک سه ماهه : </string>
     <string name="subscription_invoice_discount_label">مبلغ تخفیف : </string>
     <string name="subscription_invoice_total_label">مبلغ نهایی پرداخت : </string>
-    <string name="subscription_list_title">اشتراک های ویدزی </string>
+    <string name="subscription_list_title">اشتراک‌های تماشای نامحدود ویدزی</string>
     <string name="activity_subscription_sub_title">در غیر این صورت می تونی روزانه به صورت رایگان   %1$s دقیقه کارتون ببینی</string>
     <string name="subscription_payment_failed_text">توی خرید اشتراکت مشکلی پیش اومده، اگر پول از حسابت کم شده طی 72 ساعت به کارتت بازگشت داده میشه.</string>
     <string name="subscription_payment_failed_status_message_text">متاسفانه در خرید اشتراک مشکلی پیش اومده!</string>
@@ -187,6 +189,16 @@
     <string name="subscription_activate_time_text">اشتراکت تا چند لحظه دیگه فعال میشه</string>
     <string name="subscription_navigate_after_7_second_text">بعد از ۷ ثانیه به ویدزی منتقل میشی </string>
     <string name="subscription_product_price_text" formatted="false">%s تومن</string>
+    <string name="subscription_detail_shop_title_text">امکانات اختصاصی اشتراک تماشای نامحدود ویدزی</string>
+    <string name="subscription_detail_shop_desc_text">تماشای رایگان بدون اشتراک : روزانه  100 دقیقه</string>
+    <string name="subscription_detail_offline_watch_text">تماشای آفلاین</string>
+    <string name="subscription_detail_unlimited_watch_text">تماشای نامحدود</string>
+    <string name="subscription_detail_no_ads_text">بدون تبلیغ</string>
+    <string name="subscription_voucher_hint_text">کد رو این‌جا بنویسید</string>
+    <string name="subscription_pro_text">اشتراک ویژه</string>
+    <string name="subscription_final_payment_price" formatted="false">مبلغ نهایی پرداخت: %s تومان</string>
+    <string name="subscription_market_not_installed_title" formatted="false">برای خرید اشتراک باید %1$s را نصب داشته باشی!</string>
+    <string name="subscription_market_not_installed_message" formatted="false">بریم برای نصب %1$s؟</string>
 
     <!--grid video list activity -->
     <string name="page_title_character_name" formatted="false"> کارتونهای %s</string>
@@ -263,6 +275,8 @@
     <string name="layout_count_down_timer_minute">دقیقه</string>
     <string name="layout_count_down_timer_second">ثانیه</string>
     <string name="layout_count_down_timer_preview">-</string>
+    <string name="subscription_no_need_to_purchase">نیاز به خرید اشتراک جدید نیست</string>
+    <string name="subscription_time_remaining">از اشتراک شما باقی مونده!</string>
     <!--voice detection-->
     <string name="voice_detection_not_active">تشخیص صدا فعال نیست</string>
     <string name="voice_detection_video_name">اسم ویدیو رو بگو</string>
