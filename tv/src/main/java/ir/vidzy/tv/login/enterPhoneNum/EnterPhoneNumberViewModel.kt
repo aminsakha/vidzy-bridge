@@ -14,15 +14,13 @@ import ir.vidzy.tv.common.component.toast.VidzyToastModel
 import ir.vidzy.tv.common.ext.onData
 import ir.vidzy.tv.common.ext.onError
 import ir.vidzy.tv.common.ext.onlyContainNumber
-import ir.vidzy.tv.common.model.RemoteConfigInfoModel
-import ir.vidzy.tv.common.model.toPresentation
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class EnterPhoneNumberViewModel
@@ -43,10 +41,10 @@ constructor(
         val userAge: Int = 1,
         val userAvatar: String = "",
         val avatars: ImmutableList<String> = persistentListOf(),
-        val updateReady: RemoteConfigInfoModel? = null,
         val dataCleared: Boolean = false,
         val mobileError: Boolean = false,
         var isNewUser: Boolean = true,
+        val loginEnabled: Boolean = true
     )
 
     sealed interface Event {
@@ -62,6 +60,7 @@ constructor(
     }
 
     init {
+        checkLoginEnabled()
         getSavedLoggedInData()
     }
 
@@ -169,54 +168,22 @@ constructor(
         return false
     }
 
-    private fun isUserAgeValid(): Boolean {
-        if (currentState.userAge == 0) {
-            sendEvent(
-                Event.Toast(
-                    VidzyToastModel(
-                        textRes = R.string.login_user_age_error,
-                        state = VidzyToastState.Error,
-                    )
-                )
-            )
-            return false
-        }
-        return true
-    }
-
-    private fun isUserAvatarValid(): Boolean {
-        if (currentState.userAvatar.isNullOrBlank()) {
-            sendEvent(
-                Event.Toast(
-                    VidzyToastModel(
-                        textRes = R.string.login_user_avatar_error,
-                        state = VidzyToastState.Error,
-                    )
-                )
-            )
-            return false
-        }
-        return true
-    }
-
-    /** Check For Update */
-    fun fetchRemoteConfig() {
+    fun checkLoginEnabled() {
         loadResult(
             state = UiState.NotLoaded,
             call = { getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR) },
             result = {
                 it.onData { data ->
-                    val updateInfoModel = data.toPresentation()
-                    if (updateInfoModel.isUpdateReady) {
-                        setState { copy(updateReady = updateInfoModel) }
-                    } else {
-                        if (updateInfoModel.isForceUpdate) {
-                            // if update not ready, but forceUpdate is true, means user data cleared
-                            setState { copy(dataCleared = true) }
-                        }
+                    setState {
+                        copy(loginEnabled = data.loginEnabled)
                     }
                 }
-            },
+                it.onError {
+                    setState {
+                        copy(loginEnabled = true)
+                    }
+                }
+            }
         )
     }
 }

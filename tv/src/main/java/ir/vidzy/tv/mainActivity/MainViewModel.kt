@@ -8,12 +8,13 @@ import ir.vidzy.domain.model.RemoteConfigInfo
 import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
 import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
+import ir.vidzy.tv.common.ext.onData
 import ir.vidzy.tv.common.ext.onError
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel
@@ -24,7 +25,10 @@ constructor(
     private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : BaseViewModel<MainViewModel.State, MainViewModel.Event>(State()) {
 
-    data class State(val updateReadyState: UiState<RemoteConfigInfo> = UiState.NotLoaded)
+    data class State(
+        val updateReadyState: UiState<RemoteConfigInfo> = UiState.NotLoaded,
+        val appAccessEnabled: Boolean = true
+    )
 
     sealed interface Event
 
@@ -62,7 +66,19 @@ constructor(
             call = { getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR) },
             result = {
                 setState { copy(updateReadyState = it) }
-                it.onError { e -> setState { copy(updateReadyState = UiState.Error(e.error)) } }
+                it.onData { data ->
+                    setState {
+                        copy(appAccessEnabled = data.appAccessEnabled)
+                    }
+                }
+                it.onError { e ->
+                    setState {
+                        copy(
+                            updateReadyState = UiState.Error(e.error),
+                            appAccessEnabled = true
+                        )
+                    }
+                }
             },
         )
     }

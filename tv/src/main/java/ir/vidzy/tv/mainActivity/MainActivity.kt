@@ -10,12 +10,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.tv.BuildConfig
+import ir.vidzy.app.tv.R
 import ir.vidzy.tv.common.component.SideNavigationDrawer
+import ir.vidzy.tv.common.component.dialogs.FeatureDisableDialog
 import ir.vidzy.tv.common.component.toast.ToastDispatcher
 import ir.vidzy.tv.common.component.toast.ToastProvider
 import ir.vidzy.tv.common.component.toast.ToastState
@@ -77,6 +80,14 @@ class MainActivity : ComponentActivity() {
                                     },
                                 )
                             }
+                        }
+
+                        if (!state.appAccessEnabled) {
+                            FeatureDisableDialog(
+                                title = stringResource(R.string.enter_feature_disabled_dialog_text),
+                                buttonText = stringResource(R.string.close_app_button),
+                                onDismissRequest = { finish() }
+                            )
                         }
                     }
                 }
