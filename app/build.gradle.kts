@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.activity.ktx)
     implementation(libs.fragment.ktx)
+    implementation(libs.fragment.compose)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.bundles.firebase)
@@ -73,6 +74,9 @@ dependencies {
     testImplementation(libs.androidx.junit)
 
     implementation(libs.paging.runtime)
+    implementation(libs.coil)
+    implementation(libs.coil.net)
+    implementation(libs.compose.shimmer)
     implementation(libs.yoyo.animation) { artifact { type = "aar" } }
     implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 

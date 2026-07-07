@@ -1,8 +1,7 @@
 package ir.kidzyland.core.ui.components.avatar
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -14,7 +13,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImageContent
+import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.R
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
@@ -33,9 +34,10 @@ fun VidzyAvatar(
     size: VidzyAvatarSize = VidzyAvatarSize.Giant,
     imageUrl: String? = null,
     @DrawableRes imageRes: Int? = null,
+    @DrawableRes placeholderRes: Int = R.drawable.ic_placeholder_avatar_core_version,
     contentDescription: String? = null,
 ) {
-    val imageModel = imageUrl ?: imageRes ?: R.drawable.ic_placeholder_avatar_core_version
+    val imageModel = imageUrl ?: imageRes ?: placeholderRes
 
     Box(
         modifier =
@@ -46,14 +48,33 @@ fun VidzyAvatar(
                 .border(width = 2.dp, color = VidzyTheme.colors.borderDivider, shape = CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        AsyncImage(
+        SubcomposeAsyncImage(
             model = imageModel,
             contentDescription = contentDescription,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            placeholder = painterResource(R.drawable.ic_placeholder_avatar_core_version),
-            fallback = painterResource(R.drawable.ic_placeholder_avatar_core_version),
-            error = painterResource(R.drawable.ic_placeholder_avatar_core_version),
+            loading = {
+                Image(
+                    painter = painterResource(placeholderRes),
+                    contentDescription = contentDescription,
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .shimmer(),
+                    contentScale = ContentScale.Crop,
+                )
+            },
+            error = {
+                Image(
+                    painter = painterResource(placeholderRes),
+                    contentDescription = contentDescription,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+            },
+            success = {
+                SubcomposeAsyncImageContent()
+            },
         )
     }
 }

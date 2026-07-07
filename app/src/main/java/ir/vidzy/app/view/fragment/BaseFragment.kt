@@ -27,7 +27,7 @@ abstract class BaseFragment : Fragment() {
     /** tv device flag */
     fun isTvDevice() = BuildConfig.FLAVOR == "tv"
 
-    /** Show Toast only if fragment visible to the user */
+    /** Show Toast only if fragment visible to the currentUser */
     fun showMessage(event: PopupEvent?) {
         if (!isVisibleToUser()) return
 

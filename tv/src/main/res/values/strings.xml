@@ -13,6 +13,7 @@
     <string name="about_page_title">درباره ما</string>
     <string name="privacy_page_title">حریم خصوصی</string>
     <string name="splash_version" formatted="false">Version : %s</string>
+    <string name="ok">باشه</string>
 
     <!--dialog-->
     <string name="download_dialog_title">ای بابا، انگار اینترنت قطع شد!!</string>
@@ -24,6 +25,9 @@
     <string name="dialog_update_app_default_description">نسخه جدید ویدزی تی وی با ویژگی های زیر آماده ست</string>
     <string name="dialog_update_app_default_accept_button">آپدیت میکنم</string>
     <string name="dialog_update_app_default_denied_button">فعلا نه</string>
+    <string name="close_app_button">خروج از برنامه</string>
+    <string name="enter_feature_disabled_dialog_text">متاسفانه ورود به ویدزی فعلا امکان پذیر نیست</string>
+    <string name="feature_disabled_dialog_text">این بخش از ویدزی فعلا در دسترس نیست</string>
 
     <!--must login -->
     <string name="dialog_must_login_button_text">ورود / ثبت نام</string>

@@ -11,12 +11,7 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.common.IBuySubscription
-import ir.vidzy.app.model.PromotionUiModel
-import ir.vidzy.app.model.RemoteConfigInfoUiModel
-import ir.vidzy.app.model.SubscriptionUiModel
-import ir.vidzy.app.model.UserUiModel
-import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.model.toPromotionModel
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
@@ -138,6 +133,7 @@ constructor(
     fun getProfile() {
         getUserProfileUseCase()
             .onEach { result ->
+                val wasLoggedOut = notLoggedIn.value == true
                 if (result == null) {
                     notLoggedIn.value = true
                     return@onEach
@@ -145,6 +141,9 @@ constructor(
 
                 notLoggedIn.value = false
                 profileUpdated.value = result.toPresentation()
+                if (wasLoggedOut) {
+                    updateProfile()
+                }
 
                 // check children authorization
                 val isNotCached = !result.isCached
@@ -265,7 +264,7 @@ constructor(
                         updateReady.postValue(updateInfoModel)
                     } else {
                         if (updateInfoModel.isForceUpdate) {
-                            // if update not ready, but forceUpdate is true, means user data cleared
+                            // if update not ready, but forceUpdate is true, means currentUser data cleared
                             dataCleared.postValue(true)
                         } else {
                             delay(3000)
