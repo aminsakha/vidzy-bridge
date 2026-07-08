@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.login.selectchild.ui
+package ir.vidzy.app.feature.login.selectchild
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.domain.model.User

@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.login.selectchild.ui
+package ir.vidzy.app.feature.login.selectchild
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween

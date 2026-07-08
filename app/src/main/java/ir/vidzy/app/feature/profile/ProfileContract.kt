@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.profile.ui
+package ir.vidzy.app.feature.profile
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.app.model.FormattedTimeUiModel

@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.profile.ui.component
+package ir.vidzy.app.feature.profile.component
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -25,7 +26,7 @@ import ir.kidzyland.core.ui.components.progress.VidzyLoadingIndicator
 import ir.kidzyland.core.ui.components.surface.VidzySurface
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.PageState
+import ir.vidzy.app.feature.profile.ProfileContract.PageState
 import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.app.util.extension.createImageUrl
 
@@ -297,7 +298,7 @@ private fun ChildrenContent(
                         style =
                             VidzyTheme.typography.titleSmall.copy(
                                 color = VidzyTheme.colors.textBrand,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                textAlign = TextAlign.Center,
                             ),
                     )
                 }

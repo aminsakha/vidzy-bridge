@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.login.otp.ui
+package ir.vidzy.app.feature.login.otp
 
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -15,9 +15,9 @@ import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.UserType
 import ir.vidzy.domain.usecase.authentication.*
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import kotlinx.coroutines.*
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.*
 
 @HiltViewModel
 class OtpViewModel

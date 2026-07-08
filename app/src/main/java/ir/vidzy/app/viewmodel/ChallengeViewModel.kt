@@ -7,14 +7,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.ChallengeAnswerItemUiModel
-import ir.vidzy.app.model.ChallengeAnswerUiModel
-import ir.vidzy.app.model.ChallengeQuestionUiModel
-import ir.vidzy.app.model.ChallengeUiModel
-import ir.vidzy.app.model.QuestionOptionUiModel
-import ir.vidzy.app.model.questionOptionToString
-import ir.vidzy.app.model.toDomain
-import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.extension.getCurrentTimeMillis
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -22,19 +15,15 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ChallengeDisplayType
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
-import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
-import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
-import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
-import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
-import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
+import ir.vidzy.domain.usecase.challenge.*
 import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeViewModel
@@ -164,7 +153,7 @@ constructor(
                     val result =
                         getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
                 ) {
-                    is Result.Success -> false
+                    is Result.Success -> result.data.challengeEnabled
                     is Result.Error -> true
                 }
 

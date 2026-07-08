@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.profile.ui.component
+package ir.vidzy.app.feature.profile.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.*

@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.profile.ui.component
+package ir.vidzy.app.feature.profile.component
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
@@ -18,7 +18,7 @@ import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.surface.VidzySurface
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.SubscriptionState
+import ir.vidzy.app.feature.profile.ProfileContract.SubscriptionState
 
 @Composable
 internal fun SubscriptionSection(

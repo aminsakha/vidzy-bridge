@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.profile.ui
+package ir.vidzy.app.feature.profile
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
@@ -20,12 +20,12 @@ import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Effect
-import ir.vidzy.app.feature.profile.ui.ProfileContract.PageState
-import ir.vidzy.app.feature.profile.ui.ProfileContract.State
-import ir.vidzy.app.feature.profile.ui.ProfileContract.SubscriptionState
-import ir.vidzy.app.feature.profile.ui.component.*
+import ir.vidzy.app.feature.profile.ProfileContract.Action
+import ir.vidzy.app.feature.profile.ProfileContract.Effect
+import ir.vidzy.app.feature.profile.ProfileContract.PageState
+import ir.vidzy.app.feature.profile.ProfileContract.State
+import ir.vidzy.app.feature.profile.ProfileContract.SubscriptionState
+import ir.vidzy.app.feature.profile.component.*
 import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.domain.model.*
 

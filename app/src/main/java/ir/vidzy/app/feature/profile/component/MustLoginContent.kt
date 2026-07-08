@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.profile.ui.component
+package ir.vidzy.app.feature.profile.component
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
