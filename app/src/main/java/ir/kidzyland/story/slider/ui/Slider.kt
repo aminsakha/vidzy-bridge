@@ -17,9 +17,9 @@ import java.util.Random
 
 class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private lateinit var viewPager: LooperWrapViewPager
-    private lateinit var onViewPagerClicked: () -> Unit
+    private var onViewPagerClicked: (() -> Unit)? = null
     private var itemClickListener: AdapterView.OnItemClickListener? = null
-    private lateinit var onPageChanged: () -> Unit
+    private var onPageChanged: (() -> Unit)? = null
 
     // Custom attributes
     private var mustLoopSlides = true
@@ -65,7 +65,8 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                         1 -> LayOutType.ROUND_CORNER
                         else -> LayOutType.SQUARE
                     }
-            } catch (e: Exception) {} finally {
+            } catch (e: Exception) {
+            } finally {
                 typedArray.recycle()
             }
         }
@@ -109,7 +110,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.adapter = adapter
         slideCount = slideList.size
         viewPager.currentItem = 0
-        viewPager.setOnClickListener { onViewPagerClicked() }
+        viewPager.setOnClickListener { onViewPagerClicked?.invoke() }
 
         if (slideCount > 1) setupTimer()
     }
@@ -118,7 +119,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
     override fun onPageSelected(position: Int) {
         currentPageNumber = position
-        onPageChanged()
+        onPageChanged?.invoke()
     }
 
     override fun onPageScrollStateChanged(state: Int) {
@@ -139,7 +140,8 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
             if (mustLoopSlides) {
                 handler.postDelayed(this, slideShowInterval)
             }
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+        }
     }
 
     override fun run() {
@@ -164,7 +166,8 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
             if (currentPageNumber > 1) currentPageNumber -= 1 else currentPageNumber = slideCount
             viewPager.setCurrentItem(currentPageNumber - 1, true)
             handler.removeCallbacksAndMessages(null)
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+        }
     }
 
     fun slideToNextPage() {
@@ -173,14 +176,16 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
             else currentPageNumber = 0
             viewPager.setCurrentItem(currentPageNumber, true)
             handler.removeCallbacksAndMessages(null)
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+        }
     }
 
     fun slide(pageNumber: Int) {
         try {
             viewPager.setCurrentItem(pageNumber, true)
             handler.removeCallbacksAndMessages(null)
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+        }
     }
 
     private fun generateId(): Int {

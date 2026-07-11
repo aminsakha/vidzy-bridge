@@ -29,11 +29,6 @@
         android:usesCleartextTraffic="true"
         tools:ignore="LockedOrientationActivity"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic">
-        <activity
-            android:name=".view.activity.ChallengeActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
@@ -110,6 +105,14 @@
             android:launchMode="singleTop"
             android:screenOrientation="landscape"
             android:windowSoftInputMode="adjustPan|stateHidden" />
+
+        <activity
+            android:name=".view.activity.ChallengeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape"
+            android:windowSoftInputMode="adjustPan|stateHidden"/>
+
         <activity
             android:name=".view.activity.StoryListActivity"
             android:exported="false"

@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.activity
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
@@ -17,9 +18,9 @@ import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MusicPreferenceViewModel
 import ir.kidzyland.story.viewmodel.NightModeViewModel
-import kotlin.system.exitProcess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
 abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
@@ -159,13 +160,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     /** Create stack trace from Throwable */
     private fun getStackTrace(throwable: Throwable): String {
-        val stack = throwable.stackTrace
-        val report = StringBuffer()
-        for (item in stack) {
-            report.append(item.toString())
-            report.append("\r\n")
-        }
-        return report.toString()
+        return Log.getStackTraceString(throwable)
     }
 
     override fun onAudioFocusChange(hasFocus: Int) {

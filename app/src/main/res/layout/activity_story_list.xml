@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_list_page_library_day" />
+        android:src="@drawable/bg_list_page_library_day" />
 
 
     <androidx.appcompat.widget.AppCompatImageView
