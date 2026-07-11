@@ -7,15 +7,9 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.local.AuthLocalDataSource
 import ir.kidzyland.data.source.remote.AuthRemoteDataSource
 import ir.kidzyland.data.source.remote.ProfileRemoteDataSource
-import ir.kidzyland.domain.base.Error
-import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.base.onResult
-import ir.kidzyland.domain.models.auth.OTP
-import ir.kidzyland.domain.models.auth.SavedToken
-import ir.kidzyland.domain.models.auth.VerifyOtpForParent
-import ir.kidzyland.domain.models.profile.ChildLogin
-import ir.kidzyland.domain.models.profile.User
-import ir.kidzyland.domain.models.profile.toUser
+import ir.kidzyland.domain.base.*
+import ir.kidzyland.domain.models.auth.*
+import ir.kidzyland.domain.models.profile.*
 import ir.kidzyland.domain.repositories.IAuthRepository
 import javax.inject.Inject
 
@@ -169,7 +163,7 @@ constructor(
                 image = profileMetaDataDTO.image,
                 age = profileMetaDataDTO.age,
                 gender = profileMetaDataDTO.gender ?: 0,
-                isAuthorized = false,
+                isAuthorized = profileMetaDataDTO.authorized,
                 isChild = profileMetaDataDTO.isChild,
                 phoneNumber = "",
             )
