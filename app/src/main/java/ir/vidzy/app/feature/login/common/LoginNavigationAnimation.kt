@@ -2,7 +2,7 @@ package ir.vidzy.app.feature.login.common
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
-import ir.vidzy.app.feature.login.phonenumber.ui.LoginDestination
+import ir.vidzy.app.feature.login.phonenumber.LoginDestination
 
 private const val LOGIN_NAVIGATION_ANIMATION_DURATION = 300
 

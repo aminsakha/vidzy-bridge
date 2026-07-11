@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.login.otp.ui
+package ir.vidzy.app.feature.login.otp
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.domain.model.User

@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.profile.ui
+package ir.vidzy.app.feature.profile
 
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -9,12 +9,12 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Action
-import ir.vidzy.app.feature.profile.ui.ProfileContract.DialogState
-import ir.vidzy.app.feature.profile.ui.ProfileContract.Effect
-import ir.vidzy.app.feature.profile.ui.ProfileContract.PageState
-import ir.vidzy.app.feature.profile.ui.ProfileContract.State
-import ir.vidzy.app.feature.profile.ui.ProfileContract.SubscriptionState
+import ir.vidzy.app.feature.profile.ProfileContract.Action
+import ir.vidzy.app.feature.profile.ProfileContract.DialogState
+import ir.vidzy.app.feature.profile.ProfileContract.Effect
+import ir.vidzy.app.feature.profile.ProfileContract.PageState
+import ir.vidzy.app.feature.profile.ProfileContract.State
+import ir.vidzy.app.feature.profile.ProfileContract.SubscriptionState
 import ir.vidzy.app.mapper.toUiText
 import ir.vidzy.app.model.*
 import ir.vidzy.domain.base.Error

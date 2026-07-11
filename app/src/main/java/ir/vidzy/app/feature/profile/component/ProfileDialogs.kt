@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.profile.ui.component
+package ir.vidzy.app.feature.profile.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -22,7 +22,7 @@ import ir.kidzyland.core.ui.components.dialog.*
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.profile.ui.ProfileContract.DialogState
+import ir.vidzy.app.feature.profile.ProfileContract.DialogState
 import ir.vidzy.app.util.extension.createImageUrl
 import ir.vidzy.domain.model.Video
 

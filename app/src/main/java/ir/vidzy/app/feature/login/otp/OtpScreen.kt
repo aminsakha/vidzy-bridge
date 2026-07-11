@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.login.otp.ui
+package ir.vidzy.app.feature.login.otp
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*

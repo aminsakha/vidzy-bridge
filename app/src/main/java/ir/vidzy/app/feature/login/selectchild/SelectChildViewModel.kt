@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.login.selectchild.ui
+package ir.vidzy.app.feature.login.selectchild
 
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -6,15 +6,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
-import ir.vidzy.app.feature.login.selectchild.ui.SelectChildContract.AuthorizedChildUiModel
 import ir.vidzy.app.mapper.toUiText
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.UserType
 import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class SelectChildViewModel
@@ -63,7 +62,7 @@ constructor(
         }
     }
 
-    private fun selectChild(authorizedChildUiModel: AuthorizedChildUiModel) {
+    private fun selectChild(authorizedChildUiModel: SelectChildContract.AuthorizedChildUiModel) {
         if (uiState.value.isLoading) return
 
         sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
@@ -82,7 +81,7 @@ constructor(
         loginWithChild(selectedChild)
     }
 
-    private fun loginWithChild(authorizedChildUiModel: AuthorizedChildUiModel) {
+    private fun loginWithChild(authorizedChildUiModel: SelectChildContract.AuthorizedChildUiModel) {
         updateUiState { copy(isLoading = true) }
 
         viewModelScope.launch {
@@ -106,8 +105,8 @@ constructor(
         }
     }
 
-    private fun List<User>.toChildUiModels(): List<AuthorizedChildUiModel> = map { child ->
-        AuthorizedChildUiModel(
+    private fun List<User>.toChildUiModels(): List<SelectChildContract.AuthorizedChildUiModel> = map { child ->
+        SelectChildContract.AuthorizedChildUiModel(
             ssoId = child.ssoId,
             name = child.name?.takeIf { it.isNotBlank() } ?: child.username,
             avatar = child.avatar,

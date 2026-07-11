@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.login.phonenumber.ui
+package ir.vidzy.app.feature.login.phonenumber
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*

@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.login.phonenumber.ui
+package ir.vidzy.app.feature.login.phonenumber
 
 import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.MutableLiveData
@@ -15,10 +15,10 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
 import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
-import kotlinx.coroutines.launch
 
 @HiltViewModel
 class PhoneNumberViewModel

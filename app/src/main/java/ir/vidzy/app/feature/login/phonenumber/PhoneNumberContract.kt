@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.login.phonenumber.ui
+package ir.vidzy.app.feature.login.phonenumber
 
 import ir.kidzyland.core.ui.common.UiText
 
