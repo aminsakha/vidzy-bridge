@@ -6,12 +6,14 @@ private const val KEY_ENTITY_ID = "entityId"
 private const val KEY_VIDEO_HASH = "videoHash"
 private const val KEY_TITLE = "title"
 private const val KEY_THUMBNAIL = "thumbnail"
+private const val KEY_SSO_ID = "ssoId"
 
 data class DownloadMetadata(
     val entityId: Long,
     val videoHash: String,
     val title: String?,
     val thumbnail: String?,
+    val ssoId: Long = 0L,
 ) {
 
     fun toByteArray(): ByteArray {
@@ -21,6 +23,7 @@ data class DownloadMetadata(
                 .put(KEY_VIDEO_HASH, videoHash)
                 .put(KEY_TITLE, title)
                 .put(KEY_THUMBNAIL, thumbnail)
+                .put(KEY_SSO_ID, ssoId)
         return json.toString().toByteArray(Charsets.UTF_8)
     }
 
@@ -36,6 +39,7 @@ data class DownloadMetadata(
                     videoHash = json.optString(KEY_VIDEO_HASH, ""),
                     title = titleValue,
                     thumbnail = thumbnailValue,
+                    ssoId = json.optLong(KEY_SSO_ID, 0L),
                 )
             } catch (_: Exception) {
                 null

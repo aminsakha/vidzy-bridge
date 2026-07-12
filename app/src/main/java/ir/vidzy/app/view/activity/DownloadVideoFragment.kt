@@ -51,6 +51,11 @@ class DownloadVideoFragment : BaseFragment() {
         initObservers()
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.getAllDownloadsVideos()
+    }
+
     /** init views */
     fun initViews() =
         with(binding) {

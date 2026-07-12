@@ -17,10 +17,8 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.downloader.notification.DownloadNotificationManager
-import java.util.Collections
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,9 +30,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Collections
+import javax.inject.Inject
+import javax.inject.Singleton
 
 private const val STOP_REASON_USER_PAUSED = 1
 private const val FORBIDDEN_CODE = 403
@@ -51,6 +54,7 @@ constructor(
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadUseCase: DownloadRequestUseCase,
     private val notificationManager: DownloadNotificationManager,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : DownloadController, DownloadManager.Listener {
 
@@ -69,10 +73,22 @@ constructor(
 
     private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())
 
+    private var ssoId: Long = 0L
+
     init {
         downloadManager.addListener(this)
+        getChildProfile()
         scope.launch { refreshDownloads() }
-        updateProgressPolling()
+    }
+
+    private fun getChildProfile() {
+        getUserProfileUseCase()
+            .onEach { result ->
+                result?.let {
+                    ssoId = it.ssoId
+                }
+                refreshDownloadsAsync()
+            }.launchIn(scope)
     }
 
     override suspend fun refreshDownloads() {
@@ -118,7 +134,7 @@ constructor(
         DownloadService.sendSetStopReason(
             context,
             Media3DownloadService::class.java,
-            entityId.toString(),
+            buildDownloadId(entityId, ssoId),
             STOP_REASON_USER_PAUSED,
             true,
         )
@@ -132,7 +148,7 @@ constructor(
                     DownloadService.sendSetStopReason(
                         context,
                         Media3DownloadService::class.java,
-                        entityId.toString(),
+                        buildDownloadId(entityId, ssoId),
                         Download.STOP_REASON_NONE,
                         true,
                     )
@@ -146,20 +162,23 @@ constructor(
     }
 
     override fun removeDownload(entityId: Long) {
+        val downloadId = buildDownloadId(entityId, ssoId)
+
         DownloadService.sendRemoveDownload(
             context,
             Media3DownloadService::class.java,
-            entityId.toString(),
+            downloadId,
             true,
         )
-        notificationHelper.clearNotifiedState(entityId.toString())
-        errorRetryCounter.remove(entityId.toString())
+
+        notificationHelper.clearNotifiedState(downloadId)
+        errorRetryCounter.remove(downloadId)
     }
 
     override suspend fun getDownload(entityId: Long): Download? =
         withContext(Dispatchers.IO) {
             try {
-                downloadIndex.getDownload(entityId.toString())
+                downloadIndex.getDownload(buildDownloadId(entityId, ssoId))
             } catch (_: Exception) {
                 null
             }
@@ -254,7 +273,7 @@ constructor(
     }
 
     private fun enqueueDownload(videoModel: Video, videoHash: String, downloadUrl: String) {
-        val downloadId = videoModel.entityId.toString()
+        val downloadId = buildDownloadId(videoModel.entityId, ssoId)
         errorRetryCounter.remove(downloadId)
         notificationHelper.clearNotifiedState(downloadId)
 
@@ -264,6 +283,7 @@ constructor(
                 videoHash = videoHash,
                 title = videoModel.name,
                 thumbnail = videoModel.thumbnail,
+                ssoId = ssoId,
             )
 
         val request =
@@ -280,14 +300,25 @@ constructor(
         return try {
             val results = mutableListOf<Download>()
             var cursor: DownloadCursor? = null
+
             try {
                 cursor = downloadIndex.getDownloads()
+
                 while (cursor.moveToNext()) {
-                    results.add(cursor.download)
+                    val download = cursor.download
+                    val metadata = DownloadMetadata.fromRequestData(download.request.data)
+
+                    if (metadata == null ||
+                        metadata.ssoId == 0L ||
+                        metadata.ssoId == ssoId
+                    ) {
+                        results.add(download)
+                    }
                 }
             } finally {
                 cursor?.close()
             }
+
             results
         } catch (_: Exception) {
             emptyList()
@@ -343,4 +374,9 @@ constructor(
     private fun sendDownloadErrorEvent(errorMessage: String) {
         sendEventUseCase(AppAnalyticsEvents.DownloadError(errorMessage))
     }
+
+    private fun buildDownloadId(
+        entityId: Long,
+        ssoId: Long,
+    ): String = "${entityId}_$ssoId"
 }
