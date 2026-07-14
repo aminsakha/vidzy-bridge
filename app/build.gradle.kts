@@ -34,6 +34,7 @@ dependencies {
     implementation(libs.viewpager2)
     implementation(libs.otp.view)
     implementation(libs.lottie)
+    implementation(libs.lottie.compose)
 
     implementation(libs.lifecycle.runtime)
     kapt(libs.lifecycle.compiler)
