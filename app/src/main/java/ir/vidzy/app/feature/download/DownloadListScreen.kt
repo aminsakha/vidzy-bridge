@@ -15,11 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
+import ir.kidzyland.core.ui.components.dialog.VidzyCommonDialog
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
@@ -30,7 +32,9 @@ import ir.vidzy.app.view.activity.PlayVideoActivity
 
 @OptIn(UnstableApi::class)
 @Composable
-fun DownloadScreenRoot() {
+fun DownloadListScreenRoot(
+    onShowMessage: (String) -> Unit,
+) {
     val vm = hiltViewModel<DownloadsListViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val onAction = vm::onAction
@@ -38,27 +42,33 @@ fun DownloadScreenRoot() {
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
-        onAction(DownloadContract.Action.GetAllDownloads)
+        onAction(DownloadListContract.Action.GetAllDownloads)
     }
 
     CollectSideEffect(sideEffect) { effect ->
         when (effect) {
-            is DownloadContract.Effect.NavigateOfflineVideoScreen -> {
+            is DownloadListContract.Effect.NavigateOfflineVideoScreen -> {
                 PlayVideoActivity.showOfflineVideo(context, effect.video)
             }
+
+            is DownloadListContract.Effect.ShowMessage -> onShowMessage(
+                effect.message.asString(
+                    context
+                )
+            )
         }
     }
 
-    DownloadScreen(
+    DownloadListScreen(
         state = state,
         onAction = onAction
     )
 }
 
 @Composable
-private fun DownloadScreen(
-    state: DownloadContract.State,
-    onAction: (DownloadContract.Action) -> Unit
+private fun DownloadListScreen(
+    state: DownloadListContract.State,
+    onAction: (DownloadListContract.Action) -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -83,19 +93,24 @@ private fun DownloadScreen(
                 DownloadVideoItem(
                     data = state.videosList[it],
                     onPause = { video ->
-                        onAction(DownloadContract.Action.PauseDownloadVideo(video))
+                        onAction(DownloadListContract.Action.PauseDownloadVideo(video))
                     },
                     onResume = { video ->
-                        onAction(DownloadContract.Action.ResumeDownloadVideo(video))
+                        onAction(DownloadListContract.Action.ResumeDownloadVideo(video))
                     },
                     onRetry = { video ->
-                        onAction(DownloadContract.Action.ResumeDownloadVideo(video))
+                        onAction(DownloadListContract.Action.ResumeDownloadVideo(video))
                     },
                     onRemove = { video ->
-                        onAction(DownloadContract.Action.RemoveDownloadVideo(video))
+                        onAction(DownloadListContract.Action.ShowRemoveDialog(video))
                     },
                     onItemClick = { video ->
-                        onAction(DownloadContract.Action.OpenDownloadedVideo(video.videoId, video))
+                        onAction(
+                            DownloadListContract.Action.OpenDownloadedVideo(
+                                video.videoId,
+                                video
+                            )
+                        )
                     }
                 )
             }
@@ -108,15 +123,26 @@ private fun DownloadScreen(
                     .align(Alignment.Center)
             )
         }
+
+        if (state.showRemoveDialog) {
+            VidzyCommonDialog(
+                title = stringResource(R.string.activity_download_remove_video),
+                confirmButtonText = stringResource(R.string.button_confirm_text),
+                deniedButtonText = stringResource(R.string.button_cancel_text),
+                onConfirmClick = { onAction(DownloadListContract.Action.RemoveDownloadVideo(state.downloadingVideo)) },
+                onDeniedClick = { onAction(DownloadListContract.Action.HideRemoveDialog) },
+                onDismissRequest = { onAction(DownloadListContract.Action.HideRemoveDialog) }
+            )
+        }
     }
 }
 
 @Preview
 @Composable
-private fun DownloadScreenPreview() {
+private fun DownloadListScreenPreview() {
     ProvideVidzyTheme {
-        DownloadScreen(
-            DownloadContract.State()
+        DownloadListScreen(
+            DownloadListContract.State()
         ) {}
     }
 }
