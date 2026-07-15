@@ -8,6 +8,7 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.R
 import ir.vidzy.app.mapper.toUiText
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -42,8 +43,11 @@ class FavoritesListViewModel @Inject constructor(
             FavoritesListContract.Action.OnBackClicked ->
                 emitSideEffect(FavoritesListContract.Effect.NavigateToBack)
 
-            is FavoritesListContract.Action.ItemClicked ->
+            is FavoritesListContract.Action.ItemClicked -> {
+                sendVideoDetailViewEvent(action.video.title, action.video.type.name.lowercase())
                 emitSideEffect(FavoritesListContract.Effect.NavigateSingleVideo(action.video))
+            }
+
         }
     }
 
@@ -65,7 +69,12 @@ class FavoritesListViewModel @Inject constructor(
 
                 is Result.Error -> {
                     when (result.error) {
-                        Error.EmptyResult -> updateUiState { copy(isEmptyList = true) }
+                        Error.EmptyResult -> updateUiState {
+                            copy(
+                                favouritesList = emptyList<VideoUiModel>().toImmutableList(),
+                                isEmptyList = true
+                            )
+                        }
                         else -> handleError(result.error)
                     }
                 }
@@ -90,7 +99,7 @@ class FavoritesListViewModel @Inject constructor(
     }
 
     /** event */
-    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+    private fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
         sendEventUseCase(
             AppAnalyticsEvents.VideoDetailView(
                 contentTitle = contentTitle,
