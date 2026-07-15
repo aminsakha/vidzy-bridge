@@ -24,6 +24,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.videoslist.GridVideoListActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.HomeGroupUiModel
 import ir.vidzy.app.model.HomeUiModel
@@ -42,7 +43,6 @@ import ir.vidzy.app.util.extension.topToBottomOf
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
-import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity

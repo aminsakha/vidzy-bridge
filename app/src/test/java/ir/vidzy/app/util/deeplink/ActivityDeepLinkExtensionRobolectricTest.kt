@@ -5,8 +5,8 @@ import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.videoslist.GridVideoListActivity
 import ir.vidzy.app.view.activity.ChallengeActivity
-import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import org.junit.Assert.assertEquals
