@@ -5,13 +5,17 @@ import android.animation.Animator.AnimatorListener
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySerialBinding
+import ir.vidzy.app.feature.seasonlist.SeasonListScreenRoot
 import ir.vidzy.app.model.ActivityInfoUiModel
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.VideoUiModel
@@ -34,27 +38,11 @@ import koleton.api.loadSkeleton
 class SerialActivity : BaseActivity() {
 
     companion object {
-
         private const val EXTRA_SERIAL_ID = "serial_id_extra"
-        private const val EXTRA_SERIAL_MODEL = "serial_model_extra"
-        private const val EXTRA_SERIAL_NAME = "serial_name_extra"
-
-        fun showSerial(context: Context, serial: VideoUiModel) {
-            val intent = Intent(context, SerialActivity::class.java)
-            intent.putExtra(EXTRA_SERIAL_MODEL, serial)
-            context.startActivity(intent)
-        }
 
         fun showSerial(context: Context, serialId: Long) {
             val intent = Intent(context, SerialActivity::class.java)
             intent.putExtra(EXTRA_SERIAL_ID, serialId)
-            context.startActivity(intent)
-        }
-
-        fun showSerial(context: Context, serialId: Long, serialName: String) {
-            val intent = Intent(context, SerialActivity::class.java)
-            intent.putExtra(EXTRA_SERIAL_ID, serialId)
-            intent.putExtra(EXTRA_SERIAL_NAME, serialName)
             context.startActivity(intent)
         }
     }
@@ -67,24 +55,15 @@ class SerialActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySerialBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        handleEdgeToEdge(binding.root)
-
-        handleIntent()
-        initViews()
-        initObservers()
-    }
-
-    private fun handleIntent() {
-        val serial: VideoUiModel? = intent.extras?.getParcelable(EXTRA_SERIAL_MODEL)
-        viewModel.serial.value = serial
-        intent.extras?.let { extras ->
-            if (extras.containsKey(EXTRA_SERIAL_ID)) {
-                viewModel.setSerialIdAndLoadSeasons(extras.getLong(EXTRA_SERIAL_ID))
-                if (viewModel.serial.value?.title.isNullOrBlank())
-                    viewModel.getTitle(extras.getLong(EXTRA_SERIAL_ID))
-                else {}
-            } else {
-                serial?.entityId?.let { viewModel.setSerialIdAndLoadSeasons(it) }
+        enableEdgeToEdge()
+        setContent {
+            ProvideVidzyTheme {
+                intent.extras?.let {
+                    SeasonListScreenRoot(
+                        serialId = it.getLong(EXTRA_SERIAL_ID),
+                        onNavigateBack = { finish() }
+                    )
+                }
             }
         }
     }

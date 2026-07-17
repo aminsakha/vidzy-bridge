@@ -108,7 +108,7 @@ class CollectionActivity : BaseActivity() {
                 arrayListOf(),
                 onClick = { serial ->
                     viewModel.sendContentSeasonViewEvent(serial.title)
-                    SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
+                    SerialActivity.showSerial(this, serialId = serial.entityId)
                 },
                 this,
             )
@@ -119,7 +119,7 @@ class CollectionActivity : BaseActivity() {
                 arrayListOf(),
                 onClick = { serial ->
                     viewModel.sendContentSeasonViewEvent(serial.title)
-                    SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
+                    SerialActivity.showSerial(this, serialId = serial.entityId)
                 },
                 this,
             )

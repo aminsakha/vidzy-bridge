@@ -219,7 +219,7 @@ class HomeFragment : BaseFragment() {
                             video.isSerial() -> {
                                 context?.let {
                                     viewModel.sendContentSeasonViewEvent(video.title)
-                                    SerialActivity.showSerial(it, serial = video)
+                                    SerialActivity.showSerial(it, serialId = video.entityId)
                                 }
                             }
                         }
@@ -295,7 +295,7 @@ class HomeFragment : BaseFragment() {
 
                             video.isSerial() -> {
                                 viewModel.sendContentSeasonViewEvent(video.title)
-                                context?.let { SerialActivity.showSerial(it, video) }
+                                context?.let { SerialActivity.showSerial(it, video.entityId) }
                             }
                         }
                     },
