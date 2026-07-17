@@ -5,7 +5,7 @@ import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
-import ir.vidzy.app.feature.videoslist.GridVideoListActivity
+import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.view.activity.ChallengeActivity
 import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
@@ -104,7 +104,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
-        assertEquals(GridVideoListActivity::class.java.name, startedIntent.component?.className)
+        assertEquals(VideoListActivity::class.java.name, startedIntent.component?.className)
     }
 
     @Test
@@ -116,7 +116,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
-        assertEquals(GridVideoListActivity::class.java.name, startedIntent.component?.className)
+        assertEquals(VideoListActivity::class.java.name, startedIntent.component?.className)
     }
 
     @Test

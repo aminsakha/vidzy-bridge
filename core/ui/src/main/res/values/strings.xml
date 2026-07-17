@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="retry_text">تلاش مجدد</string>
+
     <string name="login_dialog_title">برای ادامه لطفا وارد حساب کاربریت شو.</string>
     <string name="login_dialog_button_text">ورود</string>
+
+    <string name="empty_state_server_error_title">متاسفانه یه مشکل کوچولو پیش اومده</string>
+    <string name="empty_state_server_error_desc">لطفا چند دقیقه بعد دوباره تلاش کن</string>
+    <string name="empty_state_no_network_title">ای بابا، انگار اینترنت قطع شد!!</string>
+    <string name="empty_state_no_network_desc">از اتصال به اینترنت مطمئن شو بعد دوباره تلاش کن</string>
+
 </resources>

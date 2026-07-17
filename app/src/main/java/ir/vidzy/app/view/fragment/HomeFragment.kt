@@ -24,7 +24,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
-import ir.vidzy.app.feature.videoslist.GridVideoListActivity
+import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.HomeGroupUiModel
 import ir.vidzy.app.model.HomeUiModel
@@ -208,7 +208,7 @@ class HomeFragment : BaseFragment() {
 
                             video.isSeason() -> {
                                 context?.let {
-                                    GridVideoListActivity.showSeasonActivity(
+                                    VideoListActivity.showSeasonActivity(
                                         it,
                                         video.entityId,
                                         video.title,
@@ -244,7 +244,7 @@ class HomeFragment : BaseFragment() {
                                 val tags = it.showMoreTags()
                                 if (tags.isEmpty()) return@HomeDataAdapter
                                 context?.let { context ->
-                                    GridVideoListActivity.showTagDataActivity(context, tags)
+                                    VideoListActivity.showTagDataActivity(context, tags)
                                 }
                             }
                         }
@@ -252,7 +252,7 @@ class HomeFragment : BaseFragment() {
                     onCharacterClick = {
                         // got to character page
                         context?.let { context ->
-                            GridVideoListActivity.showCharacterVideosActivity(context, it)
+                            VideoListActivity.showCharacterVideosActivity(context, it)
                         }
                     },
                     onBannerClick = { handleBannerAction(it) },
@@ -285,7 +285,7 @@ class HomeFragment : BaseFragment() {
 
                             video.isSeason() -> {
                                 context?.let {
-                                    GridVideoListActivity.showSeasonActivity(
+                                    VideoListActivity.showSeasonActivity(
                                         it,
                                         video.entityId,
                                         video.title,

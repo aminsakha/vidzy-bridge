@@ -6,7 +6,7 @@ import ir.vidzy.domain.usecase.character.GetCharacterDataListUseCase
 import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
 import javax.inject.Inject
 
-class VideosListUseCase @Inject constructor(
+class VideoListUseCase @Inject constructor(
     private val getCharacterDataListUseCase: GetCharacterDataListUseCase,
     private val getEpisodesOfSeasonUseCase: GetEpisodesOfSeasonUseCase,
     private val getVideoListByTagUseCase: GetVideoListByTagUseCase,
