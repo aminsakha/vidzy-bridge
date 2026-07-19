@@ -11,6 +11,7 @@ import ir.vidzy.app.model.toPresentation
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.Internet
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
 import ir.vidzy.domain.usecase.serial.GetSeasonsOfSerialWithEpisodesUseCase
 import ir.vidzy.domain.usecase.video.DislikeProductToggleActionUseCase
 import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
@@ -23,6 +24,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SeasonListViewModel @Inject constructor(
     private val getSeasonsOfSerialWithEpisodesUseCase: GetSeasonsOfSerialWithEpisodesUseCase,
+    private val getEpisodesOfSeasonUseCase: GetEpisodesOfSeasonUseCase,
     private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
     private val likeProductToggleActionUseCase: LikeProductToggleActionUseCase,
     private val dislikeProductToggleActionUseCase: DislikeProductToggleActionUseCase,
@@ -38,14 +40,11 @@ class SeasonListViewModel @Inject constructor(
             SeasonListContract.Action.OnLikeOrRemoveClicked -> likeOrRemoveProduct()
             SeasonListContract.Action.OnBackClicked ->
                 emitSideEffect(SeasonListContract.Effect.NavigateToBack)
-
             is SeasonListContract.Action.OnSeasonSelected ->
-                updateUiState {
-                    copy(
-                        selectedSeasonIndex = action.index,
-                        episodeList = uiState.value.seasonsList[action.index].episodes?.toImmutableList()
-                    )
-                }
+                getEpisodesOfSeason(action.seasonId, index = action.index)
+
+            is SeasonListContract.Action.OnEpisodeItemClicked ->
+                emitSideEffect(SeasonListContract.Effect.NavigateToSingleEpisode(action.id))
         }
     }
 
@@ -64,18 +63,37 @@ class SeasonListViewModel @Inject constructor(
             when (
                 val response = getSeasonsOfSerialWithEpisodesUseCase(serialId)
             ) {
-                is Result.Success ->
+                is Result.Success -> {
+                    val data = response.data.map { it.toPresentation() }.toImmutableList()
                     updateUiState {
                         copy(
-                            seasonsList = response.data.map { it.toPresentation() }
-                                .toImmutableList()
+                            seasonsList = data
                         )
                     }
-
+                    getEpisodesOfSeason(data[0].id, 0)
+                }
                 is Result.Error ->
                     handleAllSeasonsAndEpisodesError(response.error)
             }
             getVideo()
+        }
+    }
+
+    private fun getEpisodesOfSeason(seasonId: Long, index: Int) {
+        viewModelScope.launch {
+            updateUiState { copy(isEpisodeLoading = true) }
+            when (val result = getEpisodesOfSeasonUseCase(seasonId)) {
+                is Result.Success ->
+                    updateUiState {
+                        copy(
+                            episodeList = result.data.map { it.toPresentation() }.toImmutableList(),
+                            selectedSeasonIndex = index
+                        )
+                    }
+
+                is Result.Error -> handleError(result.error)
+            }
+            updateUiState { copy(isEpisodeLoading = false) }
         }
     }
 

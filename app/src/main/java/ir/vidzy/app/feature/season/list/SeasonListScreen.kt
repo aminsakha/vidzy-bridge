@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,8 +40,10 @@ import ir.vidzy.app.R
 import ir.vidzy.app.feature.season.component.SeasonHeaderBanner
 import ir.vidzy.app.feature.season.component.VideoDescription
 import ir.vidzy.app.feature.season.component.VideoListItem
+import ir.vidzy.app.feature.season.component.VideoListItemLoadingShimmer
 import ir.vidzy.app.feature.season.list.component.SeasonItem
 import ir.vidzy.app.feature.season.list.component.VideoReactionButtons
+import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
@@ -67,6 +71,8 @@ fun SeasonListScreenRoot(
 
             SeasonListContract.Effect.NavigateToLogin -> onNavigateBack()
             SeasonListContract.Effect.NavigateToBack -> onNavigateBack()
+            is SeasonListContract.Effect.NavigateToSingleEpisode ->
+                GridVideoListActivity.showSeasonActivity(context, effect.id)
         }
     }
 
@@ -97,95 +103,129 @@ private fun SeasonListScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .conditional(state.isLoading) { blur(8.dp) }) {
+                .conditional(state.isLoading) { blur(8.dp) }
+        ) {
             SeasonHeaderBanner(
                 image = state.serial?.image ?: "",
                 showPlayButton = false,
                 onBackClick = { onAction(SeasonListContract.Action.OnBackClicked) })
 
-            Text(
-                text = state.serial?.title ?: "",
-                style = VidzyTheme.typography.titleLarge,
-                color = VidzyTheme.colors.textOnPrimary,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-
-            VideoReactionButtons(
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
                 modifier = Modifier
-                    .padding(top = 16.dp)
-                    .padding(horizontal = 16.dp),
-                serialInfo = state.serialInfo,
-                onLikeClick = { onAction(SeasonListContract.Action.OnLikeOrRemoveClicked) },
-                onDislikeClick = { onAction(SeasonListContract.Action.OnDisLikeOrRemoveClicked) })
-
-            VideoDescription(
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .padding(horizontal = 16.dp),
-                description = state.serial?.description ?: "",
-                ageRange = state.serial?.ageRange ?: 0
-            )
-
-            Row(
-                modifier = Modifier
-                    .padding(top = 20.dp)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 34.dp,
+                    bottom = 16.dp
+                ),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
 
-                Text(
-                    text = stringResource(
-                        R.string.serial_page_season_count,
-                        state.seasonsList.size
-                    ),
-                    style = VidzyTheme.typography.paragraphSmall,
-                    color = VidzyTheme.colors.textOnPrimary
-                )
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                state.episodeTime?.let { episodeTime ->
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        text = stringResource(R.string.serial_episode_time, episodeTime),
-                        style = VidzyTheme.typography.paragraphSmall,
+                        text = state.serial?.title.orEmpty(),
+                        style = VidzyTheme.typography.titleLarge,
                         color = VidzyTheme.colors.textOnPrimary
                     )
                 }
-            }
 
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(state.seasonsList.size) {
-                    SeasonItem(
-                        index = it,
-                        isSelected = it == state.selectedSeasonIndex,
-                        onSeasonClick = { index ->
-                            onAction(SeasonListContract.Action.OnSeasonSelected(index))
-                        })
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    VideoReactionButtons(
+                        modifier = Modifier.padding(top = 16.dp),
+                        serialInfo = state.serialInfo,
+                        onLikeClick = {
+                            onAction(SeasonListContract.Action.OnLikeOrRemoveClicked)
+                        },
+                        onDislikeClick = {
+                            onAction(SeasonListContract.Action.OnDisLikeOrRemoveClicked)
+                        }
+                    )
                 }
-            }
 
-            state.episodeList?.let { episodeList ->
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(episodeList.size) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    VideoDescription(
+                        modifier = Modifier.padding(top = 8.dp),
+                        description = state.serial?.description.orEmpty(),
+                        ageRange = state.serial?.ageRange ?: 0
+                    )
+                }
+
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Row(
+                        modifier = Modifier.padding(top = 20.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+
+                        Text(
+                            text = stringResource(
+                                R.string.serial_page_season_count,
+                                state.seasonsList.size
+                            ),
+                            style = VidzyTheme.typography.paragraphSmall,
+                            color = VidzyTheme.colors.textOnPrimary
+                        )
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        state.episodeTime?.let {
+                            Text(
+                                text = stringResource(
+                                    R.string.serial_episode_time,
+                                    it
+                                ),
+                                style = VidzyTheme.typography.paragraphSmall,
+                                color = VidzyTheme.colors.textOnPrimary
+                            )
+                        }
+                    }
+                }
+
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 20.dp),
+                        contentPadding = PaddingValues(horizontal = 0.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(state.seasonsList.size) { index ->
+                            SeasonItem(
+                                index = index,
+                                isSelected = index == state.selectedSeasonIndex,
+                                onSeasonClick = {
+                                    onAction(
+                                        SeasonListContract.Action.OnSeasonSelected(
+                                            index = index,
+                                            seasonId = state.seasonsList[index].id
+                                        )
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Spacer(modifier = Modifier.height(34.dp))
+                }
+
+                if (state.isEpisodeLoading) {
+                    items(6) {
+                        VideoListItemLoadingShimmer()
+                    }
+                } else {
+                    items(state.episodeList.size) { index ->
                         VideoListItem(
-                            data = episodeList[it],
+                            data = state.episodeList[index],
                             onItemClick = { data ->
-//                                onAction(
-//                                    VideoListContract.Action.OnItemClicked(
-//                                        data
-//                                    )
-//                                )
+                                onAction(
+                                    SeasonListContract.Action.OnEpisodeItemClicked(
+                                        data.entityId
+                                    )
+                                )
                             }
                         )
                     }

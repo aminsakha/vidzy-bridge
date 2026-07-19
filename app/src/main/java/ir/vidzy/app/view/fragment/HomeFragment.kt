@@ -23,6 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
+import ir.vidzy.app.feature.season.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.HomeGroupUiModel
@@ -44,7 +45,6 @@ import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
 import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.adapter.HomeDataAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter

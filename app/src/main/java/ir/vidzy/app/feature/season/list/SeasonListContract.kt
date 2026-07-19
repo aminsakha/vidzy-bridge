@@ -10,9 +10,10 @@ import kotlinx.collections.immutable.persistentListOf
 object SeasonListContract {
     data class State(
         val isLoading: Boolean = false,
+        val isEpisodeLoading: Boolean = false,
         val serialId: Long? = null,
         val seasonsList: ImmutableList<SeasonUiModel> = persistentListOf(),
-        val episodeList: ImmutableList<VideoUiModel>? = persistentListOf(),
+        val episodeList: ImmutableList<VideoUiModel> = persistentListOf(),
         val serial: VideoUiModel? = null,
         val serialInfo: ActivityInfoUiModel? = null,
         val showLoginDialog: Boolean = false,
@@ -29,7 +30,8 @@ object SeasonListContract {
         data object OnLikeOrRemoveClicked : Action
         data object OnDisLikeOrRemoveClicked : Action
         data object OnBackClicked : Action
-        data class OnSeasonSelected(val index: Int) : Action
+        data class OnSeasonSelected(val index: Int, val seasonId: Long) : Action
+        data class OnEpisodeItemClicked(val id: Long) : Action
     }
 
     sealed interface Effect {
@@ -37,5 +39,6 @@ object SeasonListContract {
         data class ShowMessage(val message: UiText) : Effect
         data object NavigateToLogin : Effect
         data object NavigateToBack : Effect
+        data class NavigateToSingleEpisode(val id: Long) : Effect
     }
 }

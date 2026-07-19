@@ -115,7 +115,7 @@
             android:theme="@style/Vidzy.Activity"
             />
         <activity
-            android:name=".view.activity.SerialActivity"
+            android:name=".feature.season.SerialActivity"
             android:windowSoftInputMode="adjustPan"
             android:theme="@style/Vidzy.Activity"
             android:exported="true"/>
