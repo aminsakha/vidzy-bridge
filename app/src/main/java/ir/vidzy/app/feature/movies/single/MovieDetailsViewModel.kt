@@ -11,7 +11,12 @@ class MovieDetailsViewModel @Inject constructor(
     MovieDetailsContract.State()
 ) {
     override fun onAction(action: MovieDetailsContract.Action) {
+        when (action) {
+            MovieDetailsContract.Action.OnBackClicked ->
+                emitSideEffect(MovieDetailsContract.Effect.NavigateToBack)
 
+            is MovieDetailsContract.Action.OnPlayVideoClicked -> {}
+        }
     }
 
 

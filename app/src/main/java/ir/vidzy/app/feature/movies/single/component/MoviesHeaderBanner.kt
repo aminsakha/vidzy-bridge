@@ -33,7 +33,6 @@ import ir.kidzyland.core.ui.components.button.VidzyIconButton
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.createImageUrl
 
 @Composable
 fun MoviesHeaderBanner(
@@ -50,7 +49,7 @@ fun MoviesHeaderBanner(
     ) {
 
         AsyncImage(
-            model = createImageUrl(image),
+            model = "createImageUrl(image)",
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
