@@ -1,4 +1,4 @@
-package ir.vidzy.app.model
+package ir.vidzy.app.feature.download.model
 
 enum class DownloadStateUiModel(val value: Int) {
     DOWNLOAD_COMPLETED(0),

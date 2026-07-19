@@ -320,4 +320,8 @@
     <string name="challenge_has_ended_text">متاسفانه وقت چالش تموم شده...\nامکان شرکت در چالش وجود نداره</string>
     <string name="challenge_invalid_input_error">ورودی نامعتبر است</string>
 
+
+    <string name="download_empty_list_text">تو می‌تونی انیمیشن‌هایی  که دوست داری رو دانلود کنی و بدون اینترنت ببینی.</string>
+    <string name="download_waiting_text">در انتظار دانلود</string>
+    <string name="download_failed_text">دانلود با خطا مواجه شد</string>
 </resources>

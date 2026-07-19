@@ -11,11 +11,11 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.download.model.DownloadStateUiModel
+import ir.vidzy.app.feature.download.model.toDownloadUiModel
 import ir.vidzy.app.model.ActivityInfoUiModel
-import ir.vidzy.app.model.DownloadStateUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toDomain
-import ir.vidzy.app.model.toDownloadUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.model.toVideoUiModel
 import ir.vidzy.app.util.extension.toEvent
@@ -40,9 +40,9 @@ import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
 import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
 import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
 import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class SingleVideoViewModel
