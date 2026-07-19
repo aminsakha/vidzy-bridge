@@ -257,7 +257,7 @@
     <string name="dialog_end_watch_prompt">برای مشاهده کارتون لطفا وارد شو</string>
     <!--favourite activity-->
     <string name="profile_favourites_title">علاقه مندی‌ها</string>
-    <string name="profile_favourites_empty_description">هنوز انیمیشینی داخل علاقمندی‌هات نیست!</string>
+    <string name="profile_favourites_empty_description">هنوز انیمیشینی داخل علاقمندیات نیست!</string>
     <string name="activity_favourites_text_description">کارتون های محبوبت رو به اینجا اضافه کن.</string>
     <string name="activity_favourites_un_fav_description">دیگه این انیمیشن رو دوست نداری ؟</string>
     <string name="activity_favourites_confirm_remove">حذف بشه</string>
