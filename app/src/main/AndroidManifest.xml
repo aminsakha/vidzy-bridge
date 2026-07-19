@@ -57,7 +57,7 @@
             android:theme="@style/Vidzy.Activity"
             />
         <activity
-            android:name=".view.activity.FavouritesActivity"
+            android:name=".feature.favorite.FavouritesActivity"
             android:exported="false"
             android:theme="@style/Vidzy.Activity"
             />

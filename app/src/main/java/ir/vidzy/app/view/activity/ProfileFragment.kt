@@ -10,6 +10,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.favorite.FavouritesActivity
 import ir.vidzy.app.feature.profile.ProfileScreenRoot
 import ir.vidzy.app.feature.profile.ProfileViewModel
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
