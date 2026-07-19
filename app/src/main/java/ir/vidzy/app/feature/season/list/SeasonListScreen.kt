@@ -43,7 +43,7 @@ import ir.vidzy.app.feature.season.component.VideoListItem
 import ir.vidzy.app.feature.season.component.VideoListItemLoadingShimmer
 import ir.vidzy.app.feature.season.list.component.SeasonItem
 import ir.vidzy.app.feature.season.list.component.VideoReactionButtons
-import ir.vidzy.app.feature.videoslist.VideoListActivity
+import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
@@ -72,7 +72,7 @@ fun SeasonListScreenRoot(
             SeasonListContract.Effect.NavigateToLogin -> onNavigateBack()
             SeasonListContract.Effect.NavigateToBack -> onNavigateBack()
             is SeasonListContract.Effect.NavigateToSingleEpisode ->
-                VideoListActivity.showSeasonActivity(context, effect.id)
+                SingleVideoActivity.showVideo(context, effect.id)
         }
     }
 
