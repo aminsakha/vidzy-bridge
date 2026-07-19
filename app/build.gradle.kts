@@ -51,6 +51,7 @@ dependencies {
     kapt(libs.glide.compiler)
 
     implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.media3.ui.compose.material3)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
 

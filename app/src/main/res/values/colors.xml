@@ -26,7 +26,6 @@
     <color name="button_primary_text_color">@color/primaryText</color>
     <color name="switch_button_grey">#C3C3C3</color>
     <!--player-->
-    <color name="player_played_seek_bar">#FF2D3A</color>
     <!--    Home-->
     <color name="home_search_box_bg">#0075FF</color>
     <color name="home_main_menu_bg">#711CFD</color>
@@ -79,7 +78,6 @@
     <color name="green_700">#388E3C</color>
     <!--Yellow-->
     <color name="yellow_300">#FFF176</color>
-    <color name="yellow_500">#FFEB3B</color>
     <!--Orange-->
     <color name="orange_500">#FF9800</color>
     <!--Red-->

@@ -235,18 +235,6 @@ object DialogManager {
         )
     }
 
-    fun showEndWatchTimeFreemiumDialog(
-        context: Context,
-        onBuyingSubscriptionClicked: () -> Unit,
-        onCloseClicked: () -> Unit,
-    ) {
-        showDialogFragment(
-            context,
-            EndWatchTimeFreemiumDialog().setValues(onBuyingSubscriptionClicked, onCloseClicked),
-            "EndEpisodeOrMovieFreemiumDialog",
-        )
-    }
-
     fun showMustLogOutDialog(
         context: Context,
         message: String,
