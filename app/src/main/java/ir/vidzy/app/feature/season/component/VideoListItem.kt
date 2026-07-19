@@ -28,7 +28,7 @@ import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.model.DownloadUiModel
+import ir.vidzy.app.feature.download.model.DownloadUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.createImageUrl
 import ir.vidzy.domain.model.ProductType

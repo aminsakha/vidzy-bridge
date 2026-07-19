@@ -36,14 +36,14 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.download.model.DownloadUiModel
+import ir.vidzy.app.feature.season.SerialActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity.Companion.showSeasonActivity
 import ir.vidzy.app.feature.videoslist.component.VideoListEmptyList
 import ir.vidzy.app.feature.videoslist.component.VideoListItem
 import ir.vidzy.app.feature.videoslist.model.VideoListType
-import ir.vidzy.app.model.DownloadUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.view.activity.LoginActivity
-import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.model.ProductType
