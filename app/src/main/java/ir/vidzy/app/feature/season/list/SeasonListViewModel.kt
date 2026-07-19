@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.seasonlist
+package ir.vidzy.app.feature.season.list
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,6 +34,18 @@ class SeasonListViewModel @Inject constructor(
     override fun onAction(action: SeasonListContract.Action) {
         when (action) {
             is SeasonListContract.Action.OnLaunch -> onLaunch(action.serialId)
+            SeasonListContract.Action.OnDisLikeOrRemoveClicked -> dislikeOrRemoveProduct()
+            SeasonListContract.Action.OnLikeOrRemoveClicked -> likeOrRemoveProduct()
+            SeasonListContract.Action.OnBackClicked ->
+                emitSideEffect(SeasonListContract.Effect.NavigateToBack)
+
+            is SeasonListContract.Action.OnSeasonSelected ->
+                updateUiState {
+                    copy(
+                        selectedSeasonIndex = action.index,
+                        episodeList = uiState.value.seasonsList[action.index].episodes?.toImmutableList()
+                    )
+                }
         }
     }
 
@@ -42,6 +54,7 @@ class SeasonListViewModel @Inject constructor(
         getAllSeasonsAndEpisodes()
     }
 
+    /** Product info */
     private fun getAllSeasonsAndEpisodes() {
         if (uiState.value.isLoading) return
         val serialId = uiState.value.serialId ?: return
@@ -96,9 +109,11 @@ class SeasonListViewModel @Inject constructor(
         }
     }
 
+    /** Like or dislike */
     private fun likeOrRemoveProduct() {
         val serialInfo = uiState.value.serialInfo ?: return
         viewModelScope.launch {
+            updateUiState { copy(isLoading = true) }
             when (
                 val result =
                     likeProductToggleActionUseCase(
@@ -107,19 +122,22 @@ class SeasonListViewModel @Inject constructor(
                     )
             ) {
                 is Result.Success -> {
-                    if (serialInfo.liked) serialInfo.removeLike()
-                    else serialInfo.like()
-                    updateUiState { copy(serialInfo = serialInfo) }
+                    val updatedSerialInfo =
+                        if (serialInfo.liked) serialInfo.removeLike()
+                        else serialInfo.like()
+                    updateUiState { copy(serialInfo = updatedSerialInfo) }
                 }
 
                 is Result.Error -> handleError(result.error)
             }
+            updateUiState { copy(isLoading = false) }
         }
     }
 
     private fun dislikeOrRemoveProduct() {
         val serialInfo = uiState.value.serialInfo ?: return
         viewModelScope.launch {
+            updateUiState { copy(isLoading = true) }
             when (
                 val result =
                     dislikeProductToggleActionUseCase(
@@ -128,16 +146,19 @@ class SeasonListViewModel @Inject constructor(
                     )
             ) {
                 is Result.Success -> {
-                    if (serialInfo.disliked) serialInfo.removeDisLike()
-                    else serialInfo.disLike()
-                    updateUiState { copy(serialInfo = serialInfo) }
+                    val updatedSerialInfo =
+                        if (serialInfo.disliked) serialInfo.removeDisLike()
+                        else serialInfo.disLike()
+                    updateUiState { copy(serialInfo = updatedSerialInfo) }
                 }
 
                 is Result.Error -> handleError(result.error)
             }
+            updateUiState { copy(isLoading = false) }
         }
     }
 
+    /** Error handling */
     private fun handleAllSeasonsAndEpisodesError(error: Error) {
         when (error) {
             is Internet ->

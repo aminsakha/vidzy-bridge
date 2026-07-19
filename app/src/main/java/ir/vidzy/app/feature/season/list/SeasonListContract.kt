@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.seasonlist
+package ir.vidzy.app.feature.season.list
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.app.model.ActivityInfoUiModel
@@ -12,20 +12,30 @@ object SeasonListContract {
         val isLoading: Boolean = false,
         val serialId: Long? = null,
         val seasonsList: ImmutableList<SeasonUiModel> = persistentListOf(),
+        val episodeList: ImmutableList<VideoUiModel>? = persistentListOf(),
         val serial: VideoUiModel? = null,
         val serialInfo: ActivityInfoUiModel? = null,
         val showLoginDialog: Boolean = false,
         val showNoInternet: Boolean = false,
         val showServerError: Boolean = false,
-        val isEmptyList: Boolean = false
-    )
+        val isEmptyList: Boolean = false,
+        val selectedSeasonIndex: Int = 0
+    ) {
+        val episodeTime = seasonsList.getOrNull(0)?.episodes?.firstOrNull()?.duration
+    }
 
     sealed interface Action {
         data class OnLaunch(val serialId: Long) : Action
+        data object OnLikeOrRemoveClicked : Action
+        data object OnDisLikeOrRemoveClicked : Action
+        data object OnBackClicked : Action
+        data class OnSeasonSelected(val index: Int) : Action
     }
 
     sealed interface Effect {
         data class ShowError(val message: UiText) : Effect
+        data class ShowMessage(val message: UiText) : Effect
         data object NavigateToLogin : Effect
+        data object NavigateToBack : Effect
     }
 }

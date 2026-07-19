@@ -15,10 +15,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySerialBinding
-import ir.vidzy.app.feature.seasonlist.SeasonListScreenRoot
+import ir.vidzy.app.feature.season.list.SeasonListScreenRoot
 import ir.vidzy.app.model.ActivityInfoUiModel
 import ir.vidzy.app.model.EmptyStateCauseUiModel
-import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
