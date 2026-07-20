@@ -5,67 +5,44 @@ import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.C
-import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
-import androidx.media3.common.TrackSelectionOverride
-import androidx.media3.common.Tracks
-import androidx.media3.common.text.CueGroup
+import androidx.media3.common.*
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.compose.ContentFrame
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import coil3.compose.AsyncImage
+import com.mrtdk.glass.GlassContainer
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingIndicator
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
-import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.player.ui.PlayVideoContract.Action
 import ir.vidzy.app.feature.player.ui.PlayVideoContract.Effect
@@ -73,15 +50,9 @@ import ir.vidzy.app.feature.player.ui.PlayVideoContract.PlaybackErrorKind
 import ir.vidzy.app.feature.player.ui.PlayVideoContract.PlaybackSource
 import ir.vidzy.app.feature.player.ui.PlayVideoContract.State
 import ir.vidzy.app.feature.player.ui.PlayVideoContract.TrackOption
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.TrackType
-import ir.vidzy.app.feature.player.ui.component.AdvertisementControls
-import ir.vidzy.app.feature.player.ui.component.PlayerBottomControls
-import ir.vidzy.app.feature.player.ui.component.PlayerDialogs
-import ir.vidzy.app.feature.player.ui.component.PlayerTopBar
-import ir.vidzy.app.feature.player.ui.component.UsageTimerLockOverlay
+import ir.vidzy.app.feature.player.ui.component.*
 import ir.vidzy.app.util.extension.createImageUrl
 import ir.vidzy.domain.runtime.RuntimeConfig
-import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -102,14 +73,18 @@ fun PlayVideoScreenRoot(
     val onAction = viewModel::onAction
     val player =
         rememberManagedPlayer(
-            source = state.playbackSource,
+            activeSource = state.playbackSource,
+            playlistSources = state.playlistSources,
+            currentPlaylistIndex = state.currentPlaylistIndex,
+            playlistRevision = state.playlistRevision,
+            isAd = state.isAd,
             downloadCache = downloadCache,
             onAction = onAction,
         )
     val currentPlayer by rememberUpdatedState(player)
 
     LaunchedEffect(isUsageTimerLocked, player) {
-        if (isUsageTimerLocked) player?.pause()
+        if (isUsageTimerLocked) player.pause()
     }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
@@ -119,7 +94,7 @@ fun PlayVideoScreenRoot(
             Effect.NavigateToSubscription -> onNavigateToSubscription()
             is Effect.OpenAdLink -> onOpenAdLink(effect.link)
             is Effect.ShowMessage -> onShowMessage(effect.message.asString(context))
-            is Effect.ApplyTrackSelection -> applyTrackSelection(currentPlayer, effect)
+            is Effect.ApplyQualitySelection -> applyQualitySelection(currentPlayer, effect)
         }
     }
 
@@ -211,24 +186,36 @@ private fun PlayVideoScreen(
                     }
                 },
     ) {
-        if (player != null) {
-            ContentFrame(
-                player = player,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds,
-                keepContentOnReset = true,
-                shutter = {
+        GlassContainer(
+            modifier = Modifier.fillMaxSize(),
+            content = {
+                if (player != null) {
+                    ContentFrame(
+                        player = player,
+                        modifier = Modifier.fillMaxSize(),
+                        surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
+                        contentScale = ContentScale.FillBounds,
+                        keepContentOnReset = true,
+                        shutter = {
+                            PlayerPoster(
+                                posterHash = state.posterHash,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        },
+                    )
+                } else {
                     PlayerPoster(
                         posterHash = state.posterHash,
                         modifier = Modifier.fillMaxSize(),
                     )
-                },
-            )
-            SubtitleOverlay(player = player)
-        } else {
-            PlayerPoster(
-                posterHash = state.posterHash,
-                modifier = Modifier.fillMaxSize(),
+                }
+            },
+        ) {
+            PlayerBottomControls(
+                player = player,
+                state = state,
+                onAction = onAction,
+                modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
 
@@ -238,10 +225,6 @@ private fun PlayVideoScreen(
             visible = state.controlsVisible || state.isAd,
             onBackClick = { onAction(Action.BackClicked) },
         )
-
-        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-            PlayerBottomControls(player = player, state = state, onAction = onAction)
-        }
 
         state.advertisement?.let { advertisement ->
             AdvertisementControls(
@@ -272,19 +255,16 @@ private fun PlayVideoScreen(
             VidzyLoadingIndicator(
                 modifier = Modifier.align(Alignment.Center),
                 isLoading = true,
-                indicatorColor = Color.White,
+                contained = true,
             )
         }
 
         PlayerDialogs(
             dialogState = state.dialogState,
             qualityOptions = state.qualityOptions,
-            subtitleOptions = state.subtitleOptions,
             onDismiss = { onAction(Action.DialogDismissed) },
             onBuySubscription = { onAction(Action.PremiumBuyClicked) },
-            onTrackSelected = { type, option ->
-                onAction(Action.TrackSelected(type = type, option = option))
-            },
+            onTrackSelected = { option -> onAction(Action.TrackSelected(option)) },
         )
 
         if (isUsageTimerLocked) {
@@ -307,95 +287,55 @@ private fun PlayerPoster(posterHash: String?, modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun SubtitleOverlay(player: Player) {
-    var subtitleText by remember(player) { mutableStateOf("") }
-
-    DisposableEffect(player) {
-        val listener =
-            object : Player.Listener {
-                override fun onCues(cueGroup: CueGroup) {
-                    subtitleText =
-                        cueGroup.cues.mapNotNull { it.text?.toString() }.joinToString("\n")
-                }
-            }
-        player.addListener(listener)
-        onDispose { player.removeListener(listener) }
-    }
-
-    if (subtitleText.isNotBlank()) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 48.dp, vertical = 92.dp),
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            Text(
-                text = subtitleText,
-                modifier =
-                    Modifier
-                        .clip(
-                            RoundedCornerShape(
-                                dimensionResource(R.dimen.corner_radius_normal),
-                            ),
-                        )
-                        .background(Color.Black.copy(alpha = 0.72f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                color = Color.White,
-                style = VidzyTheme.typography.paragraphLarge.copy(
-                    textDirection = TextDirection.ContentOrRtl,
-                ),
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
 @OptIn(UnstableApi::class)
 @Composable
 private fun rememberManagedPlayer(
-    source: PlaybackSource?,
+    activeSource: PlaybackSource?,
+    playlistSources: List<PlaybackSource>,
+    currentPlaylistIndex: Int,
+    playlistRevision: Long,
+    isAd: Boolean,
     downloadCache: SimpleCache,
     onAction: (Action) -> Unit,
-): ExoPlayer? {
-    if (source == null) return null
-
+): ExoPlayer {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val currentOnAction by rememberUpdatedState(onAction)
     val player =
-        remember(source.key) {
-            val trackSelector = DefaultTrackSelector(context)
-            ExoPlayer.Builder(context).setTrackSelector(trackSelector).build().apply {
-                playWhenReady = true
-            }
+        remember(context) {
+            ExoPlayer.Builder(context)
+                .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
+                .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
+                .build()
+                .apply { playWhenReady = true }
         }
     val playbackStatsListener =
-        remember(source.key) {
-            if ((source is PlaybackSource.Online) && source.countsWatchTime) {
-                PlaybackStatsListener(false, null)
-            } else {
-                null
+        remember(player) {
+            PlaybackStatsListener(false) { eventTime, playbackStats ->
+                eventTime.playbackIdentity()?.takeIf(PlaybackIdentity::countsWatchTime)?.let {
+                    currentOnAction(
+                        Action.WatchTimeMeasured(
+                            entityId = it.entityId,
+                            totalPlayTimeMs = playbackStats.totalPlayTimeMs,
+                        ),
+                    )
+                }
             }
         }
+    var appliedPlaylistKeys by remember(player) { mutableStateOf(emptyList<Long>()) }
+    var adSourceApplied by remember(player) { mutableStateOf(false) }
 
-    DisposableEffect(player, source.key) {
-        val listener = createPlayerListener(context = context, player = player, onAction = onAction)
+    DisposableEffect(player) {
+        val listener =
+            createPlayerListener(
+                context = context,
+                player = player,
+                onAction = { currentOnAction(it) },
+            )
         player.addListener(listener)
-        playbackStatsListener?.let(player::addAnalyticsListener)
+        player.addAnalyticsListener(playbackStatsListener)
 
         onDispose {
-            if ((source is PlaybackSource.Online) && source.countsWatchTime) {
-                val playTimeMs = playbackStatsListener?.combinedPlaybackStats?.totalPlayTimeMs ?: 0
-                onAction(
-                    Action.WatchTimeMeasured(
-                        sourceKey = source.key,
-                        entityId = source.entityId,
-                        totalPlayTimeMs = playTimeMs,
-                    ),
-                )
-            }
-            playbackStatsListener?.let(player::removeAnalyticsListener)
             player.removeListener(listener)
             player.release()
         }
@@ -421,38 +361,65 @@ private fun rememberManagedPlayer(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(player, source.key) {
-        val mediaSource =
-            when (source) {
-                is PlaybackSource.Online -> {
-                    val headers =
-                        mapOf("Authorization" to "Bearer ${source.bearerToken}")
-                    val dataSourceFactory =
-                        DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
-                    HlsMediaSource.Factory(dataSourceFactory)
-                        .createMediaSource(MediaItem.fromUri(source.url))
-                }
-                is PlaybackSource.Offline -> {
-                    val cacheDataSourceFactory =
-                        CacheDataSource.Factory()
-                            .setCache(downloadCache)
-                            .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
-                            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-                    val videoUrl = RuntimeConfig.env.videoBaseUrl + source.videoHash
-                    ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-                        .createMediaSource(MediaItem.fromUri(videoUrl))
-                }
+    LaunchedEffect(
+        player,
+        activeSource?.key,
+        playlistRevision,
+        currentPlaylistIndex,
+        isAd,
+    ) {
+        if (activeSource == null) {
+            player.clearMediaItems()
+            appliedPlaylistKeys = emptyList()
+            adSourceApplied = false
+            return@LaunchedEffect
+        }
+
+        if (isAd) {
+            player.setMediaSource(buildMediaSource(activeSource, downloadCache))
+            if (activeSource.resumePositionMs > 0) player.seekTo(activeSource.resumePositionMs)
+            player.prepare()
+            adSourceApplied = true
+            return@LaunchedEffect
+        }
+
+        val sources = playlistSources.ifEmpty { listOf(activeSource) }
+        val sourceKeys = sources.map(PlaybackSource::key)
+        val targetIndex = currentPlaylistIndex.coerceIn(0, sources.lastIndex)
+        val canAppendAndAdvance =
+            !adSourceApplied &&
+                appliedPlaylistKeys.isNotEmpty() &&
+                sourceKeys.size == appliedPlaylistKeys.size + 1 &&
+                sourceKeys.dropLast(1) == appliedPlaylistKeys &&
+                targetIndex == sourceKeys.lastIndex
+
+        when {
+            canAppendAndAdvance -> {
+                player.addMediaSource(buildMediaSource(sources.last(), downloadCache))
+                player.seekToNextMediaItem()
+                if (activeSource.resumePositionMs > 0) player.seekTo(activeSource.resumePositionMs)
             }
 
-        player.setMediaSource(mediaSource)
-        if (source.resumePositionMs > 0) player.seekTo(source.resumePositionMs)
-        player.prepare()
+            adSourceApplied || sourceKeys != appliedPlaylistKeys -> {
+                player.setMediaSources(
+                    sources.map { buildMediaSource(it, downloadCache) },
+                    targetIndex,
+                    activeSource.resumePositionMs,
+                )
+                player.prepare()
+            }
+
+            else -> Unit
+        }
+
+        appliedPlaylistKeys = sourceKeys
+        adSourceApplied = false
     }
 
     LaunchedEffect(player) {
         while (isActive) {
             if (player.isPlaying) {
-                onAction(
+                currentOnAction(
                     Action.PlaybackProgressChanged(
                         positionMs = player.currentPosition,
                         durationMs = player.duration.takeIf { it > 0 } ?: 0,
@@ -465,6 +432,40 @@ private fun rememberManagedPlayer(
 
     return player
 }
+
+@OptIn(UnstableApi::class)
+private fun buildMediaSource(
+    source: PlaybackSource,
+    downloadCache: SimpleCache,
+): MediaSource =
+    when (source) {
+        is PlaybackSource.Online -> {
+            val headers = mapOf("Authorization" to "Bearer ${source.bearerToken}")
+            val dataSourceFactory =
+                DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
+            val mediaItem =
+                MediaItem.Builder()
+                    .setMediaId(source.mediaId())
+                    .setUri(source.url)
+                    .build()
+            HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
+        }
+
+        is PlaybackSource.Offline -> {
+            val cacheDataSourceFactory =
+                CacheDataSource.Factory()
+                    .setCache(downloadCache)
+                    .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+                    .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+            val videoUrl = RuntimeConfig.env.videoBaseUrl + source.videoHash
+            val mediaItem =
+                MediaItem.Builder()
+                    .setMediaId(source.mediaId())
+                    .setUri(videoUrl)
+                    .build()
+            ProgressiveMediaSource.Factory(cacheDataSourceFactory).createMediaSource(mediaItem)
+        }
+    }
 
 private fun createPlayerListener(
     context: Context,
@@ -479,6 +480,18 @@ private fun createPlayerListener(
                 Player.STATE_ENDED -> onAction(Action.PlaybackEnded)
                 Player.STATE_IDLE -> Unit
             }
+        }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            val identity = mediaItem?.mediaId?.toPlaybackIdentity() ?: return
+            if (!identity.isPlaylistItem) return
+            onAction(
+                Action.PlaylistItemChanged(
+                    sourceKey = identity.sourceKey,
+                    shouldCreatePlayEvent =
+                        reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED,
+                ),
+            )
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -502,123 +515,71 @@ private fun createPlayerListener(
         }
 
         override fun onTracksChanged(tracks: Tracks) {
-            val (qualities, subtitles) = createTrackOptions(context, player, tracks)
-            onAction(Action.TracksChanged(qualities = qualities, subtitles = subtitles))
+            onAction(Action.TracksChanged(qualities = createQualityOptions(context, player, tracks)))
         }
     }
 
 @OptIn(UnstableApi::class)
-private fun createTrackOptions(
+private fun createQualityOptions(
     context: Context,
     player: Player,
     tracks: Tracks,
-): Pair<List<TrackOption>, List<TrackOption>> {
+): List<TrackOption> {
     val parameters = player.trackSelectionParameters
     val hasVideoOverride =
         parameters.overrides.values.any { it.mediaTrackGroup.type == C.TRACK_TYPE_VIDEO }
-    val qualityOptions =
-        buildList {
-            add(
-                TrackOption(
-                    id = AUTO_TRACK_ID,
-                    label = context.getString(R.string.player_quality_auto),
-                    groupId = null,
-                    trackIndex = null,
-                    isSelected = !hasVideoOverride,
-                )
-            )
-            tracks.groups
-                .filter { it.type == C.TRACK_TYPE_VIDEO }
-                .forEach { group ->
-                    for (trackIndex in 0 until group.length) {
-                        if (!group.isTrackSupported(trackIndex)) continue
-                        val format = group.getTrackFormat(trackIndex)
-                        val label =
-                            format.label?.takeIf { it.isNotBlank() }
-                                ?: format.height.takeIf { it > 0 }?.let { "${it}p" }
-                                ?: context.getString(R.string.player_quality_unknown)
-                        add(
-                            TrackOption(
-                                id = "video:${group.mediaTrackGroup.id}:$trackIndex",
-                                label = label,
-                                groupId = group.mediaTrackGroup.id,
-                                trackIndex = trackIndex,
-                                isSelected = hasVideoOverride && group.isTrackSelected(trackIndex),
-                            )
-                        )
-                    }
-                }
-        }.distinctBy { it.label }
-            .sortedWith(
-                compareBy<TrackOption> { it.id != AUTO_TRACK_ID }.thenByDescending {
-                    it.label.filter(Char::isDigit).toIntOrNull() ?: 0
-                },
-            )
-
-    val textDisabled = parameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
-    val hasSelectedText =
+    return buildList {
+        add(
+            TrackOption(
+                id = AUTO_TRACK_ID,
+                label = context.getString(R.string.player_quality_auto),
+                groupId = null,
+                trackIndex = null,
+                isSelected = !hasVideoOverride,
+            ),
+        )
         tracks.groups
-            .filter { it.type == C.TRACK_TYPE_TEXT }
-            .any { group -> (0 until group.length).any(group::isTrackSelected) }
-    val subtitleOptions =
-        buildList {
-            add(
-                TrackOption(
-                    id = SUBTITLE_OFF_TRACK_ID,
-                    label = context.getString(R.string.player_subtitles_off),
-                    groupId = null,
-                    trackIndex = null,
-                    isSelected = textDisabled || !hasSelectedText,
-                )
-            )
-            tracks.groups
-                .filter { it.type == C.TRACK_TYPE_TEXT }
-                .forEach { group ->
-                    for (trackIndex in 0 until group.length) {
-                        if (!group.isTrackSupported(trackIndex)) continue
-                        val format = group.getTrackFormat(trackIndex)
-                        val label =
-                            format.label?.takeIf { it.isNotBlank() }
-                                ?: format.language?.let(::languageDisplayName)
-                                ?: context.getString(R.string.player_subtitles_unknown)
-                        add(
-                            TrackOption(
-                                id = "text:${group.mediaTrackGroup.id}:$trackIndex",
-                                label = label,
-                                groupId = group.mediaTrackGroup.id,
-                                trackIndex = trackIndex,
-                                isSelected = !textDisabled && group.isTrackSelected(trackIndex),
-                            )
-                        )
-                    }
+            .filter { it.type == C.TRACK_TYPE_VIDEO }
+            .forEach { group ->
+                for (trackIndex in 0 until group.length) {
+                    if (!group.isTrackSupported(trackIndex)) continue
+                    val format = group.getTrackFormat(trackIndex)
+                    val label =
+                        format.label?.takeIf { it.isNotBlank() }
+                            ?: format.height.takeIf { it > 0 }?.let { "${it}p" }
+                            ?: context.getString(R.string.player_quality_unknown)
+                    add(
+                        TrackOption(
+                            id = "video:${group.mediaTrackGroup.id}:$trackIndex",
+                            label = label,
+                            groupId = group.mediaTrackGroup.id,
+                            trackIndex = trackIndex,
+                            isSelected = hasVideoOverride && group.isTrackSelected(trackIndex),
+                        ),
+                    )
                 }
-        }.distinctBy { it.label }
-
-    return qualityOptions to subtitleOptions
+            }
+    }.distinctBy { it.label }
+        .sortedWith(
+            compareBy<TrackOption> { it.id != AUTO_TRACK_ID }.thenByDescending {
+                it.label.filter(Char::isDigit).toIntOrNull() ?: 0
+            },
+        )
 }
 
-private fun languageDisplayName(languageTag: String): String =
-    Locale.forLanguageTag(languageTag).getDisplayLanguage(Locale.forLanguageTag("fa"))
-
 @OptIn(UnstableApi::class)
-private fun applyTrackSelection(player: ExoPlayer?, effect: Effect.ApplyTrackSelection) {
+private fun applyQualitySelection(player: ExoPlayer?, effect: Effect.ApplyQualitySelection) {
     player ?: return
-    val trackType =
-        when (effect.type) {
-            TrackType.Video -> C.TRACK_TYPE_VIDEO
-            TrackType.Text -> C.TRACK_TYPE_TEXT
-        }
-    val builder = player.trackSelectionParameters.buildUpon().clearOverridesOfType(trackType)
-
-    if (effect.type == TrackType.Text) {
-        builder.setTrackTypeDisabled(trackType, effect.groupId == null)
-    }
+    val builder =
+        player.trackSelectionParameters
+            .buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
 
     if (effect.groupId != null && effect.trackIndex != null) {
         val mediaTrackGroup =
             player.currentTracks.groups
                 .firstOrNull {
-                    (it.type == trackType) && (it.mediaTrackGroup.id == effect.groupId)
+                    it.type == C.TRACK_TYPE_VIDEO && it.mediaTrackGroup.id == effect.groupId
                 }
                 ?.mediaTrackGroup
         if (mediaTrackGroup != null) {
@@ -629,6 +590,40 @@ private fun applyTrackSelection(player: ExoPlayer?, effect: Effect.ApplyTrackSel
     }
 
     player.trackSelectionParameters = builder.build()
+}
+
+private data class PlaybackIdentity(
+    val sourceKey: Long,
+    val entityId: Long,
+    val countsWatchTime: Boolean,
+    val isPlaylistItem: Boolean,
+)
+
+private fun PlaybackSource.mediaId(): String =
+    when (this) {
+        is PlaybackSource.Online ->
+            "${if (countsWatchTime) MEDIA_TYPE_CONTENT else MEDIA_TYPE_AD}:$key:$entityId"
+        is PlaybackSource.Offline -> "$MEDIA_TYPE_OFFLINE:$key:$entityId"
+    }
+
+private fun String.toPlaybackIdentity(): PlaybackIdentity? {
+    val parts = split(':')
+    if (parts.size != 3) return null
+    val sourceKey = parts[1].toLongOrNull() ?: return null
+    val entityId = parts[2].toLongOrNull() ?: return null
+    return PlaybackIdentity(
+        sourceKey = sourceKey,
+        entityId = entityId,
+        countsWatchTime = parts[0] == MEDIA_TYPE_CONTENT,
+        isPlaylistItem = parts[0] != MEDIA_TYPE_AD,
+    )
+}
+
+@OptIn(UnstableApi::class)
+private fun AnalyticsListener.EventTime.playbackIdentity(): PlaybackIdentity? {
+    if (windowIndex !in 0 until timeline.windowCount) return null
+    val mediaItem = timeline.getWindow(windowIndex, Timeline.Window()).mediaItem
+    return mediaItem.mediaId.toPlaybackIdentity()
 }
 
 @Preview(name = "Player", widthDp = 800, heightDp = 450, showBackground = true)
@@ -642,6 +637,7 @@ private fun PlayVideoScreenPreview() {
                     videoTitle = "ماجراهای جنگل",
                     controlsVisible = true,
                     isUsingIranianIp = true,
+                    canRequestNext = true,
                 ),
             player = null,
             isUsageTimerLocked = false,
@@ -652,5 +648,8 @@ private fun PlayVideoScreenPreview() {
 
 private const val CONTROLLER_TIMEOUT_MS = 3_000L
 private const val PLAYER_PROGRESS_INTERVAL_MS = 1_000L
+private const val SEEK_INCREMENT_MS = 5_000L
 private const val AUTO_TRACK_ID = "auto"
-private const val SUBTITLE_OFF_TRACK_ID = "off"
+private const val MEDIA_TYPE_CONTENT = "content"
+private const val MEDIA_TYPE_AD = "ad"
+private const val MEDIA_TYPE_OFFLINE = "offline"

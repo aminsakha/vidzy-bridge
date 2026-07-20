@@ -10,15 +10,19 @@ object PlayVideoContract {
         val videoTitle: String = "",
         val posterHash: String? = null,
         val playbackSource: PlaybackSource? = null,
+        val playlistSources: List<PlaybackSource> = emptyList(),
+        val currentPlaylistIndex: Int = -1,
+        val playlistRevision: Long = 0,
         val isAd: Boolean = false,
         val advertisement: Advertisement? = null,
         val isUsingIranianIp: Boolean? = null,
-        val controlsVisible: Boolean = true,
+        val controlsVisible: Boolean = false,
         val controllerInteractionKey: Long = 0,
         val showRetry: Boolean = false,
         val dialogState: DialogState? = null,
         val qualityOptions: List<TrackOption> = emptyList(),
-        val subtitleOptions: List<TrackOption> = emptyList(),
+        val canRequestNext: Boolean = false,
+        val isRequestingNext: Boolean = false,
     ) {
         val isLoading: Boolean
             get() = pageState == PageState.Loading
@@ -69,17 +73,10 @@ object PlayVideoContract {
         val isSelected: Boolean,
     )
 
-    enum class TrackType {
-        Video,
-        Text,
-    }
-
     sealed interface DialogState {
         data object Premium : DialogState
 
         data object Quality : DialogState
-
-        data object Subtitles : DialogState
     }
 
     enum class PlaybackErrorKind {
@@ -111,8 +108,6 @@ object PlayVideoContract {
 
         data object QualityClicked : Action
 
-        data object SubtitlesClicked : Action
-
         data object PremiumBuyClicked : Action
 
         data object DialogDismissed : Action
@@ -140,18 +135,16 @@ object PlayVideoContract {
             val durationMs: Long,
         ) : Action
 
-        data class TracksChanged(
-            val qualities: List<TrackOption>,
-            val subtitles: List<TrackOption>,
+        data class TracksChanged(val qualities: List<TrackOption>) : Action
+
+        data class PlaylistItemChanged(
+            val sourceKey: Long,
+            val shouldCreatePlayEvent: Boolean,
         ) : Action
 
-        data class TrackSelected(
-            val type: TrackType,
-            val option: TrackOption,
-        ) : Action
+        data class TrackSelected(val option: TrackOption) : Action
 
         data class WatchTimeMeasured(
-            val sourceKey: Long,
             val entityId: Long,
             val totalPlayTimeMs: Long,
         ) : Action
@@ -168,8 +161,7 @@ object PlayVideoContract {
 
         data class ShowMessage(val message: UiText) : Effect
 
-        data class ApplyTrackSelection(
-            val type: TrackType,
+        data class ApplyQualitySelection(
             val groupId: String?,
             val trackIndex: Int?,
         ) : Effect

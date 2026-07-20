@@ -75,12 +75,7 @@
             android:exported="true"
             android:theme="@style/Vidzy.FullScreen.Splash"
             >
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
 
         </activity>
         <activity
@@ -88,7 +83,12 @@
             android:exported="true"
             android:theme="@style/Vidzy.Activity"
             android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
 
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
             <intent-filter
                 android:autoVerify="true"
                 android:label="@string/app_name">
