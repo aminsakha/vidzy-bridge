@@ -1,24 +1,18 @@
 package ir.vidzy.app.feature.player.component
 
-import androidx.compose.foundation.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.dialog.*
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
@@ -54,6 +48,7 @@ fun PlayerDialogs(
         null -> Unit
     }
 }
+
 @Composable
 private fun TrackSelectionDialog(
     options: List<PlayVideoContract.TrackOption>,
@@ -96,50 +91,6 @@ private fun TrackSelectionDialog(
                     }
                 }
             }
-        }
-    }
-}
-@Composable
-fun UsageTimerLockOverlay(onExitClick: () -> Unit) {
-    val exitFocusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(Unit) { exitFocusRequester.requestFocus() }
-
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.88f))
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            event.changes.forEach { it.consume() }
-                        }
-                    }
-                },
-    ) {
-        Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_lock_timer),
-                contentDescription = null,
-            )
-            Text(
-                text = stringResource(R.string.timer_finished_description),
-                color = Color.White,
-                style = VidzyTheme.typography.titleMedium,
-            )
-            VidzyButton(
-                text = stringResource(R.string.timer_finished_exit_button),
-                onClick = onExitClick,
-                modifier = Modifier.focusRequester(exitFocusRequester),
-                style = VidzyButtonStyle.Text.Filled.Primary,
-                buttonSpec = VidzyButtonSpec.Medium,
-            )
         }
     }
 }

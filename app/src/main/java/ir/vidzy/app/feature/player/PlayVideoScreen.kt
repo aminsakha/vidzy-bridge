@@ -37,6 +37,8 @@ import ir.vidzy.app.feature.player.PlayVideoContract.Effect
 import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackSource
 import ir.vidzy.app.feature.player.PlayVideoContract.State
 import ir.vidzy.app.feature.player.component.*
+import ir.vidzy.app.feature.player.playercore.applyQualitySelection
+import ir.vidzy.app.feature.player.playercore.rememberManagedPlayer
 import ir.vidzy.app.util.extension.createImageUrl
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -46,12 +48,10 @@ import kotlin.time.Duration.Companion.milliseconds
 fun PlayVideoScreenRoot(
     viewModel: PlayVideoViewModel,
     downloadCache: SimpleCache,
-    isUsageTimerLocked: Boolean,
     onNavigateBack: () -> Unit,
     onNavigateToSubscription: () -> Unit,
     onOpenAdLink: (String) -> Unit,
     onShowMessage: (String) -> Unit,
-    onExitApp: () -> Unit,
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -63,7 +63,6 @@ fun PlayVideoScreenRoot(
             currentPlaylistIndex = state.currentPlaylistIndex,
             playlistRevision = state.playlistRevision,
             isAd = state.isAd,
-            isUsageTimerLocked = isUsageTimerLocked,
             downloadCache = downloadCache,
             onAction = onAction,
         )
@@ -72,7 +71,6 @@ fun PlayVideoScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             Effect.NavigateBack -> onNavigateBack()
-            Effect.ExitApp -> onExitApp()
             Effect.NavigateToSubscription -> onNavigateToSubscription()
             is Effect.OpenAdLink -> onOpenAdLink(effect.link)
             is Effect.ShowMessage -> onShowMessage(effect.message.asString(context))
@@ -95,7 +93,6 @@ fun PlayVideoScreenRoot(
     PlayVideoScreen(
         state = state,
         player = player,
-        isUsageTimerLocked = isUsageTimerLocked,
         onAction = onAction,
     )
 }
@@ -105,7 +102,6 @@ fun PlayVideoScreenRoot(
 private fun PlayVideoScreen(
     state: State,
     player: Player?,
-    isUsageTimerLocked: Boolean,
     onAction: (Action) -> Unit,
 ) {
     val internetState =
@@ -249,9 +245,6 @@ private fun PlayVideoScreen(
             onTrackSelected = { option -> onAction(Action.TrackSelected(option)) },
         )
 
-        if (isUsageTimerLocked) {
-            UsageTimerLockOverlay(onExitClick = { onAction(Action.ExitAppClicked) })
-        }
     }
 }
 
@@ -283,7 +276,6 @@ private fun PlayVideoScreenPreview() {
                     canRequestNext = true,
                 ),
             player = null,
-            isUsageTimerLocked = false,
             onAction = {},
         )
     }

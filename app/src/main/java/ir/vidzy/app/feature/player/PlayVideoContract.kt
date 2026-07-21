@@ -96,8 +96,6 @@ object PlayVideoContract {
 
         data object BackClicked : Action
 
-        data object ExitAppClicked : Action
-
         data object RetryClicked : Action
 
         data object NextClicked : Action
@@ -151,8 +149,6 @@ object PlayVideoContract {
 
     sealed interface Effect {
         data object NavigateBack : Effect
-
-        data object ExitApp : Effect
 
         data object NavigateToSubscription : Effect
 

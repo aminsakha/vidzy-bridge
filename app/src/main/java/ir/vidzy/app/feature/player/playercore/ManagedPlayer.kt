@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.player
+package ir.vidzy.app.feature.player.playercore
 
 import androidx.annotation.OptIn
 import androidx.compose.runtime.*
@@ -20,7 +20,6 @@ internal fun rememberManagedPlayer(
     currentPlaylistIndex: Int,
     playlistRevision: Long,
     isAd: Boolean,
-    isUsageTimerLocked: Boolean,
     downloadCache: SimpleCache,
     onAction: (Action) -> Unit,
 ): ExoPlayer {
@@ -125,10 +124,6 @@ internal fun rememberManagedPlayer(
         isAd = isAd,
         onAction = onAction,
     )
-
-    LaunchedEffect(isUsageTimerLocked, player) {
-        if (isUsageTimerLocked) player.pause()
-    }
 
     return player
 }

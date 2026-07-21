@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.player
+package ir.vidzy.app.feature.player.playercore
 
 import android.content.Context
 import androidx.annotation.OptIn

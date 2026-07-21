@@ -79,7 +79,6 @@ constructor(
             is Action.InitializeVideoId -> loadVideo(action.videoId)
             is Action.InitializeChallenge -> initializeChallenge(action.videoId)
             Action.BackClicked -> emitSideEffect(Effect.NavigateBack)
-            Action.ExitAppClicked -> emitSideEffect(Effect.ExitApp)
             Action.RetryClicked -> retryPlayback()
             Action.NextClicked -> playNext()
             Action.SkipAdClicked -> playMainVideoAfterAd()

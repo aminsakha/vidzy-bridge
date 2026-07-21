@@ -8,18 +8,13 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.annotation.OptIn
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.cache.SimpleCache
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.feature.player.PlayVideoContract
-import ir.vidzy.app.feature.player.PlayVideoScreenRoot
-import ir.vidzy.app.feature.player.PlayVideoViewModel
+import ir.vidzy.app.feature.player.*
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
@@ -64,22 +59,18 @@ class PlayVideoActivity : BaseActivity() {
 
     @Inject lateinit var downloadCache: SimpleCache
 
-    private var isUsageTimerLocked by mutableStateOf(value = false)
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         handleIntentData(intent)
-        observeUsageTimer()
 
         setContent {
             ProvideVidzyTheme {
                 PlayVideoScreenRoot(
                     viewModel = viewModel,
                     downloadCache = downloadCache,
-                    isUsageTimerLocked = isUsageTimerLocked,
                     onNavigateBack = ::finish,
                     onNavigateToSubscription = {
                         SubscriptionActivity.showSubscription(
@@ -99,7 +90,6 @@ class PlayVideoActivity : BaseActivity() {
                             )
                         }
                     },
-                    onExitApp = ::finishAffinity,
                 )
             }
         }
@@ -109,25 +99,13 @@ class PlayVideoActivity : BaseActivity() {
         super.onResume()
         removeSystemUi(window)
         MusicManager.getInstance().pauseMusic()
-        usageTimerViewModel.checkAppUsageTimer()
         viewModel.onAction(PlayVideoContract.Action.ScreenResumed)
-    }
-
-    override fun onStop() {
-        usageTimerViewModel.stopCheckingAppUsageTimer()
-        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         intent.data?.let { handleDeepLink(it.toString(), it) }
-    }
-
-    private fun observeUsageTimer() {
-        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
-            isUsageTimerLocked = isFinished == true
-        }
     }
 
     @Suppress("DEPRECATION")

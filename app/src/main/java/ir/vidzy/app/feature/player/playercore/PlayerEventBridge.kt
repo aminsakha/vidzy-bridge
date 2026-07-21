@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.player
+package ir.vidzy.app.feature.player.playercore
 
 import android.content.Context
 import androidx.annotation.OptIn
@@ -73,7 +73,7 @@ internal fun PollAdvertisementProgress(
                     ),
                 )
             }
-            delay(PLAYER_PROGRESS_INTERVAL_MS.milliseconds)
+            delay(1_000L.milliseconds)
         }
     }
 }
@@ -110,10 +110,12 @@ private fun createPlayerListener(
                 when (error.errorCode) {
                     PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ->
                         PlaybackErrorKind.BadHttpStatus
+
                     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
                     PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
-                    ->
+                        ->
                         PlaybackErrorKind.Network
+
                     else -> PlaybackErrorKind.Other
                 }
             onAction(
@@ -126,8 +128,14 @@ private fun createPlayerListener(
         }
 
         override fun onTracksChanged(tracks: Tracks) {
-            onAction(Action.TracksChanged(qualities = createQualityOptions(context, player, tracks)))
+            onAction(
+                Action.TracksChanged(
+                    qualities = createQualityOptions(
+                        context,
+                        player,
+                        tracks
+                    )
+                )
+            )
         }
     }
-
-private const val PLAYER_PROGRESS_INTERVAL_MS = 1_000L

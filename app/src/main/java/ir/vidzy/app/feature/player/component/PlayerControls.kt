@@ -120,7 +120,7 @@ fun GlassBoxScope.PlayerBottomControls(
             targetValue = if (controllerVisible) 1f else 0f,
             animationSpec =
                 tween(
-                    durationMillis = CONTROLLER_ANIMATION_DURATION_MS,
+                    durationMillis = 250,
                     easing = FastOutSlowInEasing,
                 ),
             label = "PlayerControllerVisibility",
@@ -134,9 +134,6 @@ fun GlassBoxScope.PlayerBottomControls(
                 .placeBelowBounds(visibleFraction = visibilityProgress)
                 .graphicsLayer { alpha = visibilityProgress },
     ) {
-        // GlassBox registers its shader bounds outside this subtree. Animating the
-        // still-composed element keeps those bounds current and avoids a stale
-        // partially hidden shader region when the transition finishes.
         glassBoxScope.PlayerControllerCard(
             player = player,
             isAd = state.isAd,
@@ -196,8 +193,6 @@ private fun Modifier.placeBelowBounds(visibleFraction: Float): Modifier =
             )
         }
     }
-
-private const val CONTROLLER_ANIMATION_DURATION_MS = 250
 
 @OptIn(UnstableApi::class, ExperimentalApi::class)
 @Composable
