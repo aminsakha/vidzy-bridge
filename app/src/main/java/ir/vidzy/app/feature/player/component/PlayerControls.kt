@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,12 +28,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.material3.indicator.*
-import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
-import androidx.media3.ui.compose.state.rememberSeekBackButtonState
-import androidx.media3.ui.compose.state.rememberSeekForwardButtonState
-import com.mrtdk.glass.GlassBox
-import com.mrtdk.glass.GlassBoxScope
-import com.mrtdk.glass.GlassContainer
+import androidx.media3.ui.compose.state.*
+import com.mrtdk.glass.*
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
@@ -78,10 +73,7 @@ fun PlayerTopBar(
                 if (internetState.isNotBlank()) {
                     Surface(
                         color = VidzyTheme.colors.brandSecondary,
-                        shape =
-                            RoundedCornerShape(
-                                dimensionResource(R.dimen.corner_radius_normal),
-                            ),
+                        shape = RoundedCornerShape(7.dp),
                     ) {
                         Text(
                             text = internetState,

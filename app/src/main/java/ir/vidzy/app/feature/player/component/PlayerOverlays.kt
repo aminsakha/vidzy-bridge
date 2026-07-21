@@ -2,14 +2,7 @@ package ir.vidzy.app.feature.player.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,13 +11,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.player.PlayVideoContract
@@ -81,39 +77,90 @@ private fun AdvertisementButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(dimensionResource(R.dimen.skip_button_corner_radius))
+    val shape = RoundedCornerShape(17.dp)
     Row(
         modifier =
             modifier
-                .height(dimensionResource(R.dimen.single_skipp_ads_height))
+                .height(50.dp)
                 .alpha(if (enabled) 1f else 0.72f)
                 .clip(shape)
-                .background(Color.Black.copy(alpha = 0.72f))
+                .background(VidzyTheme.colors.brandSecondary.copy(alpha = 0.92f))
                 .clickable(enabled = enabled, onClick = onClick)
-                .padding(start = dimensionResource(R.dimen.margin_padding_xTiny)),
+                .padding(horizontal = 6.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = text,
-            color = Color.White,
-            style = VidzyTheme.typography.paragraphSmall,
+            color = VidzyTheme.colors.textBrand,
+            style = VidzyTheme.typography.paragraphSmall.copy(
+                textAlign = TextAlign.Center,
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
+            ),
         )
 
         if (!imageHash.isNullOrBlank()) {
-            Spacer(Modifier.width(dimensionResource(R.dimen.margin_padding_xTiny)))
+            Spacer(Modifier.width(6.dp))
             AsyncImage(
                 model = createImageUrl(imageHash),
                 contentDescription = null,
                 modifier =
                     Modifier
                         .size(
-                            width = dimensionResource(R.dimen.single_skipp_ads_width),
-                            height = dimensionResource(R.dimen.single_skipp_ads_height),
+                            width = 95.dp,
+                            height = 50.dp,
                         )
                         .clip(shape),
                 contentScale = ContentScale.Crop,
             )
         }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun AdvertisementControlsPreview() {
+    ProvideVidzyTheme {
+        AdvertisementControls(
+            advertisement =
+                PlayVideoContract.Advertisement(
+                    title = "خرید اشتراک",
+                    actionLink = "https://example.com",
+                    actionImageHash = null,
+                    skipImageHash = null,
+                    isSkippable = true,
+                    remainingSkipSeconds = 0,
+                ),
+            onSkipClick = {},
+            onActionClick = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(100.dp)
+                .padding(16.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun AdvertisementControlsCountingDownPreview() {
+    ProvideVidzyTheme {
+        AdvertisementControls(
+            advertisement =
+                PlayVideoContract.Advertisement(
+                    title = "Learn More",
+                    actionLink = "https://example.com",
+                    actionImageHash = null,
+                    skipImageHash = null,
+                    isSkippable = true,
+                    remainingSkipSeconds = 5,
+                ),
+            onSkipClick = {},
+            onActionClick = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(100.dp)
+                .padding(16.dp),
+        )
     }
 }
