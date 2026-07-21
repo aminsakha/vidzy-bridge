@@ -71,6 +71,7 @@ constructor(
     private val watchTimeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var hasMoreContent = true
     private var retryAfterSubscription = false
+    private var pendingRetryPositionMs = 0L
 
     override fun onAction(action: Action) {
         when (action) {
@@ -90,8 +91,10 @@ constructor(
             Action.HideControls -> hideControls()
             Action.ScreenResumed -> retryAfterSubscriptionIfNeeded()
             Action.PlaybackBuffering -> updateUiState { copy(pageState = PageState.Loading) }
-            Action.PlaybackReady ->
+            Action.PlaybackReady -> {
+                pendingRetryPositionMs = 0L
                 updateUiState { copy(pageState = PageState.Ready, showRetry = false) }
+            }
             Action.PlaybackEnded -> onPlaybackEnded()
             is Action.PlaybackError -> onPlaybackError(action)
             is Action.AdvertisementProgressChanged -> updateAdvertisementProgress(action)
@@ -430,7 +433,12 @@ constructor(
     private fun retryPlayback() {
         val entityId = currentEntityId ?: return
         if (playerType == PlayerType.Online) {
-            retryOnlinePlayback(entityId = entityId)
+            val isAd = uiState.value.isAd
+            retryOnlinePlayback(
+                entityId = entityId,
+                skipAdvertisement = !isAd,
+                resumePositionMs = if (isAd) 0L else pendingRetryPositionMs,
+            )
         } else {
             currentVideo?.let(::initializeOffline)
         }
@@ -574,6 +582,7 @@ constructor(
             }
 
             PlaybackErrorKind.Network -> {
+                pendingRetryPositionMs = action.positionMs
                 updateUiState { copy(pageState = PageState.Error, showRetry = true) }
                 emitSideEffect(
                     Effect.ShowMessage(UiText.StringResource(R.string.error_no_network)),
