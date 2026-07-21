@@ -127,35 +127,6 @@ sealed class AppAnalyticsEvents(
         )
 
     /** Player */
-    enum class PlayVideoProgress(val raw: String) {
-        VIDEO_25_PERCENT("25_percent"),
-        VIDEO_50_PERCENT("50_percent"),
-        VIDEO_75_PERCENT("75_percent"),
-    }
-
-    data class VideoPlay(
-        val contentTitle: String,
-        val contentType: String,
-        val videoProgress: PlayVideoProgress,
-    ) :
-        AppAnalyticsEvents(
-            firebaseKey = "${VIDEO_PREFIX}play",
-            adTraceKey = "nu12ge",
-            params =
-                mapOf(
-                    "name" to contentTitle,
-                    "type" to contentType,
-                    "video_progress" to videoProgress.raw,
-                ),
-        )
-
-    data class VideoComplete(val contentTitle: String, val contentType: String) :
-        AppAnalyticsEvents(
-            firebaseKey = "${VIDEO_PREFIX}complete",
-            adTraceKey = "tl8k6r",
-            params = mapOf("name" to contentTitle, "type" to contentType),
-        )
-
     data class VideoPlayError(val error: String) :
         AppAnalyticsEvents(
             firebaseKey = "${VIDEO_PREFIX}error",

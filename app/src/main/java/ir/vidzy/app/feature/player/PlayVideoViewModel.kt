@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.player.ui
+package ir.vidzy.app.feature.player
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -9,14 +9,14 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.Action
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.DialogState
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.Effect
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.PageState
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.PlaybackErrorKind
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.PlaybackSource
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.State
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.TrackOption
+import ir.vidzy.app.feature.player.PlayVideoContract.Action
+import ir.vidzy.app.feature.player.PlayVideoContract.DialogState
+import ir.vidzy.app.feature.player.PlayVideoContract.Effect
+import ir.vidzy.app.feature.player.PlayVideoContract.PageState
+import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackErrorKind
+import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackSource
+import ir.vidzy.app.feature.player.PlayVideoContract.State
+import ir.vidzy.app.feature.player.PlayVideoContract.TrackOption
 import ir.vidzy.app.mapper.toUiText
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
@@ -70,10 +70,6 @@ constructor(
     private val playlistEntries = mutableListOf<PlaylistEntry>()
     private val watchTimeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var hasMoreContent = true
-    private var emitted25 = false
-    private var emitted50 = false
-    private var emitted75 = false
-    private var emitted80 = false
     private var retryAfterSubscription = false
 
     override fun onAction(action: Action) {
@@ -99,11 +95,11 @@ constructor(
                 updateUiState { copy(pageState = PageState.Ready, showRetry = false) }
             Action.PlaybackEnded -> onPlaybackEnded()
             is Action.PlaybackError -> onPlaybackError(action)
-            is Action.PlaybackProgressChanged -> updatePlaybackProgress(action)
+            is Action.AdvertisementProgressChanged -> updateAdvertisementProgress(action)
             is Action.PlaylistItemChanged -> onPlaylistItemChanged(action)
             is Action.TracksChanged -> updateTracks(action.qualities)
             is Action.TrackSelected -> selectTrack(action.option)
-            is Action.WatchTimeMeasured -> saveWatchTime(action)
+            is Action.WatchTimeMeasured -> if (!uiState.value.isAd) saveWatchTime(action)
         }
     }
 
@@ -164,7 +160,6 @@ constructor(
         currentVideo = null
         pendingVideo = null
         currentEntityId = videoId
-        resetProgressEvents()
         clearPlaylistState()
         registerVideo(videoId, target = RegistrationTarget.ResetPlaylist)
     }
@@ -204,7 +199,6 @@ constructor(
     private fun setCurrentVideo(video: VideoUiModel?) {
         currentVideo = video
         currentEntityId = video?.entityId ?: currentEntityId
-        resetProgressEvents()
         updateUiState {
             copy(
                 videoTitle = video?.title.orEmpty(),
@@ -621,44 +615,23 @@ constructor(
         }
     }
 
-    private fun updatePlaybackProgress(action: Action.PlaybackProgressChanged) {
-        if (uiState.value.isAd) {
-            val advertisement = uiState.value.advertisement ?: return
-            if (!advertisement.isSkippable) return
-            val previousRemainingSeconds = advertisement.remainingSkipSeconds
-            val configuredSkipSeconds = currentStream?.advertisement?.skipAfterInSeconds ?: return
-            val remainingMs =
-                ((configuredSkipSeconds.coerceAtLeast(0) * 1000L) - action.positionMs)
-                    .coerceAtLeast(0L)
-            val remainingSeconds = ((remainingMs + 999L) / 1000L).toInt()
-            if (previousRemainingSeconds != remainingSeconds) {
-                updateUiState {
-                    copy(
-                        advertisement =
-                            advertisement.copy(remainingSkipSeconds = remainingSeconds),
-                    )
-                }
+    private fun updateAdvertisementProgress(action: Action.AdvertisementProgressChanged) {
+        if (!uiState.value.isAd) return
+        val advertisement = uiState.value.advertisement ?: return
+        if (!advertisement.isSkippable) return
+        val previousRemainingSeconds = advertisement.remainingSkipSeconds
+        val configuredSkipSeconds = currentStream?.advertisement?.skipAfterInSeconds ?: return
+        val remainingMs =
+            ((configuredSkipSeconds.coerceAtLeast(0) * 1000L) - action.positionMs)
+                .coerceAtLeast(0L)
+        val remainingSeconds = ((remainingMs + 999L) / 1000L).toInt()
+        if (previousRemainingSeconds != remainingSeconds) {
+            updateUiState {
+                copy(
+                    advertisement =
+                        advertisement.copy(remainingSkipSeconds = remainingSeconds),
+                )
             }
-            return
-        }
-
-        if (action.durationMs <= 0) return
-        val percent = (action.positionMs * 100f) / action.durationMs
-        if (percent >= 25 && !emitted25) {
-            emitted25 = true
-            sendVideoPlayEvent(AppAnalyticsEvents.PlayVideoProgress.VIDEO_25_PERCENT)
-        }
-        if (percent >= 50 && !emitted50) {
-            emitted50 = true
-            sendVideoPlayEvent(AppAnalyticsEvents.PlayVideoProgress.VIDEO_50_PERCENT)
-        }
-        if (percent >= 75 && !emitted75) {
-            emitted75 = true
-            sendVideoPlayEvent(AppAnalyticsEvents.PlayVideoProgress.VIDEO_75_PERCENT)
-        }
-        if (percent >= 80 && !emitted80) {
-            emitted80 = true
-            sendVideoCompleteEvent()
         }
     }
 
@@ -709,27 +682,6 @@ constructor(
         }
     }
 
-    private fun sendVideoPlayEvent(progress: AppAnalyticsEvents.PlayVideoProgress) {
-        val video = currentVideo ?: return
-        sendEventUseCase(
-            AppAnalyticsEvents.VideoPlay(
-                contentTitle = video.title,
-                contentType = video.type.name.lowercase(),
-                videoProgress = progress,
-            ),
-        )
-    }
-
-    private fun sendVideoCompleteEvent() {
-        val video = currentVideo ?: return
-        sendEventUseCase(
-            AppAnalyticsEvents.VideoComplete(
-                contentTitle = video.title,
-                contentType = video.type.name.lowercase(),
-            ),
-        )
-    }
-
     private fun sendVideoPlayFailEvent(errorMessage: String) {
         sendEventUseCase(AppAnalyticsEvents.VideoPlayError(error = errorMessage))
     }
@@ -740,13 +692,6 @@ constructor(
         } else {
             RegistrationTarget.ReplaceCurrent
         }
-
-    private fun resetProgressEvents() {
-        emitted25 = false
-        emitted50 = false
-        emitted75 = false
-        emitted80 = false
-    }
 
     private fun nextSourceKey(): Long = ++sourceSequence
 

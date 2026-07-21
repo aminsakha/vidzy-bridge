@@ -1,10 +1,9 @@
-package ir.vidzy.app.feature.player.ui.component
+package ir.vidzy.app.feature.player.component
 
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,7 +16,6 @@ import androidx.compose.ui.*
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
@@ -26,21 +24,23 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
+import androidx.media3.common.ForwardingSimpleBasePlayer
 import androidx.media3.common.Player
 import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.material3.indicator.*
+import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
+import androidx.media3.ui.compose.state.rememberSeekBackButtonState
+import androidx.media3.ui.compose.state.rememberSeekForwardButtonState
 import com.mrtdk.glass.GlassBox
 import com.mrtdk.glass.GlassBoxScope
+import com.mrtdk.glass.GlassContainer
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.player.ui.PlayVideoContract
+import ir.vidzy.app.feature.player.PlayVideoContract
 import kotlin.math.roundToInt
-import androidx.media3.ui.compose.buttons.PlayPauseButton as MediaPlayPauseButton
-import androidx.media3.ui.compose.buttons.SeekBackButton as MediaSeekBackButton
-import androidx.media3.ui.compose.buttons.SeekForwardButton as MediaSeekForwardButton
 
 @Composable
 fun PlayerTopBar(
@@ -117,89 +117,77 @@ fun GlassBoxScope.PlayerBottomControls(
     modifier: Modifier = Modifier,
 ) {
     val glassBoxScope = this
-    MediaSeekBackButton(player) seekBack@{
-        val seekBackEnabled = isEnabled
-        val seekBackClick: () -> Unit = { this@seekBack.onClick() }
-        MediaPlayPauseButton(player) playPause@{
-            val playPauseEnabled = isEnabled
-            val showPlayIcon = showPlay
-            val playPauseClick: () -> Unit = { this@playPause.onClick() }
-            MediaSeekForwardButton(player) seekForward@{
-                val seekForwardEnabled = isEnabled
-                val seekForwardClick: () -> Unit = { this@seekForward.onClick() }
-                val hasPreviousItem = state.currentPlaylistIndex > 0
-                val hasNextItem =
-                    state.currentPlaylistIndex in (0 until state.playlistSources.lastIndex)
-                val controllerVisible = state.controlsVisible || state.isAd
-                val visibilityProgress =
-                    animateFloatAsState(
-                        targetValue = if (controllerVisible) 1f else 0f,
-                        animationSpec =
-                            tween(
-                                durationMillis = CONTROLLER_ANIMATION_DURATION_MS,
-                                easing = FastOutSlowInEasing,
-                            ),
-                        label = "PlayerControllerVisibility",
-                    ).value
+    val seekBackState = rememberSeekBackButtonState(player)
+    val playPauseState = rememberPlayPauseButtonState(player)
+    val seekForwardState = rememberSeekForwardButtonState(player)
+    val hasPreviousItem = state.currentPlaylistIndex > 0
+    val hasNextItem = state.currentPlaylistIndex in (0 until state.playlistSources.lastIndex)
+    val controllerVisible = state.controlsVisible || state.isAd
+    val visibilityProgress =
+        animateFloatAsState(
+            targetValue = if (controllerVisible) 1f else 0f,
+            animationSpec =
+                tween(
+                    durationMillis = CONTROLLER_ANIMATION_DURATION_MS,
+                    easing = FastOutSlowInEasing,
+                ),
+            label = "PlayerControllerVisibility",
+        ).value
 
-                Box(
-                    modifier =
-                        modifier
-                            .focusProperties { canFocus = controllerVisible }
-                            .conditional(!controllerVisible) { clearAndSetSemantics {} }
-                            .placeBelowBounds(visibleFraction = visibilityProgress)
-                            .graphicsLayer { alpha = visibilityProgress },
-                ) {
-                    // GlassBox registers its shader bounds outside this subtree. Animating the
-                    // still-composed element keeps those bounds current and avoids a stale
-                    // partially hidden shader region when the transition finishes.
-                    glassBoxScope.PlayerControllerCard(
-                        player = player,
-                        isAd = state.isAd,
-                        isLoading = state.isLoading,
-                        showSettings = state.qualityOptions.size > 1,
-                        previousEnabled = player != null && hasPreviousItem,
-                        seekBackEnabled = seekBackEnabled,
-                        playPauseEnabled = playPauseEnabled,
-                        showPlayIcon = showPlayIcon,
-                        seekForwardEnabled = seekForwardEnabled,
-                        nextEnabled =
-                            player != null &&
-                                (hasNextItem ||
-                                    (state.canRequestNext && !state.isRequestingNext)),
-                        onPreviousClick = {
-                            onAction(PlayVideoContract.Action.UserInteraction)
-                            player?.seekToPreviousMediaItem()
-                        },
-                        onSeekBackClick = {
-                            onAction(PlayVideoContract.Action.UserInteraction)
-                            seekBackClick()
-                        },
-                        onPlayPauseClick = {
-                            onAction(PlayVideoContract.Action.UserInteraction)
-                            playPauseClick()
-                        },
-                        onSeekForwardClick = {
-                            onAction(PlayVideoContract.Action.UserInteraction)
-                            seekForwardClick()
-                        },
-                        onNextClick = {
-                            onAction(PlayVideoContract.Action.UserInteraction)
-                            if (hasNextItem) {
-                                player?.seekToNextMediaItem()
-                            } else {
-                                onAction(PlayVideoContract.Action.NextClicked)
-                            }
-                        },
-                        onSettingsClick = {
-                            onAction(PlayVideoContract.Action.UserInteraction)
-                            onAction(PlayVideoContract.Action.QualityClicked)
-                        },
-                    ) {
-                        onAction(PlayVideoContract.Action.UserInteraction)
-                    }
+    Box(
+        modifier =
+            modifier
+                .focusProperties { canFocus = controllerVisible }
+                .conditional(!controllerVisible) { clearAndSetSemantics {} }
+                .placeBelowBounds(visibleFraction = visibilityProgress)
+                .graphicsLayer { alpha = visibilityProgress },
+    ) {
+        // GlassBox registers its shader bounds outside this subtree. Animating the
+        // still-composed element keeps those bounds current and avoids a stale
+        // partially hidden shader region when the transition finishes.
+        glassBoxScope.PlayerControllerCard(
+            player = player,
+            isAd = state.isAd,
+            isLoading = state.isLoading,
+            showSettings = state.qualityOptions.size > 1,
+            previousEnabled = (player != null) && hasPreviousItem,
+            seekBackEnabled = seekBackState.isEnabled,
+            playPauseEnabled = playPauseState.isEnabled,
+            showPlayIcon = playPauseState.showPlay,
+            seekForwardEnabled = seekForwardState.isEnabled,
+            nextEnabled =
+                (player != null) &&
+                    (hasNextItem || (state.canRequestNext && !state.isRequestingNext)),
+            onPreviousClick = {
+                onAction(PlayVideoContract.Action.UserInteraction)
+                player?.seekToPreviousMediaItem()
+            },
+            onSeekBackClick = {
+                onAction(PlayVideoContract.Action.UserInteraction)
+                seekBackState.onClick()
+            },
+            onPlayPauseClick = {
+                onAction(PlayVideoContract.Action.UserInteraction)
+                playPauseState.onClick()
+            },
+            onSeekForwardClick = {
+                onAction(PlayVideoContract.Action.UserInteraction)
+                seekForwardState.onClick()
+            },
+            onNextClick = {
+                onAction(PlayVideoContract.Action.UserInteraction)
+                if (hasNextItem) {
+                    player?.seekToNextMediaItem()
+                } else {
+                    onAction(PlayVideoContract.Action.NextClicked)
                 }
-            }
+            },
+            onSettingsClick = {
+                onAction(PlayVideoContract.Action.UserInteraction)
+                onAction(PlayVideoContract.Action.QualityClicked)
+            },
+        ) {
+            onAction(PlayVideoContract.Action.UserInteraction)
         }
     }
 }
@@ -242,9 +230,9 @@ private fun GlassBoxScope.PlayerControllerCard(
 ) {
     val glassBoxScope = this
     val colors = VidzyTheme.colors
-    val progressInteractionSource = remember { MutableInteractionSource() }
-    val progressScope = rememberCoroutineScope()
     val controllerShape = RoundedCornerShape(28.dp)
+    val nonSeekableProgressPlayer =
+        remember(player) { player?.let(::NonSeekableProgressPlayer) }
 
     Box(
         modifier =
@@ -298,10 +286,10 @@ private fun GlassBoxScope.PlayerControllerCard(
                                 onClick = onPreviousClick,
                             ),
                             PlayerControlButtonSpec(
-                                imageVector = Icons.Default.Replay5,
+                                imageVector = Icons.Default.Replay10,
                                 contentDescription =
                                     stringResource(
-                                        R.string.player_rewind_five_content_description,
+                                        R.string.player_rewind_ten_content_description,
                                     ),
                                 enabled = seekBackEnabled && !isLoading,
                                 size = 36.dp,
@@ -330,10 +318,10 @@ private fun GlassBoxScope.PlayerControllerCard(
                                 onClick = onPlayPauseClick,
                             ),
                             PlayerControlButtonSpec(
-                                imageVector = Icons.Default.Forward5,
+                                imageVector = Icons.Default.Forward10,
                                 contentDescription =
                                     stringResource(
-                                        R.string.player_forward_five_content_description,
+                                        R.string.player_forward_ten_content_description,
                                     ),
                                 enabled = seekForwardEnabled && !isLoading,
                                 size = 36.dp,
@@ -399,43 +387,52 @@ private fun GlassBoxScope.PlayerControllerCard(
                     LocalLayoutDirection provides LayoutDirection.Ltr,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        PositionText(player = player, color = colors.textOnSurface)
+                        PositionText(player = player, color = colors.brandPrimary)
                         ProgressSlider(
-                            player = player,
+                            player = if (isAd) nonSeekableProgressPlayer else player,
                             modifier =
                                 Modifier
                                     .weight(1f)
                                     .padding(horizontal = 8.dp)
-                                    .conditional(isAd) {
-                                        pointerInput(Unit) {
-                                            awaitPointerEventScope {
-                                                while (true) {
-                                                    val event = awaitPointerEvent()
-                                                    event.changes.forEach { it.consume() }
-                                                }
-                                            }
-                                        }
-                                    }
                                     .focusProperties { canFocus = !isAd }
                                     .focusable(enabled = !isAd),
                             onValueChangeFinished = onTimelineInteractionFinished,
-                            scope = progressScope,
                             colors =
                                 SliderDefaults.colors(
                                     thumbColor = colors.brandPrimary,
                                     activeTrackColor = colors.brandPrimary,
                                     inactiveTrackColor = colors.borderVariant,
-                                    disabledThumbColor = colors.onSurfaceDisable,
-                                    disabledActiveTrackColor = colors.onSurfaceDisable,
-                                    disabledInactiveTrackColor = colors.surfaceDisable,
+                                    disabledThumbColor =
+                                        if (isAd) colors.brandPrimary else colors.onSurfaceDisable,
+                                    disabledActiveTrackColor =
+                                        if (isAd) colors.brandPrimary else colors.onSurfaceDisable,
+                                    disabledInactiveTrackColor =
+                                        if (isAd) colors.borderVariant else colors.surfaceDisable,
                                 ),
-                            interactionSource = progressInteractionSource,
                         )
-                        DurationText(player = player, color = colors.textOnSurface)
+                        DurationText(player = player, color = colors.brandPrimary)
                     }
                 }
             }
         }
+    }
+}
+
+@OptIn(UnstableApi::class)
+private class NonSeekableProgressPlayer(player: Player) : ForwardingSimpleBasePlayer(player) {
+    override fun getState(): State {
+        val availableCommands =
+            player
+                .availableCommands
+                .buildUpon()
+                .remove(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
+                .build()
+
+        return super
+            .getState()
+            .buildUpon()
+            .setAvailableCommands(availableCommands)
+            .build()
     }
 }
 
@@ -478,7 +475,7 @@ private fun PlayerCircleButton(
                     if (showEnabledStyleWhenDisabled) {
                         enabledContainerColor
                     } else {
-                        colors.surfaceDisable.copy(alpha = 0.7f)
+                        colors.surfaceDisable
                     },
                 disabledContentColor =
                     if (showEnabledStyleWhenDisabled) {
@@ -501,7 +498,7 @@ private fun PlayerCircleButton(
 @Composable
 private fun PlayerControllerCardPreview() {
     ProvideVidzyTheme {
-        com.mrtdk.glass.GlassContainer(
+        GlassContainer(
             modifier = Modifier.fillMaxSize(),
             content = {
                 Box(
@@ -525,7 +522,7 @@ private fun PlayerControllerCardPreview() {
                 isAd = false,
                 isLoading = false,
                 showSettings = true,
-                previousEnabled = true,
+                previousEnabled = false,
                 seekBackEnabled = true,
                 playPauseEnabled = true,
                 showPlayIcon = true,
@@ -537,8 +534,7 @@ private fun PlayerControllerCardPreview() {
                 onSeekForwardClick = {},
                 onNextClick = {},
                 onSettingsClick = {},
-                onTimelineInteractionFinished = {},
-            )
+            ) {}
         }
     }
 }

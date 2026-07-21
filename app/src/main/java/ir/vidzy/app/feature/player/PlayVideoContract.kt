@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.player.ui
+package ir.vidzy.app.feature.player
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.app.model.VideoUiModel
@@ -130,9 +130,8 @@ object PlayVideoContract {
             val positionMs: Long,
         ) : Action
 
-        data class PlaybackProgressChanged(
+        data class AdvertisementProgressChanged(
             val positionMs: Long,
-            val durationMs: Long,
         ) : Action
 
         data class TracksChanged(val qualities: List<TrackOption>) : Action

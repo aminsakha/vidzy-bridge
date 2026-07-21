@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.player.ui.component
+package ir.vidzy.app.feature.player.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import coil3.compose.AsyncImage
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.player.ui.PlayVideoContract
+import ir.vidzy.app.feature.player.PlayVideoContract
 import ir.vidzy.app.util.extension.createImageUrl
 
 @Composable

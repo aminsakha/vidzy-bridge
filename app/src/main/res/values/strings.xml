@@ -125,8 +125,8 @@
     <string name="player_back_content_description">بازگشت</string>
     <string name="player_previous_content_description">قسمت قبلی</string>
     <string name="player_next_content_description">قسمت بعدی</string>
-    <string name="player_rewind_five_content_description">۵ ثانیه به عقب</string>
-    <string name="player_forward_five_content_description">۵ ثانیه به جلو</string>
+    <string name="player_rewind_ten_content_description">۱۰ ثانیه به عقب</string>
+    <string name="player_forward_ten_content_description">۱۰ ثانیه به جلو</string>
     <string name="player_play_content_description">پخش</string>
     <string name="player_pause_content_description">توقف موقت</string>
     <string name="player_quality_content_description">انتخاب کیفیت</string>

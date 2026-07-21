@@ -17,9 +17,9 @@ import androidx.media3.datasource.cache.SimpleCache
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.feature.player.ui.PlayVideoContract
-import ir.vidzy.app.feature.player.ui.PlayVideoScreenRoot
-import ir.vidzy.app.feature.player.ui.PlayVideoViewModel
+import ir.vidzy.app.feature.player.PlayVideoContract
+import ir.vidzy.app.feature.player.PlayVideoScreenRoot
+import ir.vidzy.app.feature.player.PlayVideoViewModel
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
@@ -41,12 +41,6 @@ class PlayVideoActivity : BaseActivity() {
         fun showVideo(context: Context, video: VideoUiModel) {
             context.startActivity(
                 Intent(context, PlayVideoActivity::class.java).putExtra(EXTRA_VIDEO, video),
-            )
-        }
-
-        fun showVideo(context: Context, videoId: Long) {
-            context.startActivity(
-                Intent(context, PlayVideoActivity::class.java).putExtra(EXTRA_VIDEO_ID, videoId),
             )
         }
 

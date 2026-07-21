@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.player.ui
+package ir.vidzy.app.feature.player
 
 import android.content.Context
 import androidx.annotation.OptIn
@@ -26,6 +26,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.*
+import androidx.media3.common.util.Log
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.cache.CacheDataSource
@@ -44,17 +45,22 @@ import ir.kidzyland.core.ui.components.progress.VidzyLoadingIndicator
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.Action
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.Effect
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.PlaybackErrorKind
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.PlaybackSource
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.State
-import ir.vidzy.app.feature.player.ui.PlayVideoContract.TrackOption
-import ir.vidzy.app.feature.player.ui.component.*
+import ir.vidzy.app.feature.player.PlayVideoContract.Action
+import ir.vidzy.app.feature.player.PlayVideoContract.Effect
+import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackErrorKind
+import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackSource
+import ir.vidzy.app.feature.player.PlayVideoContract.State
+import ir.vidzy.app.feature.player.PlayVideoContract.TrackOption
+import ir.vidzy.app.feature.player.component.AdvertisementControls
+import ir.vidzy.app.feature.player.component.PlayerBottomControls
+import ir.vidzy.app.feature.player.component.PlayerDialogs
+import ir.vidzy.app.feature.player.component.PlayerTopBar
+import ir.vidzy.app.feature.player.component.UsageTimerLockOverlay
 import ir.vidzy.app.util.extension.createImageUrl
 import ir.vidzy.domain.runtime.RuntimeConfig
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -105,7 +111,7 @@ fun PlayVideoScreenRoot(
         state.playbackSource?.key,
     ) {
         if (state.controlsVisible && !state.isAd) {
-            delay(CONTROLLER_TIMEOUT_MS)
+            delay(CONTROLLER_TIMEOUT_MS.milliseconds)
             onAction(Action.HideControls)
         }
     }
@@ -154,12 +160,12 @@ private fun PlayVideoScreen(
                             true
                         }
                         Key.MediaFastForward -> {
-                            player?.seekForward()
+                            if (!state.isAd) player?.seekForward()
                             onAction(Action.UserInteraction)
                             true
                         }
                         Key.MediaRewind -> {
-                            player?.seekBack()
+                            if (!state.isAd) player?.seekBack()
                             onAction(Action.UserInteraction)
                             true
                         }
@@ -194,7 +200,7 @@ private fun PlayVideoScreen(
                         player = player,
                         modifier = Modifier.fillMaxSize(),
                         surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
-                        contentScale = ContentScale.FillBounds,
+                        contentScale = ContentScale.Fit,
                         keepContentOnReset = true,
                         shutter = {
                             PlayerPoster(
@@ -301,6 +307,7 @@ private fun rememberManagedPlayer(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnAction by rememberUpdatedState(onAction)
+    val currentIsAd by rememberUpdatedState(isAd)
     val player =
         remember(context) {
             ExoPlayer.Builder(context)
@@ -312,6 +319,7 @@ private fun rememberManagedPlayer(
     val playbackStatsListener =
         remember(player) {
             PlaybackStatsListener(false) { eventTime, playbackStats ->
+                if (currentIsAd) return@PlaybackStatsListener
                 eventTime.playbackIdentity()?.takeIf(PlaybackIdentity::countsWatchTime)?.let {
                     currentOnAction(
                         Action.WatchTimeMeasured(
@@ -416,17 +424,17 @@ private fun rememberManagedPlayer(
         adSourceApplied = false
     }
 
-    LaunchedEffect(player) {
+    LaunchedEffect(player, isAd) {
+        if (!isAd) return@LaunchedEffect
         while (isActive) {
             if (player.isPlaying) {
                 currentOnAction(
-                    Action.PlaybackProgressChanged(
+                    Action.AdvertisementProgressChanged(
                         positionMs = player.currentPosition,
-                        durationMs = player.duration.takeIf { it > 0 } ?: 0,
                     ),
                 )
             }
-            delay(PLAYER_PROGRESS_INTERVAL_MS)
+            delay(PLAYER_PROGRESS_INTERVAL_MS.milliseconds)
         }
     }
 
@@ -648,7 +656,7 @@ private fun PlayVideoScreenPreview() {
 
 private const val CONTROLLER_TIMEOUT_MS = 3_000L
 private const val PLAYER_PROGRESS_INTERVAL_MS = 1_000L
-private const val SEEK_INCREMENT_MS = 5_000L
+private const val SEEK_INCREMENT_MS = 10_000L
 private const val AUTO_TRACK_ID = "auto"
 private const val MEDIA_TYPE_CONTENT = "content"
 private const val MEDIA_TYPE_AD = "ad"

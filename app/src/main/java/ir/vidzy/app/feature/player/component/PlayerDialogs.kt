@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.player.ui.component
+package ir.vidzy.app.feature.player.component
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -16,12 +16,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.dialog.*
+import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.player.ui.PlayVideoContract
+import ir.vidzy.app.feature.player.PlayVideoContract
 
 @Composable
 fun PlayerDialogs(
@@ -53,7 +55,6 @@ fun PlayerDialogs(
         null -> Unit
     }
 }
-
 @Composable
 private fun TrackSelectionDialog(
     title: String,
@@ -100,7 +101,6 @@ private fun TrackSelectionDialog(
         }
     }
 }
-
 @Composable
 fun UsageTimerLockOverlay(onExitClick: () -> Unit) {
     val exitFocusRequester = remember { FocusRequester() }
@@ -143,5 +143,38 @@ fun UsageTimerLockOverlay(onExitClick: () -> Unit) {
                 buttonSpec = VidzyButtonSpec.Medium,
             )
         }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Composable
+private fun PremiumDialogPreview() {
+    ProvideVidzyTheme {
+        PlayerDialogs(
+            dialogState = PlayVideoContract.DialogState.Premium,
+            qualityOptions = emptyList(),
+            onDismiss = {},
+            onBuySubscription = {},
+            onTrackSelected = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Composable
+private fun QualityDialogPreview() {
+    ProvideVidzyTheme {
+        PlayerDialogs(
+            dialogState = PlayVideoContract.DialogState.Quality,
+            qualityOptions =
+                listOf(
+                    PlayVideoContract.TrackOption("1", "1080p", null, null, true),
+                    PlayVideoContract.TrackOption("2", "720p", null, null, false),
+                    PlayVideoContract.TrackOption("3", "480p", null, null, false),
+                ),
+            onDismiss = {},
+            onBuySubscription = {},
+            onTrackSelected = {},
+        )
     }
 }
