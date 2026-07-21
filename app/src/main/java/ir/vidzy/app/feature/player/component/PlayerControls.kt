@@ -223,6 +223,7 @@ private fun GlassBoxScope.PlayerControllerCard(
     val glassBoxScope = this
     val colors = VidzyTheme.colors
     val controllerShape = RoundedCornerShape(28.dp)
+    val controlsEnabled = !isLoading
     val nonSeekableProgressPlayer =
         remember(player) { player?.let(::NonSeekableProgressPlayer) }
 
@@ -272,7 +273,7 @@ private fun GlassBoxScope.PlayerControllerCard(
                                 imageVector = Icons.Default.SkipPrevious,
                                 contentDescription =
                                     stringResource(R.string.player_previous_content_description),
-                                enabled = previousEnabled && !isLoading,
+                                enabled = previousEnabled && controlsEnabled,
                                 size = 40.dp,
                                 iconSize = 24.dp,
                                 onClick = onPreviousClick,
@@ -283,7 +284,7 @@ private fun GlassBoxScope.PlayerControllerCard(
                                     stringResource(
                                         R.string.player_rewind_ten_content_description,
                                     ),
-                                enabled = seekBackEnabled && !isLoading,
+                                enabled = seekBackEnabled && controlsEnabled,
                                 size = 36.dp,
                                 iconSize = 22.dp,
                                 onClick = onSeekBackClick,
@@ -303,7 +304,7 @@ private fun GlassBoxScope.PlayerControllerCard(
                                             R.string.player_pause_content_description
                                         },
                                     ),
-                                enabled = playPauseEnabled && !isLoading,
+                                enabled = playPauseEnabled && controlsEnabled,
                                 size = 48.dp,
                                 iconSize = 30.dp,
                                 isPrimary = true,
@@ -315,7 +316,7 @@ private fun GlassBoxScope.PlayerControllerCard(
                                     stringResource(
                                         R.string.player_forward_ten_content_description,
                                     ),
-                                enabled = seekForwardEnabled && !isLoading,
+                                enabled = seekForwardEnabled && controlsEnabled,
                                 size = 36.dp,
                                 iconSize = 22.dp,
                                 onClick = onSeekForwardClick,
@@ -324,7 +325,7 @@ private fun GlassBoxScope.PlayerControllerCard(
                                 imageVector = Icons.Default.SkipNext,
                                 contentDescription =
                                     stringResource(R.string.player_next_content_description),
-                                enabled = nextEnabled && !isLoading,
+                                enabled = nextEnabled && controlsEnabled,
                                 size = 40.dp,
                                 iconSize = 24.dp,
                                 onClick = onNextClick,
@@ -364,7 +365,7 @@ private fun GlassBoxScope.PlayerControllerCard(
                                 imageVector = Icons.Default.Settings,
                                 contentDescription =
                                     stringResource(R.string.player_quality_content_description),
-                                enabled = !isLoading,
+                                enabled = controlsEnabled,
                                 size = 40.dp,
                                 iconSize = 24.dp,
                                 onClick = onSettingsClick,
@@ -417,7 +418,7 @@ private class NonSeekableProgressPlayer(player: Player) : ForwardingSimpleBasePl
             player
                 .availableCommands
                 .buildUpon()
-                .remove(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
+                .remove(COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
                 .build()
 
         return super

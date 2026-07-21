@@ -46,7 +46,6 @@ fun PlayerDialogs(
 
         PlayVideoContract.DialogState.Quality ->
             TrackSelectionDialog(
-                title = stringResource(R.string.video_qualitySelector),
                 options = qualityOptions,
                 onDismiss = onDismiss,
                 onSelected = onTrackSelected,
@@ -57,7 +56,6 @@ fun PlayerDialogs(
 }
 @Composable
 private fun TrackSelectionDialog(
-    title: String,
     options: List<PlayVideoContract.TrackOption>,
     onDismiss: () -> Unit,
     onSelected: (PlayVideoContract.TrackOption) -> Unit,
@@ -69,7 +67,7 @@ private fun TrackSelectionDialog(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = title,
+                text = stringResource(R.string.video_qualitySelector),
                 modifier = Modifier.fillMaxWidth(),
                 color = VidzyTheme.colors.textBrand,
                 style = VidzyTheme.typography.titleMedium,

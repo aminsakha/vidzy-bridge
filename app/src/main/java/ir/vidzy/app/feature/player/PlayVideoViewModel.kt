@@ -84,7 +84,7 @@ constructor(
             Action.NextClicked -> playNext()
             Action.SkipAdClicked -> playMainVideoAfterAd()
             Action.AdActionClicked -> openAdvertisementAction()
-            Action.QualityClicked -> showTrackDialog(DialogState.Quality)
+            Action.QualityClicked -> showQualityDialog()
             Action.PremiumBuyClicked -> navigateToSubscription()
             Action.DialogDismissed -> dismissDialog()
             Action.UserInteraction -> showControls()
@@ -97,7 +97,7 @@ constructor(
             is Action.PlaybackError -> onPlaybackError(action)
             is Action.AdvertisementProgressChanged -> updateAdvertisementProgress(action)
             is Action.PlaylistItemChanged -> onPlaylistItemChanged(action)
-            is Action.TracksChanged -> updateTracks(action.qualities)
+            is Action.TracksChanged -> updateUiState { copy(qualityOptions = action.qualities) }
             is Action.TrackSelected -> selectTrack(action.option)
             is Action.WatchTimeMeasured -> if (!uiState.value.isAd) saveWatchTime(action)
         }
@@ -421,9 +421,9 @@ constructor(
     private fun checkIranianIp() {
         if (playerType != PlayerType.Online) return
         viewModelScope.launch {
-            when (val result = isUsingIranianIpUseCase()) {
-                is Result.Success -> updateUiState { copy(isUsingIranianIp = result.data) }
-                is Result.Error -> Unit
+            val result = isUsingIranianIpUseCase()
+            if (result is Result.Success) {
+                updateUiState { copy(isUsingIranianIp = result.data) }
             }
         }
     }
@@ -431,19 +431,30 @@ constructor(
     private fun retryPlayback() {
         val entityId = currentEntityId ?: return
         if (playerType == PlayerType.Online) {
-            if (!uiState.value.isAd) pendingVideo = currentVideo
-            registerVideo(
-                entityId = entityId,
-                target =
-                    if (uiState.value.isAd) {
-                        pendingRegistrationTarget
-                    } else {
-                        registrationTargetForCurrentItem()
-                    },
-            )
+            retryOnlinePlayback(entityId = entityId)
         } else {
             currentVideo?.let(::initializeOffline)
         }
+    }
+
+    private fun retryOnlinePlayback(
+        entityId: Long,
+        skipAdvertisement: Boolean = false,
+        resumePositionMs: Long = 0,
+    ) {
+        val isAd = uiState.value.isAd
+        if (!isAd) pendingVideo = currentVideo
+        registerVideo(
+            entityId = entityId,
+            skipAdvertisement = skipAdvertisement,
+            resumePositionMs = resumePositionMs,
+            target =
+                if (isAd) {
+                    pendingRegistrationTarget
+                } else {
+                    registrationTargetForCurrentItem()
+                },
+        )
     }
 
     private fun playNext() {
@@ -507,13 +518,10 @@ constructor(
             ?.let { emitSideEffect(Effect.OpenAdLink(it)) }
     }
 
-    private fun showTrackDialog(dialogState: DialogState) {
-        val hasOptions =
-            when (dialogState) {
-                DialogState.Quality -> uiState.value.qualityOptions.size > 1
-                DialogState.Premium -> true
-            }
-        if (hasOptions) updateUiState { copy(dialogState = dialogState) }
+    private fun showQualityDialog() {
+        if (uiState.value.qualityOptions.size > 1) {
+            updateUiState { copy(dialogState = DialogState.Quality) }
+        }
     }
 
     private fun navigateToSubscription() {
@@ -532,12 +540,9 @@ constructor(
     }
 
     private fun dismissDialog() {
-        if (uiState.value.dialogState == DialogState.Premium) {
-            updateUiState { copy(dialogState = null) }
-            emitSideEffect(Effect.NavigateBack)
-        } else {
-            updateUiState { copy(dialogState = null) }
-        }
+        val navigateBack = uiState.value.dialogState == DialogState.Premium
+        updateUiState { copy(dialogState = null) }
+        if (navigateBack) emitSideEffect(Effect.NavigateBack)
     }
 
     private fun showControls() {
@@ -562,17 +567,10 @@ constructor(
         when (action.kind) {
             PlaybackErrorKind.BadHttpStatus -> {
                 val entityId = currentEntityId ?: return
-                if (!uiState.value.isAd) pendingVideo = currentVideo
-                registerVideo(
+                retryOnlinePlayback(
                     entityId = entityId,
                     skipAdvertisement = true,
                     resumePositionMs = action.positionMs,
-                    target =
-                        if (uiState.value.isAd) {
-                            pendingRegistrationTarget
-                        } else {
-                            registrationTargetForCurrentItem()
-                        },
                 )
             }
 
@@ -592,8 +590,7 @@ constructor(
 
     private fun onPlaylistItemChanged(action: Action.PlaylistItemChanged) {
         val index = playlistEntries.indexOfFirst { it.source.key == action.sourceKey }
-        if (index == -1) return
-        val entry = playlistEntries[index]
+        val entry = playlistEntries.getOrNull(index) ?: return
         playerType = if (entry.source is PlaybackSource.Online) PlayerType.Online else PlayerType.Offline
         setCurrentVideo(entry.video)
         currentEntityId = entry.source.entityId
@@ -619,13 +616,12 @@ constructor(
         if (!uiState.value.isAd) return
         val advertisement = uiState.value.advertisement ?: return
         if (!advertisement.isSkippable) return
-        val previousRemainingSeconds = advertisement.remainingSkipSeconds
         val configuredSkipSeconds = currentStream?.advertisement?.skipAfterInSeconds ?: return
         val remainingMs =
             ((configuredSkipSeconds.coerceAtLeast(0) * 1000L) - action.positionMs)
                 .coerceAtLeast(0L)
         val remainingSeconds = ((remainingMs + 999L) / 1000L).toInt()
-        if (previousRemainingSeconds != remainingSeconds) {
+        if (advertisement.remainingSkipSeconds != remainingSeconds) {
             updateUiState {
                 copy(
                     advertisement =
@@ -633,10 +629,6 @@ constructor(
                 )
             }
         }
-    }
-
-    private fun updateTracks(qualities: List<TrackOption>) {
-        updateUiState { copy(qualityOptions = qualities) }
     }
 
     private fun selectTrack(option: TrackOption) {
@@ -652,7 +644,6 @@ constructor(
     }
 
     private fun saveWatchTime(action: Action.WatchTimeMeasured) {
-        if (action.totalPlayTimeMs <= 0) return
         val seconds = action.totalPlayTimeMs / 1000
         if (seconds <= 0) return
 
