@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
@@ -202,7 +203,11 @@ class HomeFragment : BaseFragment() {
                                         video.title,
                                         video.type.name.lowercase(),
                                     )
-                                    SingleVideoActivity.showVideo(it, video)
+                                    SingleVideoActivity.showVideo(
+                                        it,
+                                        video.entityId,
+                                        SourceScreens.HOME
+                                    )
                                 }
                             }
 
@@ -279,7 +284,11 @@ class HomeFragment : BaseFragment() {
                                         video.title,
                                         video.type.name.lowercase(),
                                     )
-                                    SingleVideoActivity.showVideo(it, video)
+                                    SingleVideoActivity.showVideo(
+                                        it,
+                                        video.entityId,
+                                        SourceScreens.HOME
+                                    )
                                 }
                             }
 

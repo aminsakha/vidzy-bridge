@@ -32,6 +32,7 @@ import ir.kidzyland.core.ui.components.dialog.LoginDialog
 import ir.kidzyland.core.ui.components.other.EmptyStateType
 import ir.kidzyland.core.ui.components.other.VidzyEmptyState
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
@@ -94,7 +95,11 @@ fun VideoListScreenRoot(
                 showSeasonActivity(context, effect.video.entityId, effect.video.title)
 
             is VideoListContract.Effect.NavigateToSingleVideo ->
-                SingleVideoActivity.showVideo(context, effect.video)
+                SingleVideoActivity.showVideo(
+                    context,
+                    effect.video.entityId,
+                    SourceScreens.FILM_LIST
+                )
 
             VideoListContract.Effect.NavigateToBack -> onNavigateBack()
             VideoListContract.Effect.NavigateToLogin ->

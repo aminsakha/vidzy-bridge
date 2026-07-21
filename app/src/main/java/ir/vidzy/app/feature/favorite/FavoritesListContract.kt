@@ -26,7 +26,7 @@ object FavoritesListContract {
         data class ShowMessage(val message: UiText) : Effect
         data object NavigateToLogin : Effect
         data object NavigateToBack : Effect
-        data class NavigateSingleVideo(val video: VideoUiModel) : Effect
+        data class NavigateSingleVideo(val entityId: Long) : Effect
     }
 
 }

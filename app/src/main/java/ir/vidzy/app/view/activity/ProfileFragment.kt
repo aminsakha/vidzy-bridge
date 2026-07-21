@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.compose.content
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -14,7 +15,6 @@ import ir.vidzy.app.feature.favorite.FavouritesActivity
 import ir.vidzy.app.feature.profile.ProfileScreenRoot
 import ir.vidzy.app.feature.profile.ProfileViewModel
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
-import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
@@ -54,7 +54,11 @@ class ProfileFragment : BaseFragment() {
 
     private fun showSingleActivity(video: Video) {
         activity?.let {
-            SingleVideoActivity.showVideo(context = it, video = video.toPresentation())
+            SingleVideoActivity.showVideo(
+                context = it,
+                videoId = video.entityId,
+                SourceScreens.PROFILE
+            )
         }
     }
 

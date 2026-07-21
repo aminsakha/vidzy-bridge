@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.appbar.VidzyAppBar
 import ir.kidzyland.core.ui.components.dialog.LoginDialog
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
@@ -52,7 +53,11 @@ fun FavoritesListScreenRoot(
                 Toaster.error(context, effect.message.asString(context))
 
             is FavoritesListContract.Effect.NavigateSingleVideo ->
-                SingleVideoActivity.showVideo(context, video = effect.video)
+                SingleVideoActivity.showVideo(
+                    context,
+                    videoId = effect.entityId,
+                    source = SourceScreens.FAVORITE
+                )
 
             FavoritesListContract.Effect.NavigateToLogin -> context.startActivity(
                 Intent(

@@ -2,6 +2,7 @@ package ir.vidzy.app.util.deeplink
 
 import android.app.Activity
 import android.net.Uri
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.feature.season.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
@@ -32,7 +33,7 @@ fun Activity.handleDeepLink(
         }
 
         is DeepLinkDestination.OpenFilm -> {
-            SingleVideoActivity.showVideo(this, destination.videoId)
+            SingleVideoActivity.showVideo(this, destination.videoId, SourceScreens.DEEPLINK)
         }
 
         is DeepLinkDestination.OpenSeason -> {

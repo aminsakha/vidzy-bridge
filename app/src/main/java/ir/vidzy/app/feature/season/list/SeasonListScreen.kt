@@ -1,5 +1,6 @@
 package ir.vidzy.app.feature.season.list
 
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
@@ -43,6 +45,7 @@ import ir.vidzy.app.feature.season.component.VideoListItem
 import ir.vidzy.app.feature.season.component.VideoListItemLoadingShimmer
 import ir.vidzy.app.feature.season.list.component.SeasonItem
 import ir.vidzy.app.feature.season.list.component.VideoReactionButtons
+import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.widget.Toaster
 
@@ -69,10 +72,11 @@ fun SeasonListScreenRoot(
                 context, effect.message.asString(context)
             )
 
-            SeasonListContract.Effect.NavigateToLogin -> onNavigateBack()
+            SeasonListContract.Effect.NavigateToLogin ->
+                context.startActivity(Intent(context, LoginActivity::class.java))
             SeasonListContract.Effect.NavigateToBack -> onNavigateBack()
             is SeasonListContract.Effect.NavigateToSingleEpisode ->
-                SingleVideoActivity.showVideo(context, effect.id)
+                SingleVideoActivity.showVideo(context, effect.id, SourceScreens.SERIAL_LIST)
         }
     }
 

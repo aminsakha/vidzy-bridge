@@ -2,6 +2,7 @@ package ir.vidzy.app.feature.movies.single.component
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,11 +12,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -28,6 +32,8 @@ import ir.vidzy.app.R
 @Composable
 fun MovieActionBar(
     modifier: Modifier = Modifier,
+    isFave: Boolean,
+    isDownloaded: Boolean,
     onFavoriteClick: () -> Unit,
     onDownloadClick: () -> Unit,
     onShareClick: () -> Unit
@@ -38,23 +44,29 @@ fun MovieActionBar(
         horizontalArrangement = Arrangement.Absolute.Center
     ) {
         ActionButton(
-            icon = R.drawable.ic_share_button,
+            selectedIcon = R.drawable.ic_share_button,
+            deselectIcon = R.drawable.ic_share_button,
             text = R.string.single_share_video,
             onItemClick = onShareClick
         )
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        ActionButton(
-            icon = R.drawable.ic_download,
-            text = R.string.single_download_video,
-            onItemClick = onDownloadClick
-        )
+        if (!isDownloaded) {
+            ActionButton(
+                selectedIcon = R.drawable.ic_download,
+                deselectIcon = R.drawable.ic_download,
+                text = R.string.single_download_video,
+                onItemClick = onDownloadClick
+            )
 
-        Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(12.dp))
+        }
 
         ActionButton(
-            icon = R.drawable.ic_not_like,
+            isSelected = isFave,
+            selectedIcon = R.drawable.ic_like,
+            deselectIcon = R.drawable.ic_not_like,
             text = R.string.single_add_to_favourite_video,
             onItemClick = onFavoriteClick
         )
@@ -63,23 +75,35 @@ fun MovieActionBar(
 
 @Composable
 private fun ActionButton(
-    @DrawableRes icon: Int,
+    isSelected: Boolean = false,
+    @DrawableRes selectedIcon: Int,
+    @DrawableRes deselectIcon: Int,
     @StringRes text: Int,
     onItemClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .width(80.dp)
+            .clip(RoundedCornerShape(6.dp))
             .clickable(onClick = onItemClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
 
         Icon(
-            painter = painterResource(icon),
+            painter = painterResource(
+                if (isSelected) selectedIcon else deselectIcon
+            ),
             contentDescription = null,
             tint = VidzyTheme.colors.onPrimary,
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier
+                .size(32.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(
+                    if (isSelected) VidzyTheme.colors.brandPrimary
+                    else Color.Transparent
+                )
+                .padding(3.dp)
         )
 
         Text(
@@ -98,9 +122,11 @@ private fun MovieActionBarPreview() {
     ProvideVidzyTheme {
         Column {
             MovieActionBar(
+                isFave = true,
+                isDownloaded = false,
                 onFavoriteClick = {},
+                onDownloadClick = {},
                 onShareClick = {},
-                onDownloadClick = {}
             )
         }
     }

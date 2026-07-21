@@ -45,7 +45,7 @@ class FavoritesListViewModel @Inject constructor(
 
             is FavoritesListContract.Action.ItemClicked -> {
                 sendVideoDetailViewEvent(action.video.title, action.video.type.name.lowercase())
-                emitSideEffect(FavoritesListContract.Effect.NavigateSingleVideo(action.video))
+                emitSideEffect(FavoritesListContract.Effect.NavigateSingleVideo(action.video.entityId))
             }
 
         }
