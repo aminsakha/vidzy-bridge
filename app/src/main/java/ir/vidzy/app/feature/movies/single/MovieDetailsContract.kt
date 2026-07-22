@@ -48,6 +48,7 @@ object MovieDetailsContract {
         data object ResumeDownloadVideo : Action
         data class OnShareClicked(val title: String, val entityId: Long) : Action
         data object ShowSubscription : Action
+        data object OnMoreItemClicked : Action
         data class GetPaymentData(val uri: Uri?) : Action
     }
 
@@ -61,6 +62,7 @@ object MovieDetailsContract {
         data object NavigateToDownload : Effect
         data class ShareMovie(val title: String, val entityId: Long) : Effect
         data object NavigateToSubscription : Effect
+        data object NavigateToMoviesList : Effect
     }
 
     sealed class VideoDownloadState {

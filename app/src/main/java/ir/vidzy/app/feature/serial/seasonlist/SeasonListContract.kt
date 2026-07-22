@@ -23,6 +23,7 @@ object SeasonListContract {
         val selectedSeasonIndex: Int = 0
     ) {
         val episodeTime = seasonsList.getOrNull(0)?.episodes?.firstOrNull()?.duration
+        val seasonId = seasonsList.getOrNull(selectedSeasonIndex)?.id ?: 0
     }
 
     sealed interface Action {
@@ -39,6 +40,6 @@ object SeasonListContract {
         data class ShowMessage(val message: UiText) : Effect
         data object NavigateToLogin : Effect
         data object NavigateToBack : Effect
-        data class NavigateToSingleEpisode(val id: Long) : Effect
+        data class NavigateToSingleEpisode(val id: Long, val seasonId: Long) : Effect
     }
 }

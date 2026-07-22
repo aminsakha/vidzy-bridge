@@ -12,6 +12,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.download.model.DownloadStateUiModel
 import ir.vidzy.app.feature.download.model.toDownloadUiModel
+import ir.vidzy.app.feature.movies.single.MovieDetailsContract.Effect.ShareMovie
 import ir.vidzy.app.mapper.toUiText
 import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.model.toPresentation
@@ -82,15 +83,20 @@ class MovieDetailsViewModel @Inject constructor(
             MovieDetailsContract.Action.ResumeDownloadVideo -> resumeDownload()
             is MovieDetailsContract.Action.OnShareClicked ->
                 emitSideEffect(
-                    MovieDetailsContract.Effect.ShareMovie(
+                    ShareMovie(
                         action.title,
                         action.entityId
                     )
                 )
 
             is MovieDetailsContract.Action.GetPaymentData -> extractionDataFromPaymentUri(action.uri)
-            MovieDetailsContract.Action.ShowSubscription ->
+            MovieDetailsContract.Action.ShowSubscription -> {
+                sendSubscriptionViewEvent()
                 emitSideEffect(MovieDetailsContract.Effect.NavigateToSubscription)
+            }
+
+            MovieDetailsContract.Action.OnMoreItemClicked ->
+                emitSideEffect(MovieDetailsContract.Effect.NavigateToMoviesList)
         }
     }
 

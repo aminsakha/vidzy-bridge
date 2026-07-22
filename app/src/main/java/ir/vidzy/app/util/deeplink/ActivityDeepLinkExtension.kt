@@ -41,7 +41,7 @@ fun Activity.handleDeepLink(
         }
 
         is DeepLinkDestination.OpenSerial -> {
-            SerialActivity.showSerial(this, serialId = destination.serialId)
+            SerialActivity.showSerial(this, serialId = destination.serialId, SourceScreens.DEEPLINK)
         }
 
         DeepLinkDestination.OpenProfile -> {

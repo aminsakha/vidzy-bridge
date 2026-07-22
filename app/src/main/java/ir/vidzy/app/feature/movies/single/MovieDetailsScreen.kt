@@ -49,6 +49,7 @@ import ir.vidzy.app.feature.movies.single.component.MoviesListItemLoadingShimmer
 import ir.vidzy.app.feature.movies.single.component.SuggestedTitle
 import ir.vidzy.app.feature.movies.single.component.VideoReactionButtons
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.view.activity.FilmsActivity
 import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.PlayVideoActivity
@@ -117,6 +118,10 @@ fun MovieDetailsScreenRoot(
             MovieDetailsContract.Effect.NavigateToSubscription -> SubscriptionActivity.showSubscription(
                 context,
                 BuildConfig.PAYMENT_REDIRECT_URL
+            )
+
+            MovieDetailsContract.Effect.NavigateToMoviesList -> FilmsActivity.showMoviesActivity(
+                context
             )
         }
     }
@@ -217,7 +222,8 @@ private fun MovieDetailsScreen(
                     SuggestedTitle(
                         modifier = Modifier
                             .padding(top = 32.dp)
-                            .padding(horizontal = 16.dp)
+                            .padding(horizontal = 16.dp),
+                        onMoreClick = { onAction(MovieDetailsContract.Action.OnMoreItemClicked) }
                     )
 
                     LazyRow(

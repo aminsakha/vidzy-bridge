@@ -91,7 +91,7 @@ fun MoviesHeaderBanner(
         )
 
         Text(
-            text = stringResource(R.string.collection_page_title),
+            text = stringResource(R.string.film_page_title),
             style = VidzyTheme.typography.labelSmall,
             color = VidzyTheme.colors.textBrand,
             modifier = Modifier

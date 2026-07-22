@@ -89,7 +89,7 @@ fun VideoListScreenRoot(
                 Toaster.error(context, effect.message.asString(context))
 
             is VideoListContract.Effect.NavigateToSerial ->
-                SerialActivity.showSerial(context, effect.entityId)
+                SerialActivity.showSerial(context, effect.entityId, SourceScreens.FILM_LIST)
 
             is VideoListContract.Effect.NavigateToSeason ->
                 showSeasonActivity(context, effect.video.entityId, effect.video.title)
