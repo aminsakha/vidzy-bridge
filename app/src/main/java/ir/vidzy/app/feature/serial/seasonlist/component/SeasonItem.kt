@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season.list.component
+package ir.vidzy.app.feature.serial.seasonlist.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

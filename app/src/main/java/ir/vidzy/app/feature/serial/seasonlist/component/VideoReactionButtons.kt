@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season.list.component
+package ir.vidzy.app.feature.serial.seasonlist.component
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border

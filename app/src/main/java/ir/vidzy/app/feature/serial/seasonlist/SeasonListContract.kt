@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season.list
+package ir.vidzy.app.feature.serial.seasonlist
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.app.model.ActivityInfoUiModel

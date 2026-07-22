@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season
+package ir.vidzy.app.feature.serial
 
 import android.content.Context
 import android.content.Intent
@@ -7,7 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
-import ir.vidzy.app.feature.season.list.SeasonListScreenRoot
+import ir.vidzy.app.feature.serial.seasonlist.SeasonListScreenRoot
 import ir.vidzy.app.view.activity.BaseActivity
 
 @AndroidEntryPoint

@@ -38,7 +38,7 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.download.model.DownloadUiModel
-import ir.vidzy.app.feature.season.SerialActivity
+import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity.Companion.showSeasonActivity
 import ir.vidzy.app.feature.videoslist.component.VideoListEmptyList
 import ir.vidzy.app.feature.videoslist.component.VideoListItem

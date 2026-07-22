@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season.list
+package ir.vidzy.app.feature.serial.seasonlist
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel

@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season.list
+package ir.vidzy.app.feature.serial.seasonlist
 
 import android.content.Intent
 import androidx.compose.foundation.Image
@@ -39,12 +39,12 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.season.component.SeasonHeaderBanner
-import ir.vidzy.app.feature.season.component.VideoDescription
-import ir.vidzy.app.feature.season.component.VideoListItem
-import ir.vidzy.app.feature.season.component.VideoListItemLoadingShimmer
-import ir.vidzy.app.feature.season.list.component.SeasonItem
-import ir.vidzy.app.feature.season.list.component.VideoReactionButtons
+import ir.vidzy.app.feature.serial.component.SeasonHeaderBanner
+import ir.vidzy.app.feature.serial.component.VideoDescription
+import ir.vidzy.app.feature.serial.component.VideoListItem
+import ir.vidzy.app.feature.serial.component.VideoListItemLoadingShimmer
+import ir.vidzy.app.feature.serial.seasonlist.component.SeasonItem
+import ir.vidzy.app.feature.serial.seasonlist.component.VideoReactionButtons
 import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.widget.Toaster
