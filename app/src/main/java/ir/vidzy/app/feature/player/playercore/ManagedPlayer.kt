@@ -36,7 +36,6 @@ internal fun rememberManagedPlayer(
     BindPlayerListeners(
         context = context,
         player = player,
-        isAd = isAd,
         onAction = onAction,
     )
 

@@ -5,7 +5,10 @@ import androidx.annotation.OptIn
 import androidx.compose.runtime.*
 import androidx.media3.common.*
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.analytics.PlaybackStats
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import ir.vidzy.app.feature.player.PlayVideoContract.Action
 import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackErrorKind
@@ -18,22 +21,47 @@ import kotlin.time.Duration.Companion.milliseconds
 internal fun BindPlayerListeners(
     context: Context,
     player: ExoPlayer,
-    isAd: Boolean,
     onAction: (Action) -> Unit,
 ) {
     val currentOnAction by rememberUpdatedState(onAction)
-    val currentIsAd by rememberUpdatedState(isAd)
+    val watchTimeReporter =
+        remember(player) {
+            WatchTimeReporter { entityId, totalPlayTimeMs ->
+                currentOnAction(
+                    Action.WatchTimeFinalized(
+                        entityId = entityId,
+                        totalPlayTimeMs = totalPlayTimeMs,
+                    ),
+                )
+            }
+        }
     val playbackStatsListener =
         remember(player) {
             PlaybackStatsListener(false) { eventTime, playbackStats ->
-                if (currentIsAd) return@PlaybackStatsListener
-                eventTime.playbackIdentity()?.takeIf(PlaybackIdentity::countsWatchTime)?.let {
-                    currentOnAction(
-                        Action.WatchTimeMeasured(
-                            entityId = it.entityId,
-                            totalPlayTimeMs = playbackStats.totalPlayTimeMs,
-                        ),
-                    )
+                eventTime.playbackIdentity()?.takeIf(PlaybackIdentity::isPlaylistItem)?.let {
+                    watchTimeReporter.addPlaybackStats(it.entityId, playbackStats)
+                }
+            }
+        }
+    val watchTimeFlushListener =
+        remember(player) {
+            object : AnalyticsListener {
+                override fun onMediaItemTransition(
+                    eventTime: AnalyticsListener.EventTime,
+                    mediaItem: MediaItem?,
+                    reason: Int,
+                ) {
+                    mediaItem
+                        ?.mediaId
+                        ?.toPlaybackIdentity()
+                        ?.let(watchTimeReporter::onMediaItemTransition)
+                }
+
+                override fun onEvents(player: Player, events: AnalyticsListener.Events) {
+                    watchTimeReporter.reportPendingTransitions()
+                    if (events.contains(AnalyticsListener.EVENT_PLAYER_RELEASED)) {
+                        watchTimeReporter.reportActiveItem()
+                    }
                 }
             }
         }
@@ -47,6 +75,7 @@ internal fun BindPlayerListeners(
             )
         player.addListener(listener)
         player.addAnalyticsListener(playbackStatsListener)
+        player.addAnalyticsListener(watchTimeFlushListener)
 
         onDispose {
             player.removeListener(listener)
@@ -121,6 +150,7 @@ private fun createPlayerListener(
             onAction(
                 Action.PlaybackError(
                     kind = kind,
+                    httpStatusCode = error.httpStatusCode(),
                     message = error.message,
                     positionMs = player.currentPosition,
                 ),
@@ -139,3 +169,56 @@ private fun createPlayerListener(
             )
         }
     }
+
+private fun PlaybackException.httpStatusCode(): Int? {
+    var throwable: Throwable? = this
+    while (throwable != null) {
+        if (throwable is HttpDataSource.InvalidResponseCodeException) {
+            return throwable.responseCode
+        }
+        throwable = throwable.cause
+    }
+    return null
+}
+
+private class WatchTimeReporter(
+    private val onWatchTimeReady: (entityId: Long, totalPlayTimeMs: Long) -> Unit,
+) {
+    private val playbackStatsByEntityId = mutableMapOf<Long, PlaybackStats>()
+    private val pendingTransitionEntityIds = linkedSetOf<Long>()
+    private var activeEntityId: Long? = null
+
+    @OptIn(UnstableApi::class)
+    fun addPlaybackStats(entityId: Long, playbackStats: PlaybackStats) {
+        playbackStatsByEntityId[entityId] =
+            playbackStatsByEntityId[entityId]?.let { previousStats ->
+                PlaybackStats.merge(previousStats, playbackStats)
+            } ?: playbackStats
+    }
+
+    fun onMediaItemTransition(identity: PlaybackIdentity) {
+        if (!identity.isPlaylistItem) return
+        activeEntityId
+            ?.takeIf { it != identity.entityId }
+            ?.let(pendingTransitionEntityIds::add)
+        activeEntityId = identity.entityId
+    }
+
+    fun reportPendingTransitions() {
+        pendingTransitionEntityIds.toList().forEach(::report)
+        pendingTransitionEntityIds.clear()
+    }
+
+    fun reportActiveItem() {
+        reportPendingTransitions()
+        activeEntityId?.let(::report)
+        activeEntityId = null
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun report(entityId: Long) {
+        val totalPlayTimeMs =
+            playbackStatsByEntityId.remove(entityId)?.totalPlayTimeMs ?: return
+        if (totalPlayTimeMs > 0) onWatchTimeReady(entityId, totalPlayTimeMs)
+    }
+}

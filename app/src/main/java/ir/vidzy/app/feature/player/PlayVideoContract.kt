@@ -10,7 +10,7 @@ object PlayVideoContract {
         val videoTitle: String = "",
         val posterHash: String? = null,
         val playbackSource: PlaybackSource? = null,
-        val playlistSources: List<PlaybackSource.Content> = emptyList(),
+        val playlist: List<PlaylistEntry> = emptyList(),
         val currentPlaylistIndex: Int = -1,
         val isAd: Boolean = false,
         val advertisement: Advertisement? = null,
@@ -25,6 +25,12 @@ object PlayVideoContract {
     ) {
         val isLoading: Boolean
             get() = pageState == PageState.Loading
+
+        val playlistSources: List<PlaybackSource.Content>
+            get() = playlist.map(PlaylistEntry::source)
+
+        val currentPlaylistEntry: PlaylistEntry?
+            get() = playlist.getOrNull(currentPlaylistIndex)
     }
 
     enum class PageState {
@@ -63,6 +69,11 @@ object PlayVideoContract {
             val bearerToken: String,
         ) : PlaybackSource
     }
+
+    data class PlaylistEntry(
+        val video: VideoUiModel?,
+        val source: PlaybackSource.Content,
+    )
 
     data class Advertisement(
         val title: String?,
@@ -132,6 +143,7 @@ object PlayVideoContract {
 
         data class PlaybackError(
             val kind: PlaybackErrorKind,
+            val httpStatusCode: Int?,
             val message: String?,
             val positionMs: Long,
         ) : Action
@@ -149,7 +161,7 @@ object PlayVideoContract {
 
         data class TrackSelected(val option: TrackOption) : Action
 
-        data class WatchTimeMeasured(
+        data class WatchTimeFinalized(
             val entityId: Long,
             val totalPlayTimeMs: Long,
         ) : Action

@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -129,7 +128,6 @@ fun GlassBoxScope.PlayerBottomControls(
     Box(
         modifier =
             modifier
-                .focusProperties { canFocus = controllerVisible }
                 .conditional(!controllerVisible) { clearAndSetSemantics {} }
                 .placeBelowBounds(visibleFraction = visibilityProgress)
                 .graphicsLayer { alpha = visibilityProgress },
@@ -381,9 +379,7 @@ private fun GlassBoxScope.PlayerControllerCard(
                             modifier =
                                 Modifier
                                     .weight(1f)
-                                    .padding(horizontal = 8.dp)
-                                    .focusProperties { canFocus = !isAd }
-                                    .focusable(enabled = !isAd),
+                                    .padding(horizontal = 8.dp),
                             onValueChangeFinished = onTimelineInteractionFinished,
                             colors =
                                 SliderDefaults.colors(

@@ -15,6 +15,7 @@ import ir.vidzy.app.feature.player.PlayVideoContract.Effect
 import ir.vidzy.app.feature.player.PlayVideoContract.PageState
 import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackErrorKind
 import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackSource
+import ir.vidzy.app.feature.player.PlayVideoContract.PlaylistEntry
 import ir.vidzy.app.feature.player.PlayVideoContract.State
 import ir.vidzy.app.feature.player.PlayVideoContract.TrackOption
 import ir.vidzy.app.mapper.toUiText
@@ -27,6 +28,7 @@ import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.video.*
 import kotlinx.coroutines.*
+import java.net.HttpURLConnection
 import javax.inject.Inject
 
 @HiltViewModel
@@ -43,35 +45,23 @@ constructor(
     private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<State, Action, Effect>(State()) {
 
-    private enum class PlayerType {
-        Online,
-        Offline,
-    }
-
     private enum class RegistrationTarget {
         ResetPlaylist,
         AppendPlaylist,
         ReplaceCurrent,
     }
 
-    private data class PlaylistEntry(
-        val video: VideoUiModel?,
-        val source: PlaybackSource.Content,
-    )
-
-    private var playerType = PlayerType.Online
-    private var currentVideo: VideoUiModel? = null
     private var pendingVideo: VideoUiModel? = null
     private var currentStream: Stream? = null
     private var currentEntityId: Long? = null
     private var pendingRegistrationTarget = RegistrationTarget.ResetPlaylist
     private var registerJob: Job? = null
     private var sourceSequence = 0L
-    private val playlistEntries = mutableListOf<PlaylistEntry>()
     private val watchTimeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var hasMoreContent = true
     private var retryAfterSubscription = false
     private var pendingRetryPositionMs = 0L
+    private var automaticHttpRetryUsed = false
 
     override fun onAction(action: Action) {
         when (action) {
@@ -93,6 +83,7 @@ constructor(
             Action.PlaybackBuffering -> updateUiState { copy(pageState = PageState.Loading) }
             Action.PlaybackReady -> {
                 pendingRetryPositionMs = 0L
+                automaticHttpRetryUsed = false
                 updateUiState { copy(pageState = PageState.Ready, showRetry = false) }
             }
 
@@ -102,14 +93,11 @@ constructor(
             is Action.PlaylistItemChanged -> onPlaylistItemChanged(action)
             is Action.TracksChanged -> updateUiState { copy(qualityOptions = action.qualities) }
             is Action.TrackSelected -> selectTrack(action.option)
-            is Action.WatchTimeMeasured -> if (!uiState.value.isAd) saveWatchTime(action)
+            is Action.WatchTimeFinalized -> saveWatchTime(action)
         }
     }
 
     private fun initializeOnline(video: VideoUiModel) {
-        registerJob?.cancel()
-        playerType = PlayerType.Online
-        playlistEntries.clear()
         hasMoreContent = true
         pendingVideo = video
         setCurrentVideo(video)
@@ -119,30 +107,39 @@ constructor(
 
     private fun initializeOffline(video: VideoUiModel) {
         registerJob?.cancel()
-        playerType = PlayerType.Offline
-        playlistEntries.clear()
         hasMoreContent = false
         pendingVideo = video
         setCurrentVideo(video)
-        val videoHash = video.videoHash
-        if (videoHash.isNullOrBlank()) {
-            showSourceError(UiText.StringResource(R.string.video_play_source_error_not_found))
-            return
-        }
-
         val source =
             PlaybackSource.Offline(
                 key = nextSourceKey(),
                 entityId = video.entityId,
-                videoHash = videoHash,
+                videoHash = video.videoHash.orEmpty(),
             )
-        playlistEntries += PlaylistEntry(video = video, source = source)
+        if (source.videoHash.isBlank()) {
+            updateUiState {
+                copy(
+                    playbackSource = null,
+                    playlist = listOf(PlaylistEntry(video = video, source = source)),
+                    currentPlaylistIndex = 0,
+                    isAd = false,
+                    advertisement = null,
+                    isUsingIranianIp = null,
+                    canRequestNext = false,
+                    isRequestingNext = false,
+                )
+            }
+            showSourceError(UiText.StringResource(R.string.video_play_source_error_not_found))
+            return
+        }
+
+        pendingVideo = null
         pendingRegistrationTarget = RegistrationTarget.ReplaceCurrent
         updateUiState {
             copy(
                 pageState = PageState.Loading,
                 playbackSource = source,
-                playlistSources = listOf(source),
+                playlist = listOf(PlaylistEntry(video = video, source = source)),
                 currentPlaylistIndex = 0,
                 isAd = false,
                 advertisement = null,
@@ -155,11 +152,7 @@ constructor(
     }
 
     private fun initializeChallenge(videoId: Long) {
-        registerJob?.cancel()
-        playerType = PlayerType.Online
-        playlistEntries.clear()
         hasMoreContent = false
-        currentVideo = null
         pendingVideo = null
         currentEntityId = videoId
         clearPlaylistState()
@@ -167,7 +160,6 @@ constructor(
     }
 
     private fun loadVideo(videoId: Long) {
-        playerType = PlayerType.Online
         updateUiState { copy(pageState = PageState.Loading, showRetry = false) }
         viewModelScope.launch {
             when (val result = getVideoUseCase(videoId)) {
@@ -185,7 +177,7 @@ constructor(
             copy(
                 pageState = PageState.Loading,
                 playbackSource = null,
-                playlistSources = emptyList(),
+                playlist = emptyList(),
                 currentPlaylistIndex = -1,
                 isAd = false,
                 advertisement = null,
@@ -198,7 +190,6 @@ constructor(
     }
 
     private fun setCurrentVideo(video: VideoUiModel?) {
-        currentVideo = video
         currentEntityId = video?.entityId ?: currentEntityId
         updateUiState {
             copy(
@@ -312,7 +303,8 @@ constructor(
                             title = it.tittle,
                             actionLink = it.actionLink,
                             actionImageHash = it.imageHash,
-                            skipImageHash = (pendingVideo ?: currentVideo)?.image,
+                            skipImageHash =
+                                (pendingVideo ?: uiState.value.currentPlaylistEntry?.video)?.image,
                             isSkippable = it.isSkippable,
                             remainingSkipSeconds = it.skipAfterInSeconds.coerceAtLeast(0),
                         )
@@ -328,42 +320,41 @@ constructor(
     }
 
     private fun commitPlaylistSource(source: PlaybackSource.Online) {
-        val currentIndex = uiState.value.currentPlaylistIndex
-        val existingEntry = playlistEntries.getOrNull(currentIndex)
-        val video = pendingVideo ?: existingEntry?.video ?: currentVideo
-        val targetIndex =
+        val state = uiState.value
+        val currentIndex = state.currentPlaylistIndex
+        val video = pendingVideo ?: state.currentPlaylistEntry?.video
+        val (playlist, targetIndex) =
             when (pendingRegistrationTarget) {
-                RegistrationTarget.ResetPlaylist -> {
-                    playlistEntries.clear()
-                    playlistEntries += PlaylistEntry(video = video, source = source)
-                    0
-                }
+                RegistrationTarget.ResetPlaylist ->
+                    listOf(PlaylistEntry(video = video, source = source)) to 0
 
                 RegistrationTarget.AppendPlaylist -> {
-                    while (playlistEntries.lastIndex > currentIndex) {
-                        playlistEntries.removeAt(playlistEntries.lastIndex)
-                    }
-                    playlistEntries += PlaylistEntry(video = video, source = source)
-                    playlistEntries.lastIndex
+                    val updatedPlaylist =
+                        state.playlist.take(currentIndex + 1) +
+                            PlaylistEntry(video = video, source = source)
+                    updatedPlaylist to updatedPlaylist.lastIndex
                 }
 
                 RegistrationTarget.ReplaceCurrent -> {
-                    if (currentIndex in playlistEntries.indices) {
-                        playlistEntries[currentIndex] =
-                            PlaylistEntry(video = video, source = source)
-                        currentIndex
+                    if (currentIndex in state.playlist.indices) {
+                        val updatedPlaylist =
+                            state.playlist.mapIndexed { index, entry ->
+                                if (index == currentIndex) {
+                                    PlaylistEntry(video = video, source = source)
+                                } else {
+                                    entry
+                                }
+                            }
+                        updatedPlaylist to currentIndex
                     } else {
-                        playlistEntries.clear()
-                        playlistEntries += PlaylistEntry(video = video, source = source)
-                        0
+                        listOf(PlaylistEntry(video = video, source = source)) to 0
                     }
                 }
             }
 
         val completedTarget = pendingRegistrationTarget
-        playerType = PlayerType.Online
         setCurrentVideo(video)
-        pendingVideo = video
+        pendingVideo = null
         pendingRegistrationTarget = RegistrationTarget.ReplaceCurrent
         if (completedTarget != RegistrationTarget.ReplaceCurrent) {
             sendVideoStartPlayEvent(entityId = source.entityId, video = video)
@@ -373,7 +364,7 @@ constructor(
             copy(
                 pageState = PageState.Loading,
                 playbackSource = source,
-                playlistSources = playlistEntries.map(PlaylistEntry::source),
+                playlist = playlist,
                 currentPlaylistIndex = targetIndex,
                 isAd = false,
                 advertisement = null,
@@ -434,7 +425,7 @@ constructor(
     }
 
     private fun checkIranianIp() {
-        if (playerType != PlayerType.Online) return
+        if (currentPlaybackSource() is PlaybackSource.Offline) return
         viewModelScope.launch {
             val result = isUsingIranianIpUseCase()
             if (result is Result.Success) {
@@ -445,7 +436,7 @@ constructor(
 
     private fun retryPlayback() {
         val entityId = currentEntityId ?: return
-        if (playerType == PlayerType.Online) {
+        if (currentPlaybackSource() !is PlaybackSource.Offline) {
             val isAd = uiState.value.isAd
             retryOnlinePlayback(
                 entityId = entityId,
@@ -453,7 +444,8 @@ constructor(
                 resumePositionMs = if (isAd) 0L else pendingRetryPositionMs,
             )
         } else {
-            currentVideo?.let(::initializeOffline)
+            (pendingVideo ?: uiState.value.currentPlaylistEntry?.video)
+                ?.let(::initializeOffline)
         }
     }
 
@@ -463,7 +455,9 @@ constructor(
         resumePositionMs: Long = 0,
     ) {
         val isAd = uiState.value.isAd
-        if (!isAd) pendingVideo = currentVideo
+        if (!isAd) {
+            pendingVideo = uiState.value.currentPlaylistEntry?.video ?: pendingVideo
+        }
         registerVideo(
             entityId = entityId,
             skipAdvertisement = skipAdvertisement,
@@ -482,9 +476,9 @@ constructor(
             playMainVideoAfterAd()
             return
         }
-        if (playerType != PlayerType.Online || !hasMoreContent) return
+        if (currentPlaybackSource() !is PlaybackSource.Online || !hasMoreContent) return
         if (uiState.value.isRequestingNext) return
-        val video = currentVideo ?: return
+        val video = uiState.value.currentPlaylistEntry?.video ?: return
 
         updateUiState {
             copy(
@@ -585,13 +579,24 @@ constructor(
     private fun onPlaybackError(action: Action.PlaybackError) {
         when (action.kind) {
             PlaybackErrorKind.BadHttpStatus -> {
-                val entityId = currentEntityId ?: return
                 val isAd = uiState.value.isAd
-                retryOnlinePlayback(
-                    entityId = entityId,
-                    skipAdvertisement = !isAd,
-                    resumePositionMs = if (isAd) 0L else action.positionMs,
-                )
+                val entityId = currentEntityId
+                if (
+                    entityId != null &&
+                    isRecoverableHttpStatus(action.httpStatusCode) &&
+                    !automaticHttpRetryUsed
+                ) {
+                    automaticHttpRetryUsed = true
+                    retryOnlinePlayback(
+                        entityId = entityId,
+                        skipAdvertisement = !isAd,
+                        resumePositionMs = if (isAd) 0L else action.positionMs,
+                    )
+                } else {
+                    if (!isAd) pendingRetryPositionMs = action.positionMs
+                    sendVideoPlayFailEvent(action.message.orEmpty())
+                    showSourceError(UiText.StringResource(R.string.video_play_source_error))
+                }
             }
 
             PlaybackErrorKind.Network -> {
@@ -610,13 +615,12 @@ constructor(
     }
 
     private fun onPlaylistItemChanged(action: Action.PlaylistItemChanged) {
-        val index = playlistEntries.indexOfFirst { it.source.key == action.sourceKey }
-        val entry = playlistEntries.getOrNull(index) ?: return
-        playerType =
-            if (entry.source is PlaybackSource.Online) PlayerType.Online else PlayerType.Offline
+        val playlist = uiState.value.playlist
+        val index = playlist.indexOfFirst { it.source.key == action.sourceKey }
+        val entry = playlist.getOrNull(index) ?: return
         setCurrentVideo(entry.video)
         currentEntityId = entry.source.entityId
-        pendingVideo = entry.video
+        pendingVideo = null
         pendingRegistrationTarget = RegistrationTarget.ReplaceCurrent
         if (action.shouldCreatePlayEvent) {
             sendVideoStartPlayEvent(entityId = entry.source.entityId, video = entry.video)
@@ -665,7 +669,7 @@ constructor(
         )
     }
 
-    private fun saveWatchTime(action: Action.WatchTimeMeasured) {
+    private fun saveWatchTime(action: Action.WatchTimeFinalized) {
         val seconds = action.totalPlayTimeMs / 1000
         if (seconds <= 0) return
 
@@ -700,16 +704,19 @@ constructor(
     }
 
     private fun registrationTargetForCurrentItem(): RegistrationTarget =
-        if (playlistEntries.isEmpty()) {
+        if (uiState.value.playlist.isEmpty()) {
             RegistrationTarget.ResetPlaylist
         } else {
             RegistrationTarget.ReplaceCurrent
         }
 
+    private fun currentPlaybackSource(): PlaybackSource? =
+        uiState.value.playbackSource ?: uiState.value.currentPlaylistEntry?.source
+
+    private fun isRecoverableHttpStatus(statusCode: Int?): Boolean =
+        statusCode == HttpURLConnection.HTTP_UNAUTHORIZED ||
+            statusCode == HttpURLConnection.HTTP_FORBIDDEN
+
     private fun nextSourceKey(): Long = ++sourceSequence
 
-    override fun onCleared() {
-        registerJob?.cancel()
-        super.onCleared()
-    }
 }

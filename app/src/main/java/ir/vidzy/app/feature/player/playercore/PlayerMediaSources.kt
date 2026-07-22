@@ -42,6 +42,7 @@ internal fun buildContentMediaSource(
 internal fun buildAdMediaSource(source: PlaybackSource.Ad): MediaSource =
     buildOnlineMediaSource(source = source, url = source.url, bearerToken = source.bearerToken)
 
+@OptIn(UnstableApi::class)
 private fun buildOnlineMediaSource(
     source: PlaybackSource,
     url: String,

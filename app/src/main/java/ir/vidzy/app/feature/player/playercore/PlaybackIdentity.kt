@@ -9,7 +9,6 @@ import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackSource
 internal data class PlaybackIdentity(
     val sourceKey: Long,
     val entityId: Long,
-    val countsWatchTime: Boolean,
     val isPlaylistItem: Boolean,
 )
 
@@ -29,7 +28,6 @@ internal fun String.toPlaybackIdentity(): PlaybackIdentity? {
     return PlaybackIdentity(
         sourceKey = sourceKey,
         entityId = entityId,
-        countsWatchTime = mediaType == MEDIA_TYPE_CONTENT,
         isPlaylistItem = mediaType != MEDIA_TYPE_AD,
     )
 }

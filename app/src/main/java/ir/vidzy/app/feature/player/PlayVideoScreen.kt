@@ -2,7 +2,6 @@ package ir.vidzy.app.feature.player
 
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -13,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -117,42 +115,6 @@ private fun PlayVideoScreen(
             Modifier
                 .fillMaxSize()
                 .background(Color.Black)
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.MediaPlay -> {
-                            player?.play()
-                            onAction(Action.UserInteraction)
-                            true
-                        }
-                        Key.MediaPause -> {
-                            player?.pause()
-                            onAction(Action.UserInteraction)
-                            true
-                        }
-                        Key.MediaFastForward -> {
-                            if (!state.isAd) player?.seekForward()
-                            onAction(Action.UserInteraction)
-                            true
-                        }
-                        Key.MediaRewind -> {
-                            if (!state.isAd) player?.seekBack()
-                            onAction(Action.UserInteraction)
-                            true
-                        }
-                        Key.DirectionLeft,
-                        Key.DirectionRight,
-                        Key.DirectionUp,
-                        Key.DirectionDown,
-                        Key.DirectionCenter,
-                        -> {
-                            onAction(Action.UserInteraction)
-                            false
-                        }
-                        else -> false
-                    }
-                }
-                .focusable()
                 .pointerInput(state.controlsVisible, state.isAd) {
                     detectTapGestures {
                         if (state.isAd || !state.controlsVisible) {
