@@ -32,9 +32,9 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.favorite.component.FavoriteEmptyList
 import ir.vidzy.app.feature.favorite.component.FavoritesItem
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.util.extension.createImageUrl
 import ir.vidzy.app.view.activity.LoginActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
@@ -53,7 +53,7 @@ fun FavoritesListScreenRoot(
                 Toaster.error(context, effect.message.asString(context))
 
             is FavoritesListContract.Effect.NavigateSingleVideo ->
-                SingleVideoActivity.showVideo(
+                SingleMoviesActivity.showVideo(
                     context,
                     videoId = effect.entityId,
                     source = SourceScreens.FAVORITE

@@ -38,6 +38,7 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.download.model.DownloadUiModel
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity.Companion.showSeasonActivity
 import ir.vidzy.app.feature.videoslist.component.VideoListEmptyList
@@ -45,7 +46,6 @@ import ir.vidzy.app.feature.videoslist.component.VideoListItem
 import ir.vidzy.app.feature.videoslist.model.VideoListType
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.view.activity.LoginActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.model.ProductType
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -95,7 +95,7 @@ fun VideoListScreenRoot(
                 showSeasonActivity(context, effect.video.entityId, effect.video.title)
 
             is VideoListContract.Effect.NavigateToSingleVideo ->
-                SingleVideoActivity.showVideo(
+                SingleMoviesActivity.showVideo(
                     context,
                     effect.video.entityId,
                     SourceScreens.FILM_LIST

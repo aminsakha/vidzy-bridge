@@ -12,6 +12,7 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.favorite.FavouritesActivity
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.profile.ProfileScreenRoot
 import ir.vidzy.app.feature.profile.ProfileViewModel
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
@@ -54,7 +55,7 @@ class ProfileFragment : BaseFragment() {
 
     private fun showSingleActivity(video: Video) {
         activity?.let {
-            SingleVideoActivity.showVideo(
+            SingleMoviesActivity.showVideo(
                 context = it,
                 videoId = video.entityId,
                 SourceScreens.PROFILE

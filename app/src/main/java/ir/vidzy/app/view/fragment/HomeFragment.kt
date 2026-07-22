@@ -24,6 +24,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity
@@ -46,7 +47,6 @@ import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
 import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.adapter.HomeDataAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -203,7 +203,7 @@ class HomeFragment : BaseFragment() {
                                         video.title,
                                         video.type.name.lowercase(),
                                     )
-                                    SingleVideoActivity.showVideo(
+                                    SingleMoviesActivity.showVideo(
                                         it,
                                         video.entityId,
                                         SourceScreens.HOME
@@ -284,7 +284,7 @@ class HomeFragment : BaseFragment() {
                                         video.title,
                                         video.type.name.lowercase(),
                                     )
-                                    SingleVideoActivity.showVideo(
+                                    SingleMoviesActivity.showVideo(
                                         it,
                                         video.entityId,
                                         SourceScreens.HOME

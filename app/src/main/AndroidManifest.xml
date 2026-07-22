@@ -126,7 +126,7 @@
             android:theme="@style/Vidzy.Activity"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
-            android:name=".view.activity.SingleVideoActivity"
+            android:name=".feature.movies.SingleMoviesActivity"
             android:windowSoftInputMode="adjustPan"
             android:theme="@style/Vidzy.Activity"
             android:configChanges="keyboardHidden|orientation|screenSize"

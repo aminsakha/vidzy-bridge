@@ -39,6 +39,7 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.serial.component.SeasonHeaderBanner
 import ir.vidzy.app.feature.serial.component.VideoDescription
 import ir.vidzy.app.feature.serial.component.VideoListItem
@@ -46,7 +47,6 @@ import ir.vidzy.app.feature.serial.component.VideoListItemLoadingShimmer
 import ir.vidzy.app.feature.serial.seasonlist.component.SeasonItem
 import ir.vidzy.app.feature.serial.seasonlist.component.VideoReactionButtons
 import ir.vidzy.app.view.activity.LoginActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
@@ -76,7 +76,7 @@ fun SeasonListScreenRoot(
                 context.startActivity(Intent(context, LoginActivity::class.java))
             SeasonListContract.Effect.NavigateToBack -> onNavigateBack()
             is SeasonListContract.Effect.NavigateToSingleEpisode ->
-                SingleVideoActivity.showVideo(context, effect.id, SourceScreens.SERIAL_LIST)
+                SingleMoviesActivity.showVideo(context, effect.id, SourceScreens.SERIAL_LIST)
         }
     }
 

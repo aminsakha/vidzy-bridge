@@ -4,11 +4,11 @@ import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.view.activity.ChallengeActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -56,7 +56,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
-        assertEquals(SingleVideoActivity::class.java.name, startedIntent.component?.className)
+        assertEquals(SingleMoviesActivity::class.java.name, startedIntent.component?.className)
     }
 
     @Test
@@ -68,7 +68,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
-        assertEquals(SingleVideoActivity::class.java.name, startedIntent.component?.className)
+        assertEquals(SingleMoviesActivity::class.java.name, startedIntent.component?.className)
     }
 
     @Test
@@ -140,7 +140,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
-        assertEquals(SingleVideoActivity::class.java.name, startedIntent.component?.className)
+        assertEquals(SingleMoviesActivity::class.java.name, startedIntent.component?.className)
     }
 
     @Test
