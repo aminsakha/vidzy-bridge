@@ -56,7 +56,7 @@ constructor(
 
     private data class PlaylistEntry(
         val video: VideoUiModel?,
-        val source: PlaybackSource,
+        val source: PlaybackSource.Content,
     )
 
     private var playerType = PlayerType.Online
@@ -95,6 +95,7 @@ constructor(
                 pendingRetryPositionMs = 0L
                 updateUiState { copy(pageState = PageState.Ready, showRetry = false) }
             }
+
             Action.PlaybackEnded -> onPlaybackEnded()
             is Action.PlaybackError -> onPlaybackError(action)
             is Action.AdvertisementProgressChanged -> updateAdvertisementProgress(action)
@@ -143,7 +144,6 @@ constructor(
                 playbackSource = source,
                 playlistSources = listOf(source),
                 currentPlaylistIndex = 0,
-                playlistRevision = playlistRevision + 1,
                 isAd = false,
                 advertisement = null,
                 isUsingIranianIp = null,
@@ -187,7 +187,6 @@ constructor(
                 playbackSource = null,
                 playlistSources = emptyList(),
                 currentPlaylistIndex = -1,
-                playlistRevision = playlistRevision + 1,
                 isAd = false,
                 advertisement = null,
                 qualityOptions = emptyList(),
@@ -236,18 +235,20 @@ constructor(
                         val shouldPlayAdvertisement =
                             !skipAdvertisement && !advertisement?.link.isNullOrBlank()
 
-                        setOnlineSource(
-                            stream = result.data,
-                            url =
-                                if (shouldPlayAdvertisement) {
-                                    advertisement.link.orEmpty()
-                                } else {
-                                    result.data.link.orEmpty()
-                                },
-                            entityId = entityId,
-                            resumePositionMs = if (shouldPlayAdvertisement) 0 else resumePositionMs,
-                            isAd = shouldPlayAdvertisement,
-                        )
+                        if (shouldPlayAdvertisement) {
+                            setAdvertisementSource(
+                                stream = result.data,
+                                url = advertisement.link.orEmpty(),
+                                entityId = entityId,
+                            )
+                        } else {
+                            setOnlineContentSource(
+                                stream = result.data,
+                                url = result.data.link.orEmpty(),
+                                entityId = entityId,
+                                resumePositionMs = resumePositionMs,
+                            )
+                        }
 
                         checkIranianIp()
                     }
@@ -257,12 +258,11 @@ constructor(
             }
     }
 
-    private fun setOnlineSource(
+    private fun setOnlineContentSource(
         stream: Stream,
         url: String,
         entityId: Long,
         resumePositionMs: Long,
-        isAd: Boolean,
     ) {
         if (url.isBlank()) {
             showSourceError(UiText.StringResource(R.string.video_play_source_error_not_found))
@@ -276,17 +276,30 @@ constructor(
                 resumePositionMs = resumePositionMs,
                 url = url,
                 bearerToken = stream.userToken,
-                countsWatchTime = !isAd,
             )
 
-        if (isAd) {
-            showAdvertisement(source = source, stream = stream)
-        } else {
-            commitPlaylistSource(source)
-        }
+        commitPlaylistSource(source)
     }
 
-    private fun showAdvertisement(source: PlaybackSource.Online, stream: Stream) {
+    private fun setAdvertisementSource(stream: Stream, url: String, entityId: Long) {
+        if (url.isBlank()) {
+            showSourceError(UiText.StringResource(R.string.video_play_source_error_not_found))
+            return
+        }
+
+        showAdvertisement(
+            source =
+                PlaybackSource.Ad(
+                    key = nextSourceKey(),
+                    entityId = entityId,
+                    url = url,
+                    bearerToken = stream.userToken,
+                ),
+            stream = stream,
+        )
+    }
+
+    private fun showAdvertisement(source: PlaybackSource.Ad, stream: Stream) {
         val ad = stream.advertisement
         updateUiState {
             copy(
@@ -336,7 +349,8 @@ constructor(
 
                 RegistrationTarget.ReplaceCurrent -> {
                     if (currentIndex in playlistEntries.indices) {
-                        playlistEntries[currentIndex] = PlaylistEntry(video = video, source = source)
+                        playlistEntries[currentIndex] =
+                            PlaylistEntry(video = video, source = source)
                         currentIndex
                     } else {
                         playlistEntries.clear()
@@ -361,7 +375,6 @@ constructor(
                 playbackSource = source,
                 playlistSources = playlistEntries.map(PlaylistEntry::source),
                 currentPlaylistIndex = targetIndex,
-                playlistRevision = playlistRevision + 1,
                 isAd = false,
                 advertisement = null,
                 controlsVisible = false,
@@ -397,7 +410,7 @@ constructor(
             Error.AccessDenied,
             Error.FinishedMovieFreemium,
             Error.FinishedEpisodeFreemium,
-            -> {
+                -> {
                 getSubscriptionTimeEndsUseCase()
                 updateUiState {
                     copy(
@@ -411,7 +424,7 @@ constructor(
 
             Error.NotLoggedIn,
             Error.TokenExpired,
-            -> Unit
+                -> Unit
 
             else -> {
                 sendVideoPlayFailEvent(error.message.orEmpty())
@@ -509,12 +522,11 @@ constructor(
     private fun playMainVideoAfterAd() {
         val stream = currentStream ?: return
         val entityId = currentEntityId ?: return
-        setOnlineSource(
+        setOnlineContentSource(
             stream = stream,
             url = stream.link.orEmpty(),
             entityId = entityId,
             resumePositionMs = 0,
-            isAd = false,
         )
     }
 
@@ -574,15 +586,16 @@ constructor(
         when (action.kind) {
             PlaybackErrorKind.BadHttpStatus -> {
                 val entityId = currentEntityId ?: return
+                val isAd = uiState.value.isAd
                 retryOnlinePlayback(
                     entityId = entityId,
-                    skipAdvertisement = true,
-                    resumePositionMs = action.positionMs,
+                    skipAdvertisement = !isAd,
+                    resumePositionMs = if (isAd) 0L else action.positionMs,
                 )
             }
 
             PlaybackErrorKind.Network -> {
-                pendingRetryPositionMs = action.positionMs
+                if (!uiState.value.isAd) pendingRetryPositionMs = action.positionMs
                 updateUiState { copy(pageState = PageState.Error, showRetry = true) }
                 emitSideEffect(
                     Effect.ShowMessage(UiText.StringResource(R.string.error_no_network)),
@@ -599,7 +612,8 @@ constructor(
     private fun onPlaylistItemChanged(action: Action.PlaylistItemChanged) {
         val index = playlistEntries.indexOfFirst { it.source.key == action.sourceKey }
         val entry = playlistEntries.getOrNull(index) ?: return
-        playerType = if (entry.source is PlaybackSource.Online) PlayerType.Online else PlayerType.Offline
+        playerType =
+            if (entry.source is PlaybackSource.Online) PlayerType.Online else PlayerType.Offline
         setCurrentVideo(entry.video)
         currentEntityId = entry.source.entityId
         pendingVideo = entry.video

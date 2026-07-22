@@ -61,7 +61,6 @@ fun PlayVideoScreenRoot(
             activeSource = state.playbackSource,
             playlistSources = state.playlistSources,
             currentPlaylistIndex = state.currentPlaylistIndex,
-            playlistRevision = state.playlistRevision,
             isAd = state.isAd,
             downloadCache = downloadCache,
             onAction = onAction,

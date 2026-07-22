@@ -13,20 +13,17 @@ import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackSource
 import ir.vidzy.domain.runtime.RuntimeConfig
 
 @OptIn(UnstableApi::class)
-internal fun buildMediaSource(
-    source: PlaybackSource,
+internal fun buildContentMediaSource(
+    source: PlaybackSource.Content,
     downloadCache: SimpleCache,
 ): MediaSource =
     when (source) {
-        is PlaybackSource.Online -> {
-            val dataSourceFactory =
-                DefaultHttpDataSource.Factory().setDefaultRequestProperties(
-                    mapOf("Authorization" to "Bearer ${source.bearerToken}"),
-                )
-            HlsMediaSource.Factory(dataSourceFactory).createMediaSource(
-                source.toMediaItem(source.url),
+        is PlaybackSource.Online ->
+            buildOnlineMediaSource(
+                source = source,
+                url = source.url,
+                bearerToken = source.bearerToken,
             )
-        }
 
         is PlaybackSource.Offline -> {
             val cacheDataSourceFactory =
@@ -40,6 +37,22 @@ internal fun buildMediaSource(
             )
         }
     }
+
+@OptIn(UnstableApi::class)
+internal fun buildAdMediaSource(source: PlaybackSource.Ad): MediaSource =
+    buildOnlineMediaSource(source = source, url = source.url, bearerToken = source.bearerToken)
+
+private fun buildOnlineMediaSource(
+    source: PlaybackSource,
+    url: String,
+    bearerToken: String,
+): MediaSource {
+    val dataSourceFactory =
+        DefaultHttpDataSource.Factory().setDefaultRequestProperties(
+            mapOf("Authorization" to "Bearer $bearerToken"),
+        )
+    return HlsMediaSource.Factory(dataSourceFactory).createMediaSource(source.toMediaItem(url))
+}
 
 private fun PlaybackSource.toMediaItem(uri: String): MediaItem =
     MediaItem.Builder().setMediaId(mediaId()).setUri(uri).build()

@@ -15,9 +15,9 @@ internal data class PlaybackIdentity(
 
 internal fun PlaybackSource.mediaId(): String =
     when (this) {
-        is PlaybackSource.Online ->
-            "${if (countsWatchTime) MEDIA_TYPE_CONTENT else MEDIA_TYPE_AD}:$key:$entityId"
+        is PlaybackSource.Online -> "$MEDIA_TYPE_CONTENT:$key:$entityId"
         is PlaybackSource.Offline -> "$MEDIA_TYPE_OFFLINE:$key:$entityId"
+        is PlaybackSource.Ad -> "$MEDIA_TYPE_AD:$key:$entityId"
     }
 
 internal fun String.toPlaybackIdentity(): PlaybackIdentity? {

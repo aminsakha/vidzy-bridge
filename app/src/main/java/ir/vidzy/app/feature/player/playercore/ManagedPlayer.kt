@@ -16,9 +16,8 @@ import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackSource
 @Composable
 internal fun rememberManagedPlayer(
     activeSource: PlaybackSource?,
-    playlistSources: List<PlaybackSource>,
+    playlistSources: List<PlaybackSource.Content>,
     currentPlaylistIndex: Int,
-    playlistRevision: Long,
     isAd: Boolean,
     downloadCache: SimpleCache,
     onAction: (Action) -> Unit,
@@ -33,9 +32,6 @@ internal fun rememberManagedPlayer(
                 .build()
                 .apply { playWhenReady = true }
         }
-
-    var appliedPlaylistKeys by remember(player) { mutableStateOf(emptyList<Long>()) }
-    var adSourceApplied by remember(player) { mutableStateOf(false) }
 
     BindPlayerListeners(
         context = context,
@@ -67,56 +63,41 @@ internal fun rememberManagedPlayer(
     LaunchedEffect(
         player,
         activeSource?.key,
-        playlistRevision,
+        playlistSources,
         currentPlaylistIndex,
-        isAd,
     ) {
         if (activeSource == null) {
             player.clearMediaItems()
-            appliedPlaylistKeys = emptyList()
-            adSourceApplied = false
             return@LaunchedEffect
         }
 
-        if (isAd) {
-            player.setMediaSource(buildMediaSource(activeSource, downloadCache))
-            if (activeSource.resumePositionMs > 0) player.seekTo(activeSource.resumePositionMs)
+        if (activeSource is PlaybackSource.Ad) {
+            player.setMediaSource(buildAdMediaSource(activeSource), true)
             player.prepare()
-            adSourceApplied = true
             return@LaunchedEffect
         }
+
+        if (activeSource !is PlaybackSource.Content) return@LaunchedEffect
 
         val sources = playlistSources.ifEmpty { listOf(activeSource) }
-        val sourceKeys = sources.map(PlaybackSource::key)
         val targetIndex = currentPlaylistIndex.coerceIn(0, sources.lastIndex)
-        val canAppendAndAdvance =
-            !adSourceApplied &&
-                appliedPlaylistKeys.isNotEmpty() &&
-                sourceKeys.size == appliedPlaylistKeys.size + 1 &&
-                sourceKeys.dropLast(1) == appliedPlaylistKeys &&
-                targetIndex == sourceKeys.lastIndex
+        val playlistMatches =
+            player.mediaItemCount == sources.size &&
+                sources.indices.all { index ->
+                    player.getMediaItemAt(index).mediaId == sources[index].mediaId()
+                }
+        val targetSource = sources[targetIndex]
 
-        when {
-            canAppendAndAdvance -> {
-                player.addMediaSource(buildMediaSource(sources.last(), downloadCache))
-                player.seekToNextMediaItem()
-                if (activeSource.resumePositionMs > 0) player.seekTo(activeSource.resumePositionMs)
-            }
-
-            adSourceApplied || sourceKeys != appliedPlaylistKeys -> {
-                player.setMediaSources(
-                    sources.map { buildMediaSource(it, downloadCache) },
-                    targetIndex,
-                    activeSource.resumePositionMs,
-                )
-                player.prepare()
-            }
-
-            else -> Unit
+        if (!playlistMatches) {
+            player.setMediaSources(
+                sources.map { buildContentMediaSource(it, downloadCache) },
+                targetIndex,
+                targetSource.resumePositionMs,
+            )
+            player.prepare()
+        } else if (player.currentMediaItemIndex != targetIndex) {
+            player.seekTo(targetIndex, targetSource.resumePositionMs)
         }
-
-        appliedPlaylistKeys = sourceKeys
-        adSourceApplied = false
     }
 
     PollAdvertisementProgress(

@@ -10,9 +10,8 @@ object PlayVideoContract {
         val videoTitle: String = "",
         val posterHash: String? = null,
         val playbackSource: PlaybackSource? = null,
-        val playlistSources: List<PlaybackSource> = emptyList(),
+        val playlistSources: List<PlaybackSource.Content> = emptyList(),
         val currentPlaylistIndex: Int = -1,
-        val playlistRevision: Long = 0,
         val isAd: Boolean = false,
         val advertisement: Advertisement? = null,
         val isUsingIranianIp: Boolean? = null,
@@ -37,7 +36,10 @@ object PlayVideoContract {
     sealed interface PlaybackSource {
         val key: Long
         val entityId: Long
-        val resumePositionMs: Long
+
+        sealed interface Content : PlaybackSource {
+            val resumePositionMs: Long
+        }
 
         data class Online(
             override val key: Long,
@@ -45,14 +47,20 @@ object PlayVideoContract {
             override val resumePositionMs: Long,
             val url: String,
             val bearerToken: String,
-            val countsWatchTime: Boolean,
-        ) : PlaybackSource
+        ) : Content
 
         data class Offline(
             override val key: Long,
             override val entityId: Long,
             override val resumePositionMs: Long = 0,
             val videoHash: String,
+        ) : Content
+
+        data class Ad(
+            override val key: Long,
+            override val entityId: Long,
+            val url: String,
+            val bearerToken: String,
         ) : PlaybackSource
     }
 
