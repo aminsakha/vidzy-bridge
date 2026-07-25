@@ -23,6 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
+import ir.vidzy.app.feature.season.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
@@ -44,7 +45,6 @@ import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
 import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.adapter.HomeDataAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter
@@ -219,7 +219,7 @@ class HomeFragment : BaseFragment() {
                             video.isSerial() -> {
                                 context?.let {
                                     viewModel.sendContentSeasonViewEvent(video.title)
-                                    SerialActivity.showSerial(it, serial = video)
+                                    SerialActivity.showSerial(it, serialId = video.entityId)
                                 }
                             }
                         }
@@ -295,7 +295,7 @@ class HomeFragment : BaseFragment() {
 
                             video.isSerial() -> {
                                 viewModel.sendContentSeasonViewEvent(video.title)
-                                context?.let { SerialActivity.showSerial(it, video) }
+                                context?.let { SerialActivity.showSerial(it, video.entityId) }
                             }
                         }
                     },

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import ir.vidzy.app.feature.season.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.view.activity.ChallengeActivity

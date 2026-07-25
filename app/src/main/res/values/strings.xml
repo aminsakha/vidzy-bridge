@@ -111,8 +111,10 @@
     <string name="season_not_found_error">برای این سریال کاتونی ثبت نشده</string>
     <string name="season_there_is_problem">مشکلی پیش اومده! نمی تونی این صفحه رو ببینی. </string>
     <string name="serial_age_rage_description">این محتوا برای سنین بالای %1$s سال مناسب است</string>
-    <string name="serial_page_season_count">"تعداد فصل : "</string>
+    <string name="serial_page_season_count">"تعداد فصل: %1$s"</string>
+    <string name="serial_episode_time">"مان هر قسمت :  %1$s دقیقه"</string>
     <string name="serial_must_login">باید ورود یا ثبت نام کنی ):</string>
+    <string name="serial_season_count">"فصل %1$s"</string>
     <!--Single Video-->
     <string name="video_added_to_favourite">رفت تو لیست علاقه مندی ها </string>
     <string name="video_remove_from_favourite">از لیست کارتون‌هایی که دوست داری حذف شد</string>
