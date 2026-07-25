@@ -106,6 +106,7 @@ dexter = "6.2.3"
 # Slider
 dotsindicator = "5.1.0"
 foundation = "1.8.3"
+composePagerIndicator = "0.0.9"
 
 # Data Store
 datastorePreferences = "1.1.7"
@@ -246,6 +247,7 @@ dexter = { group = "com.karumi", name = "dexter", version.ref = "dexter" }
 # Slider
 androidx-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "foundation" }
 dotsindicator = { module = "com.tbuonomo:dotsindicator", version.ref = "dotsindicator" }
+compose-pager-indicator = { module = "mx.platacard:compose-pager-indicator", version.ref = "composePagerIndicator" }
 
 # Data Store
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }

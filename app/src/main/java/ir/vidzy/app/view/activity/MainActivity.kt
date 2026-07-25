@@ -23,23 +23,17 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.feature.download.DownloadVideoFragment
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
+import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.RemoteConfigInfoUiModel
 import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isLandscapeDevice
-import ir.vidzy.app.util.extension.loadAvatar
-import ir.vidzy.app.util.extension.openAppPageInMarket
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.switchFragment
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.BaseFragment
-import ir.vidzy.app.view.fragment.ChallengeFragment
-import ir.vidzy.app.view.fragment.HomeFragment
+import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.coroutines.delay
@@ -275,9 +269,7 @@ class MainActivity : BaseActivity() {
             when (mainPageState) {
                 MainViewModel.MainPageState.HOME -> {
                     animateSelectedNavIcon(binding.btnShowHome)
-                    showFragment(
-                        HomeFragment().setValues(viewModel.zypodCollaborationSubscriptionActivated)
-                    )
+                    showFragment(HomeFragment())
                 }
 
                 MainViewModel.MainPageState.PROFILE -> {
@@ -468,6 +460,45 @@ class MainActivity : BaseActivity() {
 
     private fun showFragment(fragment: BaseFragment) {
         switchFragment(fragment, R.id.homeContentFrame, false)
+    }
+
+    internal fun navigateFromHomeBanner(link: String) {
+        if (link.isNotBlank()) {
+            handleDeepLink(link = link, dataUri = link.toUri())
+        }
+    }
+
+    internal fun navigateFromHomeCharacter(characterName: String) {
+        VideoListActivity.showCharacterVideosActivity(this, characterName)
+    }
+
+    internal fun navigateFromHomeFilm(entityId: Long) {
+        SingleMoviesActivity.showVideo(this, entityId, AppAnalyticsEvents.SourceScreens.HOME)
+    }
+
+    internal fun navigateFromHomeSerial(entityId: Long) {
+        SerialActivity.showSerial(this, entityId, AppAnalyticsEvents.SourceScreens.HOME)
+    }
+
+    internal fun navigateFromHomeContent(entityId: Long) {
+        SingleMoviesActivity.showVideo(this, entityId, AppAnalyticsEvents.SourceScreens.HOME)
+    }
+
+    internal fun navigateFromHomeToFilms() {
+        FilmsActivity.showMoviesActivity(this)
+    }
+
+    internal fun navigateFromHomeToSerials() {
+        CollectionActivity.showCollectionActivity(this)
+    }
+
+    internal fun navigateFromHomeToContentList(typeId: String, tagName: String?) {
+        val tag = tagName?.takeIf { it.isNotBlank() } ?: typeId.takeIf { it.isNotBlank() }
+        tag?.let { VideoListActivity.showTagDataActivity(this, listOf(it)) }
+    }
+
+    internal fun showHomeError(message: String) {
+        Toaster.error(this, message)
     }
 
     /** bottom navigation */

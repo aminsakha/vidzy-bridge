@@ -80,6 +80,7 @@ dependencies {
     implementation(libs.coil)
     implementation(libs.coil.net)
     implementation(libs.compose.shimmer)
+    implementation(libs.compose.pager.indicator)
     implementation(libs.yoyo.animation) { artifact { type = "aar" } }
     implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 
