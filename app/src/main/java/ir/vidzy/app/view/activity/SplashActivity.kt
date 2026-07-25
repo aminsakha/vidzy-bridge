@@ -1,91 +1,43 @@
 package ir.vidzy.app.view.activity
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.lifecycle.lifecycleScope
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.R
-import ir.vidzy.app.databinding.ActivitySplashBinding
+import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
+import ir.vidzy.app.feature.splash.SplashScreenRoot
+import ir.vidzy.app.feature.splash.SplashViewModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.viewmodel.SplashViewModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
+@SuppressLint("CustomSplashScreen")
 @AndroidEntryPoint
 class SplashActivity : BaseActivity() {
 
     private val viewModel: SplashViewModel by viewModels()
 
-    private lateinit var binding: ActivitySplashBinding
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        binding = ActivitySplashBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        handleEdgeToEdge(binding.root)
-
-        initViews()
-        initObservers()
-        viewModel.resetUpdateCheckFlag()
-        viewModel.checkAppAccessEnabled()
-    }
-
-    override fun onStart() {
-        super.onStart()
-    }
-
-    override fun onResume() {
-        super.onResume()
-    }
-
-    override fun onStop() {
-        super.onStop()
-    }
-
-    private fun initViews() {
-        binding.txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
-    }
-
-    private fun initObservers() {
-        viewModel.appAccessEnabled.observe(this) { enabled ->
-            if (enabled) {
-                startSplashFlow()
-            } else {
-                showAppAccessDisabledDialog()
+        setContent {
+            ProvideVidzyTheme {
+                SplashScreenRoot(
+                    viewModel = viewModel,
+                    onPlaySplashSound = {
+                        MusicManager.getInstance().playSplashSound(this)
+                    },
+                    onStopSplashSound = {
+                        MusicManager.getInstance().stopSplashSound()
+                    },
+                    onNavigateToMain = {
+                        MusicManager.getInstance().stopSplashSound()
+                        startMainActivityFromSplash()
+                    },
+                    onFinish = { finish() },
+                )
             }
         }
-    }
-
-    private fun startSplashFlow() {
-        lifecycleScope.launch {
-            if (!viewModel.isBackgroundMusicMuted()) {
-                MusicManager.getInstance().playSplashSound(this@SplashActivity)
-            }
-
-            delay(300)
-            YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.txtVersions)
-
-            delay(5000)
-            MusicManager.getInstance().stopSplashSound()
-            startMainActivityFromSplash()
-        }
-    }
-
-    private fun showAppAccessDisabledDialog() {
-        MusicManager.getInstance().stopSplashSound()
-        DialogManager.showInformationDialog(
-            context = this,
-            message = getString(R.string.enter_feature_disabled_dialog_text),
-            positiveButtonTextRes = R.string.timer_finished_exit_button,
-            onPositive = { finish() },
-            onDismiss = { finish() },
-        )
     }
 
     private fun startMainActivityFromSplash() {

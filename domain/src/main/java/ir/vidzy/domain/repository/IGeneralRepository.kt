@@ -39,6 +39,4 @@ interface IGeneralRepository {
 
     /** remote config (includes update config) */
     suspend fun getRemoteConfig(currentVersionCode: Int, flavor: String): Result<RemoteConfigInfo>
-
-    fun resetCheckUpdateFlag()
 }

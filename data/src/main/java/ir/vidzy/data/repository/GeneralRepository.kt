@@ -128,7 +128,4 @@ constructor(
         }
     }
 
-    override fun resetCheckUpdateFlag() {
-        updateInfo = null
-    }
 }
