@@ -81,14 +81,6 @@ class MainActivity : BaseActivity() {
 
     private var backedOnce = false
 
-    private val requestNotificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            if (BuildConfig.DEBUG && isGranted) {
-                DeveloperToolsNotifier.show(this)
-            }
-        }
-
-    private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
     private var lastShownPromotionId: String? = null
 
     val homeIconViewList: MutableList<View> = arrayListOf()
@@ -108,11 +100,36 @@ class MainActivity : BaseActivity() {
         initView()
         initObservers()
 
-        if (BuildConfig.DEBUG) {
-            maybeShowDeveloperToolsNotification()
-        }
+        checkNotificationPermission()
 
         onBackPressedDispatcher.addCallback(this) { onMainBackPressed() }
+    }
+
+    // Notification
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (BuildConfig.DEBUG && isGranted) {
+                DeveloperToolsNotifier.show(this)
+            }
+        }
+
+    private fun checkNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            if (BuildConfig.DEBUG) {
+                DeveloperToolsNotifier.show(this)
+            }
+            return
+        }
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            if (BuildConfig.DEBUG) {
+                DeveloperToolsNotifier.show(this)
+            }
+        } else {
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -180,22 +197,6 @@ class MainActivity : BaseActivity() {
     override fun onDestroy() {
         viewModel.stopMainInto()
         super.onDestroy()
-    }
-
-    private fun maybeShowDeveloperToolsNotification() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val hasPermission =
-                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED
-
-            if (hasPermission) {
-                DeveloperToolsNotifier.show(this)
-            } else {
-                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        } else {
-            DeveloperToolsNotifier.show(this)
-        }
     }
 
     private fun onMainBackPressed() {
