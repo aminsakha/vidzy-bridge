@@ -1,4 +1,4 @@
-package ir.vidzy.app.model
+package ir.vidzy.app.feature.download.model
 
 import android.os.Parcelable
 import androidx.media3.common.C

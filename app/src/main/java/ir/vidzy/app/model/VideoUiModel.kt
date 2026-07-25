@@ -2,6 +2,8 @@ package ir.vidzy.app.model
 
 import android.os.Parcelable
 import androidx.media3.exoplayer.offline.Download
+import ir.vidzy.app.feature.download.model.DownloadUiModel
+import ir.vidzy.app.feature.download.model.toDownloadUiModel
 import ir.vidzy.app.util.extension.keepSubstringAfterDelimiter
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
