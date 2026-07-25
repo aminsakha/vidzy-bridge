@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season.component
+package ir.vidzy.app.feature.serial.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

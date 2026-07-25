@@ -14,9 +14,10 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityCollectionBinding
-import ir.vidzy.app.feature.season.SerialActivity
+import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.GlideApp
@@ -109,7 +110,11 @@ class CollectionActivity : BaseActivity() {
                 arrayListOf(),
                 onClick = { serial ->
                     viewModel.sendContentSeasonViewEvent(serial.title)
-                    SerialActivity.showSerial(this, serialId = serial.entityId)
+                    SerialActivity.showSerial(
+                        this,
+                        serialId = serial.entityId,
+                        SourceScreens.SERIAL_LIST
+                    )
                 },
                 this,
             )
@@ -120,7 +125,11 @@ class CollectionActivity : BaseActivity() {
                 arrayListOf(),
                 onClick = { serial ->
                     viewModel.sendContentSeasonViewEvent(serial.title)
-                    SerialActivity.showSerial(this, serialId = serial.entityId)
+                    SerialActivity.showSerial(
+                        this,
+                        serialId = serial.entityId,
+                        SourceScreens.SERIAL_LIST
+                    )
                 },
                 this,
             )

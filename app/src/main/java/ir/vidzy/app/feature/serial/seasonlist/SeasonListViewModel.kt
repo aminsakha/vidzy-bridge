@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season.list
+package ir.vidzy.app.feature.serial.seasonlist
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,7 +44,12 @@ class SeasonListViewModel @Inject constructor(
                 getEpisodesOfSeason(action.seasonId, index = action.index)
 
             is SeasonListContract.Action.OnEpisodeItemClicked ->
-                emitSideEffect(SeasonListContract.Effect.NavigateToSingleEpisode(action.id))
+                emitSideEffect(
+                    SeasonListContract.Effect.NavigateToSingleEpisode(
+                        action.id,
+                        uiState.value.seasonId
+                    )
+                )
         }
     }
 

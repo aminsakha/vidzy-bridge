@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season.component
+package ir.vidzy.app.feature.serial.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -36,10 +36,11 @@ import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.createImageUrl
 
 @Composable
-fun SeasonHeaderBanner(
+fun SerialHeaderBanner(
     modifier: Modifier = Modifier,
     image: String,
     showPlayButton: Boolean = false,
+    tryAgain: Boolean = false,
     onBackClick: () -> Unit,
     onPlayClick: () -> Unit = {}
 ) {
@@ -112,11 +113,18 @@ fun SeasonHeaderBanner(
                     .padding(horizontal = 16.dp)
                     .align(Alignment.BottomCenter),
                 leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_play_purple),
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
-                    )
+                    if (tryAgain)
+                        Icon(
+                            painter = painterResource(R.drawable.ic_try_again_purple),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    else
+                        Icon(
+                            painter = painterResource(R.drawable.ic_play_purple),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
                 },
                 onClick = onPlayClick
             )
@@ -126,10 +134,10 @@ fun SeasonHeaderBanner(
 
 @Preview
 @Composable
-private fun SeasonHeaderBannerPreview() {
+private fun SerialHeaderBannerPreview() {
     ProvideVidzyTheme {
         Column {
-            SeasonHeaderBanner(
+            SerialHeaderBanner(
                 showPlayButton = true,
                 image = "",
                 onBackClick = {},
@@ -138,7 +146,7 @@ private fun SeasonHeaderBannerPreview() {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            SeasonHeaderBanner(
+            SerialHeaderBanner(
                 showPlayButton = false,
                 image = "",
                 onBackClick = {},
