@@ -129,7 +129,7 @@ private fun VideoPlayerContent(
 
                             Key.MediaFastForward -> {
                                 onControllerVisibilityChanged(true)
-                                state.hlsVideoPlayer?.let { exo ->
+                                state.hlsVideoPlayer?.takeUnless { state.isAdVideo }?.let { exo ->
                                     exo.seekTo(
                                         (exo.currentPosition + 10000).coerceAtMost(exo.duration)
                                     )
@@ -139,7 +139,7 @@ private fun VideoPlayerContent(
 
                             Key.MediaRewind -> {
                                 onControllerVisibilityChanged(true)
-                                state.hlsVideoPlayer?.let { exo ->
+                                state.hlsVideoPlayer?.takeUnless { state.isAdVideo }?.let { exo ->
                                     exo.seekTo(
                                         (exo.currentPosition - 10000).coerceAtMost(exo.duration)
                                     )
