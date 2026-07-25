@@ -12,6 +12,7 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySerialBinding
+import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.model.ActivityInfoUiModel
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.VideoUiModel
@@ -124,7 +125,7 @@ class SerialActivity : BaseActivity() {
             SerialAdapter(
                 arrayListOf(),
                 onClick = { video ->
-                    GridVideoListActivity.showSeasonActivity(this, video.id, video.title)
+                    VideoListActivity.showSeasonActivity(this, video.id, video.title)
                 },
             )
     }

@@ -4,9 +4,9 @@ import android.app.Activity
 import android.net.Uri
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.view.activity.ChallengeActivity
-import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
@@ -36,7 +36,7 @@ fun Activity.handleDeepLink(
         }
 
         is DeepLinkDestination.OpenSeason -> {
-            GridVideoListActivity.showSeasonActivity(this, seasonId = destination.seasonId)
+            VideoListActivity.showSeasonActivity(this, seasonId = destination.seasonId)
         }
 
         is DeepLinkDestination.OpenSerial -> {
@@ -48,7 +48,7 @@ fun Activity.handleDeepLink(
         }
 
         is DeepLinkDestination.OpenTagData -> {
-            GridVideoListActivity.showTagDataActivity(this, destination.tags)
+            VideoListActivity.showTagDataActivity(this, destination.tags)
         }
 
         is DeepLinkDestination.OpenChallenge -> {

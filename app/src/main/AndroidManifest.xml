@@ -111,7 +111,8 @@
         <activity
             android:name=".feature.subscriptions.SubscriptionActivity"
             android:windowSoftInputMode="adjustPan|stateHidden" />
-        <activity android:name=".view.activity.GridVideoListActivity"
+        <activity
+            android:name=".feature.videoslist.VideoListActivity"
             android:theme="@style/Vidzy.Activity"
             />
         <activity
