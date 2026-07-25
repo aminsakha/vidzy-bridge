@@ -36,7 +36,6 @@ class SerialRemoteDataSource @Inject constructor(private val serialApiService: S
             .getEpisodesOfSeason(seasonId)
             .mapEntitiesOrError(
                 getList = { it.result },
-                mapItem = { it.toDomain() },
-                emptyError = Error.NotFound,
+                mapItem = { it.toDomain() }
             )
 }

@@ -15,8 +15,10 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityFilmsBinding
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.deeplink.handleDeepLink
@@ -112,7 +114,11 @@ class FilmsActivity : BaseActivity() {
                 mutableListOf(),
                 onClick = { film ->
                     viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
-                    SingleVideoActivity.showVideo(this@FilmsActivity, film)
+                    SingleMoviesActivity.showVideo(
+                        this@FilmsActivity,
+                        film.entityId,
+                        SourceScreens.FILM_LIST
+                    )
                 },
                 this@FilmsActivity,
             )
@@ -123,7 +129,11 @@ class FilmsActivity : BaseActivity() {
                 mutableListOf(),
                 onClick = { film ->
                     viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
-                    SingleVideoActivity.showVideo(this@FilmsActivity, film)
+                    SingleMoviesActivity.showVideo(
+                        this@FilmsActivity,
+                        film.entityId,
+                        SourceScreens.FILM_LIST
+                    )
                 },
                 this@FilmsActivity,
             )

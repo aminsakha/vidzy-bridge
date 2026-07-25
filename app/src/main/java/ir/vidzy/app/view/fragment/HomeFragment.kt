@@ -20,10 +20,14 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
+import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.HomeGroupUiModel
 import ir.vidzy.app.model.HomeUiModel
@@ -42,10 +46,7 @@ import ir.vidzy.app.util.extension.topToBottomOf
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
-import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SerialActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.adapter.HomeDataAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -202,13 +203,17 @@ class HomeFragment : BaseFragment() {
                                         video.title,
                                         video.type.name.lowercase(),
                                     )
-                                    SingleVideoActivity.showVideo(it, video)
+                                    SingleMoviesActivity.showVideo(
+                                        it,
+                                        video.entityId,
+                                        SourceScreens.HOME
+                                    )
                                 }
                             }
 
                             video.isSeason() -> {
                                 context?.let {
-                                    GridVideoListActivity.showSeasonActivity(
+                                    VideoListActivity.showSeasonActivity(
                                         it,
                                         video.entityId,
                                         video.title,
@@ -219,7 +224,11 @@ class HomeFragment : BaseFragment() {
                             video.isSerial() -> {
                                 context?.let {
                                     viewModel.sendContentSeasonViewEvent(video.title)
-                                    SerialActivity.showSerial(it, serial = video)
+                                    SerialActivity.showSerial(
+                                        it,
+                                        serialId = video.entityId,
+                                        SourceScreens.HOME
+                                    )
                                 }
                             }
                         }
@@ -244,7 +253,7 @@ class HomeFragment : BaseFragment() {
                                 val tags = it.showMoreTags()
                                 if (tags.isEmpty()) return@HomeDataAdapter
                                 context?.let { context ->
-                                    GridVideoListActivity.showTagDataActivity(context, tags)
+                                    VideoListActivity.showTagDataActivity(context, tags)
                                 }
                             }
                         }
@@ -252,7 +261,7 @@ class HomeFragment : BaseFragment() {
                     onCharacterClick = {
                         // got to character page
                         context?.let { context ->
-                            GridVideoListActivity.showCharacterVideosActivity(context, it)
+                            VideoListActivity.showCharacterVideosActivity(context, it)
                         }
                     },
                     onBannerClick = { handleBannerAction(it) },
@@ -279,13 +288,17 @@ class HomeFragment : BaseFragment() {
                                         video.title,
                                         video.type.name.lowercase(),
                                     )
-                                    SingleVideoActivity.showVideo(it, video)
+                                    SingleMoviesActivity.showVideo(
+                                        it,
+                                        video.entityId,
+                                        SourceScreens.HOME
+                                    )
                                 }
                             }
 
                             video.isSeason() -> {
                                 context?.let {
-                                    GridVideoListActivity.showSeasonActivity(
+                                    VideoListActivity.showSeasonActivity(
                                         it,
                                         video.entityId,
                                         video.title,
@@ -295,7 +308,13 @@ class HomeFragment : BaseFragment() {
 
                             video.isSerial() -> {
                                 viewModel.sendContentSeasonViewEvent(video.title)
-                                context?.let { SerialActivity.showSerial(it, video) }
+                                context?.let {
+                                    SerialActivity.showSerial(
+                                        it,
+                                        video.entityId,
+                                        SourceScreens.HOME
+                                    )
+                                }
                             }
                         }
                     },

@@ -2,14 +2,15 @@ package ir.vidzy.app.util.deeplink
 
 import android.app.Activity
 import android.net.Uri
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
+import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.view.activity.ChallengeActivity
-import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SerialActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
 
 /** deep link */
 fun Activity.handleDeepLink(
@@ -32,15 +33,15 @@ fun Activity.handleDeepLink(
         }
 
         is DeepLinkDestination.OpenFilm -> {
-            SingleVideoActivity.showVideo(this, destination.videoId)
+            SingleMoviesActivity.showVideo(this, destination.videoId, SourceScreens.DEEPLINK)
         }
 
         is DeepLinkDestination.OpenSeason -> {
-            GridVideoListActivity.showSeasonActivity(this, seasonId = destination.seasonId)
+            VideoListActivity.showSeasonActivity(this, seasonId = destination.seasonId)
         }
 
         is DeepLinkDestination.OpenSerial -> {
-            SerialActivity.showSerial(this, serialId = destination.serialId)
+            SerialActivity.showSerial(this, serialId = destination.serialId, SourceScreens.DEEPLINK)
         }
 
         DeepLinkDestination.OpenProfile -> {
@@ -48,7 +49,7 @@ fun Activity.handleDeepLink(
         }
 
         is DeepLinkDestination.OpenTagData -> {
-            GridVideoListActivity.showTagDataActivity(this, destination.tags)
+            VideoListActivity.showTagDataActivity(this, destination.tags)
         }
 
         is DeepLinkDestination.OpenChallenge -> {

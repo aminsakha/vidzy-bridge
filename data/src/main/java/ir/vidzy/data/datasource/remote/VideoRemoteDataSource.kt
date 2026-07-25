@@ -31,8 +31,7 @@ class VideoRemoteDataSource @Inject constructor(private val videoApiService: Vid
             )
             .mapEntitiesOrError(
                 getList = { it.result },
-                mapItem = { it.toDomain() },
-                emptyError = Error.Unknown,
+                mapItem = { it.toDomain() }
             )
 
     suspend fun getVideo(videoId: Long): Result<Video> =
@@ -171,8 +170,7 @@ class VideoRemoteDataSource @Inject constructor(private val videoApiService: Vid
             .getTagDataList(calculateOffsetFromPageNum(page, pageSize), pageSize, tags)
             .mapEntitiesOrError(
                 getList = { it.result },
-                mapItem = { it.toDomain() },
-                emptyError = Error.NotFound,
+                mapItem = { it.toDomain() }
             )
 
     suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> =
