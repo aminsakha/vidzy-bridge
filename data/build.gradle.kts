@@ -10,6 +10,7 @@ android {
 
 dependencies {
     implementation(project(":domain"))
+    implementation(project(":core:data"))
     implementation(libs.kotlin.stdlib)
 
     implementation(libs.hilt.android)

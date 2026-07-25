@@ -31,4 +31,8 @@ include(":tv")
 
 include(":core:ui")
 
+include(":core:domain")
+
+include(":core:data")
+
 include(":downloader")
