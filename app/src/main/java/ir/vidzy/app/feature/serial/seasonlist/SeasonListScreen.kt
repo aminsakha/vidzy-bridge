@@ -1,5 +1,6 @@
-package ir.vidzy.app.feature.season.list
+package ir.vidzy.app.feature.serial.seasonlist
 
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,18 +38,20 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.season.component.SeasonHeaderBanner
-import ir.vidzy.app.feature.season.component.VideoDescription
-import ir.vidzy.app.feature.season.component.VideoListItem
-import ir.vidzy.app.feature.season.component.VideoListItemLoadingShimmer
-import ir.vidzy.app.feature.season.list.component.SeasonItem
-import ir.vidzy.app.feature.season.list.component.VideoReactionButtons
-import ir.vidzy.app.view.activity.SingleVideoActivity
+import ir.vidzy.app.feature.serial.component.SerialHeaderBanner
+import ir.vidzy.app.feature.serial.component.VideoDescription
+import ir.vidzy.app.feature.serial.component.VideoListItem
+import ir.vidzy.app.feature.serial.component.VideoListItemLoadingShimmer
+import ir.vidzy.app.feature.serial.seasonlist.component.SeasonItem
+import ir.vidzy.app.feature.serial.seasonlist.component.VideoReactionButtons
+import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
 fun SeasonListScreenRoot(
-    serialId: Long, onNavigateBack: () -> Unit
+    serialId: Long,
+    onNavigateToSingleSerial: (Long, Long) -> Unit,
+    onNavigateBack: () -> Unit
 ) {
     val vm = hiltViewModel<SeasonListViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -69,10 +72,13 @@ fun SeasonListScreenRoot(
                 context, effect.message.asString(context)
             )
 
-            SeasonListContract.Effect.NavigateToLogin -> onNavigateBack()
+            SeasonListContract.Effect.NavigateToLogin ->
+                context.startActivity(Intent(context, LoginActivity::class.java))
             SeasonListContract.Effect.NavigateToBack -> onNavigateBack()
-            is SeasonListContract.Effect.NavigateToSingleEpisode ->
-                SingleVideoActivity.showVideo(context, effect.id)
+            is SeasonListContract.Effect.NavigateToSingleEpisode -> onNavigateToSingleSerial(
+                effect.id,
+                effect.seasonId
+            )
         }
     }
 
@@ -105,7 +111,7 @@ private fun SeasonListScreen(
                 .fillMaxSize()
                 .conditional(state.isLoading) { blur(8.dp) }
         ) {
-            SeasonHeaderBanner(
+            SerialHeaderBanner(
                 image = state.serial?.image ?: "",
                 showPlayButton = false,
                 onBackClick = { onAction(SeasonListContract.Action.OnBackClicked) })

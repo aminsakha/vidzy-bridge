@@ -32,19 +32,20 @@ import ir.kidzyland.core.ui.components.dialog.LoginDialog
 import ir.kidzyland.core.ui.components.other.EmptyStateType
 import ir.kidzyland.core.ui.components.other.VidzyEmptyState
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.download.model.DownloadUiModel
-import ir.vidzy.app.feature.season.SerialActivity
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
+import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity.Companion.showSeasonActivity
 import ir.vidzy.app.feature.videoslist.component.VideoListEmptyList
 import ir.vidzy.app.feature.videoslist.component.VideoListItem
 import ir.vidzy.app.feature.videoslist.model.VideoListType
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.view.activity.LoginActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.model.ProductType
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -88,13 +89,17 @@ fun VideoListScreenRoot(
                 Toaster.error(context, effect.message.asString(context))
 
             is VideoListContract.Effect.NavigateToSerial ->
-                SerialActivity.showSerial(context, effect.entityId)
+                SerialActivity.showSerial(context, effect.entityId, SourceScreens.FILM_LIST)
 
             is VideoListContract.Effect.NavigateToSeason ->
                 showSeasonActivity(context, effect.video.entityId, effect.video.title)
 
             is VideoListContract.Effect.NavigateToSingleVideo ->
-                SingleVideoActivity.showVideo(context, effect.video)
+                SingleMoviesActivity.showVideo(
+                    context,
+                    effect.video.entityId,
+                    SourceScreens.FILM_LIST
+                )
 
             VideoListContract.Effect.NavigateToBack -> onNavigateBack()
             VideoListContract.Effect.NavigateToLogin ->

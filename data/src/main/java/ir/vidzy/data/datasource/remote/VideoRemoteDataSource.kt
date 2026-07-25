@@ -31,8 +31,7 @@ class VideoRemoteDataSource @Inject constructor(private val videoApiService: Vid
             )
             .mapEntitiesOrError(
                 getList = { it.result },
-                mapItem = { it.toDomain() },
-                emptyError = Error.Unknown,
+                mapItem = { it.toDomain() }
             )
 
     suspend fun getVideo(videoId: Long): Result<Video> =

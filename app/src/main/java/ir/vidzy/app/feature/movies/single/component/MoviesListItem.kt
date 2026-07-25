@@ -1,4 +1,4 @@
-package ir.vidzy.app.feature.season.component
+package ir.vidzy.app.feature.movies.single.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -34,17 +36,17 @@ import ir.vidzy.app.util.extension.createImageUrl
 import ir.vidzy.domain.model.ProductType
 
 @Composable
-fun VideoListItem(
+fun MoviesListItem(
     modifier: Modifier = Modifier,
     data: VideoUiModel,
-    onItemClick: (VideoUiModel) -> Unit
+    onItemClick: (Long) -> Unit
 ) {
     Column(
         modifier = modifier
             .padding(bottom = 16.dp)
-            .fillMaxWidth()
+            .width(122.dp)
             .clip(RoundedCornerShape(6.dp))
-            .clickable { onItemClick(data) },
+            .clickable { onItemClick(data.entityId) },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -53,8 +55,8 @@ fun VideoListItem(
             model = createImageUrl(data.image),
             contentDescription = null,
             modifier = Modifier
-                .fillMaxWidth()
-                .height(105.dp)
+                .width(122.dp)
+                .height(80.dp)
                 .padding(1.dp)
                 .shadow(4.dp, RoundedCornerShape(6.dp))
                 .clip(RoundedCornerShape(6.dp)),
@@ -67,13 +69,15 @@ fun VideoListItem(
             style = VidzyTheme.typography.titleMedium,
             color = VidzyTheme.colors.textOnPrimary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp)
+            modifier = Modifier.padding(top = 8.dp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
 
 @Composable
-fun VideoListItemLoadingShimmer(
+fun MoviesListItemLoadingShimmer(
     modifier: Modifier = Modifier
 ) {
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.View)
@@ -81,8 +85,8 @@ fun VideoListItemLoadingShimmer(
         modifier =
             modifier
                 .padding(bottom = 16.dp)
-                .height(105.dp)
-                .fillMaxWidth()
+                .width(122.dp)
+                .height(80.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .shimmer(shimmer)
     ) {
@@ -98,9 +102,9 @@ fun VideoListItemLoadingShimmer(
 
 @Preview
 @Composable
-private fun VideoListItemPreview() {
+private fun MoviesListItemPreview() {
     ProvideVidzyTheme {
-        VideoListItem(
+        MoviesListItem(
             data = VideoUiModel(
                 0, 0, ProductType.Film, "تام و جری", "", "", false, 0, 0, "",
                 DownloadUiModel(0, "", null, 0, 0)

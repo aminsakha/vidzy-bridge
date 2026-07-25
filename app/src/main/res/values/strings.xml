@@ -133,8 +133,8 @@
     <string name="single_share_video">اشتراک گذاری</string>
     <string name="single_download_video">دانلود</string>
     <string name="single_is_download_video">دانلود شده</string>
-    <string name="single_add_to_favourite_video">افزودن به علاقه مندی</string>
-    <string name="single_related_video"> کارتون های پیشنهادی :</string>
+    <string name="single_add_to_favourite_video">برو به علاقه مندی</string>
+    <string name="single_related_video"> کارتون های پیشنهادی</string>
     <string name="single_activity_is_downloading">در حال دانلود</string>
     <string name="activity_single_already_download">این ویدیو رو قبلا دانلود کردی!</string>
     <string name="single_activity_is_downloading_description">این ویدیو در لیست دانلودها قرار داره \n میخوای دانلودش رو ادامه بدی؟</string>
