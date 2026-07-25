@@ -3,7 +3,9 @@ package ir.kidzyland.story.view.activity
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.*
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,7 +20,9 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.*
+import ir.kidzyland.story.model.CategoryUiModel
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.slider.model.Slide
 import ir.kidzyland.story.util.DeveloperToolsNotifier
@@ -26,7 +30,21 @@ import ir.kidzyland.story.util.deeplink.handleDeepLink
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.animateImageChange
+import ir.kidzyland.story.view.utils.extension.animateSun
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.fadeIn
+import ir.kidzyland.story.view.utils.extension.getCatGridSize
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.isVpnActive
+import ir.kidzyland.story.view.utils.extension.loadAvatarImage
+import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
+import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
@@ -39,29 +57,6 @@ class HomeActivity : BaseActivity() {
 
     companion object {
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
-    }
-
-    private val requestNotificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            if (BuildConfig.DEBUG && isGranted) {
-                DeveloperToolsNotifier.show(this)
-            }
-        }
-
-    private fun maybeShowDeveloperToolsNotification() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val hasPermission =
-                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-
-            if (hasPermission) {
-                DeveloperToolsNotifier.show(this)
-            } else {
-                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        } else {
-            DeveloperToolsNotifier.show(this)
-        }
     }
 
     private lateinit var binding: ActivityHomeBinding
@@ -96,8 +91,33 @@ class HomeActivity : BaseActivity() {
             },
         )
 
-        if (BuildConfig.DEBUG) {
-            maybeShowDeveloperToolsNotification()
+        checkNotificationPermission()
+    }
+
+    // Notification
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (BuildConfig.DEBUG && isGranted) {
+                DeveloperToolsNotifier.show(this)
+            }
+        }
+
+    private fun checkNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            if (BuildConfig.DEBUG) {
+                DeveloperToolsNotifier.show(this)
+            }
+            return
+        }
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            if (BuildConfig.DEBUG) {
+                DeveloperToolsNotifier.show(this)
+            }
+        } else {
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
