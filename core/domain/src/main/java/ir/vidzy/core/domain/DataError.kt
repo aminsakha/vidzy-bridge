@@ -14,4 +14,5 @@ sealed interface DataError : CoreError {
         SERIALIZATION,
         UNKNOWN,
     }
+
 }
