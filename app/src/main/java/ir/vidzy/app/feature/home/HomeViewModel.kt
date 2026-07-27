@@ -1,6 +1,7 @@
 package ir.vidzy.app.feature.home
 
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.util.Log
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
@@ -9,7 +10,6 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.feature.home.HomeContract.Action
 import ir.vidzy.app.feature.home.HomeContract.Effect
 import ir.vidzy.app.feature.home.HomeContract.State
-import ir.vidzy.app.mapper.toUiText
 import ir.vidzy.core.domain.DataError
 import ir.vidzy.domain.model.HomeProduct
 import ir.vidzy.domain.model.home.*
@@ -35,12 +35,13 @@ constructor(
     private var contentJob: Job? = null
 
     init {
-        loadContent(isPullRefresh = false)
+        loadContent(LoadType.INITIAL)
     }
 
     override fun onAction(action: Action) {
         when (action) {
-            Action.Refresh -> loadContent(isPullRefresh = true)
+            Action.Refresh -> loadContent(LoadType.REFRESH)
+            Action.Retry -> loadContent(LoadType.RETRY)
             is Action.BannerClicked -> onBannerClicked(action.banner)
             is Action.CharacterClicked -> onCharacterClicked(action.entity)
             is Action.ThumbnailClicked -> onThumbnailClicked(action.section, action.entity)
@@ -48,13 +49,12 @@ constructor(
         }
     }
 
-    private fun loadContent(isPullRefresh: Boolean) {
+    private fun loadContent(loadType: LoadType) {
         if (contentJob?.isActive == true) return
 
         updateUiState {
             copy(
-                isInitialLoading = !isPullRefresh && banners.isEmpty() && sections.isEmpty(),
-                isRefreshing = isPullRefresh,
+                isRetrying = true,
             )
         }
 
@@ -62,36 +62,35 @@ constructor(
             viewModelScope.launch {
                 val (bannerOutcome, sectionOutcome) =
                     coroutineScope {
-                        val banners = async { loadBanners(shouldRefresh = isPullRefresh) }
-                        val sections = async { loadSections() }
+                        val banners =
+                            async {
+                                loadBanners(shouldRefresh = loadType != LoadType.INITIAL)
+                            }
+                        val sections = async { loadHomeSections() }
                         banners.await() to sections.await()
                     }
 
-                val currentState = uiState.value
-                val updatedBanners = bannerOutcome.data ?: currentState.banners
-                val updatedSections = sectionOutcome.data ?: currentState.sections
                 val hasRequestFailure =
                     bannerOutcome.error != null || sectionOutcome.error != null
-                val bothRequestsFailed =
-                    bannerOutcome.error != null && sectionOutcome.error != null
-                val showInitialLoadError =
-                    hasRequestFailure && updatedBanners.isEmpty() && updatedSections.isEmpty()
 
+
+                Log.d(
+                    TAG,
+                    "Home load state: " +
+                            "loadType=$loadType, " +
+                            "hasRequestFailure=$hasRequestFailure, " +
+                            "bannerFailed=${bannerOutcome.error != null}, " +
+                            "sectionFailed=${sectionOutcome.error != null}, "
+
+                )
                 updateUiState {
                     copy(
-                        banners = updatedBanners,
-                        sections = updatedSections,
+                        banners = bannerOutcome.data.orEmpty(),
+                        sections = sectionOutcome.data.orEmpty(),
                         isInitialLoading = false,
                         isRefreshing = false,
-                        showInitialLoadError = showInitialLoadError,
-                    )
-                }
-
-                if (bothRequestsFailed && !showInitialLoadError) {
-                    emitSideEffect(
-                        Effect.ShowError(
-                            sectionOutcome.error.toUiText(),
-                        )
+                        isRetrying = false,
+                        shouldShowFailure = hasRequestFailure,
                     )
                 }
             }
@@ -107,20 +106,40 @@ constructor(
             }
 
             BannerOutcome(data = getHomeBannersUseCase())
-        }  catch (_: Exception) {
+        } catch (_: Exception) {
             BannerOutcome(error = LegacyError.Unknown)
         }
     }
 
-    private suspend fun loadSections(): SectionOutcome =
+    private suspend fun loadHomeSections(): HomeSectionOutcome =
         try {
             when (val result = getHomeSectionsUseCase()) {
-                is CoreResult.Success -> SectionOutcome(data = result.data)
-                is CoreResult.Failure -> SectionOutcome(error = result.error)
+                is CoreResult.Success -> {
+                    Log.d(TAG, "Home sections loaded successfully: count=${result.data.size}")
+                    HomeSectionOutcome(data = result.data)
+                }
+
+                is CoreResult.Failure -> {
+                    Log.e(TAG, "Failed to load home sections: error=${result.error}")
+                    HomeSectionOutcome(error = result.error)
+                }
             }
-        }  catch (_: Exception) {
-            SectionOutcome(error = DataError.Network.UNKNOWN)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            Log.e(TAG, "Unexpected exception while loading home sections", exception)
+            HomeSectionOutcome(error = DataError.Network.UNKNOWN)
         }
+
+    private companion object {
+        const val TAG = "HomeViewModel"
+    }
+
+    private enum class LoadType {
+        INITIAL,
+        REFRESH,
+        RETRY,
+    }
 
     private fun onBannerClicked(banner: HomeProduct) {
         val link = banner.link?.takeIf { it.isNotBlank() } ?: return
@@ -164,7 +183,7 @@ constructor(
 
             HomeSectionType.Character,
             HomeSectionType.Unknown,
-            -> Unit
+                -> Unit
         }
     }
 
@@ -200,7 +219,7 @@ constructor(
 
             HomeSectionType.Character,
             HomeSectionType.Unknown,
-            -> Unit
+                -> Unit
         }
     }
 
@@ -209,7 +228,7 @@ constructor(
         val error: LegacyError? = null,
     )
 
-    private data class SectionOutcome(
+    private data class HomeSectionOutcome(
         val data: List<HomeSection>? = null,
         val error: DataError.Network? = null,
     )

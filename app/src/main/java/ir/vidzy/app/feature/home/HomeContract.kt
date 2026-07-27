@@ -11,11 +11,14 @@ object HomeContract {
         val sections: List<HomeSection> = emptyList(),
         val isInitialLoading: Boolean = true,
         val isRefreshing: Boolean = false,
-        val showInitialLoadError: Boolean = false,
+        val isRetrying: Boolean = false,
+        val shouldShowFailure: Boolean = false,
     )
 
     sealed interface Action {
         data object Refresh : Action
+
+        data object Retry : Action
 
         data class BannerClicked(val banner: HomeProduct) : Action
 

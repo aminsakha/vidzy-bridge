@@ -1,5 +1,6 @@
 package ir.vidzy.app.feature.home
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -72,8 +73,12 @@ internal fun HomeScreen(
     onAction: (Action) -> Unit,
 ) {
     val visibleSections = state.sections.filterNot { it.type == HomeSectionType.Unknown }
-    val showInitialLoading =
-        state.isInitialLoading && state.banners.isEmpty() && state.sections.isEmpty()
+    val presentation =
+        when {
+            state.isInitialLoading || state.isRetrying -> HomePresentation.LOADING
+            state.shouldShowFailure -> HomePresentation.ERROR
+            else -> HomePresentation.CONTENT
+        }
 
     PullToRefreshBox(
         isRefreshing = state.isRefreshing,
@@ -85,21 +90,38 @@ internal fun HomeScreen(
     ) {
         HomeBackground()
 
-        if (showInitialLoading) {
-            HomeLoadingSkeleton()
-        } else if (state.showInitialLoadError) {
-            HomeErrorContent(
-                onRetryClick = { onAction(Action.Refresh) },
-                modifier = Modifier.align(Alignment.Center),
-            )
-        } else {
-            HomeContent(
-                state = state,
-                visibleSections = visibleSections,
-                onAction = onAction,
-            )
+        Crossfade(
+            targetState = presentation,
+            modifier = Modifier.fillMaxSize(),
+            label = "Home presentation",
+        ) { targetPresentation ->
+            when (targetPresentation) {
+                HomePresentation.LOADING -> HomeLoadingSkeleton()
+                HomePresentation.ERROR ->
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        HomeErrorContent(
+                            onRetryClick = { onAction(Action.Retry) },
+                        )
+                    }
+
+                HomePresentation.CONTENT ->
+                    HomeContent(
+                        state = state,
+                        visibleSections = visibleSections,
+                        onAction = onAction,
+                    )
+            }
         }
     }
+}
+
+private enum class HomePresentation {
+    LOADING,
+    ERROR,
+    CONTENT,
 }
 
 @Composable
