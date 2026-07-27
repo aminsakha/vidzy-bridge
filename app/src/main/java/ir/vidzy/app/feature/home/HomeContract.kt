@@ -13,12 +13,15 @@ object HomeContract {
         val isRefreshing: Boolean = false,
         val isRetrying: Boolean = false,
         val shouldShowFailure: Boolean = false,
+        val showBuySubscriptionButton: Boolean = false,
     )
 
     sealed interface Action {
         data object Refresh : Action
 
         data object Retry : Action
+
+        data object BuySubscriptionClicked : Action
 
         data class BannerClicked(val banner: HomeProduct) : Action
 
@@ -46,6 +49,8 @@ object HomeContract {
         data object NavigateToFilms : Effect
 
         data object NavigateToSerials : Effect
+
+        data object NavigateToSubscription : Effect
 
         data class NavigateToContentList(
             val typeId: String,

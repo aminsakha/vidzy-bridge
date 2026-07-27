@@ -16,6 +16,7 @@ import ir.vidzy.domain.model.home.*
 import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
 import ir.vidzy.domain.usecase.home.GetHomeBannersUseCase
 import ir.vidzy.domain.usecase.home.GetHomeSectionsUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import kotlinx.coroutines.*
 import javax.inject.Inject
 import ir.vidzy.core.domain.Result as CoreResult
@@ -29,12 +30,14 @@ constructor(
     private val getHomeBannersUseCase: GetHomeBannersUseCase,
     private val getHomeSectionsUseCase: GetHomeSectionsUseCase,
     private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<State, Action, Effect>(initialUiState = State()) {
 
     private var contentJob: Job? = null
 
     init {
+        loadSubscriptionStatus()
         loadContent(LoadType.INITIAL)
     }
 
@@ -42,6 +45,7 @@ constructor(
         when (action) {
             Action.Refresh -> loadContent(LoadType.REFRESH)
             Action.Retry -> loadContent(LoadType.RETRY)
+            Action.BuySubscriptionClicked -> onBuySubscriptionClicked()
             is Action.BannerClicked -> onBannerClicked(action.banner)
             is Action.CharacterClicked -> onCharacterClicked(action.entity)
             is Action.ThumbnailClicked -> onThumbnailClicked(action.section, action.entity)
@@ -139,6 +143,27 @@ constructor(
         INITIAL,
         REFRESH,
         RETRY,
+    }
+
+    private fun loadSubscriptionStatus() {
+        viewModelScope.launch {
+            val showBuySubscriptionButton =
+                when (val result = updateSubscriptionStatusUseCase()) {
+                    is LegacyResult.Success ->
+                        result.data - System.currentTimeMillis() <= 0
+
+                    is LegacyResult.Error -> true
+                }
+
+            updateUiState {
+                copy(showBuySubscriptionButton = showBuySubscriptionButton)
+            }
+        }
+    }
+
+    private fun onBuySubscriptionClicked() {
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.HOME))
+        emitSideEffect(Effect.NavigateToSubscription)
     }
 
     private fun onBannerClicked(banner: HomeProduct) {

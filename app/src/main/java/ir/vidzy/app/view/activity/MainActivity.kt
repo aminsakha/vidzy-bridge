@@ -492,6 +492,10 @@ class MainActivity : BaseActivity() {
         CollectionActivity.showCollectionActivity(this)
     }
 
+    internal fun navigateFromHomeToSubscription() {
+        SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
+    }
+
     internal fun navigateFromHomeToContentList(typeId: String, tagName: String?) {
         val tag = tagName?.takeIf { it.isNotBlank() } ?: typeId.takeIf { it.isNotBlank() }
         tag?.let { VideoListActivity.showTagDataActivity(this, listOf(it)) }

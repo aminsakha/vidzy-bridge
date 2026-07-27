@@ -40,6 +40,7 @@ fun HomeScreenRoot(
     onNavigateToContent: (Long) -> Unit,
     onNavigateToFilms: () -> Unit,
     onNavigateToSerials: () -> Unit,
+    onNavigateToSubscription: () -> Unit,
     onNavigateToContentList: (String, String?) -> Unit,
     onShowError: (String) -> Unit,
 ) {
@@ -56,6 +57,7 @@ fun HomeScreenRoot(
             is Effect.NavigateToContent -> onNavigateToContent(effect.entityId)
             Effect.NavigateToFilms -> onNavigateToFilms()
             Effect.NavigateToSerials -> onNavigateToSerials()
+            Effect.NavigateToSubscription -> onNavigateToSubscription()
             is Effect.NavigateToContentList ->
                 onNavigateToContentList(effect.typeId, effect.tagName)
 
@@ -137,7 +139,7 @@ private fun HomeContent(
         item(
             key = "home_banners",
         ) {
-            Box(
+            Column(
                 modifier =
                     Modifier.padding(
                         bottom = if (visibleSections.isNotEmpty()) 8.dp else 0.dp,
@@ -147,6 +149,20 @@ private fun HomeContent(
                     banners = state.banners,
                     onBannerClick = { onAction(Action.BannerClicked(it)) },
                 )
+
+                if (state.showBuySubscriptionButton) {
+                    HomeBuySubscriptionButton(
+                        onClick = { onAction(Action.BuySubscriptionClicked) },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    start = 16.dp,
+                                    top = 16.dp,
+                                    end = 16.dp,
+                                ),
+                    )
+                }
             }
         }
 
@@ -166,20 +182,15 @@ private fun HomeContent(
 
 @Composable
 private fun HomeBackground() {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(R.drawable.bg_background),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.FillBounds,
-        )
+    Box(modifier = Modifier.fillMaxSize().background(color = VidzyTheme.colors.surfaceBackground)) {
+
         Image(
             painter = painterResource(R.mipmap.bg_background_page_shadow),
             contentDescription = null,
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(0.5f)
+                    .fillMaxHeight(0.4f)
                     .align(Alignment.BottomCenter),
             contentScale = ContentScale.FillBounds,
         )

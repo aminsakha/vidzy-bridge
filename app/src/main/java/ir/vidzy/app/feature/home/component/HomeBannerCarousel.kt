@@ -10,7 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.domain.model.HomeProduct
 import kotlinx.coroutines.delay
 import mx.platacard.pagerindicator.PagerIndicatorOrientation
@@ -24,7 +26,7 @@ internal fun HomeBannerCarousel(
 ) {
     if (banners.isEmpty()) return
 
-    val bottomGradientColor = Color(0xff6126C1)
+    val bottomGradientColor = VidzyTheme.colors.surfaceBackground
     val brush = remember(bottomGradientColor) {
         Brush.verticalGradient(
             colors =
@@ -102,7 +104,7 @@ internal fun HomeBannerCarousel(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(20.dp)
+                    .height(54.dp)
                     .align(Alignment.BottomCenter)
                     .background(
                         brush = brush
@@ -112,8 +114,8 @@ internal fun HomeBannerCarousel(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(30.dp)
-                    .align(Alignment.BottomCenter).offset(y=1.dp)
+                    .height(64.dp)
+                    .align(Alignment.BottomCenter)
                     .background(
                         brush = brush
                     )
@@ -125,9 +127,14 @@ internal fun HomeBannerCarousel(
                 currentPageFraction = indicatorPageFraction,
                 activeDotColor = Color.White,
                 dotColor = Color.White.copy(alpha = 0.55f),
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset {
+                        IntOffset(
+                            x = -24.dp.roundToPx(),
+                            y = -16.dp.roundToPx()
+                        )
+                    }
                         .padding(bottom = 10.dp),
                 activeDotSize = 8.dp,
                 minDotSize = 6.dp,
@@ -139,5 +146,5 @@ internal fun HomeBannerCarousel(
     }
 }
 
-private const val BANNER_ASPECT_RATIO = 2.18f
+private const val BANNER_ASPECT_RATIO = 1f
 private const val BANNER_AUTO_SCROLL_DELAY_MILLIS = 5_000L

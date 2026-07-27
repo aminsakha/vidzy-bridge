@@ -27,7 +27,7 @@ internal fun HomeLoadingSkeleton() {
                     Modifier
                         .padding(bottom = 8.dp)
                         .fillMaxWidth()
-                        .aspectRatio(2.18f)
+                        .aspectRatio(1f)
                         .shimmer()
                         .background(skeletonColor),
             )

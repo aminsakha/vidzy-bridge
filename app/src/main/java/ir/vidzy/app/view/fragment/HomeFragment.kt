@@ -34,6 +34,7 @@ class HomeFragment : BaseFragment() {
                 onNavigateToContent = hostActivity::navigateFromHomeContent,
                 onNavigateToFilms = hostActivity::navigateFromHomeToFilms,
                 onNavigateToSerials = hostActivity::navigateFromHomeToSerials,
+                onNavigateToSubscription = hostActivity::navigateFromHomeToSubscription,
                 onNavigateToContentList = hostActivity::navigateFromHomeToContentList,
                 onShowError = hostActivity::showHomeError,
             )
