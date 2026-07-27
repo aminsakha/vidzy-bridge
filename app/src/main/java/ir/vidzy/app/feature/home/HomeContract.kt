@@ -11,6 +11,7 @@ object HomeContract {
         val sections: List<HomeSection> = emptyList(),
         val isInitialLoading: Boolean = true,
         val isRefreshing: Boolean = false,
+        val showInitialLoadError: Boolean = false,
     )
 
     sealed interface Action {

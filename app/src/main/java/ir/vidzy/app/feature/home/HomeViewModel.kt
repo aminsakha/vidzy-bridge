@@ -67,16 +67,27 @@ constructor(
                         banners.await() to sections.await()
                     }
 
+                val currentState = uiState.value
+                val updatedBanners = bannerOutcome.data ?: currentState.banners
+                val updatedSections = sectionOutcome.data ?: currentState.sections
+                val hasRequestFailure =
+                    bannerOutcome.error != null || sectionOutcome.error != null
+                val bothRequestsFailed =
+                    bannerOutcome.error != null && sectionOutcome.error != null
+                val showInitialLoadError =
+                    hasRequestFailure && updatedBanners.isEmpty() && updatedSections.isEmpty()
+
                 updateUiState {
                     copy(
-                        banners = bannerOutcome.data ?: banners,
-                        sections = sectionOutcome.data ?: sections,
+                        banners = updatedBanners,
+                        sections = updatedSections,
                         isInitialLoading = false,
                         isRefreshing = false,
+                        showInitialLoadError = showInitialLoadError,
                     )
                 }
 
-                if (bannerOutcome.error != null && sectionOutcome.error != null) {
+                if (bothRequestsFailed && !showInitialLoadError) {
                     emitSideEffect(
                         Effect.ShowError(
                             sectionOutcome.error.toUiText(),

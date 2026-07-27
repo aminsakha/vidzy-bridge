@@ -87,6 +87,11 @@ internal fun HomeScreen(
 
         if (showInitialLoading) {
             HomeLoadingSkeleton()
+        } else if (state.showInitialLoadError) {
+            HomeErrorContent(
+                onRetryClick = { onAction(Action.Refresh) },
+                modifier = Modifier.align(Alignment.Center),
+            )
         } else {
             HomeContent(
                 state = state,
