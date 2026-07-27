@@ -40,6 +40,7 @@ internal fun ThumbnailRail(
         Spacer(Modifier.height(16.dp))
 
         LazyRow(
+            modifier = Modifier.height(110.dp),
             contentPadding = PaddingValues(horizontal = 15.dp),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
         ) {
@@ -152,6 +153,7 @@ private fun ThumbnailItem(
                     textAlign = TextAlign.Start,
                 ),
             maxLines = 2,
+            minLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

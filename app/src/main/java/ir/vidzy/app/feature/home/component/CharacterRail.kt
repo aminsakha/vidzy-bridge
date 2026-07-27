@@ -19,6 +19,7 @@ internal fun CharacterRail(
     onCharacterClick: (HomeSectionEntity) -> Unit,
 ) {
     LazyRow(
+        modifier = Modifier.height(72.dp),
         contentPadding = PaddingValues(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
