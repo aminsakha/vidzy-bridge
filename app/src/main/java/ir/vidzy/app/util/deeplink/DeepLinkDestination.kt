@@ -3,6 +3,8 @@ package ir.vidzy.app.util.deeplink
 import android.net.Uri
 
 sealed interface DeepLinkDestination {
+    data object OpenHome : DeepLinkDestination
+
     data class OpenSubscription(val subscriptionId: Long?) : DeepLinkDestination
 
     data class BuySubscription(val uri: Uri) : DeepLinkDestination

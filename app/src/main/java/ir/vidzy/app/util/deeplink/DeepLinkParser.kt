@@ -4,6 +4,7 @@ import android.net.Uri
 import ir.vidzy.app.view.activity.MainActivity
 
 private const val ACTION_OPEN_FILM = "films"
+private const val ACTION_OPEN_HOME = "home"
 private const val ACTION_OPEN_SEASON = "episodes"
 private const val ACTION_OPEN_SERIAL = "seasons"
 private const val ACTION_EDIT_PROFILE = "profile"
@@ -24,6 +25,10 @@ fun parseDeepLinkDestination(link: String, dataUri: Uri?): DeepLinkDestination {
     }
 
     return when {
+        link.contains(ACTION_OPEN_HOME, ignoreCase = true) -> {
+            DeepLinkDestination.OpenHome
+        }
+
         link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
             DeepLinkDestination.OpenSubscription(subscriptionId = extractRedirectOrLastPathLong())
         }

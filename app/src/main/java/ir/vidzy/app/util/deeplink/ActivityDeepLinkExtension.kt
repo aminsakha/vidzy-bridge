@@ -20,6 +20,10 @@ fun Activity.handleDeepLink(
     onShowChallengeList: () -> Unit = {},
 ) {
     when (val destination = parseDeepLinkDestination(link, dataUri)) {
+        DeepLinkDestination.OpenHome -> {
+            MainActivity.showHomePage(this)
+        }
+
         is DeepLinkDestination.OpenSubscription -> {
             SubscriptionActivity.showSubscription(
                 this,

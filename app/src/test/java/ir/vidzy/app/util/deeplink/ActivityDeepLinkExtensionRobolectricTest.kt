@@ -9,6 +9,7 @@ import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.view.activity.ChallengeActivity
+import ir.vidzy.app.view.activity.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -23,6 +24,21 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, manifest = Config.NONE)
 class ActivityDeepLinkExtensionRobolectricTest {
+
+    @Test
+    fun handleDeepLink_openHome_startsMainActivity() {
+        val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
+        val link = "vidzy://web.vidzy.ir/home"
+
+        activity.handleDeepLink(
+            link = link,
+            dataUri = Uri.parse(link),
+        )
+
+        val startedIntent = shadowOf(activity).nextStartedActivity
+        assertNotNull(startedIntent)
+        assertEquals(MainActivity::class.java.name, startedIntent.component?.className)
+    }
 
     @Test
     fun handleDeepLink_openBrowser_startsBrowserIntent() {

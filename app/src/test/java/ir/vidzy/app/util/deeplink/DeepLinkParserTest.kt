@@ -13,6 +13,15 @@ import org.robolectric.annotation.Config
 class DeepLinkParserTest {
 
     @Test
+    fun parse_homeRoute_returnsOpenHome() {
+        val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/home"
+
+        val destination = parseDeepLinkDestination(link, Uri.parse(link))
+
+        assertEquals(DeepLinkDestination.OpenHome, destination)
+    }
+
+    @Test
     fun parse_filmRoute_returnsOpenFilm() {
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/films/123"
 
