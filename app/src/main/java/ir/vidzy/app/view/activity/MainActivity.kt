@@ -11,7 +11,6 @@ import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.core.view.setPadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -163,7 +162,6 @@ class MainActivity : BaseActivity() {
         intent?.data?.apply {
             handleDeepLink(
                 link = this.toString(),
-                dataUri = this,
                 onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
                 onShowChallengeList = {
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
@@ -414,7 +412,6 @@ class MainActivity : BaseActivity() {
         if (!link.isNullOrEmpty()) {
             handleDeepLink(
                 link = link,
-                dataUri = link.toUri(),
                 onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
                 onShowChallengeList = {
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)

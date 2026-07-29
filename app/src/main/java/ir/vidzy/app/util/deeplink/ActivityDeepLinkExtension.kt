@@ -15,11 +15,10 @@ import ir.vidzy.app.view.activity.MainActivity
 /** deep link */
 fun Activity.handleDeepLink(
     link: String,
-    dataUri: Uri? = null,
     onBuyingSubscription: (uri: Uri) -> Unit = {},
     onShowChallengeList: () -> Unit = {},
 ) {
-    when (val destination = parseDeepLinkDestination(link, dataUri)) {
+    when (val destination = parseDeepLinkDestination(link)) {
         DeepLinkDestination.OpenHome -> {
             MainActivity.showHomePage(this)
         }

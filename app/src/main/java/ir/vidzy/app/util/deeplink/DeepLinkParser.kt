@@ -1,6 +1,6 @@
 package ir.vidzy.app.util.deeplink
 
-import android.net.Uri
+import androidx.core.net.toUri
 import ir.vidzy.app.view.activity.MainActivity
 
 private const val ACTION_OPEN_FILM = "films"
@@ -14,10 +14,32 @@ private const val ACTION_OPEN_CHALLENGE = "challenges"
 
 private const val REDIRECT_URL_KEY = "redirectUrl"
 
-fun parseDeepLinkDestination(link: String, dataUri: Uri?): DeepLinkDestination {
+fun parseDeepLinkDestination(link: String): DeepLinkDestination {
+    val normalizedLink = DeepLinkNormalizer.normalize(link)
+    val dataUri = normalizedLink.toUri()
+    val isKidzyHost = dataUri.host.equals("kidzy.land", ignoreCase = true)
+    val isKidzyDeepLink =
+        isKidzyHost &&
+            dataUri.scheme.equals("https", ignoreCase = true) &&
+            dataUri.path == "/deeplink"
+    val isVidzyAppLink =
+        (
+            dataUri.scheme.equals("https", ignoreCase = true) ||
+                dataUri.scheme.equals("vdz", ignoreCase = true) ||
+                dataUri.scheme.equals("vidzy", ignoreCase = true)
+        ) &&
+            (
+                dataUri.host.equals("vdz.vidzy.com", ignoreCase = true) ||
+                    dataUri.host.equals("web.vidzy.ir", ignoreCase = true)
+            )
+
+    if (isKidzyHost && !isKidzyDeepLink) {
+        return DeepLinkDestination.OpenBrowser(normalizedLink)
+    }
+
     fun extractRedirectOrLastPathValue(): String? {
-        return dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
-            ?: dataUri?.lastPathSegment
+        return dataUri.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
+            ?: dataUri.lastPathSegment
     }
 
     fun extractRedirectOrLastPathLong(): Long? {
@@ -25,19 +47,19 @@ fun parseDeepLinkDestination(link: String, dataUri: Uri?): DeepLinkDestination {
     }
 
     return when {
-        link.contains(ACTION_OPEN_HOME, ignoreCase = true) -> {
+        normalizedLink.contains(ACTION_OPEN_HOME, ignoreCase = true) -> {
             DeepLinkDestination.OpenHome
         }
 
-        link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
+        normalizedLink.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
             DeepLinkDestination.OpenSubscription(subscriptionId = extractRedirectOrLastPathLong())
         }
 
-        link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-            dataUri?.let(DeepLinkDestination::BuySubscription) ?: DeepLinkDestination.NoOp
+        normalizedLink.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
+            DeepLinkDestination.BuySubscription(dataUri)
         }
 
-        link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
+        normalizedLink.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
             val videoIdText = extractRedirectOrLastPathValue()
             val videoId = videoIdText?.toLongOrNull()
             when {
@@ -47,7 +69,7 @@ fun parseDeepLinkDestination(link: String, dataUri: Uri?): DeepLinkDestination {
             }
         }
 
-        link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
+        normalizedLink.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
             val seasonIdText = extractRedirectOrLastPathValue()
             val seasonId = seasonIdText?.toLongOrNull()
             when {
@@ -57,7 +79,7 @@ fun parseDeepLinkDestination(link: String, dataUri: Uri?): DeepLinkDestination {
             }
         }
 
-        link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
+        normalizedLink.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
             val serialIdText = extractRedirectOrLastPathValue()
             val serialId = serialIdText?.toLongOrNull()
             when {
@@ -67,12 +89,12 @@ fun parseDeepLinkDestination(link: String, dataUri: Uri?): DeepLinkDestination {
             }
         }
 
-        link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+        normalizedLink.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
             DeepLinkDestination.OpenProfile
         }
 
-        link.contains(ACTION_OPEN_TAG_DATA, ignoreCase = true) -> {
-            val redirectUrl = dataUri?.getQueryParameter(REDIRECT_URL_KEY) ?: dataUri?.path
+        normalizedLink.contains(ACTION_OPEN_TAG_DATA, ignoreCase = true) -> {
+            val redirectUrl = dataUri.getQueryParameter(REDIRECT_URL_KEY) ?: dataUri.path
             val tagId = redirectUrl?.substringAfterLast('/')?.trim()?.takeIf { it.isNotEmpty() }
             val tags = tagId?.let(::listOf) ?: emptyList()
             if (tags.isEmpty()) {
@@ -82,7 +104,7 @@ fun parseDeepLinkDestination(link: String, dataUri: Uri?): DeepLinkDestination {
             }
         }
 
-        link.contains(ACTION_OPEN_CHALLENGE, ignoreCase = true) -> {
+        normalizedLink.contains(ACTION_OPEN_CHALLENGE, ignoreCase = true) -> {
             val entityId = extractRedirectOrLastPathLong()
             if (entityId != null) {
                 DeepLinkDestination.OpenChallenge(entityId)
@@ -92,7 +114,11 @@ fun parseDeepLinkDestination(link: String, dataUri: Uri?): DeepLinkDestination {
         }
 
         else -> {
-            DeepLinkDestination.OpenBrowser(link)
+            if (isKidzyDeepLink || isVidzyAppLink) {
+                DeepLinkDestination.NoOp
+            } else {
+                DeepLinkDestination.OpenBrowser(normalizedLink)
+            }
         }
     }
 }
