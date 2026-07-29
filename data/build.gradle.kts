@@ -15,14 +15,17 @@ android {
         buildConfigField("String", "AUTH_VALUE", project.property("AUTH_VALUE") as String)
     }
 
-    buildFeatures { buildConfig = true }
+    buildFeatures {
+        buildConfig = true
+        resValues = true
+    }
 }
 
 dependencies {
     implementation(project(":domain"))
 
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
 
     implementation(libs.coroutines.core)
 
@@ -31,7 +34,7 @@ dependencies {
     implementation(libs.okhttp.logging)
 
     implementation(libs.room.runtime)
-    kapt(libs.room.compiler)
+    ksp(libs.room.compiler)
     implementation(libs.room.ktx)
 
     implementation(libs.gson)

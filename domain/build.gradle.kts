@@ -1,6 +1,5 @@
 plugins {
     id("ir.kidzyland.gradle.jvm.library")
-    alias(libs.plugins.kotlin.kapt)
 }
 
 dependencies {
