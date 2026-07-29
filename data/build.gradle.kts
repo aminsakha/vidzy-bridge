@@ -4,6 +4,7 @@ plugins {
     id("ir.kidzyland.gradle.android.library")
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -22,29 +23,34 @@ android {
 }
 
 dependencies {
+    // Project Modules
     implementation(project(":domain"))
 
+    // Dependency Injection
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
+    // Async
     implementation(libs.coroutines.core)
 
+    // Networking
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.moshi)
+    implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp.logging)
+    implementation(libs.gson)
 
+    // Database
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
     implementation(libs.room.ktx)
 
-    implementation(libs.gson)
-
+    // Pagination
     implementation(libs.paging.runtime)
 
+    // Upload
     implementation(libs.resumable.upload.java)
     implementation(libs.resumable.upload.android)
-
-    implementation(libs.retrofit.converter.gson)
 
     constraints {
         val coreVersion = "1.15.0"
