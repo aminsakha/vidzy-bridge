@@ -1,17 +1,16 @@
 package ir.kidzyland.story.view.activity
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
-import android.os.Bundle
-import android.os.Handler
+import android.os.*
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.google.firebase.messaging.FirebaseMessaging
@@ -20,9 +19,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.CategoryUiModel
-import ir.kidzyland.story.model.EmptyStateCauseUiModel
-import ir.kidzyland.story.model.NightModeUiModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.slider.model.Slide
 import ir.kidzyland.story.util.DeveloperToolsNotifier
@@ -30,21 +27,7 @@ import ir.kidzyland.story.util.deeplink.handleDeepLink
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.animateImageChange
-import ir.kidzyland.story.view.utils.extension.animateSun
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.fadeIn
-import ir.kidzyland.story.view.utils.extension.getCatGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.isVpnActive
-import ir.kidzyland.story.view.utils.extension.loadAvatarImage
-import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
-import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
@@ -57,6 +40,10 @@ class HomeActivity : BaseActivity() {
 
     companion object {
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
+
+        fun showHomePage(context: Context) {
+            context.startActivity(Intent(context, HomeActivity::class.java))
+        }
     }
 
     private lateinit var binding: ActivityHomeBinding
@@ -130,17 +117,31 @@ class HomeActivity : BaseActivity() {
         }
 
         // check for payment or deep link data
-        intent?.data?.apply { executeDeepLink(toString(), this) }
+        intent?.data?.let { dataUri ->
+            Log.d("HomeDeepLink", "Intent action: ${intent.action}")
+            Log.d("HomeDeepLink", "Raw intent data: ${intent.dataString}")
+            Log.d("HomeDeepLink", "Parsed intent URI: $dataUri")
+            Log.d("HomeDeepLink", "Encoded query: ${dataUri.encodedQuery}")
+            Log.d("HomeDeepLink", "Decoded query: ${dataUri.query}")
+            Log.d("HomeDeepLink", "Query parameter names: ${dataUri.queryParameterNames}")
+
+            if (intent.dataString?.contains("&amp;", ignoreCase = true) == true) {
+                Log.w(
+                    "HomeDeepLink",
+                    "Website sent a URI containing literal &amp; instead of &: ${intent.dataString}",
+                )
+            }
+
+            executeDeepLink(link = dataUri.toString())
+        }
     }
 
     private fun executeDeepLink(
         link: String,
-        dataUri: android.net.Uri,
         onOpenBrowser: (String) -> Unit = { openUrlInBrowser(it) },
     ) =
         handleDeepLink(
             link = link,
-            dataUri = dataUri,
             onEditProfile = { onProfileClickHandler() },
             onOpenCategory = { category ->
                 StoryListActivity.showList(context = this@HomeActivity, category = category)
@@ -370,7 +371,6 @@ class HomeActivity : BaseActivity() {
         try {
             executeDeepLink(
                 link = link,
-                dataUri = link.toUri(),
                 onOpenBrowser = { browserLink ->
                     if (banner.openWithWebView) WebViewActivity.show(this, browserLink)
                     else openUrlInBrowser(browserLink)

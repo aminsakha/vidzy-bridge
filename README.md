@@ -16,6 +16,12 @@ https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F
 https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/stories?productId={productId}
 ```
 
+### 🏠 صفحه اصلی
+
+```text
+https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/home
+```
+
 ### 📖 صفحه جزئیات قصه
 
 ```text
@@ -72,6 +78,12 @@ parandeh://web.parandehapp.ir
 parandeh://web.parandehapp.ir/stories?productId={productId}
 ```
 
+### 🏠 صفحه اصلی
+
+```text
+parandeh://web.parandehapp.ir/home
+```
+
 ### 📖 صفحه جزئیات قصه
 
 ```text
@@ -116,7 +128,7 @@ parandeh://web.parandehapp.ir/challenges
 - `{productId}` شناسه قصه است (از تیم محتوا بگیرید)
 - `{categoryId}` شناسه دسته‌بندی است
 - لینک‌های بخش «دیپ‌لینک داخلی اپ» فقط مخصوص استفاده داخل اپ هستند
-- مسیرهای پشتیبانی‌شده داخل اپ: `stories`، `details`، `category`، `profile`، `faves`، `challenges`
+- مسیرهای پشتیبانی‌شده داخل اپ: `home`، `stories`، `details`، `category`، `profile`، `faves`، `challenges`
 - لینک‌های ناشناخته در مرورگر باز می‌شوند.
 - شناسه‌های نامعتبر در مسیرهای داخلی، بدون کرش نادیده گرفته می‌شوند.
 
