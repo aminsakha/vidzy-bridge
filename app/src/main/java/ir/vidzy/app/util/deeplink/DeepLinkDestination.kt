@@ -9,6 +9,10 @@ sealed interface DeepLinkDestination {
 
     data class BuySubscription(val uri: Uri) : DeepLinkDestination
 
+    data object OpenFilmList : DeepLinkDestination
+
+    data object OpenSerialList : DeepLinkDestination
+
     data class OpenFilm(val videoId: Long) : DeepLinkDestination
 
     data class OpenSeason(val seasonId: Long) : DeepLinkDestination

@@ -21,6 +21,24 @@ class DeepLinkParserTest {
     }
 
     @Test
+    fun parse_filmListRoute_returnsOpenFilmList() {
+        val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/films"
+
+        val destination = parseDeepLinkDestination(link)
+
+        assertEquals(DeepLinkDestination.OpenFilmList, destination)
+    }
+
+    @Test
+    fun parse_serialListRoute_returnsOpenSerialList() {
+        val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/serials"
+
+        val destination = parseDeepLinkDestination(link)
+
+        assertEquals(DeepLinkDestination.OpenSerialList, destination)
+    }
+
+    @Test
     fun parse_filmRoute_returnsOpenFilm() {
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/films/123"
 
