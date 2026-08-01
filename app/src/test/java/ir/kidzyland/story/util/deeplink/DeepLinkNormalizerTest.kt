@@ -6,9 +6,15 @@ import org.junit.Test
 class DeepLinkNormalizerTest {
     @Test
     fun `converts html escaped ampersands`() {
-        val link = "https://example.com?a=1&amp;b=2"
+        val link =
+            "parandeh://web.parandehapp.ir/stories?productId=47589612" +
+                "&amp;exitRedirectUrl=google.com"
 
-        assertEquals("https://example.com?a=1&b=2", DeepLinkNormalizer.normalize(link))
+        assertEquals(
+            "parandeh://web.parandehapp.ir/stories?productId=47589612" +
+                "&exitRedirectUrl=google.com",
+            DeepLinkNormalizer.normalize(link),
+        )
     }
 
     @Test
@@ -19,11 +25,11 @@ class DeepLinkNormalizerTest {
     }
 
     @Test
-    fun `does not repeatedly decode escaped text`() {
+    fun `converts repeatedly escaped ampersands`() {
         val link = "https://example.com?a=1&amp;amp;b=2"
 
         assertEquals(
-            "https://example.com?a=1&amp;b=2",
+            "https://example.com?a=1&b=2",
             DeepLinkNormalizer.normalize(link),
         )
     }

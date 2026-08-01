@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.*
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -117,23 +116,7 @@ class HomeActivity : BaseActivity() {
         }
 
         // check for payment or deep link data
-        intent?.data?.let { dataUri ->
-            Log.d("HomeDeepLink", "Intent action: ${intent.action}")
-            Log.d("HomeDeepLink", "Raw intent data: ${intent.dataString}")
-            Log.d("HomeDeepLink", "Parsed intent URI: $dataUri")
-            Log.d("HomeDeepLink", "Encoded query: ${dataUri.encodedQuery}")
-            Log.d("HomeDeepLink", "Decoded query: ${dataUri.query}")
-            Log.d("HomeDeepLink", "Query parameter names: ${dataUri.queryParameterNames}")
-
-            if (intent.dataString?.contains("&amp;", ignoreCase = true) == true) {
-                Log.w(
-                    "HomeDeepLink",
-                    "Website sent a URI containing literal &amp; instead of &: ${intent.dataString}",
-                )
-            }
-
-            executeDeepLink(link = dataUri.toString())
-        }
+        intent?.dataString?.let { executeDeepLink(link = it) }
     }
 
     private fun executeDeepLink(

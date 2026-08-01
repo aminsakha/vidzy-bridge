@@ -22,16 +22,17 @@ object DeepLinkParser {
     private const val TAG = "DeepLinkParser"
 
     fun parse(rawLink: String): DeepLinkDestination {
-        val link = DeepLinkNormalizer.normalize(rawLink)
-        val dataUri = link.toUri()
-        android.util.Log.d(TAG, "Parsing deep link: $rawLink")
-        android.util.Log.d(TAG, "Parsed dataUri: $dataUri")
+        val normalizedLink = DeepLinkNormalizer.normalize(rawLink)
+        android.util.Log.d(TAG, "Raw deep link: $rawLink")
+        android.util.Log.d(TAG, "Normalized deep link: $normalizedLink")
+        val dataUri = normalizedLink.toUri()
+        android.util.Log.d(TAG, "Final parsing Uri: $dataUri")
 
         val isKidzyDeepLink = dataUri.isKidzyDeepLink()
         val isParandehDeepLink = dataUri.scheme.equals(INTERNAL_SCHEME, ignoreCase = true)
         if (dataUri.isWebLink() && !isKidzyDeepLink) {
             android.util.Log.d(TAG, "Web link is not a Kidzy deep link; opening browser")
-            return DeepLinkDestination.OpenBrowser(link)
+            return DeepLinkDestination.OpenBrowser(normalizedLink)
         }
 
         val redirectUrl = dataUri.getQueryParameter(REDIRECT_URL)?.takeIf { it.isNotBlank() }
@@ -40,13 +41,13 @@ object DeepLinkParser {
 
         if (!isKidzyDeepLink && !dataUri.isInternalLink()) {
             android.util.Log.d(TAG, "Deep link is not internal; opening original link in browser")
-            return DeepLinkDestination.OpenBrowser(link)
+            return DeepLinkDestination.OpenBrowser(normalizedLink)
         }
 
         val routeUri = redirectUrl?.toUri() ?: dataUri
         val unsupportedDestination =
             if (isKidzyDeepLink || isParandehDeepLink) DeepLinkDestination.NoOp
-            else DeepLinkDestination.OpenBrowser(link)
+            else DeepLinkDestination.OpenBrowser(normalizedLink)
 
         android.util.Log.d(TAG, "routeUri: $routeUri")
         android.util.Log.d(TAG, "routeUri query: ${routeUri.query}")
@@ -97,13 +98,13 @@ object DeepLinkParser {
                     TAG,
                     "Opening story route with exitRedirectUrl=$exitRedirectUrl",
                 )
-                parseStory(link, routeUri, exitRedirectUrl)
+                parseStory(normalizedLink, routeUri, exitRedirectUrl)
             }
 
-            ROUTE_DETAILS -> parseStoryDetails(link, routeUri)
+            ROUTE_DETAILS -> parseStoryDetails(normalizedLink, routeUri)
             ROUTE_PROFILE -> DeepLinkDestination.EditProfile
             ROUTE_FAVES -> DeepLinkDestination.Favourites
-            ROUTE_CATEGORY -> parseCategory(link, routeUri)
+            ROUTE_CATEGORY -> parseCategory(normalizedLink, routeUri)
             ROUTE_CHALLENGES -> DeepLinkDestination.Challenges
 
             else -> {

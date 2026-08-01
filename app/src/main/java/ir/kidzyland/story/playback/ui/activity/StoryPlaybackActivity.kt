@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.*
+import android.webkit.URLUtil
 import android.widget.ImageButton
 import androidx.activity.*
 import androidx.annotation.OptIn
@@ -641,11 +642,14 @@ class StoryPlaybackActivity : BaseActivity() {
 
     private fun openExitRedirectIfNeeded(): Boolean {
         if (viewModel.isExitRedirectConsumed) return false
-        val redirectUri = intent.getStringExtra(EXIT_REDIRECT_URL)?.let(Uri::parse) ?: return false
-        val isHttpUrl =
-            redirectUri.scheme.equals("http", ignoreCase = true) ||
-                redirectUri.scheme.equals("https", ignoreCase = true)
-        if (!isHttpUrl || redirectUri.host.isNullOrBlank()) return false
+        val redirectUrl =
+            intent
+                .getStringExtra(EXIT_REDIRECT_URL)
+                ?.trim()
+                ?.let(URLUtil::guessUrl)
+                ?.takeIf(URLUtil::isNetworkUrl)
+                ?: return false
+        val redirectUri = Uri.parse(redirectUrl)
 
         viewModel.isExitRedirectConsumed = true
         val (durationSeconds, listenTimeSeconds) =

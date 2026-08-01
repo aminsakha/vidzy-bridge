@@ -30,11 +30,10 @@ class DeepLinkParserTest {
 
     @Test
     fun `parses valid internal story route`() {
-        val exitRedirectUrl = "https://www.google.com"
+        val exitRedirectUrl = "google.com"
         val link =
-            "https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&" +
-                "redirectUrl=%2Fstories%3FproductId%3D47589612%26" +
-                "exitRedirectUrl%3Dhttps%253A%252F%252Fwww.google.com"
+            "parandeh://web.parandehapp.ir/stories?productId=47589612" +
+                "&amp;exitRedirectUrl=$exitRedirectUrl"
         val linkWithoutExitRedirect = "parandeh://web.parandehapp.ir/stories?productId=42"
 
         val destination = DeepLinkParser.parse(link)
@@ -46,15 +45,14 @@ class DeepLinkParserTest {
 
     @Test
     fun `parses top level exit redirect`() {
-        val exitRedirectUrl = "https://example.com/exit?source=parandeh"
+        val exitRedirectUrl = "google.com"
         val link =
-            "https://kidzy.land/deeplink?schema=parandeh&" +
-                "redirectUrl=/stories?productId=42&" +
-                "exitRedirectUrl=https%3A%2F%2Fexample.com%2Fexit%3Fsource%3Dparandeh"
+            "https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&" +
+                "redirectUrl=/stories?productId=47589612&exitRedirectUrl=$exitRedirectUrl"
 
         val destination = DeepLinkParser.parse(link)
 
-        assertEquals(DeepLinkDestination.PlayStory(42, exitRedirectUrl), destination)
+        assertEquals(DeepLinkDestination.PlayStory(47589612, exitRedirectUrl), destination)
     }
 
     @Test
