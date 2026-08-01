@@ -1,6 +1,3 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -21,12 +18,6 @@ fun RepositoryHandler.addRepos() {
 }
 
 allprojects { repositories { addRepos() } }
-
-subprojects {
-    tasks.withType<KotlinCompile>().configureEach {
-        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
-    }
-}
 
 val installGitHooks =
     tasks.register<Copy>("installGitHooks") {

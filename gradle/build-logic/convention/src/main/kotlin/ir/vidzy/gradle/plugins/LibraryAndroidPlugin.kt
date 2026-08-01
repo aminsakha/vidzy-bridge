@@ -1,16 +1,10 @@
 package ir.vidzy.gradle.plugins
 
 import com.android.build.gradle.LibraryExtension
-import ir.vidzy.gradle.SDKVersions
-import ir.vidzy.gradle.AppVersion
-import ir.vidzy.gradle.configureKotlinAndroid
-import ir.vidzy.gradle.TvVersion
+import ir.vidzy.gradle.*
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.configure
-import org.gradle.kotlin.dsl.dependencies
-import org.gradle.kotlin.dsl.findByType
-import org.gradle.kotlin.dsl.kotlin
+import org.gradle.kotlin.dsl.*
 
 class LibraryAndroidPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -23,11 +17,6 @@ class LibraryAndroidPlugin : Plugin<Project> {
 
             extensions.configure<LibraryExtension> {
                 configureKotlinAndroid()
-
-                defaultConfig {
-                    compileSdk = SDKVersions.COMPILE_SDK
-                    minSdk = SDKVersions.MIN_SDK
-                }
 
                 testOptions { targetSdk = SDKVersions.TARGET_SDK }
 
