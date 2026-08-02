@@ -14,7 +14,7 @@ plugins {
 }
 
 fun RepositoryHandler.addRepos() {
-    maven { url = uri("https://maven.myket.ir") }
+//    maven { url = uri("https://maven.myket.ir") }
     google()
     mavenCentral()
     maven { url = uri("https://jitpack.io") }
@@ -28,22 +28,23 @@ subprojects {
     }
 }
 
-val installGitHooks =
-    tasks.register<Copy>("installGitHooks") {
-        group = "git hooks"
-        description = "Install/upgrade the pre-commit hook into .git/hooks"
+val installGitHooks = tasks.register<Copy>("installGitHooks") {
+    group = "git hooks"
+    description = "Install/upgrade the pre-commit hook into .git/hooks"
 
-        val gitHooksDir = file("${rootProject.rootDir}/.git/hooks")
+    val gitHooksDir = file("${rootProject.rootDir}/.git/hooks")
 
-        // Skip safely if .git does not exist (CI, zip source, etc.)
-        onlyIf { gitHooksDir.exists() }
+    onlyIf { gitHooksDir.exists() }
 
-        from(file("${rootProject.rootDir}/scripts/pre-commit"))
-        into(gitHooksDir)
-        fileMode = 0b111101101 // 755
+    from(file("${rootProject.rootDir}/scripts/pre-commit"))
+    into(gitHooksDir)
 
-        doLast { println("Pre-commit hook installed/updated") }
+    doLast {
+        val hook = gitHooksDir.resolve("pre-commit")
+        hook.setExecutable(true)
+        println("Pre-commit hook installed/updated")
     }
+}
 
 /** Run installGitHooks before every build-related task */
 gradle.projectsEvaluated {

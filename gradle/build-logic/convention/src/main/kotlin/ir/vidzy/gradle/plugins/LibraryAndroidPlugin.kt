@@ -1,10 +1,10 @@
 package ir.vidzy.gradle.plugins
 
-import com.android.build.gradle.LibraryExtension
-import ir.vidzy.gradle.SDKVersions
+import com.android.build.api.dsl.LibraryExtension
 import ir.vidzy.gradle.AppVersion
-import ir.vidzy.gradle.configureKotlinAndroid
+import ir.vidzy.gradle.SDKVersions
 import ir.vidzy.gradle.TvVersion
+import ir.vidzy.gradle.configureKotlinAndroid
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -17,8 +17,8 @@ class LibraryAndroidPlugin : Plugin<Project> {
         with(target) {
             with(pluginManager) {
                 apply("com.android.library")
-                apply("org.jetbrains.kotlin.android")
-                apply("kotlin-kapt")
+                apply("com.google.devtools.ksp")
+                apply("ir.vidzy.gradle.android.hilt")
             }
 
             extensions.configure<LibraryExtension> {

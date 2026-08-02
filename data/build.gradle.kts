@@ -1,6 +1,7 @@
 plugins {
     id("ir.vidzy.gradle.android.library")
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -13,7 +14,7 @@ dependencies {
     implementation(libs.kotlin.stdlib)
 
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.bundles.firebase)
@@ -26,7 +27,7 @@ dependencies {
     api(libs.okhttp.logging)
 
     implementation(libs.room.runtime)
-    kapt(libs.room.compiler)
+    ksp(libs.room.compiler)
     implementation(libs.room.ktx)
 
     implementation(libs.paging.runtime)

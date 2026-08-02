@@ -1,6 +1,5 @@
 plugins {
     id("ir.vidzy.gradle.android.tv")
-    id("ir.vidzy.gradle.android.application.compose")
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)

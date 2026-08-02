@@ -2,7 +2,7 @@ pluginManagement {
     includeBuild("gradle/build-logic")
 
     repositories {
-        maven { url = uri("https://maven.myket.ir") }
+//        maven { url = uri("https://maven.myket.ir") }
         google()
         mavenCentral()
         gradlePluginPortal()
@@ -12,7 +12,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
-        maven { url = uri("https://maven.myket.ir") }
+//        maven { url = uri("https://maven.myket.ir") }
         google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }

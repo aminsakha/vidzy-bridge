@@ -1,8 +1,8 @@
 plugins {
     id("ir.vidzy.gradle.android.application")
-    id("ir.vidzy.gradle.android.application.compose")
+    alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.services)
-    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 dependencies {
@@ -37,19 +37,19 @@ dependencies {
     implementation(libs.lottie.compose)
 
     implementation(libs.lifecycle.runtime)
-    kapt(libs.lifecycle.compiler)
+    ksp(libs.lifecycle.compiler)
     implementation(libs.lifecycle.combine.livedata)
 
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
-    kapt(libs.hilt.androidx.compiler)
+    ksp(libs.hilt.compiler)
+    ksp(libs.hilt.androidx.compiler)
     implementation(libs.gson)
 
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
 
     implementation(libs.bundles.glide)
-    kapt(libs.glide.compiler)
+    ksp(libs.glide.compiler)
 
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.ui.compose.material3)
