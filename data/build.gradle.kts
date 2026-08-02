@@ -10,25 +10,31 @@ android {
 }
 
 dependencies {
+    // Project Modules
     implementation(project(":domain"))
-    implementation(libs.kotlin.stdlib)
 
+    // AndroidX Core & Paging
+    implementation(libs.kotlin.stdlib)
+    implementation(libs.paging.runtime)
+
+    // Dependency Injection (Hilt)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.bundles.firebase)
-
-    implementation(libs.adtrace)
-
+    // Coroutines & Concurrency
     implementation(libs.coroutines.core)
 
+    // Networking & Serialization
     api(libs.bundles.retrofit)
     api(libs.okhttp.logging)
 
+    // Persistence (Room)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
     implementation(libs.room.ktx)
 
-    implementation(libs.paging.runtime)
+    // Firebase & Analytics
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.bundles.firebase)
+    implementation(libs.adtrace)
 }

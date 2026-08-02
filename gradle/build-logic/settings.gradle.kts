@@ -1,6 +1,6 @@
 dependencyResolutionManagement {
     repositories {
-//        maven { url = uri("https://maven.myket.ir") }
+        maven { url = uri("https://maven.myket.ir") }
         google()
         mavenCentral()
         gradlePluginPortal()

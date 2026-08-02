@@ -14,7 +14,7 @@ plugins {
 }
 
 fun RepositoryHandler.addRepos() {
-//    maven { url = uri("https://maven.myket.ir") }
+    maven { url = uri("https://maven.myket.ir") }
     google()
     mavenCentral()
     maven { url = uri("https://jitpack.io") }
