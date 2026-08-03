@@ -45,6 +45,7 @@
         android:layout_height="0dp"
         android:layout_marginVertical="@dimen/margin_padding_small"
         android:clipToPadding="false"
+        android:paddingBottom="@dimen/main_bottom_navigation_content_padding"
         android:paddingTop="300dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
