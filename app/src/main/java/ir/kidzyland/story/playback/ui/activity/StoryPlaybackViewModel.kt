@@ -19,12 +19,12 @@ import ir.kidzyland.story.util.calculateSpendTime
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.DurationUnit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 @HiltViewModel
 class StoryPlaybackViewModel
@@ -38,6 +38,8 @@ constructor(
     private val downloadController: DownloadController,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
+    var isExitRedirectConsumed = false
+
     var storyEntityId = NOT_SET
         set(value) {
             field = value

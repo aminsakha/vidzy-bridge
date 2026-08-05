@@ -15,18 +15,26 @@ import androidx.media3.session.*
 import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
 import ir.kidzyland.domain.usecases.story.SendStoryListenTimeUseCase
 import ir.kidzyland.story.playback.data.Media3AuthHttpDataSourceFactory
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @UnstableApi
 abstract class MediaPlaybackService : MediaLibraryService() {
 
-    private companion object {
+    companion object {
         private const val STORY_ID_EXTRA = "STORY_ID_EXTRA"
+        private var activeService: MediaPlaybackService? = null
+
+        fun getCurrentStoryPlaybackTimesSeconds(): Pair<Long, Int> {
+            val service = activeService ?: return 0L to 0
+            val durationMs = service.player.duration.takeIf { it > 0 } ?: 0
+            return TimeUnit.MILLISECONDS.toSeconds(durationMs) to
+                (service.getListenTimeSeconds(service.currentStatsListener) ?: 0)
+        }
     }
 
     private lateinit var player: ExoPlayer
@@ -55,6 +63,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         initializeSession()
         setListener(MediaSessionServiceListener(this))
         setMediaNotificationProvider(DefaultMediaNotificationProvider.Builder(this).build())
+        activeService = this
     }
 
     private fun initializeSession() {
@@ -115,6 +124,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        if (activeService === this) activeService = null
         currentStatsListener?.let { player.removeAnalyticsListener(it) }
         currentStatsListener = null
 

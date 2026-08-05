@@ -1,7 +1,6 @@
 package ir.kidzyland.story.util.deeplink
 
 import android.app.Activity
-import android.net.Uri
 import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.view.activity.*
@@ -9,7 +8,6 @@ import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
 
 fun Activity.handleDeepLink(
     link: String,
-    dataUri: Uri,
     onEditProfile: () -> Unit = {},
     onOpenCategory: (CategoryUiModel) -> Unit = {},
     onShowChallengeList: () -> Unit = { ChallengeActivity.showChallenge(this) },
@@ -26,9 +24,14 @@ fun Activity.handleDeepLink(
         return
     }
 
-    when (val destination = DeepLinkParser.parse(link, dataUri)) {
+    when (val destination = DeepLinkParser.parse(link)) {
+        DeepLinkDestination.OpenHome -> HomeActivity.showHomePage(this)
         is DeepLinkDestination.PlayStory ->
-            StoryPlaybackActivity.playStory(this, destination.productId)
+            StoryPlaybackActivity.playStory(
+                this,
+                destination.productId,
+                destination.exitRedirectUrl,
+            )
         is DeepLinkDestination.StoryDetails ->
             StoryDetailsActivity.showStory(this, destination.productId)
         is DeepLinkDestination.OpenCategory -> onOpenCategory(destination.toCategoryUiModel())
@@ -37,6 +40,7 @@ fun Activity.handleDeepLink(
             if (isLoginEnabled) FavouritesActivity.showFaves(this) else onBlockedLogin()
         DeepLinkDestination.Challenges ->
             if (isChallengeEnabled) onShowChallengeList() else onBlockedChallenge()
+        DeepLinkDestination.NoOp -> Unit
         is DeepLinkDestination.OpenBrowser -> onOpenBrowser(destination.link)
         is DeepLinkDestination.MalformedInternalLink -> Unit
     }
