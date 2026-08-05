@@ -1,6 +1,7 @@
 package ir.vidzy.app.mapper
 
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.core.ui.components.other.EmptyStateType
 import ir.vidzy.app.R
 import ir.vidzy.core.domain.DataError
 import ir.vidzy.domain.base.Error
@@ -17,6 +18,9 @@ fun Error.toUiText(): UiText =
         Error.AccessDenied -> UiText.StringResource(R.string.error_access_denied)
         else -> UiText.StringResource(R.string.error_server_unknown)
     }
+
+fun Error.toEmptyStateType(): EmptyStateType =
+    if (this == Error.Internet) EmptyStateType.INTERNET else EmptyStateType.SERVER
 
 fun DataError.Network.toUiText(): UiText =
     when (this) {

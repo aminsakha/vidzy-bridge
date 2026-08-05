@@ -503,6 +503,10 @@ class MainActivity : BaseActivity() {
         Toaster.error(this, message)
     }
 
+    internal fun navigateFromSearchSeason(entityId: Long, title: String) {
+        VideoListActivity.showSeasonActivity(this, entityId, title)
+    }
+
 }
 
 @Composable
@@ -512,57 +516,72 @@ private fun MainBottomNavigation(
     isChallengeVisible: Boolean,
     onItemClick: (MainViewModel.MainPageState) -> Unit,
 ) {
+    val challengeLabel = stringResource(R.string.activity_main_challenge_tittle)
+    val searchLabel = stringResource(R.string.activity_main_search_title)
+    val homeLabel = stringResource(R.string.activity_main_home_tittle)
+    val downloadsLabel = stringResource(R.string.activity_main_downloads_tittle)
+    val profileLabel = stringResource(R.string.activity_main_profile_tittle)
     val items =
-        buildList {
-            if (isChallengeVisible) {
+        remember(
+            isChallengeVisible,
+            profileAvatarUrl,
+            challengeLabel,
+            searchLabel,
+            homeLabel,
+            downloadsLabel,
+            profileLabel,
+        ) {
+            buildList {
+                if (isChallengeVisible) {
+                    add(
+                        VidzyBottomNavigationItem(
+                            key = MainViewModel.MainPageState.CHALLENGE.name,
+                            label = challengeLabel,
+                            icon =
+                                VidzyBottomNavigationIcon.Drawable(
+                                    CoreUiR.drawable.ic_vidzy_bottom_navigation_challenge
+                                ),
+                        )
+                    )
+                }
                 add(
                     VidzyBottomNavigationItem(
-                        key = MainViewModel.MainPageState.CHALLENGE.name,
-                        label = stringResource(R.string.activity_main_challenge_tittle),
+                        key = MainViewModel.MainPageState.SEARCH.name,
+                        label = searchLabel,
                         icon =
                             VidzyBottomNavigationIcon.Drawable(
-                                CoreUiR.drawable.ic_vidzy_bottom_navigation_challenge
+                                CoreUiR.drawable.ic_vidzy_search_magnifier
                             ),
                     )
                 )
+                add(
+                    VidzyBottomNavigationItem(
+                        key = MainViewModel.MainPageState.HOME.name,
+                        label = homeLabel,
+                        icon =
+                            VidzyBottomNavigationIcon.Drawable(
+                                CoreUiR.drawable.ic_vidzy_bottom_navigation_home
+                            ),
+                    )
+                )
+                add(
+                    VidzyBottomNavigationItem(
+                        key = MainViewModel.MainPageState.DOWNLOAD.name,
+                        label = downloadsLabel,
+                        icon =
+                            VidzyBottomNavigationIcon.Drawable(
+                                CoreUiR.drawable.ic_vidzy_bottom_navigation_download
+                            ),
+                    )
+                )
+                add(
+                    VidzyBottomNavigationItem(
+                        key = MainViewModel.MainPageState.PROFILE.name,
+                        label = profileLabel,
+                        icon = VidzyBottomNavigationIcon.Avatar(profileAvatarUrl),
+                    )
+                )
             }
-            add(
-                VidzyBottomNavigationItem(
-                    key = MainViewModel.MainPageState.SEARCH.name,
-                    label = stringResource(R.string.activity_main_search_title),
-                    icon =
-                        VidzyBottomNavigationIcon.Drawable(
-                            CoreUiR.drawable.ic_vidzy_search_magnifier
-                        ),
-                )
-            )
-            add(
-                VidzyBottomNavigationItem(
-                    key = MainViewModel.MainPageState.HOME.name,
-                    label = stringResource(R.string.activity_main_home_tittle),
-                    icon =
-                        VidzyBottomNavigationIcon.Drawable(
-                            CoreUiR.drawable.ic_vidzy_bottom_navigation_home
-                        ),
-                )
-            )
-            add(
-                VidzyBottomNavigationItem(
-                    key = MainViewModel.MainPageState.DOWNLOAD.name,
-                    label = stringResource(R.string.activity_main_downloads_tittle),
-                    icon =
-                        VidzyBottomNavigationIcon.Drawable(
-                            CoreUiR.drawable.ic_vidzy_bottom_navigation_download
-                        ),
-                )
-            )
-            add(
-                VidzyBottomNavigationItem(
-                    key = MainViewModel.MainPageState.PROFILE.name,
-                    label = stringResource(R.string.activity_main_profile_tittle),
-                    icon = VidzyBottomNavigationIcon.Avatar(profileAvatarUrl),
-                )
-            )
         }
 
     VidzyBottomNavigation(

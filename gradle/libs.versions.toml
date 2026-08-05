@@ -32,7 +32,6 @@ material = "1.12.0"
 constraintLayout = "2.2.1"
 cardview = "1.0.0"
 recyclerview = "1.4.0"
-swiperefreshlayout = "1.1.0"
 viewpager2 = "1.1.0"
 browser = "1.8.0"
 lifecycle = "2.9.1"
@@ -127,7 +126,6 @@ material = { module = "com.google.android.material:material", version.ref = "mat
 constraint-layout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintLayout" }
 cardview = { module = "androidx.cardview:cardview", version.ref = "cardview" }
 recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "swiperefreshlayout" }
 viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 browser = { module = "androidx.browser:browser", version.ref = "browser" }
 lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime", version.ref = "lifecycle" }
@@ -185,6 +183,7 @@ hilt-androidx-compiler = { module = "androidx.hilt:hilt-compiler", version.ref =
 # --- Kotlin Coroutines --------------------------------------------------------
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 
 # --- Persistence --------------------------------------------------------------
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }

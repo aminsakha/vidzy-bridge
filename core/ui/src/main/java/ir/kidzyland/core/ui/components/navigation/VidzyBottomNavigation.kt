@@ -1,7 +1,6 @@
 package ir.kidzyland.core.ui.components.navigation
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.animateColor
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -25,7 +24,7 @@ import ir.kidzyland.core.ui.components.avatar.VidzyAvatarSize
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 
-private const val ItemSelectionAnimationDurationMillis = 380
+private const val ItemSelectionAnimationDurationMillis = 170
 private val SelectedItemShape = RoundedCornerShape(8.dp)
 
 sealed interface VidzyBottomNavigationIcon {
@@ -34,6 +33,7 @@ sealed interface VidzyBottomNavigationIcon {
     data class Avatar(val imageUrl: String?) : VidzyBottomNavigationIcon
 }
 
+@Immutable
 data class VidzyBottomNavigationItem(
     val key: String,
     val label: String,
@@ -49,6 +49,9 @@ fun VidzyBottomNavigation(
     onItemClick: (VidzyBottomNavigationItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val reversedItems = remember(items) { items.asReversed() }
+    val currentOnItemClick by rememberUpdatedState(onItemClick)
+
     Row(
         modifier =
             modifier.padding(horizontal = 32.dp)
@@ -60,12 +63,13 @@ fun VidzyBottomNavigation(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Spacer(Modifier.width(24.dp))
-        items.asReversed().forEach { item ->
+        reversedItems.forEach { item ->
             key(item.key) {
+                val onClick = remember(item) { { currentOnItemClick(item) } }
                 VidzyBottomNavigationItemContent(
                     item = item,
                     selected = item.key == selectedItemKey,
-                    onClick = { onItemClick(item) },
+                    onClick = onClick,
                 )
             }
         }
@@ -101,117 +105,75 @@ private fun VidzyBottomNavigationItemContent(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val selectionTransition = updateTransition(targetState = selected, label = "ItemSelection")
-    val animatedBackgroundColor by
-        selectionTransition.animateColor(
-            transitionSpec = {
-                tween(
-                    durationMillis = ItemSelectionAnimationDurationMillis,
-                    easing = FastOutSlowInEasing,
-                )
-            },
-            label = "VidzyBottomNavigationItemBackground",
-        ) { isSelected ->
-            if (isSelected) VidzyTheme.colors.onPrimaryContainer else Color.Transparent
-        }
-    val animatedElevation by
-        selectionTransition.animateDp(
-            transitionSpec = {
-                tween(
-                    durationMillis = ItemSelectionAnimationDurationMillis,
-                    easing = FastOutSlowInEasing,
-                )
-            },
-            label = "VidzyBottomNavigationItemShadow",
-        ) { isSelected ->
-            if (isSelected) 2.dp else 0.dp
-        }
-    val animatedIconTop =
-        selectionTransition.animateDp(
-            transitionSpec = {
-                tween(
-                    durationMillis = ItemSelectionAnimationDurationMillis,
-                    easing = FastOutSlowInEasing,
-                )
-            },
-            label = "VidzyBottomNavigationItemIconTop",
-        ) { isSelected ->
-            if (isSelected) 0.dp else 7.dp
-        }
-    val animatedAvatarScale =
-        selectionTransition.animateFloat(
-            transitionSpec = {
-                tween(
-                    durationMillis = ItemSelectionAnimationDurationMillis,
-                    easing = FastOutSlowInEasing,
-                )
-            },
-            label = "VidzyBottomNavigationItemAvatarScale",
-        ) { isSelected ->
-            if (isSelected) 0.75f else 1f
-        }
-    val animatedLabelAlpha =
-        selectionTransition.animateFloat(
-            transitionSpec = {
-                tween(
-                    durationMillis = ItemSelectionAnimationDurationMillis,
-                    easing = FastOutSlowInEasing,
-                )
-            },
-            label = "VidzyBottomNavigationItemLabelAlpha",
-        ) { isSelected ->
-            if (isSelected) 1f else 0f
-        }
-    val animatedLabelScale =
-        selectionTransition.animateFloat(
-            transitionSpec = {
-                tween(
-                    durationMillis = ItemSelectionAnimationDurationMillis,
-                    easing = FastOutSlowInEasing,
-                )
-            },
-            label = "VidzyBottomNavigationItemLabelScale",
-        ) { isSelected ->
-            if (isSelected) 1f else 0.8f
-        }
-    val animatedContentColor =
+    val isAvatar = item.icon is VidzyBottomNavigationIcon.Avatar
+    val animatedBackgroundColor =
         animateColorAsState(
             targetValue =
-                if (item.enabled) {
-                    VidzyTheme.colors.textOnPrimary
-                } else {
-                    VidzyTheme.colors.onSurfaceDisable
-                },
-            label = "VidzyBottomNavigationItemContentColor",
+                if (selected) VidzyTheme.colors.onPrimaryContainer else Color.Transparent,
+            animationSpec =
+                tween(
+                    durationMillis = ItemSelectionAnimationDurationMillis,
+                    easing = FastOutSlowInEasing,
+                ),
+            label = "VidzyBottomNavigationItemBackground",
         )
-    val animatedAlpha =
+    val animatedIconTop by
+        animateDpAsState(
+            targetValue = if (selected) 0.dp else 7.dp,
+            animationSpec =
+                tween(
+                    durationMillis = ItemSelectionAnimationDurationMillis,
+                    easing = FastOutSlowInEasing,
+                ),
+            label = "VidzyBottomNavigationItemIconTop",
+        )
+    val animatedAvatarScale by
         animateFloatAsState(
-            targetValue = if (item.enabled) 1f else 0.38f,
-            label = "VidzyBottomNavigationItemAlpha",
+            targetValue = if (selected && isAvatar) 0.75f else 1f,
+            animationSpec =
+                tween(
+                    durationMillis = ItemSelectionAnimationDurationMillis,
+                    easing = FastOutSlowInEasing,
+                ),
+            label = "VidzyBottomNavigationItemAvatarScale",
         )
+    val animatedLabelAlpha by
+        animateFloatAsState(
+            targetValue = if (selected) 1f else 0f,
+            animationSpec =
+                tween(
+                    durationMillis = ItemSelectionAnimationDurationMillis,
+                    easing = FastOutSlowInEasing,
+                ),
+            label = "VidzyBottomNavigationItemLabelAlpha",
+        )
+    val contentColor =
+        if (item.enabled) VidzyTheme.colors.textOnPrimary else VidzyTheme.colors.onSurfaceDisable
+    val itemAlpha = if (item.enabled) 1f else 0.38f
     val avatarContainerStart = VidzyTheme.colors.surfaceCard
     val avatarContainerEnd = VidzyTheme.colors.surfaceCardContainer
     val avatarContainerBrush =
         remember(avatarContainerStart, avatarContainerEnd) {
             Brush.verticalGradient(listOf(avatarContainerStart, avatarContainerEnd))
         }
-    val isAvatar = item.icon is VidzyBottomNavigationIcon.Avatar
 
-    CompositionLocalProvider(LocalContentColor provides animatedContentColor.value) {
+    CompositionLocalProvider(LocalContentColor provides contentColor) {
         Box(
             modifier =
                 Modifier
                     .width(40.dp)
                     .height(46.dp)
                     .shadow(
-                        elevation = animatedElevation,
+                        elevation = if (selected) 2.dp else 0.dp,
                         shape = SelectedItemShape,
                         ambientColor = Color.Black.copy(alpha = 0.2f),
                         spotColor = Color.Black.copy(alpha = 0.2f),
                     )
                     .clip(SelectedItemShape)
-                    .background(animatedBackgroundColor, SelectedItemShape)
-                    .alpha(animatedAlpha.value)
+                    .drawBehind {
+                        drawRect(animatedBackgroundColor.value)
+                    }
+                    .alpha(itemAlpha)
                     .clickable(enabled = item.enabled, role = Role.Tab, onClick = onClick),
         ) {
             Box(
@@ -220,10 +182,10 @@ private fun VidzyBottomNavigationItemContent(
                         .align(Alignment.TopCenter)
                         .size(32.dp)
                         .graphicsLayer {
-                            translationY = animatedIconTop.value.toPx()
+                            translationY = animatedIconTop.toPx()
                             if (isAvatar) {
-                                scaleX = animatedAvatarScale.value
-                                scaleY = animatedAvatarScale.value
+                                scaleX = animatedAvatarScale
+                                scaleY = animatedAvatarScale
                             }
                         },
                 contentAlignment = Alignment.Center,
@@ -253,9 +215,7 @@ private fun VidzyBottomNavigationItemContent(
                         .align(Alignment.BottomCenter)
                         .padding(start = 2.dp, end = 2.dp, bottom = 2.dp)
                         .graphicsLayer {
-                            alpha = animatedLabelAlpha.value
-                            scaleY = animatedLabelScale.value
-                            transformOrigin = TransformOrigin(0.5f, 0f)
+                            alpha = animatedLabelAlpha
                         }
                         .semantics {
                             if (!selected) hideFromAccessibility()
@@ -263,7 +223,7 @@ private fun VidzyBottomNavigationItemContent(
                 text = item.label,
                 style =
                     VidzyTheme.typography.caption.copy(
-                        color = animatedContentColor.value,
+                        color = contentColor,
                         textAlign = TextAlign.Center,
                     ),
                 maxLines = 1,

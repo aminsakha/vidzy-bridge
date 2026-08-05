@@ -31,4 +31,6 @@ dependencies {
     implementation(libs.room.ktx)
 
     implementation(libs.paging.runtime)
+
+    testImplementation(libs.junit)
 }
