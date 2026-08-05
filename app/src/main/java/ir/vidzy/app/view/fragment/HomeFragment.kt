@@ -8,17 +8,11 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.KeyEvent
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
-import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.*
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.BuildConfig
@@ -28,25 +22,11 @@ import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity
-import ir.vidzy.app.model.EmptyStateCauseUiModel
-import ir.vidzy.app.model.HomeGroupUiModel
-import ir.vidzy.app.model.HomeUiModel
-import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.closeSoftKey
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hideKeyboard
-import ir.vidzy.app.util.extension.isFade
-import ir.vidzy.app.util.extension.setMargins
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.topToBottomOf
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.showSoftKey
-import ir.vidzy.app.view.activity.CollectionActivity
-import ir.vidzy.app.view.activity.FilmsActivity
-import ir.vidzy.app.view.activity.MainActivity
+import ir.vidzy.app.view.activity.*
 import ir.vidzy.app.view.adapter.HomeDataAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -533,7 +513,7 @@ class HomeFragment : BaseFragment() {
 
     private fun handleBannerAction(bannerLink: String) {
         if (bannerLink.isNotEmpty()) {
-            activity?.handleDeepLink(link = bannerLink, dataUri = bannerLink.toUri())
+            activity?.handleDeepLink(link = bannerLink)
         }
     }
 

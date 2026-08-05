@@ -11,7 +11,6 @@ import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.core.view.setPadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -28,18 +27,9 @@ import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.RemoteConfigInfoUiModel
 import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isLandscapeDevice
-import ir.vidzy.app.util.extension.loadAvatar
-import ir.vidzy.app.util.extension.openAppPageInMarket
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.switchFragment
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.BaseFragment
-import ir.vidzy.app.view.fragment.ChallengeFragment
-import ir.vidzy.app.view.fragment.HomeFragment
+import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.coroutines.delay
@@ -73,6 +63,12 @@ class MainActivity : BaseActivity() {
         fun showProfilePage(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
             intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.PROFILE)
+            context.startActivity(intent)
+        }
+
+        fun showHomePage(context: Context) {
+            val intent = Intent(context, MainActivity::class.java)
+            intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.HOME)
             context.startActivity(intent)
         }
     }
@@ -166,7 +162,6 @@ class MainActivity : BaseActivity() {
         intent?.data?.apply {
             handleDeepLink(
                 link = this.toString(),
-                dataUri = this,
                 onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
                 onShowChallengeList = {
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
@@ -417,7 +412,6 @@ class MainActivity : BaseActivity() {
         if (!link.isNullOrEmpty()) {
             handleDeepLink(
                 link = link,
-                dataUri = link.toUri(),
                 onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
                 onShowChallengeList = {
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)

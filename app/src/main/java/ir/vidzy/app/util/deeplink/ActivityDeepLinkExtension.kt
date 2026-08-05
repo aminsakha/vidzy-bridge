@@ -9,17 +9,19 @@ import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.view.activity.ChallengeActivity
-import ir.vidzy.app.view.activity.MainActivity
+import ir.vidzy.app.view.activity.*
 
 /** deep link */
 fun Activity.handleDeepLink(
     link: String,
-    dataUri: Uri? = null,
     onBuyingSubscription: (uri: Uri) -> Unit = {},
     onShowChallengeList: () -> Unit = {},
 ) {
-    when (val destination = parseDeepLinkDestination(link, dataUri)) {
+    when (val destination = parseDeepLinkDestination(link)) {
+        DeepLinkDestination.OpenHome -> {
+            MainActivity.showHomePage(this)
+        }
+
         is DeepLinkDestination.OpenSubscription -> {
             SubscriptionActivity.showSubscription(
                 this,
@@ -30,6 +32,14 @@ fun Activity.handleDeepLink(
 
         is DeepLinkDestination.BuySubscription -> {
             onBuyingSubscription(destination.uri)
+        }
+
+        DeepLinkDestination.OpenFilmList -> {
+            FilmsActivity.showMoviesActivity(this)
+        }
+
+        DeepLinkDestination.OpenSerialList -> {
+            CollectionActivity.showCollectionActivity(this)
         }
 
         is DeepLinkDestination.OpenFilm -> {

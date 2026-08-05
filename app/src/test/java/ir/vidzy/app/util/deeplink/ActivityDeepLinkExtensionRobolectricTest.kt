@@ -8,7 +8,7 @@ import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity
-import ir.vidzy.app.view.activity.ChallengeActivity
+import ir.vidzy.app.view.activity.*
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -23,6 +23,40 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, manifest = Config.NONE)
 class ActivityDeepLinkExtensionRobolectricTest {
+
+    @Test
+    fun handleDeepLink_openFilmList_startsFilmsActivity() {
+        val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
+
+        activity.handleDeepLink("vidzy://web.vidzy.ir/films")
+
+        val startedIntent = shadowOf(activity).nextStartedActivity
+        assertNotNull(startedIntent)
+        assertEquals(FilmsActivity::class.java.name, startedIntent.component?.className)
+    }
+
+    @Test
+    fun handleDeepLink_openSerialList_startsCollectionActivity() {
+        val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
+
+        activity.handleDeepLink("vidzy://web.vidzy.ir/serials")
+
+        val startedIntent = shadowOf(activity).nextStartedActivity
+        assertNotNull(startedIntent)
+        assertEquals(CollectionActivity::class.java.name, startedIntent.component?.className)
+    }
+
+    @Test
+    fun handleDeepLink_openHome_startsMainActivity() {
+        val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
+        val link = "vidzy://web.vidzy.ir/home"
+
+        activity.handleDeepLink(link = link)
+
+        val startedIntent = shadowOf(activity).nextStartedActivity
+        assertNotNull(startedIntent)
+        assertEquals(MainActivity::class.java.name, startedIntent.component?.className)
+    }
 
     @Test
     fun handleDeepLink_openBrowser_startsBrowserIntent() {
@@ -42,7 +76,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/films/not-a-number"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         assertTrue(activity.isFinishing)
     }
@@ -52,7 +86,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/films/123"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
@@ -64,7 +98,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "vidzy://web.vidzy.ir/films/123"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
@@ -76,7 +110,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/users/subscription/42"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
@@ -88,7 +122,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/seasons/55"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
@@ -100,7 +134,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/episodes/77"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
@@ -112,7 +146,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/tag-data/action"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
@@ -124,7 +158,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/challenges/999"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
@@ -136,7 +170,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/FILMS/123"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         val startedIntent = shadowOf(activity).nextStartedActivity
         assertNotNull(startedIntent)
@@ -148,7 +182,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/episodes/not-a-number"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         assertTrue(activity.isFinishing)
     }
@@ -158,7 +192,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/seasons/not-a-number"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         assertTrue(activity.isFinishing)
     }
@@ -168,7 +202,7 @@ class ActivityDeepLinkExtensionRobolectricTest {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/tag-data/"
 
-        activity.handleDeepLink(link = link, dataUri = Uri.parse(link))
+        activity.handleDeepLink(link = link)
 
         assertTrue(activity.isFinishing)
     }
@@ -181,7 +215,6 @@ class ActivityDeepLinkExtensionRobolectricTest {
 
         activity.handleDeepLink(
             link = link,
-            dataUri = Uri.parse(link),
             onShowChallengeList = { invoked = true },
         )
 
@@ -189,18 +222,22 @@ class ActivityDeepLinkExtensionRobolectricTest {
     }
 
     @Test
-    fun handleDeepLink_buySubscriptionWithoutDataUri_doesNothing() {
+    fun handleDeepLink_supportedRouteWithoutId_doesNothing() {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
-        val link = "vidzy://web.vidzy.ir/subscription/payment"
-        var invoked = false
+        val link = "vidzy://web.vidzy.ir?films"
 
-        activity.handleDeepLink(
-            link = link,
-            dataUri = null,
-            onBuyingSubscription = { invoked = true },
-        )
+        activity.handleDeepLink(link = link)
 
-        assertTrue(!invoked)
+        assertNull(shadowOf(activity).nextStartedActivity)
+        assertTrue(!activity.isFinishing)
+    }
+
+    @Test
+    fun handleDeepLink_vidzyAppLinkWithoutRoute_doesNothing() {
+        val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
+
+        activity.handleDeepLink("vidzy://web.vidzy.ir")
+
         assertNull(shadowOf(activity).nextStartedActivity)
         assertTrue(!activity.isFinishing)
     }
@@ -213,7 +250,6 @@ class ActivityDeepLinkExtensionRobolectricTest {
 
         activity.handleDeepLink(
             link = link,
-            dataUri = Uri.parse(link),
             onShowChallengeList = { invoked = true },
         )
 
@@ -223,17 +259,15 @@ class ActivityDeepLinkExtensionRobolectricTest {
     @Test
     fun handleDeepLink_buySubscription_invokesCallback() {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
-        val link = "https://kidzy.land/subscription/payment?schema=vidzy"
-        val uri = Uri.parse(link)
+        val link = "vidzy://web.vidzy.ir/subscription/payment"
         var receivedUri: Uri? = null
 
         activity.handleDeepLink(
             link = link,
-            dataUri = uri,
             onBuyingSubscription = { receivedUri = it },
         )
 
-        assertEquals(uri, receivedUri)
+        assertEquals(link, receivedUri.toString())
     }
 
     class TestActivity : Activity()

@@ -3,7 +3,6 @@ package ir.vidzy.app.view.activity
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.text.Editable
@@ -22,20 +21,7 @@ import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.GlideApp
-import ir.vidzy.app.util.extension.RQ_SPEECH_REC
-import ir.vidzy.app.util.extension.askSpeechInput
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.closeSoftKey
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.giveMarketRate
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hideKeyboard
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isLandscapeDevice
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.FilmsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -252,7 +238,7 @@ class FilmsActivity : BaseActivity() {
                 override fun onClick(position: Int, carouselItem: CarouselItem) {
                     carouselItem.caption?.let {
                         viewModel.sendClickOnFilmBanner(it)
-                        handleDeepLink(link = it, dataUri = Uri.parse(it))
+                        handleDeepLink(link = it)
                     }
                 }
 
