@@ -14,7 +14,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.core.view.*
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -72,6 +71,12 @@ class MainActivity : BaseActivity() {
         fun showProfilePage(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
             intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.PROFILE)
+            context.startActivity(intent)
+        }
+
+        fun showHomePage(context: Context) {
+            val intent = Intent(context, MainActivity::class.java)
+            intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.HOME)
             context.startActivity(intent)
         }
     }
@@ -170,7 +175,6 @@ class MainActivity : BaseActivity() {
         intent?.data?.apply {
             handleDeepLink(
                 link = this.toString(),
-                dataUri = this,
                 onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
                 onShowChallengeList = {
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
@@ -418,7 +422,6 @@ class MainActivity : BaseActivity() {
         if (!link.isNullOrEmpty()) {
             handleDeepLink(
                 link = link,
-                dataUri = link.toUri(),
                 onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
                 onShowChallengeList = {
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
