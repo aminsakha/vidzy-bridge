@@ -20,6 +20,7 @@ lifecycle = "2.11.0"
 combineLivedata = "2.0.0"
 paging = "3.5.0"
 kotlinxCollectionsImmutable = "0.5.1"
+composePagerIndicator = "0.0.9"
 
 # --- Jetpack Compose ----------------------------------------------------------
 composeBom = "2026.06.01"
@@ -118,6 +119,7 @@ paging-runtime = { module = "androidx.paging:paging-runtime", version.ref = "pag
 paging-common = { module = "androidx.paging:paging-common", version.ref = "paging" }
 paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
 kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinxCollectionsImmutable" }
+compose-pager-indicator = { module = "mx.platacard:compose-pager-indicator", version.ref = "composePagerIndicator" }
 
 # --- Jetpack Compose ----------------------------------------------------------
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }

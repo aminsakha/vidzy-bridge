@@ -10,15 +10,23 @@ import android.view.ViewGroup
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
-import androidx.core.view.*
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.core.ui.components.navigation.*
+import ir.kidzyland.core.ui.components.navigation.VidzyBottomNavigation
+import ir.kidzyland.core.ui.components.navigation.VidzyBottomNavigationIcon
+import ir.kidzyland.core.ui.components.navigation.VidzyBottomNavigationItem
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.BuildConfig
@@ -34,9 +42,17 @@ import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.RemoteConfigInfoUiModel
 import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.createImageUrl
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.isLandscapeDevice
+import ir.vidzy.app.util.extension.openAppPageInMarket
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.switchFragment
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.*
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.ChallengeFragment
+import ir.vidzy.app.view.fragment.HomeFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.coroutines.delay
@@ -465,7 +481,7 @@ class MainActivity : BaseActivity() {
 
     internal fun navigateFromHomeBanner(link: String) {
         if (link.isNotBlank()) {
-            handleDeepLink(link = link, dataUri = link.toUri())
+            handleDeepLink(link = link)
         }
     }
 
