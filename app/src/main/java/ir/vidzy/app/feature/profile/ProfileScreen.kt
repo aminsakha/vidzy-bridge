@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -28,6 +29,7 @@ import ir.vidzy.app.feature.profile.ProfileContract.SubscriptionState
 import ir.vidzy.app.feature.profile.component.*
 import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.domain.model.*
+import ir.vidzy.app.R as AppR
 
 @Composable
 fun ProfileScreenRoot(
@@ -176,7 +178,11 @@ private fun LoggedInContent(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(top = 16.dp, bottom = 96.dp),
+                .padding(
+                    top = 16.dp,
+                    bottom =
+                        dimensionResource(AppR.dimen.main_bottom_navigation_content_padding),
+                ),
     ) {
         ProfileTopActions(
             isMusicMuted = isMusicMuted,

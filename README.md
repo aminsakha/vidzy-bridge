@@ -9,10 +9,22 @@
 
 **(برای SMS، بنر، کمپین)**
 
-### 📌 Base URL
+### 🏠 باز کردن صفحه خانه
 
 ```text
-https://kidzy.land/deeplink?schema=vidzy&redirectUrl=
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/home
+```
+
+### 🎞 مشاهده همه فیلم‌ها
+
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/films
+```
+
+### 📺 مشاهده همه سریال‌ها
+
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/serials
 ```
 
 ### 🎬 باز کردن فیلم
@@ -63,10 +75,22 @@ https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/challenges
 
 > ⚠️ این لینک‌ها برای SMS و مارکتینگ استفاده نشوند.
 
-### 📌 Base URL
+### 🏠 صفحه خانه
 
 ```text
-vidzy://web.vidzy.ir
+vidzy://web.vidzy.ir/home
+```
+
+### 🎞 مشاهده همه فیلم‌ها
+
+```text
+vidzy://web.vidzy.ir/films
+```
+
+### 📺 مشاهده همه سریال‌ها
+
+```text
+vidzy://web.vidzy.ir/serials
 ```
 
 ### 🎬 فیلم

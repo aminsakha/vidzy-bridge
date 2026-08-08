@@ -137,6 +137,7 @@ sealed class AppAnalyticsEvents(
     /** Common */
     enum class NavigationItem(val raw: String) {
         HOME("home"),
+        SEARCH("search"),
         CHALLENGE("challenge"),
         DOWNLOADS("downloads"),
         PROFILE("profile"),

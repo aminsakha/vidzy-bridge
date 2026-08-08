@@ -6,10 +6,7 @@ import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.provideDelegate
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinTopLevelExtension
+import org.jetbrains.kotlin.gradle.dsl.*
 
 internal fun Project.configureKotlinAndroid() {
     extensions.configure<CommonExtension> {
@@ -54,8 +51,6 @@ private inline fun <reified T : KotlinTopLevelExtension> Project.configureKotlin
 
             freeCompilerArgs.addAll(
                 "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
-                "-opt-in=coil.annotation.ExperimentalCoilApi",
-                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
             )
         }
     }

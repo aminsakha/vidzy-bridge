@@ -154,10 +154,7 @@ object PlayVideoContract {
 
         data class TracksChanged(val qualities: List<TrackOption>) : Action
 
-        data class PlaylistItemChanged(
-            val sourceKey: Long,
-            val shouldCreatePlayEvent: Boolean,
-        ) : Action
+        data class PlaylistItemChanged(val sourceKey: Long) : Action
 
         data class TrackSelected(val option: TrackOption) : Action
 

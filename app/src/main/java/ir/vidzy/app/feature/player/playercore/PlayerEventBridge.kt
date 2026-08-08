@@ -7,9 +7,7 @@ import androidx.media3.common.*
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.analytics.AnalyticsListener
-import androidx.media3.exoplayer.analytics.PlaybackStats
-import androidx.media3.exoplayer.analytics.PlaybackStatsListener
+import androidx.media3.exoplayer.analytics.*
 import ir.vidzy.app.feature.player.PlayVideoContract.Action
 import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackErrorKind
 import kotlinx.coroutines.delay
@@ -128,8 +126,6 @@ private fun createPlayerListener(
             onAction(
                 Action.PlaylistItemChanged(
                     sourceKey = identity.sourceKey,
-                    shouldCreatePlayEvent =
-                        reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED,
                 ),
             )
         }

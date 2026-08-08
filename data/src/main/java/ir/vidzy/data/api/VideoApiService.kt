@@ -1,16 +1,9 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.response.ActivityInfoDto
-import ir.vidzy.data.model.response.HomePageItemDto
-import ir.vidzy.data.model.response.StreamItemResponseDto
-import ir.vidzy.data.model.response.VideoItemDto
+import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
-import retrofit2.http.DELETE
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface VideoApiService {
 
@@ -41,14 +34,6 @@ interface VideoApiService {
         @Query("size") pageSize: Int = 50,
         @Query("enableAI") enableAI: Boolean = false,
     ): GenericResponse<VideoItemDto>
-
-    /** Create video played event */
-    @NeedAuthentication
-    @POST("api/product/publishViewEvent")
-    suspend fun createPlayEvent(
-        @Query("entityId") entityId: Long,
-        @Query("postId") postId: Long,
-    ): GenericResponse<Unit>
 
     /** Fav & unFav */
     @NeedAuthentication

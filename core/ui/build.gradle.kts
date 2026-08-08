@@ -8,8 +8,6 @@ android {
     namespace = "ir.kidzyland.core.ui"
 
     buildFeatures { buildConfig = true }
-
-    defaultConfig { consumerProguardFiles("consumer-rules.pro") }
 }
 
 dependencies {

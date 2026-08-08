@@ -2,11 +2,22 @@ package ir.vidzy.gradle
 
 import com.android.build.api.dsl.CommonExtension
 import org.gradle.api.Project
+import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 internal fun Project.configureCompose(commonExtension: CommonExtension) {
     commonExtension.apply {
         buildFeatures.compose = true
+
+        extensions.configure<KotlinAndroidProjectExtension> {
+            compilerOptions.freeCompilerArgs.addAll(
+                "-opt-in=coil.annotation.ExperimentalCoilApi",
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+            )
+        }
 
         dependencies {
             val bom = libs.findLibrary("androidx-compose-bom").get()

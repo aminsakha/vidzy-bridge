@@ -12,6 +12,7 @@ android {
 dependencies {
     // Project Modules
     implementation(project(":domain"))
+    implementation(project(":core:data"))
 
     // AndroidX Core & Paging
     implementation(libs.kotlin.stdlib)
@@ -37,4 +38,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.bundles.firebase)
     implementation(libs.adtrace)
+
+    // Test
+    testImplementation(libs.junit)
 }

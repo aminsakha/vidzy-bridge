@@ -1,6 +1,9 @@
 plugins { id("ir.vidzy.gradle.jvm.library") }
 
 dependencies {
+    // Project Modules
+    api(project(":core:domain"))
+
     // Kotlin & Coroutines
     implementation(libs.kotlin.stdlib)
     implementation(libs.coroutines.core)

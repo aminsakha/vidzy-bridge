@@ -8,15 +8,12 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.annotation.OptIn
-import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.cache.SimpleCache
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.feature.player.PlayVideoContract
-import ir.vidzy.app.feature.player.PlayVideoScreenRoot
-import ir.vidzy.app.feature.player.PlayVideoViewModel
+import ir.vidzy.app.feature.player.*
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
@@ -87,7 +84,7 @@ class PlayVideoActivity : BaseActivity() {
                         )
                     },
                     onOpenAdLink = { link ->
-                        handleDeepLink(link = link, dataUri = link.toUri())
+                        handleDeepLink(link = link)
                     },
                     onShowMessage = { message ->
                         if (message.isNotBlank()) {
@@ -113,7 +110,7 @@ class PlayVideoActivity : BaseActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        intent.data?.let { handleDeepLink(it.toString(), it) }
+        intent.data?.let { handleDeepLink(it.toString()) }
     }
 
     @Suppress("DEPRECATION")
@@ -146,6 +143,6 @@ class PlayVideoActivity : BaseActivity() {
             }
         }
 
-        sourceIntent?.data?.let { handleDeepLink(it.toString(), it) }
+        sourceIntent?.data?.let { handleDeepLink(it.toString()) }
     }
 }
