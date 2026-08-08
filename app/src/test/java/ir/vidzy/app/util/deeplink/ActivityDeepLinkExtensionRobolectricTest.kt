@@ -3,12 +3,12 @@ package ir.vidzy.app.util.deeplink
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
-import android.net.Uri
 import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.view.activity.*
+import ir.vidzy.app.viewmodel.MainViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -208,17 +208,18 @@ class ActivityDeepLinkExtensionRobolectricTest {
     }
 
     @Test
-    fun handleDeepLink_malformedChallengeId_opensChallengeListCallback() {
+    fun handleDeepLink_malformedChallengeId_startsMainActivityChallengePage() {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/challenges/not-a-number"
-        var invoked = false
 
-        activity.handleDeepLink(
-            link = link,
-            onShowChallengeList = { invoked = true },
+        activity.handleDeepLink(link = link)
+
+        val startedIntent = shadowOf(activity).nextStartedActivity
+        assertEquals(MainActivity::class.java.name, startedIntent.component?.className)
+        assertEquals(
+            MainViewModel.MainPageState.CHALLENGE,
+            startedIntent.getSerializableExtra(MainActivity.PAGE_STATE_KEY),
         )
-
-        assertTrue(invoked)
     }
 
     @Test
@@ -243,31 +244,30 @@ class ActivityDeepLinkExtensionRobolectricTest {
     }
 
     @Test
-    fun handleDeepLink_openChallengeList_invokesCallback() {
+    fun handleDeepLink_openChallengeList_startsMainActivityChallengePage() {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/challenges"
-        var invoked = false
 
-        activity.handleDeepLink(
-            link = link,
-            onShowChallengeList = { invoked = true },
+        activity.handleDeepLink(link = link)
+
+        val startedIntent = shadowOf(activity).nextStartedActivity
+        assertEquals(MainActivity::class.java.name, startedIntent.component?.className)
+        assertEquals(
+            MainViewModel.MainPageState.CHALLENGE,
+            startedIntent.getSerializableExtra(MainActivity.PAGE_STATE_KEY),
         )
-
-        assertTrue(invoked)
     }
 
     @Test
-    fun handleDeepLink_buySubscription_invokesCallback() {
+    fun handleDeepLink_buySubscription_startsMainActivityWithPaymentUri() {
         val activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         val link = "vidzy://web.vidzy.ir/subscription/payment"
-        var receivedUri: Uri? = null
 
-        activity.handleDeepLink(
-            link = link,
-            onBuyingSubscription = { receivedUri = it },
-        )
+        activity.handleDeepLink(link = link)
 
-        assertEquals(link, receivedUri.toString())
+        val startedIntent = shadowOf(activity).nextStartedActivity
+        assertEquals(MainActivity::class.java.name, startedIntent.component?.className)
+        assertEquals(link, startedIntent.getStringExtra("payment_uri_key"))
     }
 
     class TestActivity : Activity()
