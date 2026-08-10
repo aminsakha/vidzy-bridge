@@ -1,7 +1,7 @@
 package ir.vidzy.app.util.deeplink
 
 import android.app.Activity
-import android.net.Uri
+import android.util.Log
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.feature.movies.SingleMoviesActivity
@@ -12,12 +12,8 @@ import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.view.activity.*
 
 /** deep link */
-fun Activity.handleDeepLink(
-    link: String,
-    onBuyingSubscription: (uri: Uri) -> Unit = {},
-    onShowChallengeList: () -> Unit = {},
-) {
-    when (val destination = parseDeepLinkDestination(link)) {
+fun Activity.handleDeepLink(link: String) {
+    when (val destination = parseDeepLinkDestination(link).also {  Log.d("deeep","$it") }) {
         DeepLinkDestination.OpenHome -> {
             MainActivity.showHomePage(this)
         }
@@ -31,7 +27,7 @@ fun Activity.handleDeepLink(
         }
 
         is DeepLinkDestination.BuySubscription -> {
-            onBuyingSubscription(destination.uri)
+            MainActivity.showPaymentResult(this, destination.uri)
         }
 
         DeepLinkDestination.OpenFilmList -> {
@@ -67,7 +63,7 @@ fun Activity.handleDeepLink(
         }
 
         DeepLinkDestination.OpenChallengeList -> {
-            onShowChallengeList()
+            MainActivity.showChallengePage(this)
         }
 
         is DeepLinkDestination.OpenBrowser -> {

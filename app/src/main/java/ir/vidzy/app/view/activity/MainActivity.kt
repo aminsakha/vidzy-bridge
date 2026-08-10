@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -44,6 +45,7 @@ class MainActivity : BaseActivity() {
         private const val TOAST_DELAY_TIME: Long = 1000
         const val PAGE_STATE_KEY = "page_state_key"
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
+        private const val PAYMENT_URI_KEY = "payment_uri_key"
 
         // FIXME
         private const val PROMOTION_DIALOG_TAG = "PromotionDialogFragment"
@@ -70,6 +72,26 @@ class MainActivity : BaseActivity() {
             val intent = Intent(context, MainActivity::class.java)
             intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.HOME)
             context.startActivity(intent)
+        }
+
+        fun showChallengePage(context: Context) {
+            if (context is MainActivity) {
+                context.viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
+            } else {
+                val intent = Intent(context, MainActivity::class.java)
+                intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.CHALLENGE)
+                context.startActivity(intent)
+            }
+        }
+
+        fun showPaymentResult(context: Context, uri: Uri) {
+            if (context is MainActivity) {
+                context.viewModel.extractionDataFromPaymentUri(uri)
+            } else {
+                val intent = Intent(context, MainActivity::class.java)
+                intent.putExtra(PAYMENT_URI_KEY, uri.toString())
+                context.startActivity(intent)
+            }
         }
     }
 
@@ -147,6 +169,10 @@ class MainActivity : BaseActivity() {
                         viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
                     }
 
+                    MainViewModel.MainPageState.CHALLENGE -> {
+                        viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
+                    }
+
                     else -> {
                         viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
                     }
@@ -156,17 +182,15 @@ class MainActivity : BaseActivity() {
             with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
                 if (this) viewModel.mustCheckAuthorizedChildren()
             }
+
+            intent.getStringExtra(PAYMENT_URI_KEY)?.let {
+                viewModel.extractionDataFromPaymentUri(Uri.parse(it))
+            }
         }
 
         // check for payment or deep link data
         intent?.data?.apply {
-            handleDeepLink(
-                link = this.toString(),
-                onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
-                onShowChallengeList = {
-                    viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
-                },
-            )
+            handleDeepLink(link = this.toString())
         }
     }
 
@@ -410,13 +434,7 @@ class MainActivity : BaseActivity() {
 
     private fun clickOnPromotionAction(link: String?) {
         if (!link.isNullOrEmpty()) {
-            handleDeepLink(
-                link = link,
-                onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
-                onShowChallengeList = {
-                    viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
-                },
-            )
+            handleDeepLink(link = link)
         }
     }
 
