@@ -36,7 +36,7 @@ class HeaderInterceptor(
             original
                 .newBuilder()
                 .header("Correlation-Id", UUID.randomUUID().toString())
-                .header("App-Name", "VidzyTv")
+                .header("App-Name", "Vidzy")
                 .header("App-Version", appVersion)
                 .header("Platform", "android")
                 .header("Device-Name", deviceName)
@@ -53,8 +53,6 @@ class HeaderInterceptor(
         if (invokedMethod?.getAnnotation(NeedAuthentication::class.java) != null) {
             vidzyPreferences.userToken?.let { requestBuilder.addHeader("accessToken", it) }
         }
-
-        vidzyPreferences.userSsoId?.let { requestBuilder.addHeader("ssoId", it.toString()) }
 
         return chain.proceed(requestBuilder.build())
     }

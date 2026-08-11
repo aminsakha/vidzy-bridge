@@ -58,8 +58,8 @@ object NetworkModule {
         return HeaderInterceptor(
             vidzyPreferences = vidzyPreferences,
             apiBaseUrlProvider = environmentLocalDataSource::getApiBaseUrl,
-            appVersion = BuildConfig.VERSION_NAME,
-            deviceName = Build.MODEL,
+            appVersion = BuildConfig.VERSION_NAME.substringAfter('_'),
+            deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim().ifBlank { Build.MODEL },
         )
     }
 
