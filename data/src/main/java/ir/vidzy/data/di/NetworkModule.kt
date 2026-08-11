@@ -1,12 +1,14 @@
 package ir.vidzy.data.di
 
 import android.content.Context
+import android.os.Build
 import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.*
 import ir.vidzy.data.api.middleware.HeaderInterceptor
 import ir.vidzy.data.api.middleware.TokenAuthenticator
@@ -14,13 +16,13 @@ import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.*
-import java.util.concurrent.TimeUnit
-import javax.inject.Qualifier
-import javax.inject.Singleton
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+import javax.inject.Qualifier
+import javax.inject.Singleton
 
 // Define custom qualifiers
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class CommonOkHttp
@@ -49,8 +51,16 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideTokenInterceptor(vidzyPreferences: VidzyPreferences): HeaderInterceptor {
-        return HeaderInterceptor(vidzyPreferences)
+    fun provideHeaderInterceptor(
+        vidzyPreferences: VidzyPreferences,
+        environmentLocalDataSource: EnvironmentLocalDataSource,
+    ): HeaderInterceptor {
+        return HeaderInterceptor(
+            vidzyPreferences = vidzyPreferences,
+            apiBaseUrlProvider = environmentLocalDataSource::getApiBaseUrl,
+            appVersion = BuildConfig.VERSION_NAME,
+            deviceName = Build.MODEL,
+        )
     }
 
     @Provides
@@ -141,12 +151,14 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideRefreshTokenApiService(
-        environmentLocalDataSource: EnvironmentLocalDataSource
+        environmentLocalDataSource: EnvironmentLocalDataSource,
+        headerInterceptor: HeaderInterceptor,
     ): RefreshTokenApiService {
         // because of circular dependency, have to create another retrofit instance for refreshing
         // token
         val okHttpClient =
             OkHttpClient.Builder()
+                .addInterceptor(headerInterceptor)
                 .addInterceptor(
                     HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
                 )
