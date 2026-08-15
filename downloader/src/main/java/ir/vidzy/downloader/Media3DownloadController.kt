@@ -17,6 +17,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
+import ir.vidzy.domain.usecase.download.PublishDownloadEventUseCase
 import ir.vidzy.downloader.notification.DownloadNotificationManager
 import java.util.Collections
 import javax.inject.Inject
@@ -50,6 +51,7 @@ constructor(
     private val downloadManager: DownloadManager,
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadUseCase: DownloadRequestUseCase,
+    private val publishDownloadEventUseCase: PublishDownloadEventUseCase,
     private val notificationManager: DownloadNotificationManager,
     private val sendEventUseCase: ISendEventUseCase,
 ) : DownloadController, DownloadManager.Listener {
@@ -181,6 +183,9 @@ constructor(
         when (download.state) {
             Download.STATE_COMPLETED -> {
                 errorRetryCounter.remove(download.request.id)
+                download.request.id.toLongOrNull()?.let { entityId ->
+                    scope.launch { publishDownloadEventUseCase(entityId) }
+                }
                 sendDownloadCompletedEvent(
                     DownloadMetadata.fromRequestData(download.request.data)?.title ?: "",
                     ProductType.Film.name.lowercase(),
