@@ -103,9 +103,7 @@ class MainActivity : BaseActivity() {
         initView()
         initObservers()
 
-        if (BuildConfig.DEBUG) {
-            maybeShowDeveloperToolsNotification()
-        }
+        checkNotificationPermission()
 
         onBackPressedDispatcher.addCallback(this) { onMainBackPressed() }
     }
@@ -177,19 +175,23 @@ class MainActivity : BaseActivity() {
         super.onDestroy()
     }
 
-    private fun maybeShowDeveloperToolsNotification() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val hasPermission =
-                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-
-            if (hasPermission) {
+    private fun checkNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            if (BuildConfig.DEBUG) {
                 DeveloperToolsNotifier.show(this)
-            } else {
-                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            return
+        }
+
+        if (
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        ) {
+            if (BuildConfig.DEBUG) {
+                DeveloperToolsNotifier.show(this)
             }
         } else {
-            DeveloperToolsNotifier.show(this)
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
@@ -389,7 +391,6 @@ class MainActivity : BaseActivity() {
             if (!isLandscapeDevice() && shouldShowPromotionDialog(promotionModel))
                 showPromotionDialog(promotionModel)
         }
-
     }
 
     /** dialogs */
