@@ -42,6 +42,10 @@ constructor(
         return requireLogin { remoteStoryDataSource.sendListenTime(entityId, listenTimeSeconds) }
     }
 
+    override suspend fun sendDownloaded(entityId: Long): Result<Boolean> {
+        return requireLogin { remoteStoryDataSource.sendDownloaded(entityId) }
+    }
+
     override suspend fun getAllStoryCategories(
         limitedCategories: List<String>?
     ): Result<List<Category>> {

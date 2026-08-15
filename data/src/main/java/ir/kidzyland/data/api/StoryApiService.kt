@@ -59,4 +59,10 @@ interface StoryApiService {
         @Query("entityId") entityId: Long,
         @Query("listenTime") listenTime: Int,
     ): GenericResponse<Boolean>
+
+    @NeedAuthentication
+    @POST("api/product/downloaded")
+    suspend fun sendDownloaded(
+        @Query("entityId") entityId: Long,
+    ): GenericResponse<Boolean>
 }

@@ -23,6 +23,8 @@ interface IStoryRepository {
 
     suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean>
 
+    suspend fun sendDownloaded(entityId: Long): Result<Boolean>
+
     suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>>
 
     suspend fun getAllProductsOfCategory(categoryId: Long, pageSize: Int): Flow<PagingData<Story>>

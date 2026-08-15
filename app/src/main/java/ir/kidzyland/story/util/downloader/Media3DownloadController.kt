@@ -16,6 +16,7 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.download.DownloadUseCase
+import ir.kidzyland.domain.usecases.story.SendStoryDownloadedUseCase
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toStoryModel
 import ir.kidzyland.story.notification.NotificationManager
@@ -51,6 +52,7 @@ constructor(
     private val downloadManager: DownloadManager,
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadUseCase: DownloadUseCase,
+    private val sendStoryDownloadedUseCase: SendStoryDownloadedUseCase,
     private val notificationManager: NotificationManager,
     private val sendEventUseCase: ISendEventUseCase,
 ) : DownloadController, DownloadManager.Listener {
@@ -176,6 +178,7 @@ constructor(
                     contentTitle = story.persianName ?: story.englishName ?: "",
                     categoryName = story.category ?: "",
                 )
+                sendDownloaded(story.entityId)
                 notificationHelper.notifyCompletion(download)
             }
 
@@ -346,6 +349,12 @@ constructor(
                 categoryName = categoryName,
             )
         )
+    }
+
+    private fun sendDownloaded(entityId: Long) {
+        if (entityId <= 0L) return
+
+        scope.launch { runCatching { sendStoryDownloadedUseCase(entityId) } }
     }
 
     private fun sendDownloadErrorEvent(errorMessage: String) {
