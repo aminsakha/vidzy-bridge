@@ -86,7 +86,7 @@ interface VideoApiService {
     ): GenericResponse<Boolean>
 
     @NeedAuthentication
-    @POST("api/product/publishDownloadEvent")
+    @POST("api/product/downloaded")
     suspend fun publishDownloadEvent(@Query("entityId") entityId: Long): GenericResponse<String>
 
     /** Films */
