@@ -2,8 +2,8 @@ package ir.vidzy.app.util
 
 import android.content.Context
 import android.content.Intent
+import ir.vidzy.app.feature.splash.SplashActivity
 import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SplashActivity
 import ir.vidzy.downloader.util.NotificationNavigator
 import javax.inject.Inject
 

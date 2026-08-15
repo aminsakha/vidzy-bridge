@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.splash.SplashActivity
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.CrashViewModel
 
