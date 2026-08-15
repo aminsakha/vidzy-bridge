@@ -65,9 +65,7 @@ constructor(
 
     override suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean> =
         requireLogin(preferences::userNotLoggedIn) {
-            // TODO: Restore the premium download check.
-            // videoRemoteDataSource.downloadRequest(entityId, marketType)
-            Result.Success(true)
+            videoRemoteDataSource.downloadRequest(entityId, marketType)
         }
 
     override suspend fun publishDownloadEvent(entityId: Long) {
