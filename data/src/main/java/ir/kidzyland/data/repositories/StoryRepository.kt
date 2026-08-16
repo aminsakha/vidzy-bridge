@@ -38,8 +38,20 @@ constructor(
         return remoteStoryDataSource.getSuggestedStories(storyId)
     }
 
-    override suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean> {
-        return requireLogin { remoteStoryDataSource.sendListenTime(entityId, listenTimeSeconds) }
+    override suspend fun sendListenProgress(
+        entityId: Long,
+        listenDurationSeconds: Int,
+        playbackPositionSeconds: Int,
+        totalDurationSeconds: Int,
+    ): Result<Boolean> {
+        return requireLogin {
+            remoteStoryDataSource.sendListenProgress(
+                entityId = entityId,
+                listenDurationSeconds = listenDurationSeconds,
+                playbackPositionSeconds = playbackPositionSeconds,
+                totalDurationSeconds = totalDurationSeconds,
+            )
+        }
     }
 
     override suspend fun sendDownloaded(entityId: Long): Result<Boolean> {

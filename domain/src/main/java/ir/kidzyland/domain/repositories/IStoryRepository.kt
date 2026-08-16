@@ -21,7 +21,12 @@ interface IStoryRepository {
 
     suspend fun getSuggestedStories(storyId: Long): Result<List<Story>>
 
-    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean>
+    suspend fun sendListenProgress(
+        entityId: Long,
+        listenDurationSeconds: Int,
+        playbackPositionSeconds: Int,
+        totalDurationSeconds: Int,
+    ): Result<Boolean>
 
     suspend fun sendDownloaded(entityId: Long): Result<Boolean>
 
