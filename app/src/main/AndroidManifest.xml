@@ -48,9 +48,10 @@
             android:theme="@style/Vidzy" />
         <activity
             android:name=".view.activity.PlayVideoActivity"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="false"
             android:screenOrientation="landscape"
-            />
+            android:supportsPictureInPicture="true" />
         <activity
             android:name=".view.activity.VidzyInformationActivity"
             android:exported="false"
