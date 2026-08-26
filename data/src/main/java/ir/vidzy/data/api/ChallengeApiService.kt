@@ -11,8 +11,8 @@ interface ChallengeApiService {
 
     @GET("api/challenge/all")
     suspend fun getAllChallenges(
-        @Query("offset") offset: Int,
-        @Query("size") pageSize: Int,
+        @Query("offset") offset: Int = 0,
+        @Query("size") size: Int = 50,
     ): GenericResponse<ChallengeDto>
 
     @GET("api/challenge/{id}")
