@@ -14,27 +14,15 @@ import ir.vidzy.app.feature.download.model.DownloadStateUiModel
 import ir.vidzy.app.feature.download.model.toDownloadUiModel
 import ir.vidzy.app.feature.movies.single.MovieDetailsContract.Effect.ShareMovie
 import ir.vidzy.app.mapper.toUiText
-import ir.vidzy.app.model.toDomain
-import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.model.toVideoUiModel
+import ir.vidzy.app.model.*
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
-import ir.vidzy.domain.usecase.favorite.IsFavUseCase
-import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.*
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.DislikeProductToggleActionUseCase
-import ir.vidzy.domain.usecase.video.GetRelatedVideosUseCase
-import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
-import ir.vidzy.domain.usecase.video.GetVideoUseCase
-import ir.vidzy.domain.usecase.video.LikeProductToggleActionUseCase
-import ir.vidzy.domain.usecase.video.UserCanWatchUseCase
-import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
-import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
-import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
-import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
+import ir.vidzy.domain.usecase.video.*
+import ir.vidzy.downloader.domain.usecase.*
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -339,7 +327,7 @@ class MovieDetailsViewModel @Inject constructor(
                     }
                 }
             }
-            updateUiState { copy(isLoading = true) }
+            updateUiState { copy(isLoading = false) }
         }
     }
 
