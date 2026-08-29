@@ -3,11 +3,13 @@ package ir.kidzyland.story.view.fragment
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.view.*
-import androidx.core.view.doOnLayout
+import android.widget.LinearLayout
 import androidx.lifecycle.MutableLiveData
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeDetailBinding
 import ir.kidzyland.story.model.challenge.ChallengeUiModel
+import ir.kidzyland.story.model.challenge.TargetProductUiModel
+import ir.kidzyland.story.slider.model.Slide
 import ir.kidzyland.story.view.utils.extension.*
 
 class ChallengeDetailFragment : BaseFragment() {
@@ -61,29 +63,9 @@ class ChallengeDetailFragment : BaseFragment() {
         with(binding) {
             txtChallengePrize.text = data.prize
             txtConditions.text = data.termsAndConditions
-
-            val bannerImageUrl =
-                data.targetProducts.firstOrNull()?.imageHash?.let { createImageUrlFromHash(it) }
-            imgBanner.doOnLayout {
-                if (bannerImageUrl.isNullOrBlank()) {
-                    imgBanner.setImageResource(R.drawable.ic_image_placeholder)
-                } else {
-                    imgBanner.loadImageWithRetry(
-                        imageUrl = bannerImageUrl,
-                        placeholder = R.drawable.ic_image_placeholder,
-                    )
-                }
-            }
+            setupStorySlider(data.targetProducts)
 
             btnStartChallenge.setStoryClickListener { onStartClick?.invoke() }
-
-            data.targetProducts.firstOrNull()?.entityId?.toLong()?.let { id ->
-                btnOpenStory.setStoryClickListener { onOpenStoryClick?.invoke(id) }
-            }
-
-            data.targetProducts.firstOrNull()?.entityId?.toLong()?.let { id ->
-                imgBanner.setOnClickListener { onOpenStoryClick?.invoke(id) }
-            }
 
             btnShowWinner.setStoryClickListener {
                 data.winnersPageUrl?.let { onLastChallengeWinnerClick?.invoke(it) }
@@ -94,6 +76,99 @@ class ChallengeDetailFragment : BaseFragment() {
                 data.fromDateTime,
                 data.winnersAnnouncementDateTime,
             )
+        }
+
+    private fun setupStorySlider(stories: List<TargetProductUiModel>) =
+        with(binding) {
+            bannerSlider.removeAllViews()
+            storyIndicatorContainer.removeAllViews()
+            bannerSlider.setItemClickListener(null)
+            btnOpenStory.setOnClickListener(null)
+
+            if (stories.isEmpty()) {
+                bannerContainer.gone()
+                btnOpenStory.gone()
+                return@with
+            }
+
+            bannerContainer.show()
+            btnOpenStory.show()
+
+            val openStoryAtPosition: (Int) -> Unit = { position ->
+                stories
+                    .getOrNull(position)
+                    ?.entityId
+                    ?.toLongOrNull()
+                    ?.let { onOpenStoryClick?.invoke(it) }
+            }
+            val slides =
+                stories.map { story ->
+                    Slide(
+                        story.imageHash
+                            ?.let { imageHash -> createImageUrlFromHash(imageHash) }
+                            .orEmpty()
+                    )
+                }
+
+            setupStoryIndicators(stories.size)
+            bannerSlider.setSlidePadding(0)
+            bannerSlider.setAutoSlide(false)
+            bannerSlider.setItemClickListener { _, _, position, _ ->
+                openStoryAtPosition(position)
+            }
+            bannerSlider.setOnPageChanged {
+                updateStoryIndicators(bannerSlider.getCurrentPosition())
+            }
+            bannerSlider.addSlides(slides)
+
+            btnOpenStory.setStoryClickListener {
+                openStoryAtPosition(bannerSlider.getCurrentPosition())
+            }
+        }
+
+    private fun setupStoryIndicators(itemCount: Int) =
+        with(binding.storyIndicatorContainer) {
+            if (itemCount <= 1) {
+                gone()
+                return@with
+            }
+
+            show()
+            val indicatorSize = resources.getDimensionPixelSize(R.dimen.default_indicator_size)
+            val indicatorMargin =
+                resources.getDimensionPixelSize(R.dimen.margin_padding_more_tiny)
+            repeat(itemCount) {
+                addView(
+                    View(requireContext()).apply {
+                        layoutParams =
+                            LinearLayout.LayoutParams(indicatorSize, indicatorSize).apply {
+                                marginStart = indicatorMargin
+                                marginEnd = indicatorMargin
+                            }
+                    }
+                )
+            }
+            updateStoryIndicators(selectedPosition = 0)
+        }
+
+    private fun updateStoryIndicators(selectedPosition: Int) =
+        with(binding.storyIndicatorContainer) {
+            val indicatorSize = resources.getDimensionPixelSize(R.dimen.default_indicator_size)
+            val selectedIndicatorWidth =
+                resources.getDimensionPixelSize(R.dimen.margin_padding_normal)
+
+            for (position in 0 until childCount) {
+                val indicator = getChildAt(position)
+                val isSelected = position == selectedPosition
+                indicator.setBackgroundResource(
+                    if (isSelected) R.drawable.bg_challenge_slider_indicator_selected
+                    else R.drawable.bg_challenge_slider_indicator_unselected
+                )
+                indicator.layoutParams =
+                    (indicator.layoutParams as LinearLayout.LayoutParams).apply {
+                        width = if (isSelected) selectedIndicatorWidth else indicatorSize
+                    }
+            }
         }
 
     private fun startChallengeTimer(toDateTime: Long, fromDateTime: Long, winnersDateTime: Long) =
