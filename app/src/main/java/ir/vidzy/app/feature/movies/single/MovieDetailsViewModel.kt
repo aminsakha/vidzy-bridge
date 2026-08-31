@@ -63,7 +63,7 @@ class MovieDetailsViewModel @Inject constructor(
             MovieDetailsContract.Action.OnFavoriteClicked -> switchFavStatus()
             MovieDetailsContract.Action.OnDownloadClick -> handleClickOnDownloadButton()
             MovieDetailsContract.Action.DismissDialog -> dismissDialog()
-            MovieDetailsContract.Action.StartDownload -> getDownloadDetail()
+            MovieDetailsContract.Action.StartDownload -> viewModelScope.launch { startDownload() }
             MovieDetailsContract.Action.OnLoginClicked ->
                 emitSideEffect(MovieDetailsContract.Effect.NavigateToLogin)
 
@@ -338,17 +338,7 @@ class MovieDetailsViewModel @Inject constructor(
             when (val result = downloadRequestUseCase(movie.entityId, BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     if (result.data) {
-                        updateUiState {
-                            copy(
-                                videoDownloadState = MovieDetailsContract.VideoDownloadState.IsDownloading
-                            )
-                        }
-                        emitSideEffect(
-                            MovieDetailsContract.Effect.ShowMessage(
-                                UiText.StringResource(R.string.single_download_is_started)
-                            )
-                        )
-                        startDownload()
+                        updateUiState { copy(needDownloadConformation = true) }
                     }
                 }
 
@@ -357,11 +347,7 @@ class MovieDetailsViewModel @Inject constructor(
                         Error.AccessDenied ->
                             updateUiState { copy(needDownloadPremiumService = true) }
 
-                        Error.NotLoggedIn ->
-                            updateUiState { copy(showLoginDialog = true) }
-
-                        else ->
-                            emitSideEffect(MovieDetailsContract.Effect.ShowError(result.error.toUiText()))
+                        else -> handleError(result.error)
                     }
                 }
             }
@@ -396,6 +382,14 @@ class MovieDetailsViewModel @Inject constructor(
 
     private suspend fun startDownload() {
         val movie = uiState.value.movie ?: return
+        updateUiState {
+            copy(videoDownloadState = MovieDetailsContract.VideoDownloadState.IsDownloading)
+        }
+        emitSideEffect(
+            MovieDetailsContract.Effect.ShowMessage(
+                UiText.StringResource(R.string.single_download_is_started)
+            )
+        )
         try {
             val handshakeSuccess =
                 startDownloadUseCase(
@@ -436,7 +430,7 @@ class MovieDetailsViewModel @Inject constructor(
             return
         }
 
-        updateUiState { copy(needDownloadConformation = true) }
+        getDownloadDetail()
     }
 
     /** handle payment */
