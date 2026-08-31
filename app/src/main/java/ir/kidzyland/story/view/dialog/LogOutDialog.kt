@@ -26,7 +26,7 @@ class LogOutDialog : BaseDialog() {
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean = false
+        nightMode: Boolean = false,
     ): LogOutDialog {
         this.message = message
         this.onPositive = onPositive
@@ -39,7 +39,7 @@ class LogOutDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         binding = DialogLogOutBinding.inflate(inflater, container, false)
         return binding.root
@@ -48,54 +48,37 @@ class LogOutDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         binding.dialogDescription.text = message
 
         binding.dialogParent.let {
-            it.postDelayed({
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(it)
-            }, 500)
+            it.postDelayed({ YoYo.with(Techniques.BounceInUp).duration(700).playOn(it) }, 500)
         }
 
-        //click listeners
+        // click listeners
         binding.btnPositive.setStoryClickListener {
             onPositive()
             dismiss()
         }
 
-
-        binding.dialogParent.setOnClickListener {
-            if (closeDialogWhenClickOutside)
-                dismiss()
-        }
+        binding.dialogParent.setOnClickListener { if (closeDialogWhenClickOutside) dismiss() }
 
         binding.bgDialog.setOnClickListener {}
 
         binding.bgDialog.setImageResource(
-            if (nightMode)
-                R.drawable.bg_dialog_night
-            else
-                R.drawable.bg_dialog_day
-
+            if (nightMode) R.drawable.bg_dialog_night else R.drawable.bg_dialog_day
         )
 
         binding.dialogDescription.setTextColor(
             ContextCompat.getColor(
                 binding.dialogDescription.context,
-
-                if (nightMode)
-                    R.color.white
-                else
-                    R.color.primaryText
+                if (nightMode) R.color.white else R.color.primaryText,
             )
         )
     }
 
-
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        if (::onDialogDismiss.isInitialized)
-            onDialogDismiss()
+        if (::onDialogDismiss.isInitialized) onDialogDismiss()
     }
-
 }

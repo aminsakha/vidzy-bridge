@@ -9,7 +9,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.WidgetImageButtonBinding
 
-
 class ImageButton : FrameLayout {
 
     private var buttonSize = ButtonSize.NORMAL
@@ -27,11 +26,11 @@ class ImageButton : FrameLayout {
         initialView()
     }
 
-    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(
-        context,
-        attrs,
-        defStyleAttr
-    ) {
+    constructor(
+        context: Context,
+        attrs: AttributeSet?,
+        defStyleAttr: Int,
+    ) : super(context, attrs, defStyleAttr) {
         attrs?.let { handleAttribute(it) }
         initialView()
     }
@@ -43,7 +42,7 @@ class ImageButton : FrameLayout {
     private fun handleAttribute(attrs: AttributeSet) {
         val typedArray = context.obtainStyledAttributes(attrs, R.styleable.ImageButton)
 
-        //icon
+        // icon
         icon = typedArray.getResourceId(R.styleable.ImageButton_ib_icon, 0)
         buttonSize =
             ButtonSize.entries.toTypedArray()[typedArray.getInt(R.styleable.ImageButton_ib_size, 2)]
@@ -51,13 +50,14 @@ class ImageButton : FrameLayout {
     }
 
     private fun initialView() {
-        //icon
+        // icon
         binding.buttonImage.setImageResource(icon)
         sizeSet = false // Reset the flag indicating that size has been set
     }
 
     /**
      * set icon size type
+     *
      * @param size get SMALL, NORMALL or BIG
      * @return instance of ImageButton
      */
@@ -74,7 +74,9 @@ class ImageButton : FrameLayout {
 
             ButtonSize.TINY -> {
                 tempSize = resources.getDimensionPixelSize(R.dimen.image_button_toolbar_tiny)
-                setButtonImagePadding(resources.getDimensionPixelSize(R.dimen.image_button_padding_tiny))
+                setButtonImagePadding(
+                    resources.getDimensionPixelSize(R.dimen.image_button_padding_tiny)
+                )
             }
 
             else -> {
@@ -91,6 +93,7 @@ class ImageButton : FrameLayout {
 
     /**
      * set a drawable resource as icon
+     *
      * @param resourceId get drawable resource, R.drawable.something
      * @return instance of ImageButton
      */
@@ -120,7 +123,9 @@ class ImageButton : FrameLayout {
 
                 ButtonSize.TINY -> {
                     size = resources.getDimensionPixelSize(R.dimen.image_button_toolbar_tiny)
-                    setButtonImagePadding(resources.getDimensionPixelSize(R.dimen.image_button_padding_tiny))
+                    setButtonImagePadding(
+                        resources.getDimensionPixelSize(R.dimen.image_button_padding_tiny)
+                    )
                 }
 
                 else -> {
@@ -133,12 +138,7 @@ class ImageButton : FrameLayout {
     }
 
     private fun setButtonImagePadding(paddingPX: Int) {
-        binding.buttonImage.setPadding(
-            paddingPX,
-            paddingPX,
-            paddingPX,
-            paddingPX
-        )
+        binding.buttonImage.setPadding(paddingPX, paddingPX, paddingPX, paddingPX)
     }
 }
 
@@ -146,5 +146,5 @@ enum class ButtonSize {
     TINY,
     SMALL,
     NORMAL,
-    BIG
+    BIG,
 }

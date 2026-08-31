@@ -107,4 +107,11 @@
     <color name="color_sub_text_not_selected">@color/primary_color_100</color>
     <color name="cover_text_blue">#2B7AD7</color>
 
+
+    <!-- Slider -->
+    <color name="default_indicator_color_selected">#4B4B53</color>
+    <color name="default_indicator_color_unselected">#B9B9C6</color>
+    <color name="default_ripple_color">#fafafa</color>
+    <color name="black_transparent_25">#44000000</color>
+
 </resources>

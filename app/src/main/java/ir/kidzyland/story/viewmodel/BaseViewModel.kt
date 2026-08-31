@@ -12,9 +12,7 @@ import javax.inject.Inject
 
 open class BaseViewModel() : ViewModel() {
 
-
-    @Inject
-    lateinit var themeHelper: ThemeHelper
+    @Inject lateinit var themeHelper: ThemeHelper
 
     var loading = MutableLiveData<Boolean>()
     var loadingMore = MutableLiveData<Boolean>()
@@ -24,7 +22,6 @@ open class BaseViewModel() : ViewModel() {
     val closeActivity = MutableLiveData<Boolean>()
 
     var isNightMode = MutableLiveData<Boolean>()
-
 
     fun startLoading() {
         loading.value = true
@@ -44,7 +41,8 @@ open class BaseViewModel() : ViewModel() {
     fun handleError(error: Error) {
         stopLoading()
         when (error) {
-            is Error.NotLoggedIn, Error.TokenExpired -> {
+            is Error.NotLoggedIn,
+            Error.TokenExpired -> {
                 notLoggedIn.value = true
             }
 
@@ -52,10 +50,8 @@ open class BaseViewModel() : ViewModel() {
         }
     }
 
-    /**
-     * night mode logins
-     */
-    fun updateNightMode()  {
+    /** night mode logins */
+    fun updateNightMode() {
         themeHelper.updateNightMode()
         isNightMode.value = themeHelper.isNightMode
     }

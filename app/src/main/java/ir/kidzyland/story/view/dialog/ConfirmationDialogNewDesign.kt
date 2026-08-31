@@ -14,14 +14,11 @@ class ConfirmationDialogNewDesign : BaseDialog() {
 
     private lateinit var binding: DialogConfirmationNewDesignBinding
 
-    @StringRes
-    private var titleRes: Int? = null
+    @StringRes private var titleRes: Int? = null
 
-    @StringRes
-    private var positiveButtonTextRes: Int? = null
+    @StringRes private var positiveButtonTextRes: Int? = null
 
-    @StringRes
-    private var negativeButtonTextRes: Int? = null
+    @StringRes private var negativeButtonTextRes: Int? = null
     private lateinit var message: String
     private lateinit var onPositive: () -> Unit
     private lateinit var onNegative: () -> Unit
@@ -36,7 +33,7 @@ class ConfirmationDialogNewDesign : BaseDialog() {
         onPositive: () -> Unit,
         onNegative: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean = false
+        nightMode: Boolean = false,
     ): ConfirmationDialogNewDesign {
         this.titleRes = titleRes
         this.message = message
@@ -52,7 +49,7 @@ class ConfirmationDialogNewDesign : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         binding = DialogConfirmationNewDesignBinding.inflate(inflater, container, false)
         return binding.root
@@ -61,7 +58,7 @@ class ConfirmationDialogNewDesign : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         binding.dialogDescription.text = message
 
         titleRes?.let {
@@ -72,12 +69,10 @@ class ConfirmationDialogNewDesign : BaseDialog() {
         }
 
         binding.dialogParent.let {
-            it.postDelayed({
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(it)
-            }, 500)
+            it.postDelayed({ YoYo.with(Techniques.BounceInUp).duration(700).playOn(it) }, 500)
         }
 
-        //click listeners
+        // click listeners
         binding.btnPositive.setOnClickListener {
             onPositive()
             dismiss()
@@ -91,38 +86,22 @@ class ConfirmationDialogNewDesign : BaseDialog() {
         binding.dialogTitle.setOnClickListener {}
         binding.dialogDescription.setOnClickListener {}
 
-        binding.dialogParent.setOnClickListener {
-            if (closeDialogWhenClickOutside)
-                dismiss()
-        }
+        binding.dialogParent.setOnClickListener { if (closeDialogWhenClickOutside) dismiss() }
 
-        binding.bgDialog.setOnClickListener{}
+        binding.bgDialog.setOnClickListener {}
 
         binding.bgDialog.setImageResource(
-            if (nightMode)
-                R.drawable.bg_dialog_night
-            else
-                R.drawable.bg_dialog_day
-
+            if (nightMode) R.drawable.bg_dialog_night else R.drawable.bg_dialog_day
         )
 
-        positiveButtonTextRes?.let {
-            binding.btnPositiveText.text = getString(it)
-        }
-        negativeButtonTextRes?.let {
-            binding.btnNegativeText.text = getString(it)
-        }
+        positiveButtonTextRes?.let { binding.btnPositiveText.text = getString(it) }
+        negativeButtonTextRes?.let { binding.btnNegativeText.text = getString(it) }
 
         binding.dialogDescription.setTextColor(
             ContextCompat.getColor(
                 binding.dialogDescription.context,
-
-                if (nightMode)
-                    R.color.white
-                else
-                    R.color.primaryText
+                if (nightMode) R.color.white else R.color.primaryText,
             )
         )
     }
-
 }

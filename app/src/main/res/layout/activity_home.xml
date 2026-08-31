@@ -83,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <ir.kidzygame.slider.ui.Slider
+            <ir.kidzyland.story.slider.ui.Slider
                 android:id="@+id/slider"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -152,7 +152,7 @@
             android:layout_width="@dimen/home_icons_size"
             android:layout_height="@dimen/home_icons_size"
             android:padding="4dp"
-            app:srcCompat="@drawable/ic_placeholder_avatar" />
+            app:srcCompat="@drawable/ic_placeholder_avatar_core_version" />
     </FrameLayout>
 
 
@@ -183,7 +183,7 @@
         app:ib_icon="@drawable/ic_play_music"
         app:layout_constraintEnd_toEndOf="@+id/btnNightMode"
         app:layout_constraintTop_toBottomOf="@+id/btnNightMode" />
-    
+
     <!-- NightMode-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnNightMode"

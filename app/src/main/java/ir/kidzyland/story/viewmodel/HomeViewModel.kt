@@ -22,10 +22,10 @@ import ir.kidzyland.story.model.*
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.MusicManager
+import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel
@@ -69,6 +69,7 @@ constructor(
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
 
     init {
+        getProfile()
         updateProfile()
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
@@ -164,21 +165,26 @@ constructor(
     }
 
     /** user profile */
-    fun getProfile() {
-        getUserProfileUseCase()
-            .onEach { result ->
-                if (result == null) return@onEach
+    private var profileJob: Job? = null
 
-                profileUpdated.value = result.toPresentation()
-                if (
-                    !result.isCached &&
-                        profileUpdated.value?.isAuthorized == false &&
-                        needToCheckAuthorizedChildren
-                ) {
-                    getAuthorizedChildren()
+    fun getProfile() {
+        if (profileJob?.isActive == true) return
+
+        profileJob =
+            getUserProfileUseCase()
+                .onEach { result ->
+                    if (result == null) return@onEach
+
+                    profileUpdated.value = result.toPresentation()
+                    if (
+                        !result.isCached &&
+                            profileUpdated.value?.isAuthorized == false &&
+                            needToCheckAuthorizedChildren
+                    ) {
+                        getAuthorizedChildren()
+                    }
                 }
-            }
-            .launchIn(viewModelScope)
+                .launchIn(viewModelScope)
     }
 
     private fun getAuthorizedChildren() {
@@ -235,6 +241,7 @@ constructor(
                     if (result.error is Error.CheckedOnce) {
                         return@launch
                     }
+                    remoteConfigReady.value = RemoteConfigUiModel.default()
                 }
             }
         }
@@ -284,5 +291,4 @@ constructor(
     fun sendNavigationItemClickedEvent(navItemName: AppAnalyticsEvents.NavigationItem) {
         sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName))
     }
-
 }

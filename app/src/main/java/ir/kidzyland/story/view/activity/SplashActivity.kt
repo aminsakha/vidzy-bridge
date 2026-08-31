@@ -23,11 +23,13 @@ class SplashActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySplashBinding
     private val viewModel: SplashViewModel by viewModels()
+    private var startupHandled = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        initObservers()
     }
 
     override fun onResume() {
@@ -46,15 +48,30 @@ class SplashActivity : BaseActivity() {
         binding.apply {
             txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
             if (BuildConfig.DEBUG)
-                txtVersions.text = txtVersions.text.toString().plus(" ${viewModel.getEnvironmentType()} ")
+                txtVersions.text =
+                    txtVersions.text.toString().plus(" ${viewModel.getEnvironmentType()} ")
 
             lifecycleScope.launch {
                 if (!viewModel.isBackgroundMusicMuted())
                     MusicManager.getInstance().playSplashSound(this@SplashActivity)
                 delay(300)
                 YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
-                delay(2300)
-                startHomeActivityFromSplash()
+                viewModel.checkAppAccess()
+            }
+        }
+    }
+
+    private fun initObservers() {
+        viewModel.appEntryAllowed.observe(this) { allowed ->
+            if (startupHandled) return@observe
+            startupHandled = true
+            if (allowed) {
+                lifecycleScope.launch {
+                    delay(2300)
+                    startHomeActivityFromSplash()
+                }
+            } else {
+                showAppAccessUnavailableDialog()
             }
         }
     }

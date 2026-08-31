@@ -8,9 +8,11 @@ class NotificationUiModel(
     val title: String,
     val message: String,
     val link: String?,
-    val image: Bitmap?
+    val image: Bitmap?,
 )
 
 enum class NotificationType {
-    ALERT, LINK, DOWNLOAD
+    ALERT,
+    LINK,
+    DOWNLOAD,
 }

@@ -12,6 +12,7 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.domain.usecases.challenge.GetActiveChallengeUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
@@ -21,6 +22,7 @@ import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
 import ir.kidzyland.domain.usecases.challenge.UploadChallengeFileUseCase
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.profile.LogOutUseCase
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.FileReadStateUiModel
 import ir.kidzyland.story.model.challenge.ChallengeAnswerItemUiModel
@@ -55,6 +57,7 @@ constructor(
     private val remindNextChallengeUseCase: RemindNextChallengeUseCase,
     private val submitAnswerUseCase: SubmitAnswerUseCase,
     private val logOutUseCase: LogOutUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     // record audio
@@ -91,6 +94,7 @@ constructor(
     var hasUnverifiedChild: MutableLiveData<Boolean> = MutableLiveData(false)
     var isChildLoginRequired: MutableLiveData<Boolean> = MutableLiveData(false)
     var isChallengeExpired: MutableLiveData<Boolean> = MutableLiveData(false)
+    val challengeEnabled: MutableLiveData<Boolean> = MutableLiveData(true)
     var isAudioPlayed: MutableLiveData<Boolean> = MutableLiveData(false)
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -181,7 +185,19 @@ constructor(
     }
 
     init {
-        getLastActiveChallenge()
+        checkChallengeEnabled()
+    }
+
+    private fun checkChallengeEnabled() {
+        viewModelScope.launch {
+            val enabled =
+                when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE)) {
+                    is Result.Success -> result.data.challengeEnable
+                    is Result.Error -> true
+                }
+            challengeEnabled.value = enabled
+            if (enabled) getLastActiveChallenge()
+        }
     }
 
     /** Read file state */
@@ -322,6 +338,7 @@ constructor(
     }
 
     fun checkUserCanParticipateInChallenge() {
+        if (challengeEnabled.value == false) return
         if (isLoading()) return
         getUserProfileUseCase()
             .onEach { result ->
@@ -433,6 +450,12 @@ constructor(
                         result.data.hash?.let { hash ->
                             answers[getSingleChallengeId()!!] = mutableListOf(hash)
                             submitAnswer()
+                            sendChallengeStartEvent(
+                                questionType =
+                                    singleChallengeQuestions.value?.type?.questionOptionToString()
+                                        ?: "file",
+                                progressStep = 1,
+                            )
                         }
                     }
 

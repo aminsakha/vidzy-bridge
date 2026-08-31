@@ -6,7 +6,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 
-
 object DialogManager {
 
     fun showLoadingDialog(context: Context?): DialogFragment? {
@@ -24,19 +23,20 @@ object DialogManager {
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean
+        nightMode: Boolean,
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                LogOutDialog().setValues(
-                    message,
-                    onPositive,
-                    onDismiss,
-                    closeDialogWhenClickOutside,
-                    nightMode
-                ),
-                "ConfirmationDialogFragment"
+                LogOutDialog()
+                    .setValues(
+                        message,
+                        onPositive,
+                        onDismiss,
+                        closeDialogWhenClickOutside,
+                        nightMode,
+                    ),
+                "ConfirmationDialogFragment",
             )
         }
     }
@@ -50,22 +50,23 @@ object DialogManager {
         nightMode: Boolean,
         @StringRes titleRes: Int? = null,
         @StringRes positiveButtonTextRes: Int? = null,
-        @StringRes negativeButtonTextRes: Int? = null
+        @StringRes negativeButtonTextRes: Int? = null,
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                ConfirmationDialogNewDesign().setValues(
-                    titleRes = titleRes,
-                    message = message,
-                    positiveButtonTextRes = positiveButtonTextRes,
-                    negativeButtonTextRes = negativeButtonTextRes,
-                    onPositive = onPositive,
-                    onNegative = onNegative,
-                    closeDialogWhenClickOutside = closeDialogWhenClickOutside,
-                    nightMode = nightMode
-                ),
-                "ConfirmationDialogFragment"
+                ConfirmationDialogNewDesign()
+                    .setValues(
+                        titleRes = titleRes,
+                        message = message,
+                        positiveButtonTextRes = positiveButtonTextRes,
+                        negativeButtonTextRes = negativeButtonTextRes,
+                        onPositive = onPositive,
+                        onNegative = onNegative,
+                        closeDialogWhenClickOutside = closeDialogWhenClickOutside,
+                        nightMode = nightMode,
+                    ),
+                "ConfirmationDialogFragment",
             )
         }
     }
@@ -78,21 +79,22 @@ object DialogManager {
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean
+        nightMode: Boolean,
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                UpdateAppDialog().setValues(
-                    title,
-                    description,
-                    features,
-                    onPositive,
-                    onDismiss,
-                    closeDialogWhenClickOutside,
-                    nightMode
-                ),
-                "UpdateAppDialogFragment"
+                UpdateAppDialog()
+                    .setValues(
+                        title,
+                        description,
+                        features,
+                        onPositive,
+                        onDismiss,
+                        closeDialogWhenClickOutside,
+                        nightMode,
+                    ),
+                "UpdateAppDialogFragment",
             )
         }
     }
@@ -104,19 +106,20 @@ object DialogManager {
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean
+        nightMode: Boolean,
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                VPNisOnDialog().setValues(
-                    title,
-                    description,
-                    onPositive,
-                    onDismiss,
-                    closeDialogWhenClickOutside,
-                    nightMode
-                ),
+                VPNisOnDialog()
+                    .setValues(
+                        title,
+                        description,
+                        onPositive,
+                        onDismiss,
+                        closeDialogWhenClickOutside,
+                        nightMode,
+                    ),
                 "VPNisOnDialogFragment",
             )
         }
@@ -128,7 +131,7 @@ object DialogManager {
         onPositive: (age: Int) -> Unit,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean
+        nightMode: Boolean,
     ) {
         context?.let {
             if (isRateStoryDialogShowing(context)) {
@@ -136,21 +139,20 @@ object DialogManager {
             }
             showDialogFragment(
                 context,
-                RateStoryDialog().setValues(
-                    title,
-                    onPositive,
-                    onDismiss,
-                    closeDialogWhenClickOutside,
-                    nightMode
-                ),
-                "RateStoryDialogFragment"
+                RateStoryDialog()
+                    .setValues(
+                        title,
+                        onPositive,
+                        onDismiss,
+                        closeDialogWhenClickOutside,
+                        nightMode,
+                    ),
+                "RateStoryDialogFragment",
             )
         }
     }
 
-    fun isRateStoryDialogShowing(
-        context: Context?,
-    ): Boolean {
+    fun isRateStoryDialogShowing(context: Context?): Boolean {
         val fm: FragmentManager? = (context as? AppCompatActivity)?.supportFragmentManager
         val findFragmentByTag = fm?.findFragmentByTag("RateStoryDialogFragment")
         return findFragmentByTag != null
@@ -162,27 +164,52 @@ object DialogManager {
         message: String,
         @StringRes positiveButtonTextRes: Int? = null,
         onDismiss: (() -> Unit)? = null,
-        onPositive: () -> Unit
+        onPositive: () -> Unit,
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                InformationDialog().setValues(
-                    titleRes = titleRes,
-                    message = message,
-                    positiveButtonTextRes = positiveButtonTextRes,
-                    onDismiss = onDismiss,
-                    onPositive = onPositive
-                ),
-                "InformationDialogFragment"
+                InformationDialog()
+                    .setValues(
+                        titleRes = titleRes,
+                        message = message,
+                        positiveButtonTextRes = positiveButtonTextRes,
+                        onDismiss = onDismiss,
+                        onPositive = onPositive,
+                    ),
+                "InformationDialogFragment",
             )
         }
     }
 
+    fun showParandeMessageDialog(
+        context: Context?,
+        title: String,
+        message: String,
+        positiveButtonText: String,
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean,
+        onPositive: () -> Unit,
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                ParandeMessageDialog()
+                    .setValues(
+                        title = title,
+                        message = message,
+                        positiveButtonText = positiveButtonText,
+                        closeDialogWhenClickOutside = closeDialogWhenClickOutside,
+                        nightMode = nightMode,
+                        onPositive = onPositive,
+                    ),
+                "ParandeMessageDialogFragment",
+            )
+        }
+    }
 
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
         dialog.show(fm, tag)
     }
-
 }

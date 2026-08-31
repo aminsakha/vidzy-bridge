@@ -7,6 +7,9 @@ data class RemoteConfig(
     val description: String,
     val link: String,
     val newFeatures: MutableList<String>,
-    val podBoxLink : String,
-    val userChangedSliderTimerCount: Int?
+    val podBoxLink: String,
+    val userChangedSliderTimerCount: Int?,
+    val challengeEnable: Boolean = true,
+    val loginEnable: Boolean = true,
+    val appAccessEnable: Boolean = true,
 )

@@ -16,20 +16,21 @@ data class FormOptionUiModel(
 
 internal fun QuestionOption.toPresentation(
     questionType: QuestionType,
-    questionId: Long
+    questionId: Long,
 ): FormOptionUiModel =
     FormOptionUiModel(
         id = id,
         title = title,
-        type = when (questionType) {
-            QuestionType.TEXT_BOX -> QuestionOptionUiModel.TextBox
-            QuestionType.TEXT_AREA -> QuestionOptionUiModel.TextArea
-            QuestionType.RADIO -> QuestionOptionUiModel.Radio
-            QuestionType.CHECK_BOX -> QuestionOptionUiModel.ChackBox
-            QuestionType.IMAGE_CHOICE -> QuestionOptionUiModel.ImageChoice
-            QuestionType.FILE -> QuestionOptionUiModel.File
-            else -> QuestionOptionUiModel.None
-        },
+        type =
+            when (questionType) {
+                QuestionType.TEXT_BOX -> QuestionOptionUiModel.TextBox
+                QuestionType.TEXT_AREA -> QuestionOptionUiModel.TextArea
+                QuestionType.RADIO -> QuestionOptionUiModel.Radio
+                QuestionType.CHECK_BOX -> QuestionOptionUiModel.ChackBox
+                QuestionType.IMAGE_CHOICE -> QuestionOptionUiModel.ImageChoice
+                QuestionType.FILE -> QuestionOptionUiModel.File
+                else -> QuestionOptionUiModel.None
+            },
         order = order,
         imageUrl = imageUrl,
         maxFileSize = maxFileSize,

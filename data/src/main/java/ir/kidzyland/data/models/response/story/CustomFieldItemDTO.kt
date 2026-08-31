@@ -4,5 +4,5 @@ import com.google.gson.annotations.SerializedName
 
 data class CustomFieldItemDTO(
     @SerializedName("fieldName") val name: String,
-    @SerializedName("fieldValue") val value: String?
+    @SerializedName("fieldValue") val value: String?,
 )

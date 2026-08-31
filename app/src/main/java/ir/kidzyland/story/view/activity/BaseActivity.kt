@@ -28,12 +28,9 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     private var loadingDialog: DialogFragment? = null
 
-    companion object {
-        const val CRASH_LOG_TAG = "CRASH_LOG_TAG"
-    }
-
     val nightModeViewModel: NightModeViewModel by viewModels()
     val musicPreferenceViewModel: MusicPreferenceViewModel by viewModels()
+
     fun showLoadingDialog() {
         loadingDialog?.dismiss()
         loadingDialog = DialogManager.showLoadingDialog(this)
@@ -54,9 +51,44 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
                 delay(1000)
             }
             startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
-            if (finish)
-                finish()
+            if (finish) finish()
         }
+    }
+
+    fun showAppAccessUnavailableDialog() {
+        DialogManager.showParandeMessageDialog(
+            context = this,
+            title = "",
+            message = getString(R.string.app_access_unavailable_message),
+            positiveButtonText = getString(R.string.button_exit_text),
+            closeDialogWhenClickOutside = false,
+            nightMode = isNightMode(),
+            onPositive = { finishAffinity() },
+        )
+    }
+
+    fun showLoginUnavailableDialog(onPositive: () -> Unit = {}) {
+        DialogManager.showParandeMessageDialog(
+            context = this,
+            title = getString(R.string.feature_unavailable_title),
+            message = getString(R.string.login_unavailable_message),
+            positiveButtonText = getString(R.string.button_ok_text),
+            closeDialogWhenClickOutside = false,
+            nightMode = isNightMode(),
+            onPositive = onPositive,
+        )
+    }
+
+    fun showChallengeUnavailableDialog(onPositive: () -> Unit = {}) {
+        DialogManager.showParandeMessageDialog(
+            context = this,
+            title = getString(R.string.feature_unavailable_title),
+            message = getString(R.string.challenge_unavailable_message),
+            positiveButtonText = getString(R.string.button_ok_text),
+            closeDialogWhenClickOutside = false,
+            nightMode = isNightMode(),
+            onPositive = onPositive,
+        )
     }
 
     fun resetApp() {
@@ -77,29 +109,28 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
                     CrashActivity.createIntent(
                         this@BaseActivity,
                         throwable.toString(),
-                        getStackTrace(throwable)
+                        getStackTrace(throwable),
                     )
                 )
                 exitProcess(0)
             } catch (e: Exception) {
                 exitProcess(0)
             }
-            Log.e(CRASH_LOG_TAG, getStackTrace(throwable))
         }
     }
 
     override fun onResume() {
         super.onResume()
         App.isApplicationUp = true
-        if (!applicationContext.isMyServiceRunning(
-                StoryPlaybackService::class.java
-            ) && !musicPreferenceViewModel.isBackgroundMusicMuted()
+        if (
+            !applicationContext.isMyServiceRunning(StoryPlaybackService::class.java) &&
+                !musicPreferenceViewModel.isBackgroundMusicMuted()
         ) {
             MusicManager.getInstance().unMuteMusic()
-        }
-        else if (applicationContext.isMyServiceRunning(
-                StoryPlaybackService::class.java
-            )&& !musicPreferenceViewModel.isBackgroundMusicMuted())
+        } else if (
+            applicationContext.isMyServiceRunning(StoryPlaybackService::class.java) &&
+                !musicPreferenceViewModel.isBackgroundMusicMuted()
+        )
             MusicManager.getInstance().muteMusic()
 
         if (this.javaClass.simpleName != "SingleStoryActivity") {
@@ -115,9 +146,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         MusicManager.getInstance().pauseMusic()
     }
 
-    /**
-     * Show activity
-     */
+    /** Show activity */
     fun showHomeActivity() {
         if (isTaskRoot) {
             startActivity(Intent(this, HomeActivity::class.java))
@@ -129,17 +158,9 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         return nightModeViewModel.isNightMode.value == true
     }
 
-    /**
-     * Create stack trace from Throwable
-     */
+    /** Create stack trace from Throwable */
     private fun getStackTrace(throwable: Throwable): String {
-        val stack = throwable.stackTrace
-        val report = StringBuffer()
-        for (item in stack) {
-            report.append(item.toString())
-            report.append("\r\n")
-        }
-        return report.toString()
+        return Log.getStackTraceString(throwable)
     }
 
     override fun onAudioFocusChange(hasFocus: Int) {

@@ -19,6 +19,8 @@ import ir.kidzyland.domain.usecases.auth.RequestOTPForParentUseCase
 import ir.kidzyland.domain.usecases.auth.VerifyOtpForParentUseCase
 import ir.kidzyland.domain.usecases.base_info.GetAboutUsContentUseCase
 import ir.kidzyland.domain.usecases.base_info.GetPrivacyPolicyContentUseCase
+import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
@@ -26,10 +28,10 @@ import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.onlyContainNumber
 import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.utils.extension.toEvent
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel
@@ -42,6 +44,7 @@ constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getAboutUsContentUseCase: GetAboutUsContentUseCase,
     private val getPrivacyPolicyContentUseCase: GetPrivacyPolicyContentUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -96,11 +99,13 @@ constructor(
 
     val startListeningForOtp: MutableLiveData<Boolean> = MutableLiveData()
     val retrievedOtpCode: MutableLiveData<String> = MutableLiveData()
+    val loginEnabled: MutableLiveData<Boolean> = MutableLiveData(true)
 
     // errors
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
+        checkLoginEnabled()
         getFirebaseToken()
         showLoginInfo()
         dependentUsers.value = arrayListOf()
@@ -110,6 +115,16 @@ constructor(
         getPrivacyPolicyText()
 
         avatars.value = arrayListOf()
+    }
+
+    private fun checkLoginEnabled() {
+        viewModelScope.launch {
+            loginEnabled.value =
+                when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE)) {
+                    is Result.Success -> result.data.loginEnable
+                    is Result.Error -> true
+                }
+        }
     }
 
     private fun getSavedLoggedInData() {
@@ -324,7 +339,7 @@ constructor(
                     sendLoginResultEvent(
                         userType = UserType.CHILD,
                         isSuccess = false,
-                        errorMessage = result.error.message ?: ""
+                        errorMessage = result.error.message ?: "",
                     )
                     errorEvent.value = result.error.toEvent()
                 }
@@ -443,13 +458,13 @@ constructor(
     private fun sendLoginResultEvent(
         userType: UserType,
         isSuccess: Boolean,
-        errorMessage: String = ""
+        errorMessage: String = "",
     ) {
         sendEventUseCase(
             AppAnalyticsEvents.LoginResult(
                 userType = userType.name.lowercase(),
                 isSuccess = isSuccess,
-                errorMessage = errorMessage
+                errorMessage = errorMessage,
             )
         )
     }

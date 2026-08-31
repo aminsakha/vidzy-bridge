@@ -142,7 +142,20 @@ fun ImageView.loadTopRoundedImage(
 }
 
 fun ImageView.loadAvatarImage(imageUrl: String?) {
-    loadCircleImage(imageUrl = imageUrl, placeholder = R.drawable.ic_placeholder_avatar)
+    val placeholder = ir.kidzyland.core.ui.R.drawable.ic_placeholder_avatar_core_version
+    val normalizedImageUrl = imageUrl?.trim()?.takeIf { it.isNotBlank() }
+    if (normalizedImageUrl == null) {
+        Glide.with(context).clear(this)
+        setImageResource(placeholder)
+        return
+    }
+
+    createGlideBuilder(normalizedImageUrl, placeholder)
+        .placeholder(placeholder)
+        .error(placeholder)
+        .fallback(placeholder)
+        .circleCrop()
+        .into(this)
 }
 
 fun ImageView.loadCircleImage(

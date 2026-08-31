@@ -14,17 +14,17 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.model.story.SearchedStoryStateModel
 import ir.kidzyland.story.model.story.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel
 @Inject
 constructor(
     private val getSearchedStoriesUseCase: GetSearchedStoriesUseCase,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     val allStoriesPaging = MutableStateFlow<PagingData<SearchedStoryStateModel>>(PagingData.empty())

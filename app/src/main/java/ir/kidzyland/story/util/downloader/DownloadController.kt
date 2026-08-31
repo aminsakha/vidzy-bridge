@@ -14,13 +14,18 @@ interface DownloadController {
     val downloadUpdates: Flow<Download>
 
     suspend fun refreshDownloads()
+
     suspend fun loadDownloads(): List<Download>
 
     suspend fun startDownload(storyModel: StoryUiModel): Boolean
+
     fun pauseDownload(entityId: Long)
+
     fun resumeDownload(entityId: Long)
+
     fun removeDownload(entityId: Long)
 
     suspend fun getDownload(entityId: Long): Download?
+
     suspend fun isDownloadCompleted(entityId: Long): Boolean
 }

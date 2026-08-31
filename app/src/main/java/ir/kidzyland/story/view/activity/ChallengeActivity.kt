@@ -10,10 +10,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
-import androidx.activity.addCallback
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.*
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
@@ -21,19 +19,10 @@ import ir.kidzyland.story.databinding.ActivityChallengeBinding
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.fragment.BaseFragment
-import ir.kidzyland.story.view.fragment.ChallengeDetailFragment
-import ir.kidzyland.story.view.fragment.ChallengeFileQuestionFragment
-import ir.kidzyland.story.view.fragment.ChallengeQuestionsFragment
-import ir.kidzyland.story.view.fragment.ChallengeSummeryFragment
-import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.showFragment
+import ir.kidzyland.story.view.fragment.*
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.ChallengeViewModel
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.FileOutputStream
+import java.io.*
 import java.util.concurrent.atomic.AtomicBoolean
 
 @AndroidEntryPoint
@@ -142,6 +131,12 @@ class ChallengeActivity : BaseActivity() {
         vm.isChallengeExpired.observe(this) { hasEnded -> if (hasEnded) showEndChallengeDialog() }
 
         vm.isChallengeListEmpty.observe(this) { isEmpty -> if (isEmpty) showNoChallengeDialog() }
+
+        vm.challengeEnabled.observe(this) { enabled ->
+            if (!enabled) {
+                showChallengeUnavailableDialog { finish() }
+            }
+        }
     }
 
     private fun showChallengeDetailFragment() {
@@ -412,9 +407,7 @@ class ChallengeActivity : BaseActivity() {
             if (currentPerms.none { it.uri == uri }) {
                 try {
                     contentResolver.takePersistableUriPermission(uri, flags)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
+                } catch (e: Exception) {}
             }
 
             readFileWithProgressState(uri)
@@ -428,9 +421,7 @@ class ChallengeActivity : BaseActivity() {
                     it.uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION,
                 )
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+            } catch (e: Exception) {}
         }
     }
 

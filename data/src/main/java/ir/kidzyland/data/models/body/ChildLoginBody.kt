@@ -6,4 +6,4 @@ data class ChildLoginBody(
     val childSSOId: Long,
     val deviceId: String,
     val parentIdToken: String,
-    )
+)

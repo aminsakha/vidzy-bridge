@@ -7,23 +7,29 @@ private const val KEY_AUDIO_HASH = "audioHash"
 private const val KEY_TITLE = "title"
 private const val KEY_THUMBNAIL = "thumbnail"
 private const val KEY_SUBMITTED = "submitted"
-
+private const val KEY_RATE = "rate"
+private const val KEY_RATE_COUNT = "rateCount"
 
 data class DownloadMetadata(
     val entityId: Long,
     val audioHash: String,
     val title: String?,
     val thumbnail: String?,
-    val submitted: Boolean?
+    val submitted: Boolean?,
+    val rate: Float,
+    val rateCount: Int,
 ) {
 
     fun toByteArray(): ByteArray {
-        val json = JSONObject()
-            .put(KEY_ENTITY_ID, entityId)
-            .put(KEY_AUDIO_HASH, audioHash)
-            .put(KEY_TITLE, title)
-            .put(KEY_THUMBNAIL, thumbnail)
-            .put(KEY_SUBMITTED, submitted)
+        val json =
+            JSONObject()
+                .put(KEY_ENTITY_ID, entityId)
+                .put(KEY_AUDIO_HASH, audioHash)
+                .put(KEY_TITLE, title)
+                .put(KEY_THUMBNAIL, thumbnail)
+                .put(KEY_SUBMITTED, submitted)
+                .put(KEY_RATE, rate)
+                .put(KEY_RATE_COUNT, rateCount)
         return json.toString().toByteArray(Charsets.UTF_8)
     }
 
@@ -39,7 +45,10 @@ data class DownloadMetadata(
                     audioHash = json.optString(KEY_AUDIO_HASH, ""),
                     title = titleValue,
                     thumbnail = thumbnailValue,
-                    submitted = if (json.has(KEY_SUBMITTED)) json.optBoolean(KEY_SUBMITTED) else null
+                    submitted =
+                        if (json.has(KEY_SUBMITTED)) json.optBoolean(KEY_SUBMITTED) else null,
+                    rate = json.optDouble(KEY_RATE, 0.0).toFloat(),
+                    rateCount = json.optInt(KEY_RATE_COUNT, 0),
                 )
             } catch (_: Exception) {
                 null

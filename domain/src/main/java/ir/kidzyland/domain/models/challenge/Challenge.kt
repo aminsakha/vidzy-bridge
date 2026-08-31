@@ -11,5 +11,5 @@ data class Challenge(
     val backgroundImage: String?,
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
-    val prize: String?
+    val prize: String?,
 )

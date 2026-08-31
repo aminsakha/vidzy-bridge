@@ -12,7 +12,7 @@
   <path
       android:pathData="M29.416,41.33L36.508,34.238A8.23,8.23 0,0 1,48.147 34.238L285.41,271.5A8.23,8.23 90,0 1,285.41 283.139L278.318,290.232A8.23,8.23 90,0 1,266.679 290.232L29.416,52.969A8.23,8.23 0,0 1,29.416 41.33z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startY="37.935463"
           android:startX="33.106815"
           android:endY="286.2871"

@@ -1,11 +1,12 @@
 package ir.kidzyland.domain.usecases.story
 
-import ir.kidzyland.domain.repositories.IStoryRepository
+import ir.kidzyland.domain.repositories.IBaseInfoRepository
 import javax.inject.Inject
 
-class GetSlidingSecondsUsecase @Inject constructor(private val iStoryRepository: IStoryRepository) {
-
+class GetSlidingSecondsUsecase
+@Inject
+constructor(private val baseInfoRepository: IBaseInfoRepository) {
     operator fun invoke(): Int {
-        return iStoryRepository.getUserChangedSliderTimerCount()
+        return baseInfoRepository.getUserChangedSliderTimerCount()
     }
 }

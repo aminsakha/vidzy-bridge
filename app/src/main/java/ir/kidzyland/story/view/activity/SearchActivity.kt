@@ -137,7 +137,7 @@ class SearchActivity : BaseActivity() {
                         onClick = { story ->
                             StoryDetailsActivity.showStory(
                                 context = this@SearchActivity,
-                                entityId = story.entityId
+                                entityId = story.entityId,
                             )
                         },
                     )

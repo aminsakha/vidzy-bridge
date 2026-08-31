@@ -22,31 +22,34 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-
 @UnstableApi
 abstract class MediaPlaybackService : MediaLibraryService() {
 
-    private companion object {
+    companion object {
         private const val STORY_ID_EXTRA = "STORY_ID_EXTRA"
+        private var activeService: MediaPlaybackService? = null
+
+        fun getCurrentStoryPlaybackTimesSeconds(): Pair<Long, Int> {
+            val service = activeService ?: return 0L to 0
+            val durationMs = service.player.duration.takeIf { it > 0 } ?: 0
+            return TimeUnit.MILLISECONDS.toSeconds(durationMs) to
+                (service.getListenTimeSeconds(service.currentStatsListener) ?: 0)
+        }
     }
 
     private lateinit var player: ExoPlayer
     private var mediaLibrarySession: MediaLibrarySession? = null
-    private val serviceScope: CoroutineScope =
-        CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val serviceScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var currentStatsListener: PlaybackStatsListener? = null
     private var currentStoryId: Long? = null
     private val sentSecondsByStoryId = ConcurrentHashMap<Long, Int>()
     private val storySendMutexes = ConcurrentHashMap<Long, Mutex>()
 
-    @Inject
-    lateinit var getTokenUseCase: GetTokenUseCase
+    @Inject lateinit var getTokenUseCase: GetTokenUseCase
 
-    @Inject
-    lateinit var downloadCache: SimpleCache
+    @Inject lateinit var downloadCache: SimpleCache
 
-    @Inject
-    lateinit var sendStoryListenTimeUseCase: SendStoryListenTimeUseCase
+    @Inject lateinit var sendStoryListenTimeUseCase: SendStoryListenTimeUseCase
 
     abstract fun getSessionSingleTopActivity(): PendingIntent?
 
@@ -59,35 +62,35 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         initializePlayer()
         initializeSession()
         setListener(MediaSessionServiceListener(this))
-        setMediaNotificationProvider(
-            DefaultMediaNotificationProvider.Builder(this)
-                .build()
-        )
+        setMediaNotificationProvider(DefaultMediaNotificationProvider.Builder(this).build())
+        activeService = this
     }
 
     private fun initializeSession() {
-        mediaLibrarySession = MediaLibrarySession.Builder(
-            this,
-            player,
-            MediaLibrarySessionCallback(this@MediaPlaybackService),
-        ).also { builder ->
-            getSessionSingleTopActivity()?.let {
-                builder.setSessionActivity(it)
-            }
-        }.build()
+        mediaLibrarySession =
+            MediaLibrarySession.Builder(
+                    this,
+                    player,
+                    MediaLibrarySessionCallback(this@MediaPlaybackService),
+                )
+                .also { builder ->
+                    getSessionSingleTopActivity()?.let { builder.setSessionActivity(it) }
+                }
+                .build()
     }
 
     @OptIn(UnstableApi::class)
     private fun initializePlayer() {
-        val upstreamFactory =
-            Media3AuthHttpDataSourceFactory { getTokenUseCase() ?: "" }
-        val dataSourceFactory = CacheDataSource.Factory()
-            .setCache(downloadCache)
-            .setUpstreamDataSourceFactory(upstreamFactory)
-        player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
-            .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus= */ true)
-            .build()
+        val upstreamFactory = Media3AuthHttpDataSourceFactory { getTokenUseCase() ?: "" }
+        val dataSourceFactory =
+            CacheDataSource.Factory()
+                .setCache(downloadCache)
+                .setUpstreamDataSourceFactory(upstreamFactory)
+        player =
+            ExoPlayer.Builder(this)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
+                .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus= */ true)
+                .build()
         player.addAnalyticsListener(EventLogger())
         player.addListener(
             object : Player.Listener {
@@ -121,6 +124,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        if (activeService === this) activeService = null
         currentStatsListener?.let { player.removeAnalyticsListener(it) }
         currentStatsListener = null
 
@@ -133,10 +137,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        sendListenTimeIfNeeded(
-            currentStoryId,
-            getListenTimeSeconds(currentStatsListener),
-        )
+        sendListenTimeIfNeeded(currentStoryId, getListenTimeSeconds(currentStatsListener))
         pauseAllPlayersAndStopSelf()
     }
 
@@ -160,7 +161,6 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         } ?: mediaItem?.mediaId?.toLongOrNull()
     }
 
-
     private fun sendListenTimeIfNeeded(storyId: Long?, listenTimeSeconds: Int?) {
 
         val resolvedStoryId = storyId ?: return
@@ -173,11 +173,13 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         }
 
         serviceScope.launch {
-            val storyMutex = storySendMutexes[resolvedStoryId] ?: run {
-                val newMutex = Mutex()
-                val existingMutex = storySendMutexes.putIfAbsent(resolvedStoryId, newMutex)
-                existingMutex ?: newMutex
-            }
+            val storyMutex =
+                storySendMutexes[resolvedStoryId]
+                    ?: run {
+                        val newMutex = Mutex()
+                        val existingMutex = storySendMutexes.putIfAbsent(resolvedStoryId, newMutex)
+                        existingMutex ?: newMutex
+                    }
             storyMutex.withLock {
                 val hasSentBefore = sentSecondsByStoryId.containsKey(resolvedStoryId)
                 val previouslySentSeconds =
@@ -189,11 +191,11 @@ abstract class MediaPlaybackService : MediaLibraryService() {
                 if (deltaSeconds <= 0) {
                     return@withLock
                 }
-                runCatching {
-                    sendStoryListenTimeUseCase(resolvedStoryId, deltaSeconds)
-                }.onSuccess {
-                    sentSecondsByStoryId[resolvedStoryId] = previouslySentSeconds + deltaSeconds
-                }.onFailure {}
+                runCatching { sendStoryListenTimeUseCase(resolvedStoryId, deltaSeconds) }
+                    .onSuccess {
+                        sentSecondsByStoryId[resolvedStoryId] = previouslySentSeconds + deltaSeconds
+                    }
+                    .onFailure {}
             }
         }
     }

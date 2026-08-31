@@ -5,5 +5,4 @@ import javax.inject.Inject
 
 class GetBannersUseCase @Inject constructor(private val iBaseInfoRepository: IBaseInfoRepository) {
     suspend operator fun invoke() = iBaseInfoRepository.getBanners()
-
 }

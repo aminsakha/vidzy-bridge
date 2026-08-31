@@ -9,49 +9,34 @@ import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.FragmentActivity
-import ir.kidzyland.data.environment.getMarketUrl
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.fragment.BaseFragment
-import ir.kidzyland.story.view.utils.AppLog
 import java.net.NetworkInterface
 import java.util.Collections
+import androidx.core.net.toUri
 
-
-/**
- * App Flavors
- */
+/** App Flavors */
 const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
+const val isMyketVersion = BuildConfig.FLAVOR == "myket"
 const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
-const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
 const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 
-
-/**
- * Show fragment in a container
- */
+/** Show fragment in a container */
 fun FragmentActivity.showFragment(
     fragment: BaseFragment,
     @IdRes containerViewId: Int,
-    hasAnim: Boolean = true
+    hasAnim: Boolean = true,
 ) {
     val tag = fragment.fragmentTag() + System.currentTimeMillis().toString()
     val fragmentTransition = supportFragmentManager.beginTransaction()
-    //in & out transitions
-    if (hasAnim)
-        fragmentTransition.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
-    fragmentTransition.replace(
-        containerViewId,
-        fragment,
-        tag
-    )
+    // in & out transitions
+    if (hasAnim) fragmentTransition.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+    fragmentTransition.replace(containerViewId, fragment, tag)
     fragmentTransition.commit()
 }
 
-
-/**
- * Share a text with or without image
- */
+/** Share a text with or without image */
 fun Activity.sharePost(@StringRes textRes: Int, imageUri: Uri? = null) {
     sharePost(getString(textRes), imageUri)
 }
@@ -73,40 +58,36 @@ fun Activity.sharePost(text: String, imageUri: Uri? = null) {
     startActivity(Intent.createChooser(sendIntent, getString(R.string.share_menu_title)))
 }
 
-/**
- * Market staff
- */
-
+/** Market staff */
 fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "") {
-    try {
-        when {
-            isPodBoxVersion -> {
-                openUrlInBrowser(podBoxLink)
-            }
-
-            isDirectVersion -> {
-                openUrlInBrowser(directLink)
-            }
-
-            else -> openUrlInBrowser(getMarketUrl())
+    when {
+        isPodBoxVersion -> {
+            openUrlInBrowser(podBoxLink)
         }
-    } catch (e: ActivityNotFoundException) {
-        val marketUrl = when {
-            isBazaarVersion -> {
-                "http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}"
-            }
 
-            else -> {
-                "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
-            }
+        isDirectVersion -> {
+            openUrlInBrowser(directLink)
         }
-        openUrlInBrowser(marketUrl)
+
+        else -> openUrlInBrowser(getMarketUrl())
     }
 }
 
 fun Activity.openUrlInBrowser(url: String) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-    startActivity(intent)
+    try {
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+        startActivity(intent)
+    } catch (e: Exception) {
+    }
+}
+
+fun Activity.getMarketUrl(): String {
+    return when {
+        isBazaarVersion -> "https://cafebazaar.ir/app/ir.kidzyland.story"
+        isMyketVersion -> "https://myket.ir/app/ir.kidzyland.story"
+        isPodBoxVersion -> "https://podspace.pod.ir/nzh/drive/downloadFile?hash=P8YUN9RN52PY9LRE"
+        else -> "https://podspace.pod.ir/api/files/T91DDTQJIY1CKETG"
+    }
 }
 
 fun Activity.hideKeyboard(view: View) {
@@ -114,7 +95,6 @@ fun Activity.hideKeyboard(view: View) {
         getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
     inputMethodManager.hideSoftInputFromWindow(view.windowToken, 0)
 }
-
 
 fun Activity.getListsGridSize(): Int {
     return when (getDeviceSizeCategory()) {
@@ -132,10 +112,7 @@ fun Activity.getCatGridSize(): Int {
     }
 }
 
-/**
- * Screen on / off
- **/
-
+/** Screen on / off */
 fun Activity.keepScreenOn() {
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 }
@@ -145,22 +122,19 @@ fun Activity.disableKeepScreenOn() {
 }
 
 fun Activity.isVpnActive(): Boolean {
-//    if (BuildConfig.DEBUG)
-//        return false
+    //    if (BuildConfig.DEBUG)
+    //        return false
 
     var iface = ""
     try {
         for (networkInterface in Collections.list(NetworkInterface.getNetworkInterfaces())) {
             if (networkInterface.isUp) iface = networkInterface.name
-            AppLog.d("IFACE NAME: $iface")
 
             if (iface.contains("tun") || iface.contains("ppp") || iface.contains("pptp")) {
                 return true
             }
         }
     } catch (e1: Exception) {
-        e1.printStackTrace()
     }
     return false
 }
-

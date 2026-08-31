@@ -15,17 +15,19 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.model.NotificationType
+import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.view.activity.DownloadActivity
 import ir.kidzyland.story.view.activity.SplashActivity
 import javax.inject.Inject
 import kotlin.random.Random
 
-class NotificationManager @Inject constructor(
+class NotificationManager
+@Inject
+constructor(
     private val context: Context,
     private val notificationCompatBuilder: NotificationCompat.Builder,
-    private val notificationManagerCompat: NotificationManagerCompat
+    private val notificationManagerCompat: NotificationManagerCompat,
 ) {
 
     companion object {
@@ -38,27 +40,21 @@ class NotificationManager @Inject constructor(
     }
 
     // Build a PendingIntent that can be used to launch the UI.
-    //Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE when creating a PendingIntent.
-    private val pendingIntentFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-        PendingIntent.FLAG_IMMUTABLE
-    else
-        PendingIntent.FLAG_UPDATE_CURRENT
+    // Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE
+    // when creating a PendingIntent.
+    private val pendingIntentFlag =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_IMMUTABLE
+        else PendingIntent.FLAG_UPDATE_CURRENT
 
-    /**
-     *  init notification manager and create channel if not exists
-     */
+    /** init notification manager and create channel if not exists */
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = notificationManagerCompat.getNotificationChannel(CHANNEL_ID)
             // check channel already build or not
-            if (channel != null)
-                return
+            if (channel != null) return
 
-            val notificationChannel = NotificationChannel(
-                CHANNEL_ID,
-                CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_HIGH
-            )
+            val notificationChannel =
+                NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH)
             notificationChannel.enableLights(true)
             notificationChannel.lightColor = Color.GREEN
             notificationChannel.enableVibration(true)
@@ -67,9 +63,7 @@ class NotificationManager @Inject constructor(
         }
     }
 
-    /**
-     * Build a notification with our data
-     */
+    /** Build a notification with our data */
     fun buildNotification(
         notificationModel: NotificationUiModel,
         smallIcon: Int = R.drawable.notif_small_icon,
@@ -83,7 +77,8 @@ class NotificationManager @Inject constructor(
                 BitmapFactory.decodeResource(context.resources, R.drawable.notif_small_icon)
         }
 
-        notificationCompatBuilder.setSmallIcon(smallIcon)
+        notificationCompatBuilder
+            .setSmallIcon(smallIcon)
             .setColor(ContextCompat.getColor(context, R.color.button_primary_color))
             .setContentTitle(notificationModel.title)
             .setContentText(notificationModel.message)
@@ -95,7 +90,6 @@ class NotificationManager @Inject constructor(
                 .setOngoing(true)
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .build()
-
         } else {
             notificationCompatBuilder
                 .setLargeIcon(notificationIcon)
@@ -105,68 +99,62 @@ class NotificationManager @Inject constructor(
         }
     }
 
-    /**
-     * Show received notification from backend
-     */
-    fun showNotification(
-        notificationModel: NotificationUiModel,
-    ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
+    /** Show received notification from backend */
+    fun showNotification(notificationModel: NotificationUiModel) {
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) != PackageManager.PERMISSION_GRANTED
         ) {
             return
         }
         notificationManagerCompat.notify(
             DAILY_NOTIFICATION_ID,
-            buildNotification(notificationModel)
+            buildNotification(notificationModel),
         )
     }
 
     private fun createIntentFormNotificationModel(
         notificationModel: NotificationUiModel
     ): PendingIntent {
-        val intent = when (notificationModel.type) {
-            NotificationType.LINK -> Intent(Intent.ACTION_VIEW, Uri.parse(notificationModel.link))
-            NotificationType.DOWNLOAD -> DownloadActivity.getDownloadIntent(context)
-            else -> Intent(context, SplashActivity::class.java)
-        }
+        val intent =
+            when (notificationModel.type) {
+                NotificationType.LINK ->
+                    Intent(Intent.ACTION_VIEW, Uri.parse(notificationModel.link))
+                NotificationType.DOWNLOAD -> DownloadActivity.getDownloadIntent(context)
+                else -> Intent(context, SplashActivity::class.java)
+            }
 
         return PendingIntent.getActivity(
             context,
             notificationModel.notificationId.toInt(),
             intent,
-            pendingIntentFlag
+            pendingIntentFlag,
         )
     }
 
-    /**
-     * notification
-     */
+    /** notification */
     fun buildDownloadNotification(
         notificationModel: NotificationUiModel,
         progress: Int? = null,
-        ongoing:Boolean,
+        ongoing: Boolean,
     ): Notification {
-        val builder = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
-            .setContentTitle(notificationModel.title)
-            .setContentText(notificationModel.message)
-            .setSmallIcon(R.drawable.notif_small_icon)
-            .setColor(ContextCompat.getColor(context, R.color.button_primary_color))
-            .setOngoing(ongoing)
-            .setAutoCancel(!ongoing)
-            .setOnlyAlertOnce(true)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(createIntentFormNotificationModel(notificationModel))
+        val builder =
+            NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
+                .setContentTitle(notificationModel.title)
+                .setContentText(notificationModel.message)
+                .setSmallIcon(R.drawable.notif_small_icon)
+                .setColor(ContextCompat.getColor(context, R.color.button_primary_color))
+                .setOngoing(ongoing)
+                .setAutoCancel(!ongoing)
+                .setOnlyAlertOnce(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(createIntentFormNotificationModel(notificationModel))
 
-        progress?.let {
-            builder.setProgress(100, it, false)
-        }?: kotlin.run {
-            builder.setProgress(0, 0, false)
-
-        }
+        progress?.let { builder.setProgress(100, it, false) }
+            ?: kotlin.run { builder.setProgress(0, 0, false) }
 
         return builder.build()
     }
@@ -174,16 +162,18 @@ class NotificationManager @Inject constructor(
     fun showNotificationSafely(
         context: Context,
         notificationId: Int = Random.nextInt(),
-        notification: Notification
+        notification: Notification,
     ) {
         val notificationManager = NotificationManagerCompat.from(context)
 
         if (!notificationManager.areNotificationsEnabled()) return
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-            != PackageManager.PERMISSION_GRANTED
-        ) return
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
+        )
+            return
 
         notificationManager.notify(notificationId, notification)
     }
@@ -193,18 +183,20 @@ class NotificationManager @Inject constructor(
             val existingChannel =
                 notificationManagerCompat.getNotificationChannel(DOWNLOAD_CHANNEL_ID)
             if (existingChannel != null) return
-            val channel = NotificationChannel(
-                DOWNLOAD_CHANNEL_ID,
-                DOWNLOAD_CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Channel for story download notifications"
-                enableLights(true)
-                lightColor = Color.BLUE
-                enableVibration(true)
-                setShowBadge(true)
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            }
+            val channel =
+                NotificationChannel(
+                        DOWNLOAD_CHANNEL_ID,
+                        DOWNLOAD_CHANNEL_NAME,
+                        NotificationManager.IMPORTANCE_HIGH,
+                    )
+                    .apply {
+                        description = "Channel for story download notifications"
+                        enableLights(true)
+                        lightColor = Color.BLUE
+                        enableVibration(true)
+                        setShowBadge(true)
+                        lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                    }
 
             val systemNotificationManager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

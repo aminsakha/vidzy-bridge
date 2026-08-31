@@ -12,45 +12,39 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FavouriteRemoteDataSource @Inject constructor(
-    private val favoriteApiService: FavoriteApiService,
-) {
+class FavouriteRemoteDataSource
+@Inject
+constructor(private val favoriteApiService: FavoriteApiService) {
 
     suspend fun getRecentFavouriteStories(): Result<List<Story>> {
-        return favoriteApiService.getMyFavoriteStories().mapEntitiesAllowEmpty(
-            getList = { response ->
-                response.result
-            },
-            mapItem = { favouriteStoryDto ->
-                favouriteStoryDto.toDomain()
-            }
-        )
+        return favoriteApiService
+            .getMyFavoriteStories()
+            .mapEntitiesAllowEmpty(
+                getList = { response -> response.result },
+                mapItem = { favouriteStoryDto -> favouriteStoryDto.toDomain() },
+            )
     }
 
-    fun getAllFavouriteStories(
-        pageSize: Int,
-    ): Pager<Int, Story> {
+    fun getAllFavouriteStories(pageSize: Int): Pager<Int, Story> {
         return Pager(
-            config = PagingConfig(
-                pageSize = pageSize,
-                initialLoadSize = pageSize,
-                enablePlaceholders = false
-            ),
+            config =
+                PagingConfig(
+                    pageSize = pageSize,
+                    initialLoadSize = pageSize,
+                    enablePlaceholders = false,
+                ),
             pagingSourceFactory = {
                 AllFavouritesStoriesPagingSource(
                     loadResult = { offset, pageSize, currentPage ->
-                        favoriteApiService.getMyFavoriteStories(
-                            offset = offset,
-                            pageSize = pageSize,
-                        ).toLoadResult(
-                            currentPage = currentPage,
-                            pageSize = pageSize,
-                        ) { response ->
-                            response.result?.map { it.toDomain() } ?: emptyList()
-                        }
+                        favoriteApiService
+                            .getMyFavoriteStories(offset = offset, pageSize = pageSize)
+                            .toLoadResult(currentPage = currentPage, pageSize = pageSize) { response
+                                ->
+                                response.result?.map { it.toDomain() } ?: emptyList()
+                            }
                     }
                 )
-            }
+            },
         )
     }
 

@@ -1,89 +1,22 @@
-import com.android.build.gradle.internal.api.BaseVariantOutputImpl
-
 plugins {
     id("ir.kidzyland.gradle.android.application")
-    alias(libs.plugins.kotlin.kapt)
+    id("ir.kidzyland.gradle.android.application.compose")
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
-    alias(libs.plugins.compose.compiler)
 }
-
-val adtraceKey = project.property("ADTRACE_KEY") as String
-
-fun String.asStringLiteral(): String = "\"${trim('"')}\""
 
 android {
     namespace = "ir.kidzyland.story"
 
     defaultConfig {
         applicationId = "ir.kidzyland.story"
-
-        buildConfigField("String", "ADTRACE_KEY", adtraceKey.asStringLiteral())
     }
-
-    signingConfigs {
-        create("release") {
-            storeFile = file("/story.keystore")
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("KEY_NAME")
-            keyPassword = System.getenv("KEY_PASSWORD")
-            enableV1Signing = true
-            enableV2Signing = true
-        }
-    }
-
-    buildTypes {
-        debug {
-            resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
-        }
-        release {
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
-        }
-    }
-
-    flavorDimensions += "version"
-    productFlavors {
-        create("bazaar") {
-            dimension = "version"
-            versionNameSuffix = ".bazaar"
-        }
-        create("myket") {
-            dimension = "version"
-            versionNameSuffix = ".myket"
-        }
-        create("podbox") {
-            dimension = "version"
-            versionNameSuffix = ".podbox"
-        }
-        create("playstore") {
-            dimension = "version"
-            versionNameSuffix = ".playstore"
-        }
-        create("direct") {
-            dimension = "version"
-            versionNameSuffix = ".direct"
-        }
-    }
-
-    buildFeatures {
-        viewBinding = true
-        dataBinding = true
-        buildConfig = true
-        compose = true
-    }
-
-    kotlin { jvmToolchain(17) }
 }
 
 dependencies {
     implementation(project(":core:ui"))
     implementation(project(":data"))
     implementation(project(":domain"))
-    implementation(project(":slider"))
-    implementation(project(":PagingRecyclerView"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
@@ -106,18 +39,9 @@ dependencies {
     implementation(libs.lottie)
 
     // Compose (incremental View + Compose interoperability)
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
-    implementation(libs.compose.foundation)
-    implementation(libs.compose.material3)
-    implementation(libs.activity.compose)
-    implementation(libs.compose.animation)
-    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.navigation)
     implementation(libs.hilt.navigation.compose)
-    debugImplementation(libs.compose.ui.tooling)
-    implementation(libs.hilt.navigation.compose)
-    implementation(libs.compose.navigation)
+    implementation(libs.coil3.compose)
 
     debugImplementation(libs.kotlinx.collections.immutable)
     debugImplementation(libs.okhttp.logging)
@@ -127,7 +51,6 @@ dependencies {
     implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 
     implementation(libs.lifecycle.runtime)
-    implementation(libs.lifecycle.runtime.compose)
     kapt(libs.lifecycle.compiler)
     implementation(libs.lifecycle.combine.livedata)
 
@@ -150,6 +73,8 @@ dependencies {
     implementation(libs.play.services.ads.identifier)
 
     implementation(libs.paging.runtime)
+    implementation(libs.skeleton)
+    implementation(libs.shimmer)
 
     // media3
     implementation(libs.bundles.media3)
@@ -157,18 +82,7 @@ dependencies {
     // data
     implementation(libs.persian.date)
 
-    // audio waveform
-    //    implementation(libs.audio.waveform)
-
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
-}
-
-android.applicationVariants.all {
-    // Custom APK naming
-    outputs.all {
-        val outputImpl = this as BaseVariantOutputImpl
-        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
-    }
 }

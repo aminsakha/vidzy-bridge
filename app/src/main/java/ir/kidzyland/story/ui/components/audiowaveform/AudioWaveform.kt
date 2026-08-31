@@ -60,7 +60,7 @@ fun AudioWaveform(
     spikePadding: Dp = 1.dp,
     progress: Float = 0F,
     amplitudes: List<Int>,
-    onProgressChange: (Float) -> Unit
+    onProgressChange: (Float) -> Unit,
 ) {
     val _progress = remember(progress) { progress.coerceIn(MinProgress, MaxProgress) }
     val _spikeWidth = remember(spikeWidth) { spikeWidth.coerceIn(MinSpikeWidthDp, MaxSpikeWidthDp) }
@@ -71,66 +71,64 @@ fun AudioWaveform(
     val _spikeTotalWidth = remember(spikeWidth, spikePadding) { _spikeWidth + _spikePadding }
     var canvasSize by remember { mutableStateOf(Size(0f, 0f)) }
     var spikes by remember { mutableStateOf(0F) }
-    val spikesAmplitudes = remember(amplitudes, spikes, amplitudeType) {
-        amplitudes.toDrawableAmplitudes(
-            amplitudeType = amplitudeType,
-            spikes = spikes.toInt(),
-            minHeight = MinSpikeHeight,
-            maxHeight = canvasSize.height.coerceAtLeast(MinSpikeHeight)
-        )
-    }.map { animateFloatAsState(it, spikeAnimationSpec).value }
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .requiredHeight(48.dp)
-            .graphicsLayer(alpha = DefaultGraphicsLayerAlpha)
-            .pointerInteropFilter {
-                return@pointerInteropFilter when (it.action) {
-                    MotionEvent.ACTION_DOWN,
-                    MotionEvent.ACTION_MOVE -> {
-                        if (it.x in 0F..canvasSize.width) {
-                            onProgressChange(it.x / canvasSize.width)
-                            true
-                        } else false
-                    }
-
-                    MotionEvent.ACTION_UP -> {
-                        onProgressChangeFinished?.invoke()
-                        true
-                    }
-
-                    else -> false
-                }
+    val spikesAmplitudes =
+        remember(amplitudes, spikes, amplitudeType) {
+                amplitudes.toDrawableAmplitudes(
+                    amplitudeType = amplitudeType,
+                    spikes = spikes.toInt(),
+                    minHeight = MinSpikeHeight,
+                    maxHeight = canvasSize.height.coerceAtLeast(MinSpikeHeight),
+                )
             }
-            .then(modifier)
+            .map { animateFloatAsState(it, spikeAnimationSpec).value }
+    Canvas(
+        modifier =
+            Modifier.fillMaxWidth()
+                .requiredHeight(48.dp)
+                .graphicsLayer(alpha = DefaultGraphicsLayerAlpha)
+                .pointerInteropFilter {
+                    return@pointerInteropFilter when (it.action) {
+                        MotionEvent.ACTION_DOWN,
+                        MotionEvent.ACTION_MOVE -> {
+                            if (it.x in 0F..canvasSize.width) {
+                                onProgressChange(it.x / canvasSize.width)
+                                true
+                            } else false
+                        }
+
+                        MotionEvent.ACTION_UP -> {
+                            onProgressChangeFinished?.invoke()
+                            true
+                        }
+
+                        else -> false
+                    }
+                }
+                .then(modifier)
     ) {
         canvasSize = size
         spikes = size.width / _spikeTotalWidth.toPx()
         spikesAmplitudes.forEachIndexed { index, amplitude ->
             drawRoundRect(
                 brush = waveformBrush,
-                topLeft = Offset(
-                    x = index * _spikeTotalWidth.toPx(),
-                    y = when (waveformAlignment) {
-                        WaveformAlignment.Top -> 0F
-                        WaveformAlignment.Bottom -> size.height - amplitude
-                        WaveformAlignment.Center -> size.height / 2F - amplitude / 2F
-                    }
-                ),
-                size = Size(
-                    width = _spikeWidth.toPx(),
-                    height = amplitude
-                ),
+                topLeft =
+                    Offset(
+                        x = index * _spikeTotalWidth.toPx(),
+                        y =
+                            when (waveformAlignment) {
+                                WaveformAlignment.Top -> 0F
+                                WaveformAlignment.Bottom -> size.height - amplitude
+                                WaveformAlignment.Center -> size.height / 2F - amplitude / 2F
+                            },
+                    ),
+                size = Size(width = _spikeWidth.toPx(), height = amplitude),
                 cornerRadius = CornerRadius(_spikeRadius.toPx(), _spikeRadius.toPx()),
-                style = style
+                style = style,
             )
             drawRect(
                 brush = progressBrush,
-                size = Size(
-                    width = _progress * size.width,
-                    height = size.height
-                ),
-                blendMode = BlendMode.SrcAtop
+                size = Size(width = _progress * size.width, height = size.height),
+                blendMode = BlendMode.SrcAtop,
             )
         }
     }
@@ -140,7 +138,7 @@ private fun List<Int>.toDrawableAmplitudes(
     amplitudeType: AmplitudeType,
     spikes: Int,
     minHeight: Float,
-    maxHeight: Float
+    maxHeight: Float,
 ): List<Float> {
     val amplitudes = map(Int::toFloat)
     if (amplitudes.isEmpty() || spikes == 0) {
@@ -148,10 +146,12 @@ private fun List<Int>.toDrawableAmplitudes(
     }
     val transform = { data: List<Float> ->
         when (amplitudeType) {
-            AmplitudeType.Avg -> data.average()
-            AmplitudeType.Max -> data.max()
-            AmplitudeType.Min -> data.min()
-        }.toFloat().coerceIn(minHeight, maxHeight)
+                AmplitudeType.Avg -> data.average()
+                AmplitudeType.Max -> data.max()
+                AmplitudeType.Min -> data.min()
+            }
+            .toFloat()
+            .coerceIn(minHeight, maxHeight)
     }
     return when {
         spikes > amplitudes.count() -> amplitudes.fillToSize(spikes, transform)

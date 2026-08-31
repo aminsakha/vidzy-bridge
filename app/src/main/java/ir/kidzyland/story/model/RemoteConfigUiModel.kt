@@ -10,8 +10,25 @@ data class RemoteConfigUiModel(
     val link: String,
     val newFeatures: MutableList<String>,
     val podBoxLink: String,
-    val userChangedSliderTimerCount: Int?
-)
+    val userChangedSliderTimerCount: Int?,
+    val challengeEnable: Boolean = true,
+    val loginEnable: Boolean = true,
+    val appAccessEnable: Boolean = true,
+) {
+    companion object {
+        fun default() =
+            RemoteConfigUiModel(
+                isUpdateReady = false,
+                isForceUpdate = false,
+                title = "",
+                description = "",
+                link = "",
+                newFeatures = mutableListOf(),
+                podBoxLink = "",
+                userChangedSliderTimerCount = null,
+            )
+    }
+}
 
 internal fun RemoteConfig.toPresentation(): RemoteConfigUiModel {
     return RemoteConfigUiModel(
@@ -22,6 +39,9 @@ internal fun RemoteConfig.toPresentation(): RemoteConfigUiModel {
         link,
         newFeatures,
         podBoxLink,
-        userChangedSliderTimerCount
+        userChangedSliderTimerCount,
+        challengeEnable,
+        loginEnable,
+        appAccessEnable,
     )
 }

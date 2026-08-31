@@ -1,32 +1,30 @@
 package ir.kidzyland.story.view.activity
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.*
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.*
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
+import ir.kidzyland.story.slider.model.Slide
 import ir.kidzyland.story.util.DeveloperToolsNotifier
 import ir.kidzyland.story.util.deeplink.handleDeepLink
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
@@ -41,33 +39,19 @@ class HomeActivity : BaseActivity() {
 
     companion object {
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
-    }
 
-    private val requestNotificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            if (BuildConfig.DEBUG && isGranted) {
-                DeveloperToolsNotifier.show(this)
-            }
-        }
-
-    private fun maybeShowDeveloperToolsNotification() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val hasPermission =
-                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-
-            if (hasPermission) {
-                DeveloperToolsNotifier.show(this)
-            } else {
-                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        } else {
-            DeveloperToolsNotifier.show(this)
+        fun showHomePage(context: Context) {
+            context.startActivity(Intent(context, HomeActivity::class.java))
         }
     }
 
     private lateinit var binding: ActivityHomeBinding
     private var backedOnce = false
+    private var appAccessEnabled = true
+    private var loginEnabled = true
+    private var challengeEnabled = true
+    private var pendingIntentData: Intent? = null
+    private var pendingIntentHandled = false
 
     private val viewModel: HomeViewModel by viewModels()
 
@@ -78,7 +62,7 @@ class HomeActivity : BaseActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         FirebaseMessaging.getInstance().subscribeToTopic("KidzyStory")
-        handleIntentData(intent)
+        pendingIntentData = intent
 
         initView()
         initObservers()
@@ -93,8 +77,33 @@ class HomeActivity : BaseActivity() {
             },
         )
 
-        if (BuildConfig.DEBUG) {
-            maybeShowDeveloperToolsNotification()
+        checkNotificationPermission()
+    }
+
+    // Notification
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (BuildConfig.DEBUG && isGranted) {
+                DeveloperToolsNotifier.show(this)
+            }
+        }
+
+    private fun checkNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            if (BuildConfig.DEBUG) {
+                DeveloperToolsNotifier.show(this)
+            }
+            return
+        }
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            if (BuildConfig.DEBUG) {
+                DeveloperToolsNotifier.show(this)
+            }
+        } else {
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
@@ -107,23 +116,27 @@ class HomeActivity : BaseActivity() {
         }
 
         // check for payment or deep link data
-        intent?.data?.apply { executeDeepLink(toString(), this) }
+        intent?.dataString?.let { executeDeepLink(link = it) }
     }
 
     private fun executeDeepLink(
         link: String,
-        dataUri: android.net.Uri,
         onOpenBrowser: (String) -> Unit = { openUrlInBrowser(it) },
     ) =
         handleDeepLink(
             link = link,
-            dataUri = dataUri,
             onEditProfile = { onProfileClickHandler() },
             onOpenCategory = { category ->
                 StoryListActivity.showList(context = this@HomeActivity, category = category)
             },
             onShowChallengeList = { ChallengeActivity.showChallenge(this) },
             onOpenBrowser = onOpenBrowser,
+            isAppAccessEnabled = appAccessEnabled,
+            isLoginEnabled = loginEnabled,
+            isChallengeEnabled = challengeEnabled,
+            onBlockedAppAccess = { showAppAccessUnavailableDialog() },
+            onBlockedLogin = { showLoginUnavailableDialog() },
+            onBlockedChallenge = { showChallengeUnavailableDialog() },
         )
 
     override fun onStart() {
@@ -148,27 +161,41 @@ class HomeActivity : BaseActivity() {
             binding.slider.setItemClickListener { _, _, index, _ -> handleSliderAction(index) }
 
             playMute.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PLAY_MUTE)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.PLAY_MUTE
+                )
                 viewModel.toggleMainIntro()
             }
 
             btnSearch.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.SEARCH)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.SEARCH
+                )
                 SearchActivity.showSearch(this@HomeActivity)
             }
 
             btnChallenge.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.CHALLENGE)
+                if (!challengeEnabled) {
+                    showChallengeUnavailableDialog()
+                    return@setStoryClickListener
+                }
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.CHALLENGE
+                )
                 ChallengeActivity.showChallenge(this@HomeActivity)
             }
 
             btnProfileParent.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PROFILE)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.PROFILE
+                )
                 onProfileClickHandler()
             }
 
             userAvatarParent.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PROFILE)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.PROFILE
+                )
                 onProfileClickHandler()
             }
 
@@ -257,7 +284,15 @@ class HomeActivity : BaseActivity() {
         }
 
         viewModel.remoteConfigReady.observe(this) { remoteConfigModel ->
-            Log.v("testUpdate", remoteConfigModel.toString())
+            appAccessEnabled = remoteConfigModel.appAccessEnable
+            loginEnabled = remoteConfigModel.loginEnable
+            challengeEnabled = remoteConfigModel.challengeEnable
+            updateChallengeVisibility()
+            if (!appAccessEnabled) {
+                showAppAccessUnavailableDialog()
+                return@observe
+            }
+            handlePendingIntentData()
             if (remoteConfigModel.isUpdateReady) {
                 DialogManager.showUpdateAppDialog(
                     this,
@@ -306,30 +341,25 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun handleSliderAction(index: Int) {
-        val banner =
-            viewModel.getSelectedSlider(index)
-                ?: return AppLog.e("HomeActivity -> No banner found for index: $index")
+        val banner = viewModel.getSelectedSlider(index) ?: return
 
         val link = banner.link?.trim()
 
         viewModel.sendBannerClickedEvent(banner.entityId.toString())
 
-        link ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
+        link ?: return
 
-        if (link.isBlank()) return AppLog.e("HomeActivity -> Blank banner link for index: $index")
+        if (link.isBlank()) return
 
         try {
             executeDeepLink(
                 link = link,
-                dataUri = link.toUri(),
                 onOpenBrowser = { browserLink ->
                     if (banner.openWithWebView) WebViewActivity.show(this, browserLink)
                     else openUrlInBrowser(browserLink)
                 },
             )
-        } catch (e: Exception) {
-            AppLog.e("HomeActivity -> Unable to handle deep link: ${e.message}")
-        }
+        } catch (e: Exception) {}
     }
 
     private fun setUpNightModeButton(nightMode: String) {
@@ -365,7 +395,9 @@ class HomeActivity : BaseActivity() {
             setIcon(icon)
             setStoryClickListener {
                 viewModel.changeNighMode(nextMode)
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.NIGHT_MODE)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.NIGHT_MODE
+                )
                 Toaster.message(
                     context = this@HomeActivity,
                     messageRes = messageRes,
@@ -451,6 +483,17 @@ class HomeActivity : BaseActivity() {
         binding.btnSearch.show()
     }
 
+    private fun updateChallengeVisibility() {
+        if (challengeEnabled) binding.btnChallenge.show() else binding.btnChallenge.gone()
+    }
+
+    private fun handlePendingIntentData() {
+        if (pendingIntentHandled) return
+        pendingIntentHandled = true
+        handleIntentData(pendingIntentData)
+        pendingIntentData = null
+    }
+
     private fun changeStateOfBgSongImage(isMute: Boolean) {
         if (isMute) binding.playMute.setIcon(R.drawable.ic_mute_music)
         else binding.playMute.setIcon(R.drawable.ic_play_music)
@@ -492,7 +535,9 @@ class HomeActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleIntentData(intent)
+        pendingIntentData = intent
+        pendingIntentHandled = false
+        handlePendingIntentData()
     }
 
     override fun onDestroy() {

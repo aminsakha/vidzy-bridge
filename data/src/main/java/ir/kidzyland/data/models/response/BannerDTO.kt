@@ -5,8 +5,7 @@ import ir.kidzyland.domain.models.Banner
 
 data class BannerDTO(
     val entityId: Int,
-    @SerializedName("open-with-webview")
-    val openWithWebView: Boolean,
+    @SerializedName("open-with-webview") val openWithWebView: Boolean,
     val postId: Int,
     val name: String,
     val description: String,
@@ -15,8 +14,7 @@ data class BannerDTO(
     val order: String,
     val fileType: String,
     val file: String,
-    @SerializedName("android-link")
-    val androidLink: String
+    @SerializedName("android-link") val androidLink: String,
 )
 
 internal fun BannerDTO.toDomain(): Banner {

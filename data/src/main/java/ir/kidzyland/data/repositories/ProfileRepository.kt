@@ -8,10 +8,12 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.onResult
 import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.domain.repositories.IProfileRepository
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
-class ProfileRepository @Inject constructor(
+class ProfileRepository
+@Inject
+constructor(
     override val storyPreferences: StoryPreferences,
     private val profileRemoteDataSource: ProfileRemoteDataSource,
     private val profileLocalDataSource: ProfileLocalDataSource,
@@ -30,7 +32,7 @@ class ProfileRepository @Inject constructor(
                 newAge = metaData.age,
                 newAvatar = metaData.image,
                 isAuthorized = metaData.authorized,
-                isChild = metaData.isChild
+                isChild = metaData.isChild,
             )
             return Result.Success(Unit)
         }
@@ -42,13 +44,12 @@ class ProfileRepository @Inject constructor(
         val refreshToken = authLocalDataSource.getRefreshToken() ?: return Result.Success(Unit)
 
         return requireLogin {
-            profileRemoteDataSource.revokeToken(
-                accessToken = accessToken,
-                refreshToken = refreshToken,
-            )
-        }.onResult {
-            profileLocalDataSource.afterLogOutWorks()
-        }
+                profileRemoteDataSource.revokeToken(
+                    accessToken = accessToken,
+                    refreshToken = refreshToken,
+                )
+            }
+            .onResult { profileLocalDataSource.afterLogOutWorks() }
     }
 
     override fun isMusicMute(): Boolean = profileLocalDataSource.isMusicMute()
@@ -62,5 +63,4 @@ class ProfileRepository @Inject constructor(
     }
 
     override fun getNightMode(): String = profileLocalDataSource.getNightMode()
-
 }

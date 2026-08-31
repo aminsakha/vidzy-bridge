@@ -1,10 +1,10 @@
 package ir.kidzyland.data.api
 
-import ir.kidzyland.data.models.response.adapter.GenericResponse
+import ir.kidzyland.data.models.body.CrashReportBody
 import ir.kidzyland.data.models.response.BannerDTO
 import ir.kidzyland.data.models.response.ContentDTO
-import ir.kidzyland.data.models.body.CrashReportBody
 import ir.kidzyland.data.models.response.RemoteConfigDTO
+import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -12,24 +12,19 @@ import retrofit2.http.Query
 
 interface BaseApiService {
 
-    /**
-     * get about us content
-     */
+    /** get about us content */
     @GET("api/content/about-us")
     suspend fun getAboutContent(
         @Query("offset") offset: Int = 0,
-        @Query("size") pageSize: Int = 50
+        @Query("size") pageSize: Int = 50,
     ): GenericResponse<ContentDTO>
 
-    /**
-     * get privacy policy content
-     */
+    /** get privacy policy content */
     @GET("api/content/privacy-policy")
     suspend fun getPrivacyContent(
         @Query("offset") offset: Int = 0,
-        @Query("size") size: Int = 10
+        @Query("size") size: Int = 10,
     ): GenericResponse<ContentDTO>
-
 
     @GET("api/content/banners")
     suspend fun getAllBanners(
@@ -42,6 +37,6 @@ interface BaseApiService {
 
     @GET("api/content/remote-config")
     suspend fun getRemoteConfig(
-        @Query("appType") appType: String = "mobile",
+        @Query("appType") appType: String = "mobile"
     ): GenericResponse<RemoteConfigDTO>
 }

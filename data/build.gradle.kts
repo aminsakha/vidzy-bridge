@@ -1,53 +1,21 @@
 import ir.kidzyland.gradle.AppVersion
 
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.kapt)
+    id("ir.kidzyland.gradle.android.library")
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.hilt.android)
 }
 
 android {
     namespace = "ir.kidzyland.data"
-    compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = libs.versions.targetSdk.get().toInt()
-
         buildConfigField("String", "VERSION_NAME", "\"${AppVersion.versionName}\"")
         buildConfigField("String", "AUTH_KEY", project.property("AUTH_KEY") as String)
         buildConfigField("String", "AUTH_VALUE", project.property("AUTH_VALUE") as String)
     }
 
-    flavorDimensions += "version"
-    productFlavors {
-        create("bazaar") { dimension = "version" }
-        create("myket") { dimension = "version" }
-        create("podbox") { dimension = "version" }
-        create("playstore") { dimension = "version" }
-        create("direct") { dimension = "version" }
-    }
-
-    buildTypes {
-        getByName("release") {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
     buildFeatures { buildConfig = true }
-
-    kotlin { jvmToolchain(17) }
 }
 
 dependencies {

@@ -1,9 +1,6 @@
 package ir.kidzyland.data.api.middleware
 
-import android.util.Log
-import okhttp3.Interceptor
-import okhttp3.Request
-import okhttp3.Response
+import okhttp3.*
 
 class RetryInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -13,7 +10,6 @@ class RetryInterceptor : Interceptor {
 
         var tryCount = 0
         while (!response.isSuccessful && tryCount < 2) {
-            Log.d("intercept", "Request is not successful - $tryCount")
             tryCount++
             // retry the request
             response = chain.proceed(request)

@@ -18,9 +18,10 @@ interface IBaseInfoRepository {
         appVersion: String,
         androidVersion: Int?,
         deviceModel: String?,
-        deviceBrand: String?
+        deviceBrand: String?,
     ): Result<Unit>
 
     suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig>
 
+    fun getUserChangedSliderTimerCount(): Int
 }

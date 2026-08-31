@@ -4,21 +4,24 @@ import ir.kidzyland.data.api.RefreshTokenApiService
 import ir.kidzyland.data.preferences.StoryPreferences
 import javax.inject.Inject
 
-class TokenRefresher @Inject constructor(
+class TokenRefresher
+@Inject
+constructor(
     private val refreshTokenApiService: RefreshTokenApiService,
-    private val storyPreferences: StoryPreferences
+    private val storyPreferences: StoryPreferences,
 ) {
 
     private val RETRY_LIMIT = 2
     private var retryCounter = 0
 
     /**
-     * Refresh token and save it in preferences then return new token, return null if can't refresh token
+     * Refresh token and save it in preferences then return new token, return null if can't refresh
+     * token
      */
     @Synchronized
     fun refreshToken(): String? {
-        if (!storyPreferences.isTokenExpired() && storyPreferences.userToken.isNullOrEmpty()
-                .not()
+        if (
+            !storyPreferences.isTokenExpired() && storyPreferences.userToken.isNullOrEmpty().not()
         ) {
             return storyPreferences.userToken
         }
@@ -33,19 +36,18 @@ class TokenRefresher @Inject constructor(
 
                 storyPreferences.updateToken(
                     body?.singleResult?.accessToken,
-                    body?.singleResult?.refreshToken
+                    body?.singleResult?.refreshToken,
                 )
 
                 return body?.singleResult?.accessToken
             }
         }
 
-        //Refresh Token fail when changing server configurations, set a counter to prevent a loop
+        // Refresh Token fail when changing server configurations, set a counter to prevent a loop
         if (counterHitLimit()) {
             resetCounter()
             storyPreferences.clearAll()
         }
-
 
         return null
     }
@@ -53,6 +55,6 @@ class TokenRefresher @Inject constructor(
     private fun resetCounter() {
         retryCounter = 0
     }
-    private fun counterHitLimit(): Boolean = retryCounter >= RETRY_LIMIT
 
+    private fun counterHitLimit(): Boolean = retryCounter >= RETRY_LIMIT
 }

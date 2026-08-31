@@ -30,49 +30,58 @@ private val parandeFontFamily =
 
 internal fun parandeDefaultTypography(): ParandeTypography =
     ParandeTypography(
-        headingLarge = TextStyle(
-            fontFamily = parandeFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
-        ),
-        paragraphMedium = TextStyle(
-            fontFamily = parandeFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
-        ),
-        paragraphLarge = TextStyle(
-            fontFamily = parandeFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-        ),
-        titleLarge = TextStyle(
-            fontFamily = parandeFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-        ),
-        titleMedium = TextStyle(
-            fontFamily = parandeFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
-        ),
-        titleSmall = TextStyle(
-            fontFamily = parandeFontFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 16.sp,
-        ),
-        labelLarge = TextStyle(
-            fontFamily = parandeFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
-        ),
-        labelMedium = TextStyle(
-            fontFamily = parandeFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 16.sp,
-        ),
-        labelSmall = TextStyle(
-            fontFamily = parandeFontFamily,
-            fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
-        ),
+        headingLarge =
+            TextStyle(
+                fontFamily = parandeFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
+            ),
+        paragraphMedium =
+            TextStyle(
+                fontFamily = parandeFontFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+            ),
+        paragraphLarge =
+            TextStyle(
+                fontFamily = parandeFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+            ),
+        titleLarge =
+            TextStyle(
+                fontFamily = parandeFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+            ),
+        titleMedium =
+            TextStyle(
+                fontFamily = parandeFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+            ),
+        titleSmall =
+            TextStyle(
+                fontFamily = parandeFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 16.sp,
+            ),
+        labelLarge =
+            TextStyle(
+                fontFamily = parandeFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+            ),
+        labelMedium =
+            TextStyle(
+                fontFamily = parandeFontFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 16.sp,
+            ),
+        labelSmall =
+            TextStyle(
+                fontFamily = parandeFontFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+            ),
     )

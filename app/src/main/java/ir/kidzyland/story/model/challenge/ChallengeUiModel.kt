@@ -2,7 +2,6 @@ package ir.kidzyland.story.model.challenge
 
 import android.os.Parcelable
 import ir.kidzyland.domain.models.challenge.Challenge
-
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -17,19 +16,20 @@ data class ChallengeUiModel(
     val backgroundImage: String?,
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
-    val prize: String?
+    val prize: String?,
 ) : Parcelable
 
-internal fun Challenge.toPresentation(): ChallengeUiModel = ChallengeUiModel(
-    entityId = entityId,
-    name = name,
-    termsAndConditions = termsAndConditions,
-    fromDateTime = fromDateTime,
-    toDateTime = toDateTime,
-    winnersPageUrl = winnersPageUrl,
-    backgroundImage = backgroundImage,
-    winnersAnnouncementDateTime = winnersAnnouncementDateTime,
-    prize = prize,
-    targetProducts = challengeStoryDetails.map { it.toPresentation() },
-    expired = expired
-)
+internal fun Challenge.toPresentation(): ChallengeUiModel =
+    ChallengeUiModel(
+        entityId = entityId,
+        name = name,
+        termsAndConditions = termsAndConditions,
+        fromDateTime = fromDateTime,
+        toDateTime = toDateTime,
+        winnersPageUrl = winnersPageUrl,
+        backgroundImage = backgroundImage,
+        winnersAnnouncementDateTime = winnersAnnouncementDateTime,
+        prize = prize,
+        targetProducts = challengeStoryDetails.map { it.toPresentation() },
+        expired = expired,
+    )

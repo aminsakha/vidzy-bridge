@@ -12,26 +12,12 @@ class MessageEvent(text: String = "", @StringRes textRes: Int = 0, @DrawableRes 
 
     override fun showToast(context: Context) {
         when {
-            !TextUtils.isEmpty(text) && iconRes > 0 -> Toaster.message(
-                context,
-                text,
-                iconRes,
-                Toast.LENGTH_SHORT
-            )
-            !TextUtils.isEmpty(text) && iconRes == 0 -> Toaster.message(
-                context,
-                text
-            )
-            textRes > 0 && iconRes > 0 -> Toaster.message(
-                context,
-                textRes,
-                iconRes,
-                Toast.LENGTH_SHORT
-            )
-            textRes > 0 && iconRes == 0 -> Toaster.message(
-                context,
-                textRes
-            )
+            !TextUtils.isEmpty(text) && iconRes > 0 ->
+                Toaster.message(context, text, iconRes, Toast.LENGTH_SHORT)
+            !TextUtils.isEmpty(text) && iconRes == 0 -> Toaster.message(context, text)
+            textRes > 0 && iconRes > 0 ->
+                Toaster.message(context, textRes, iconRes, Toast.LENGTH_SHORT)
+            textRes > 0 && iconRes == 0 -> Toaster.message(context, textRes)
             else -> {}
         }
     }

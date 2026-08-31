@@ -20,12 +20,8 @@ import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.DownloadViewModel
@@ -34,14 +30,15 @@ import ir.kidzyland.story.viewmodel.DownloadViewModel
 class DownloadActivity : BaseActivity() {
 
     override fun activityName(): String = "DownloadActivity"
+
     companion object {
         fun getDownloadIntent(context: Context): Intent {
-            val intent = Intent(context, DownloadActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            }
+            val intent =
+                Intent(context, DownloadActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
             return intent
         }
-
     }
 
     private val viewModel: DownloadViewModel by viewModels()
@@ -68,34 +65,26 @@ class DownloadActivity : BaseActivity() {
             downloadsList.itemAnimator = DefaultItemAnimator()
             downloadsList.setHasFixedSize(true)
             val itemWidth =
-                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                    R.dimen.margin_padding_small
-                ) - 2 * resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_xxxLarge
-                )) / rowCount
+                (windowManager.defaultDisplay.width -
+                    rowCount * 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small) -
+                    2 * resources.getDimensionPixelOffset(R.dimen.margin_padding_xxxLarge)) /
+                    rowCount
             downloadsList.adapter =
                 GridDownloadedStoriesAdapter(
-                    arrayListOf(), itemWidth,
-                    onClick = { story ->
-                        showStoryDetailActivity(story)
-                    }, onDeleteClicked = { story ->
-                        clickOnRemoveDownloadStory(story)
-                    },
-                    onPauseDownloadClicked = { story ->
-                        pauseDownloadingStory(story)
-                    },
-                    onResumeDownloadClicked = { story ->
-                        resumePausedStory(story)
-                    }
+                    arrayListOf(),
+                    itemWidth,
+                    onClick = { story -> showStoryDetailActivity(story) },
+                    onDeleteClicked = { story -> clickOnRemoveDownloadStory(story) },
+                    onPauseDownloadClicked = { story -> pauseDownloadingStory(story) },
+                    onResumeDownloadClicked = { story -> resumePausedStory(story) },
                 )
 
-            btnBack.setStoryClickListener {
-                finish()
-            }
+            btnBack.setStoryClickListener { finish() }
 
             btnScrollDown.setStoryClickListener {
                 downloadsList.smoothScrollToPosition(
-                    (downloadsList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
+                    (downloadsList.layoutManager as GridLayoutManager)
+                        .findLastVisibleItemPosition() + 1
                 )
             }
         }
@@ -103,13 +92,10 @@ class DownloadActivity : BaseActivity() {
 
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
-            if (isLoading)
-                showLoadingDialog()
-            else
-                hideLoadingDialog()
+            if (isLoading) showLoadingDialog() else hideLoadingDialog()
         }
 
-        viewModel.isNightMode.observe(this) {nightMode ->
+        viewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgDownload.setImageResource(R.drawable.bg_base_circle_night)
                 binding.bgDownloadTree.setImageResource(R.drawable.bg_base_tree_night)
@@ -119,26 +105,19 @@ class DownloadActivity : BaseActivity() {
             }
         }
 
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
+        viewModel.messageEvent.observe(this) { messageEvent -> messageEvent.showToast(this) }
 
         viewModel.downloadStories.observe(this) { stories ->
             if (stories.size > getListsGridSize()) {
                 binding.btnScrollDown.show()
                 YoYo.with(Techniques.Bounce).duration(500).playOn(binding.btnScrollDown)
-            } else
-                binding.btnScrollDown.gone()
+            } else binding.btnScrollDown.gone()
 
             crossFadeDownloadsList {
                 binding.downloadsList.adapter?.let {
-                    (it as GridDownloadedStoriesAdapter).updateDownloadListItems(
-                        stories
-                    )
+                    (it as GridDownloadedStoriesAdapter).updateDownloadListItems(stories)
                 }
             }
         }
@@ -151,13 +130,10 @@ class DownloadActivity : BaseActivity() {
                     EmptyStateCauseUiModel.None -> hideNoData()
                     else -> showServerError()
                 }
-            else
-                hideNoData()
+            else hideNoData()
         }
 
-        viewModel.downloadingStory.observe(this) { download ->
-            handleDownloadingStory(download)
-        }
+        viewModel.downloadingStory.observe(this) { download -> handleDownloadingStory(download) }
     }
 
     private fun handleDownloadingStory(download: Download) {
@@ -182,15 +158,13 @@ class DownloadActivity : BaseActivity() {
     private fun crossFadeDownloadsList(updateAction: () -> Unit) {
         val list = binding.downloadsList
         list.animate().cancel()
-        list.animate()
+        list
+            .animate()
             .alpha(0f)
             .setDuration(120)
             .withEndAction {
                 updateAction()
-                list.animate()
-                    .alpha(1f)
-                    .setDuration(120)
-                    .start()
+                list.animate().alpha(1f).setDuration(120).start()
             }
             .start()
     }
@@ -200,9 +174,12 @@ class DownloadActivity : BaseActivity() {
         viewHolder?.updateProgressBar(downloadedPercent)
     }
 
-    private fun getRecyclerViewHolder(position: Int): GridDownloadedStoriesAdapter.DownloadListViewHolder? {
+    private fun getRecyclerViewHolder(
+        position: Int
+    ): GridDownloadedStoriesAdapter.DownloadListViewHolder? {
         val holder = binding.downloadsList.findViewHolderForAdapterPosition(position)
-        return if (holder != null) holder as GridDownloadedStoriesAdapter.DownloadListViewHolder else null
+        return if (holder != null) holder as GridDownloadedStoriesAdapter.DownloadListViewHolder
+        else null
     }
 
     private fun showInternetError() {
@@ -210,7 +187,7 @@ class DownloadActivity : BaseActivity() {
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
-            R.string.retry
+            R.string.retry,
         ) {
             binding.downloadNoData.gone()
             viewModel.getDownloadStories()
@@ -223,7 +200,7 @@ class DownloadActivity : BaseActivity() {
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
-            R.string.retry
+            R.string.retry,
         ) {
             binding.downloadNoData.gone()
             viewModel.getDownloadStories()
@@ -234,7 +211,7 @@ class DownloadActivity : BaseActivity() {
     private fun showNoDataView() {
         binding.downloadNoData.setData(
             R.drawable.ic_no_downloaded_stories,
-            R.string.downloaded_stories_not_found_error
+            R.string.downloaded_stories_not_found_error,
         )
         binding.downloadNoData.show()
     }
@@ -244,21 +221,13 @@ class DownloadActivity : BaseActivity() {
     }
 
     private fun showStoryDetailActivity(story: StoryUiModel) {
-        StoryDetailsActivity.showStory(
-            this@DownloadActivity,
-            story,
-            submitted = story.submitted
-        )
+        StoryDetailsActivity.showStory(this@DownloadActivity, story, submitted = story.submitted)
     }
 
-    /**
-     * download actions
-     */
-
+    /** download actions */
     private fun resumePausedStory(storyModel: StoryUiModel) {
         Toaster.message(this, R.string.single_download_is_started)
         viewModel.resumeDownload(storyModel)
-
     }
 
     private fun pauseDownloadingStory(storyModel: StoryUiModel) {
@@ -270,39 +239,33 @@ class DownloadActivity : BaseActivity() {
             Toaster.message(
                 this,
                 getString(R.string.activity_download_remove_impossible),
-                Toast.LENGTH_LONG
+                Toast.LENGTH_LONG,
             )
             return
         }
         DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.activity_download_remove_story),
-            onPositive = {
-                removeDownloadStory(storyModel)
-            },
+            onPositive = { removeDownloadStory(storyModel) },
             onNegative = {},
             closeDialogWhenClickOutside = true,
-            nightMode = viewModel.isNightMode()
+            nightMode = viewModel.isNightMode(),
         )
     }
 
     private fun removeDownloadStory(storyModel: StoryUiModel) {
         viewModel.removeDownloadStory(storyModel)
         hasChanges = true
-        AppLog.d("${ProfileActivity.SECTION_DOWNLOADS} =>> set result changed=true from DownloadActivity")
         setResult(
             RESULT_OK,
             Intent().apply {
                 putExtra(ProfileActivity.EXTRA_PROFILE_LISTS_CHANGED, true)
                 putExtra(ProfileActivity.EXTRA_CHANGED_SECTION, ProfileActivity.SECTION_DOWNLOADS)
-            }
+            },
         )
     }
 
     override fun finish() {
-        if (hasChanges) {
-            AppLog.d("${ProfileActivity.SECTION_DOWNLOADS} =>> finishing with changes")
-        }
         super.finish()
     }
 

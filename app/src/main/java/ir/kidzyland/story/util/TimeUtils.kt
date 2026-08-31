@@ -17,10 +17,8 @@ fun calculateTimeDifference(startTime: Long, endTime: Long): Int {
     return durationSecs.toInt()
 }
 
-fun calculateSpendTime(startTime: Long) = calculateTimeDifference(
-    startTime = startTime,
-    System.currentTimeMillis()
-)
+fun calculateSpendTime(startTime: Long) =
+    calculateTimeDifference(startTime = startTime, System.currentTimeMillis())
 
 fun getCurrentTime(): String {
     val millis = System.currentTimeMillis()
@@ -42,9 +40,7 @@ fun getDaySeconds(timeString: String): Int {
 }
 
 fun getDayTimeInSeconds(currentTimeMillis: Long): Int {
-    val calendar = Calendar.getInstance().apply {
-        timeInMillis = currentTimeMillis
-    }
+    val calendar = Calendar.getInstance().apply { timeInMillis = currentTimeMillis }
     val hours = calendar.get(Calendar.HOUR_OF_DAY)
     val minutes = calendar.get(Calendar.MINUTE)
     val seconds = calendar.get(Calendar.SECOND)

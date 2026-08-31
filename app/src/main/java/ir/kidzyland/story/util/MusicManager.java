@@ -67,7 +67,6 @@ public class MusicManager {
                     try {
                         stopMusic();
                     } catch (Exception e) {
-                        e.printStackTrace();
                     }
                 }
 
@@ -110,7 +109,6 @@ public class MusicManager {
             audioTitlePlayer.setOnCompletionListener(mediaPlayer -> resumeMusic());
 
         } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 
@@ -121,7 +119,6 @@ public class MusicManager {
             try {
                 audioTitlePlayer.stop();
             } catch (Exception e) {
-                e.printStackTrace();
             }
 
             // release the resources
@@ -142,7 +139,6 @@ public class MusicManager {
             try {
                 mMediaPlayer.stop();
             } catch (Exception e) {
-                e.printStackTrace();
             }
 
             // release the resources
@@ -188,7 +184,6 @@ public class MusicManager {
             }
             clickMediaPlayer.start();
         } catch (IllegalStateException e) {
-            e.printStackTrace();
         }
     }
 
@@ -201,7 +196,6 @@ public class MusicManager {
             }
             splashMediaPlayer.start();
         } catch (IllegalStateException e) {
-            e.printStackTrace();
         }
     }
 
@@ -212,7 +206,6 @@ public class MusicManager {
             try {
                 splashMediaPlayer.stop();
             } catch (Exception e) {
-                e.printStackTrace();
             }
 
             // release the resources

@@ -4,15 +4,11 @@ import android.content.Context
 import android.content.DialogInterface
 import android.os.Build
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.view.Window
-import android.view.WindowManager
+import android.view.*
 import androidx.fragment.app.DialogFragment
-import ir.kidzyland.story.view.dialog.blur_dialog.BlurDialogEngine
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.removeSystemUi
+import ir.kidzyland.story.view.dialog.blur_dialog.BlurDialogEngine
 
 open class BaseDialog : DialogFragment() {
 
@@ -20,11 +16,10 @@ open class BaseDialog : DialogFragment() {
 
     private var mBlurEngine: BlurDialogEngine? = null
 
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         try {
             dialog?.let {
@@ -39,9 +34,7 @@ open class BaseDialog : DialogFragment() {
                     it.window?.addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
                 }
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        } catch (e: Exception) {}
         return super.onCreateView(inflater, container, savedInstanceState)
     }
 
@@ -62,8 +55,7 @@ open class BaseDialog : DialogFragment() {
     override fun onResume() {
         super.onResume()
 
-        mBlurEngine?.onResume(getRetainInstance());
-
+        mBlurEngine?.onResume(getRetainInstance())
     }
 
     override fun onAttach(context: Context) {
@@ -77,11 +69,10 @@ open class BaseDialog : DialogFragment() {
         try {
             dialog?.let {
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
-//                it.window?.getAttributes().windowAnimations = R.style.DialogAnimation
+                //                it.window?.getAttributes().windowAnimations =
+                // R.style.DialogAnimation
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        } catch (e: Exception) {}
     }
 
     override fun onStart() {
@@ -90,15 +81,13 @@ open class BaseDialog : DialogFragment() {
             dialog?.let {
                 it.window?.setLayout(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
+                    ViewGroup.LayoutParams.MATCH_PARENT,
                 )
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
                 it.window?.setBackgroundDrawableResource(R.color.white_transparent_30)
                 it.setCanceledOnTouchOutside(true)
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        } catch (e: Exception) {}
     }
 
     override fun onDestroy() {
@@ -109,15 +98,11 @@ open class BaseDialog : DialogFragment() {
                 it.window?.clearFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD)
                 it.window?.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        } catch (e: Exception) {}
 
-        myWindow?.let {
-            removeSystemUi(it)
-        }
+        myWindow?.let { removeSystemUi(it) }
 
-        mBlurEngine?.onDetach();
+        mBlurEngine?.onDetach()
 
         super.onDestroy()
     }
@@ -126,7 +111,6 @@ open class BaseDialog : DialogFragment() {
         super.onDismiss(dialog)
 
         mBlurEngine?.onDismiss()
-
     }
 
     fun cancelDialog() {

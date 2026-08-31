@@ -12,9 +12,11 @@ import ir.kidzyland.story.util.getDayTimeInSeconds
 import javax.inject.Inject
 
 @HiltViewModel
-class NightModeViewModel @Inject constructor(
+class NightModeViewModel
+@Inject
+constructor(
     private val getNightModeUseCase: GetNightModeUseCase,
-    private val setNightModeUseCase: SetNightModeUseCase
+    private val setNightModeUseCase: SetNightModeUseCase,
 ) : ViewModel() {
 
     var nightModeSwitch: MutableLiveData<String> = MutableLiveData()
@@ -23,23 +25,20 @@ class NightModeViewModel @Inject constructor(
 
     fun updateNightMode() {
         nightModeSwitch.value = getNightModeUseCase()
-        checkIsNightMode(
-            nightModeSwitch.value!!,
-        )
+        checkIsNightMode(nightModeSwitch.value!!)
     }
 
-    private fun checkIsNightMode(
-        mode: String
-    ) {
-        current = if (mode == NightModeUiModel.AUTO.name) {
-            val currentTimeSec = getDayTimeInSeconds(System.currentTimeMillis())
-            val startDaySec = START_DAY_SECONDS
-            val endDaySec = END_DAY_SECONDS
+    private fun checkIsNightMode(mode: String) {
+        current =
+            if (mode == NightModeUiModel.AUTO.name) {
+                val currentTimeSec = getDayTimeInSeconds(System.currentTimeMillis())
+                val startDaySec = START_DAY_SECONDS
+                val endDaySec = END_DAY_SECONDS
 
-            currentTimeSec < startDaySec || currentTimeSec > endDaySec
-        } else {
-            mode == NightModeUiModel.NIGHT.name
-        }
+                currentTimeSec < startDaySec || currentTimeSec > endDaySec
+            } else {
+                mode == NightModeUiModel.NIGHT.name
+            }
 
         if (current != isNightMode.value) {
             isNightMode.value = current

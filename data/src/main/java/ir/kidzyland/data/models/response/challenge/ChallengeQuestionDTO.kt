@@ -9,24 +9,26 @@ data class ChallengeQuestionDTO(
     val type: String,
     val config: ConfigDTO? = null,
     val validator: ValidatorDTO? = null,
-    val options: List<QuestionOptionDTO>? = null
+    val options: List<QuestionOptionDTO>? = null,
 )
 
-internal fun ChallengeQuestionDTO.toDomain(): ChallengeQuestion = ChallengeQuestion(
-    id = id,
-    title = title,
-    type = when (type) {
-        "TEXT_BOX" -> QuestionType.TEXT_BOX
-        "TEXT_AREA" -> QuestionType.TEXT_AREA
-        "RADIO" -> QuestionType.RADIO
-        "CHECK_BOX" -> QuestionType.CHECK_BOX
-        "IMAGE_CHOICE" -> QuestionType.IMAGE_CHOICE
-        "FILE" -> QuestionType.FILE
-        else -> QuestionType.NONE
-    },
-    imageUrl = config?.imageUrl,
-    maxFileSize = config?.maxFileSize,
-    limitFileSize = config?.limitFileSize,
-    validator = validator?.toDomain(),
-    options = options?.map { it.toDomain(id) }
-)
+internal fun ChallengeQuestionDTO.toDomain(): ChallengeQuestion =
+    ChallengeQuestion(
+        id = id,
+        title = title,
+        type =
+            when (type) {
+                "TEXT_BOX" -> QuestionType.TEXT_BOX
+                "TEXT_AREA" -> QuestionType.TEXT_AREA
+                "RADIO" -> QuestionType.RADIO
+                "CHECK_BOX" -> QuestionType.CHECK_BOX
+                "IMAGE_CHOICE" -> QuestionType.IMAGE_CHOICE
+                "FILE" -> QuestionType.FILE
+                else -> QuestionType.NONE
+            },
+        imageUrl = config?.imageUrl,
+        maxFileSize = config?.maxFileSize,
+        limitFileSize = config?.limitFileSize,
+        validator = validator?.toDomain(),
+        options = options?.map { it.toDomain(id) },
+    )

@@ -16,7 +16,7 @@
         <path
             android:pathData="M802.38,-6.27H-4.22V393.73H802.38V-6.27Z">
           <aapt:attr name="android:fillColor">
-            <gradient 
+            <gradient
                 android:startX="399.03"
                 android:startY="-396.54"
                 android:endX="399.03"

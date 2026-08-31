@@ -21,7 +21,7 @@ fun Brush.Companion.infiniteHorizontalGradient(
     infiniteTransition: InfiniteTransition = rememberInfiniteTransition(),
     animation: DurationBasedAnimationSpec<Float> = tween(2000, easing = LinearEasing),
     colors: List<Color>,
-    width: Float
+    width: Float,
 ): Brush {
     val offset by getInfiniteOffset(infiniteTransition, animation, width)
     return horizontalGradient(colors, offset, offset + width, TileMode.Mirror)
@@ -32,7 +32,7 @@ fun Brush.Companion.infiniteVerticalGradient(
     infiniteTransition: InfiniteTransition = rememberInfiniteTransition(),
     animation: DurationBasedAnimationSpec<Float> = tween(2000, easing = LinearEasing),
     colors: List<Color>,
-    width: Float
+    width: Float,
 ): Brush {
     val offset by getInfiniteOffset(infiniteTransition, animation, width)
     return verticalGradient(colors, offset, offset + width, TileMode.Mirror)
@@ -43,14 +43,14 @@ fun Brush.Companion.infiniteLinearGradient(
     infiniteTransition: InfiniteTransition = rememberInfiniteTransition(),
     animation: DurationBasedAnimationSpec<Float> = tween(2000, easing = LinearEasing),
     colors: List<Color>,
-    width: Float
+    width: Float,
 ): Brush {
     val offset by getInfiniteOffset(infiniteTransition, animation, width)
     return linearGradient(
         colors,
         Offset(offset, offset),
         Offset(offset + width, offset + width),
-        TileMode.Mirror
+        TileMode.Mirror,
     )
 }
 
@@ -58,14 +58,11 @@ fun Brush.Companion.infiniteLinearGradient(
 private fun getInfiniteOffset(
     infiniteTransition: InfiniteTransition,
     animation: DurationBasedAnimationSpec<Float>,
-    width: Float
+    width: Float,
 ): State<Float> {
     return infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = width * 2,
-        animationSpec = infiniteRepeatable(
-            animation = animation,
-            repeatMode = RepeatMode.Restart
-        )
+        animationSpec = infiniteRepeatable(animation = animation, repeatMode = RepeatMode.Restart),
     )
 }

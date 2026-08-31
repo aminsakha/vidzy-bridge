@@ -1,97 +1,90 @@
 package ir.kidzyland.data.models.response.adapter
 
-import android.util.Log
 import ir.kidzyland.data.util.CheckConnectivityUtil
+import java.net.HttpURLConnection
 import okhttp3.Request
 import okhttp3.ResponseBody
 import okio.Timeout
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Converter
+import retrofit2.*
 import retrofit2.Response
-import java.net.HttpURLConnection
 
 internal class NetworkResponseCall<S : Any, E : Any>(
     private val delegate: Call<S>,
-    private val errorConverter: Converter<ResponseBody, E>
+    private val errorConverter: Converter<ResponseBody, E>,
 ) : Call<NetworkResponse<S, E>> {
 
     override fun enqueue(callback: Callback<NetworkResponse<S, E>>) {
-        return delegate.enqueue(object : Callback<S> {
-            override fun onResponse(call: Call<S>, response: Response<S>) {
-                val body = response.body()
-                val code = response.code()
-                val error = response.errorBody()
+        return delegate.enqueue(
+            object : Callback<S> {
+                override fun onResponse(call: Call<S>, response: Response<S>) {
+                    val body = response.body()
+                    val code = response.code()
+                    val error = response.errorBody()
 
-                Log.d("Network", "body => $body")
-                Log.d("Network", "code => $code")
-
-                if (response.isSuccessful) {
-                    if (body != null) {
-                        Log.d("Network", "success has body")
-                        callback.onResponse(
-                            this@NetworkResponseCall,
-                            Response.success(NetworkResponse.Success(body))
-                        )
+                    if (response.isSuccessful) {
+                        if (body != null) {
+                            callback.onResponse(
+                                this@NetworkResponseCall,
+                                Response.success(NetworkResponse.Success(body)),
+                            )
+                        } else {
+                            // Response is successful but the body is null
+                            callback.onResponse(
+                                this@NetworkResponseCall,
+                                Response.success(NetworkResponse.SuccessWithOutBody),
+                            )
+                        }
                     } else {
-                        Log.d("Network", "success without body")
-                        // Response is successful but the body is null
-                        callback.onResponse(
-                            this@NetworkResponseCall,
-                            Response.success(NetworkResponse.SuccessWithOutBody)
-                        )
-                    }
-                } else {
-                    val errorBody = when {
-                        error == null -> null
-                        error.contentLength() == 0L -> null
-                        else -> try {
-                            errorConverter.convert(error)
-                        } catch (ex: Exception) {
-                            null
-                        }
-                    }
-                    when {
-                        code == HttpURLConnection.HTTP_UNAUTHORIZED -> {
-                            Log.d("Network", "401 error")
-                            callback.onResponse(
-                                this@NetworkResponseCall,
-                                Response.success(
-                                    NetworkResponse.AuthenticationError(
-                                        errorBody,
-                                        code
-                                    )
+                        val errorBody =
+                            when {
+                                error == null -> null
+                                error.contentLength() == 0L -> null
+                                else ->
+                                    try {
+                                        errorConverter.convert(error)
+                                    } catch (ex: Exception) {
+                                        null
+                                    }
+                            }
+                        when {
+                            code == HttpURLConnection.HTTP_UNAUTHORIZED -> {
+                                callback.onResponse(
+                                    this@NetworkResponseCall,
+                                    Response.success(
+                                        NetworkResponse.AuthenticationError(errorBody, code)
+                                    ),
                                 )
-                            )
-                        }
-                        errorBody != null -> {
-                            Log.d("Network", "error has body")
-                            callback.onResponse(
-                                this@NetworkResponseCall,
-                                Response.success(NetworkResponse.ApiError(errorBody, code))
-                            )
-                        }
-                        else -> {
-                            Log.d("Network", "error without body")
-                            callback.onResponse(
-                                this@NetworkResponseCall,
-                                Response.success(NetworkResponse.UnknownError(null))
-                            )
+                            }
+                            errorBody != null -> {
+                                callback.onResponse(
+                                    this@NetworkResponseCall,
+                                    Response.success(NetworkResponse.ApiError(errorBody, code)),
+                                )
+                            }
+                            else -> {
+                                callback.onResponse(
+                                    this@NetworkResponseCall,
+                                    Response.success(NetworkResponse.UnknownError(null)),
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            override fun onFailure(call: Call<S>, throwable: Throwable) {
-                val networkResponse =
-                    if (CheckConnectivityUtil.checkHasConnectionAndInternet() == CheckConnectivityUtil.ConnectivityState.HASINTERNET) {
-                        NetworkResponse.UnknownError(throwable)
-                    } else {
-                        NetworkResponse.NetworkError(throwable)
-                    }
-                callback.onResponse(this@NetworkResponseCall, Response.success(networkResponse))
+                override fun onFailure(call: Call<S>, throwable: Throwable) {
+                    val networkResponse =
+                        if (
+                            CheckConnectivityUtil.checkHasConnectionAndInternet() ==
+                                CheckConnectivityUtil.ConnectivityState.HASINTERNET
+                        ) {
+                            NetworkResponse.UnknownError(throwable)
+                        } else {
+                            NetworkResponse.NetworkError(throwable)
+                        }
+                    callback.onResponse(this@NetworkResponseCall, Response.success(networkResponse))
+                }
             }
-        })
+        )
     }
 
     override fun isExecuted() = delegate.isExecuted
@@ -107,7 +100,6 @@ internal class NetworkResponseCall<S : Any, E : Any>(
     }
 
     override fun request(): Request = delegate.request()
+
     override fun timeout(): Timeout = delegate.timeout()
-
-
 }

@@ -2,20 +2,22 @@ package ir.kidzyland.data.source.local
 
 import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
-import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.entity.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.models.profile.User
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 @Singleton
-class ProfileLocalDataSource @Inject constructor(
+class ProfileLocalDataSource
+@Inject
+constructor(
     private val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
-    private val favDAO: FavDAO
+    private val favDAO: FavDAO,
 ) {
 
     fun getUserProfile(): Flow<User?> = userDAO.getUser().map { it?.toDomain(true) }
@@ -24,12 +26,9 @@ class ProfileLocalDataSource @Inject constructor(
         newAge: Int,
         newAvatar: String?,
         isAuthorized: Boolean,
-        isChild: Boolean
+        isChild: Boolean,
     ) {
-        var user: UserEntity? = null
-        userDAO.getUser().collect {
-            user = it
-        }
+        val user = userDAO.getUser().first()
         user?.let {
             it.age = newAge
             it.image = newAvatar
@@ -56,5 +55,4 @@ class ProfileLocalDataSource @Inject constructor(
     }
 
     fun getNightMode(): String = storyPreferences.nightMode ?: ""
-
 }

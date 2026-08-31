@@ -24,19 +24,20 @@ sealed class AppAnalyticsEvents(
         DETAIL("detail_screen"),
         SEARCH("search_screen"),
         DEEPLINK("deep_link"),
-        NAVIGATION("navigation")
+        NAVIGATION("navigation"),
     }
 
     /** Login And Switch Account */
     enum class LoginType(val raw: String) {
-        MANUAL("manual"), AUTO("auto_login")
+        MANUAL("manual"),
+        AUTO("auto_login"),
     }
 
     data class StartLogin(val loginType: LoginType) :
         AppAnalyticsEvents(
             firebaseKey = "${LOGIN_PREFIX}start",
             adTraceKey = "hv44bm",
-            params = mapOf("type" to loginType.raw)
+            params = mapOf("type" to loginType.raw),
         )
 
     data object RequestOtp :
@@ -49,33 +50,35 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "${LOGIN_PREFIX}child_select",
             adTraceKey = "nwbh86",
-            params = mapOf("source" to source.raw)
+            params = mapOf("source" to source.raw),
         )
 
     data class LoginResult(val userType: String, val isSuccess: Boolean, val errorMessage: String) :
         AppAnalyticsEvents(
             firebaseKey = "${LOGIN_PREFIX}result",
             adTraceKey = "t46911",
-            params = mapOf(
-                "type" to userType,
-                "state" to if (isSuccess) "success" else "error",
-                "error_type" to errorMessage
-            )
+            params =
+                mapOf(
+                    "type" to userType,
+                    "state" to if (isSuccess) "success" else "error",
+                    "error_type" to errorMessage,
+                ),
         )
 
     data class ProfileSwitch(
         val sourceScreen: SourceScreens,
         val isSuccess: Boolean,
-        val errorMessage: String
+        val errorMessage: String,
     ) :
         AppAnalyticsEvents(
             firebaseKey = "${PROFILE_PREFIX}switch",
             adTraceKey = "a6eq1r",
-            params = mapOf(
-                "source" to sourceScreen.raw,
-                "state" to if (isSuccess) "success" else "error",
-                "error_type" to errorMessage
-            )
+            params =
+                mapOf(
+                    "source" to sourceScreen.raw,
+                    "state" to if (isSuccess) "success" else "error",
+                    "error_type" to errorMessage,
+                ),
         )
 
     /** Player */
@@ -89,21 +92,21 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "${STORY_PREFIX}play",
             adTraceKey = "6jqgj4",
-            params = mapOf("name" to contentTitle, "story_progress" to storyProgress.raw)
+            params = mapOf("name" to contentTitle, "story_progress" to storyProgress.raw),
         )
 
     data class StoryComplete(val contentTitle: String) :
         AppAnalyticsEvents(
             firebaseKey = "${STORY_PREFIX}complete",
             adTraceKey = "1tny4u",
-            params = mapOf("name" to contentTitle)
+            params = mapOf("name" to contentTitle),
         )
 
     data class StoryPlayFailed(val error: String) :
         AppAnalyticsEvents(
             firebaseKey = "${STORY_PREFIX}error",
             adTraceKey = "l1m8gz",
-            params = mapOf("error_type" to error)
+            params = mapOf("error_type" to error),
         )
 
     /** Common */
@@ -119,10 +122,7 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "banner_click",
             adTraceKey = "ltvj0e",
-            params = mapOf(
-                "name" to bannerInfo,
-                "source" to sourceScreen.raw
-            )
+            params = mapOf("name" to bannerInfo, "source" to sourceScreen.raw),
         )
 
     data class SearchQueryEnter(
@@ -134,32 +134,28 @@ sealed class AppAnalyticsEvents(
             firebaseKey = "search_click",
             adTraceKey = "9kxx27",
             params =
-                mapOf(
-                    "name" to searchQuery,
-                    "type" to searchType,
-                    "source" to sourceScreen.raw,
-                )
+                mapOf("name" to searchQuery, "type" to searchType, "source" to sourceScreen.raw),
         )
 
     data class CategorySelect(val categoryName: String, val sourceScreen: SourceScreens) :
         AppAnalyticsEvents(
             firebaseKey = "category_select",
             adTraceKey = "748enj",
-            params = mapOf("name" to categoryName, "source" to sourceScreen.raw)
+            params = mapOf("name" to categoryName, "source" to sourceScreen.raw),
         )
 
     data class StoryDetailsView(val contentTitle: String, val sourceScreen: String) :
         AppAnalyticsEvents(
             firebaseKey = "content_detail_view",
             adTraceKey = "gx16lc",
-            params = mapOf("name" to contentTitle, "source" to sourceScreen)
+            params = mapOf("name" to contentTitle, "source" to sourceScreen),
         )
 
     data class NavigationItemClick(val navItemName: NavigationItem) :
         AppAnalyticsEvents(
             firebaseKey = "navigation_click",
             adTraceKey = "6h0qob",
-            params = mapOf("item" to navItemName.raw)
+            params = mapOf("item" to navItemName.raw),
         )
 
     /** Download */
@@ -167,34 +163,28 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "${DOWNLOAD_PREFIX}start",
             adTraceKey = "wqmvt1",
-            params = mapOf(
-                "name" to contentTitle,
-                "category_name" to categoryName
-            )
+            params = mapOf("name" to contentTitle, "category_name" to categoryName),
         )
 
     data class DownloadComplete(val contentTitle: String, val categoryName: String) :
         AppAnalyticsEvents(
             firebaseKey = "${DOWNLOAD_PREFIX}complete",
             adTraceKey = "5ig3tg",
-            params = mapOf(
-                "name" to contentTitle,
-                "category_name" to categoryName
-            )
+            params = mapOf("name" to contentTitle, "category_name" to categoryName),
         )
 
     data class DownloadError(val errorMessage: String) :
         AppAnalyticsEvents(
             firebaseKey = "${DOWNLOAD_PREFIX}error",
             adTraceKey = "dpa0oe",
-            params = mapOf("error_type" to errorMessage)
+            params = mapOf("error_type" to errorMessage),
         )
 
     data class DownloadRemove(val contentTitle: String, val categoryName: String) :
         AppAnalyticsEvents(
             firebaseKey = "${DOWNLOAD_PREFIX}remove",
             adTraceKey = "f0mf7v",
-            params = mapOf("name" to contentTitle, "category_name" to categoryName)
+            params = mapOf("name" to contentTitle, "category_name" to categoryName),
         )
 
     /** Favorite */
@@ -202,14 +192,14 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "${FAVORITE_PREFIX}add",
             adTraceKey = "4b3cbi",
-            params = mapOf("name" to contentTitle, "category_name" to categoryName)
+            params = mapOf("name" to contentTitle, "category_name" to categoryName),
         )
 
     data class FavoriteRemove(val contentTitle: String, val categoryName: String) :
         AppAnalyticsEvents(
             firebaseKey = "${FAVORITE_PREFIX}remove",
             adTraceKey = "mp8auw",
-            params = mapOf("name" to contentTitle, "category_name" to categoryName)
+            params = mapOf("name" to contentTitle, "category_name" to categoryName),
         )
 
     /** Challenge */
@@ -217,17 +207,18 @@ sealed class AppAnalyticsEvents(
         val challengeTitle: String,
         val isActive: Boolean,
         val isStart: Boolean,
-        val entryPoint: SourceScreens
+        val entryPoint: SourceScreens,
     ) :
         AppAnalyticsEvents(
             firebaseKey = "${CHALLENGE_PREFIX}detail_view",
             adTraceKey = "rk48rx",
-            params = mapOf(
-                "name" to challengeTitle,
-                "is_active" to isActive,
-                "is_start" to isStart,
-                "entry_point" to entryPoint.raw
-            )
+            params =
+                mapOf(
+                    "name" to challengeTitle,
+                    "is_active" to isActive,
+                    "is_start" to isStart,
+                    "entry_point" to entryPoint.raw,
+                ),
         )
 
     data class ChallengeStart(

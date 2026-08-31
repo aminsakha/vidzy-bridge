@@ -20,112 +20,104 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class RemoteStoryDataSource @Inject constructor(
-    private val storyApiService: StoryApiService,
-) {
+class RemoteStoryDataSource @Inject constructor(private val storyApiService: StoryApiService) {
 
-    suspend fun getStory(
-        entityId: Long,
-    ): Result<Story> {
+    suspend fun getStory(entityId: Long): Result<Story> {
 
-        return storyApiService.getSingleStory(entityId = entityId).mapEntityOrError(
-            getOne = {
-                val storyItem = it.singleResult
-                storyItem?.customFields?.audioFile?.let { storyItem }
-            },
-            mapOne = {
-                it.toDomain()
-            },
-        )
+        return storyApiService
+            .getSingleStory(entityId = entityId)
+            .mapEntityOrError(
+                getOne = {
+                    val storyItem = it.singleResult
+                    storyItem?.customFields?.audioFile?.let { storyItem }
+                },
+                mapOne = { it.toDomain() },
+            )
     }
 
-    suspend fun registerStoryHLS(
-        entityId: Long,
-    ): Result<HLSItem> {
-        return storyApiService.registerStoryHLS(entityId = entityId)
+    suspend fun registerStoryHLS(entityId: Long): Result<HLSItem> {
+        return storyApiService
+            .registerStoryHLS(entityId = entityId)
             .mapEntityOrError(
                 getOne = {
                     val hLSItemResponse = it.singleResult
-                    hLSItemResponse?.m3u8Link?.let {
-                        hLSItemResponse
-                    }
+                    hLSItemResponse?.m3u8Link?.let { hLSItemResponse }
                 },
-                mapOne = { it.toDomain() }, nullError = Error.EmptyResult
+                mapOne = { it.toDomain() },
+                nullError = Error.EmptyResult,
             )
     }
 
-    suspend fun getSuggestedStories(
-        storyId: Long,
-    ): Result<List<Story>> {
-        return storyApiService.getSuggestedStories(storyId)
-            .mapEntitiesOrError(
-                getList = { it.result },
-                mapItem = { it.toDomain() },
-            )
+    suspend fun getSuggestedStories(storyId: Long): Result<List<Story>> {
+        return storyApiService
+            .getSuggestedStories(storyId)
+            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
     }
 
-    /**
-     * Search For stories
-     */
+    /** Search For stories */
     suspend fun getSearchedStories(pageSize: Int, name: String): Pager<Int, SearchedStoryState> {
         return Pager(
-            config = PagingConfig(
-                pageSize = pageSize, initialLoadSize = pageSize, enablePlaceholders = false
-            ), pagingSourceFactory = {
-                SearchedStoriesPagingSource(
-                    storyName = name, api = storyApiService
-                )
-            })
+            config =
+                PagingConfig(
+                    pageSize = pageSize,
+                    initialLoadSize = pageSize,
+                    enablePlaceholders = false,
+                ),
+            pagingSourceFactory = {
+                SearchedStoriesPagingSource(storyName = name, api = storyApiService)
+            },
+        )
     }
 
     suspend fun getAllStoryCategories(): Result<List<Category>> {
-        return storyApiService.getAllStoryCategories().mapEntitiesOrError(
-            getList = { it.result },
-            mapItem = { it.toDomain() },
-        )
+        return storyApiService
+            .getAllStoryCategories()
+            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
     }
 
-    fun getAllProductsOfCategory(
-        categoryId: Long,
-        pageSize: Int,
-    ): Pager<Int, Story> {
+    fun getAllProductsOfCategory(categoryId: Long, pageSize: Int): Pager<Int, Story> {
         return Pager(
-            config = PagingConfig(
-                pageSize = pageSize, initialLoadSize = pageSize, enablePlaceholders = false
-            ), pagingSourceFactory = {
+            config =
+                PagingConfig(
+                    pageSize = pageSize,
+                    initialLoadSize = pageSize,
+                    enablePlaceholders = false,
+                ),
+            pagingSourceFactory = {
                 AllStoriesPagingSource(
                     loadResult = { offset, pageSize, currentPage ->
-                        storyApiService.getAllProductsOfCategory(
-                            id = categoryId,
-                            offset = offset,
-                            pageSize = pageSize,
-                        ).toLoadResult(
-                            currentPage,
-                            pageSize = pageSize,
-                        ) { response ->
-                            response.result?.map { it.toDomain() } ?: emptyList()
-                        }
+                        storyApiService
+                            .getAllProductsOfCategory(
+                                id = categoryId,
+                                offset = offset,
+                                pageSize = pageSize,
+                            )
+                            .toLoadResult(currentPage, pageSize = pageSize) { response ->
+                                response.result?.map { it.toDomain() } ?: emptyList()
+                            }
                     }
                 )
-            })
+            },
+        )
     }
 
     suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
-        return storyApiService.rateStory(postId = postId, rate = rate).mapEntityOrError(
-            getOne = { it.singleResult },
-            mapOne = { true },
-            nullError = Error.EmptyResult,
-        )
+        return storyApiService
+            .rateStory(postId = postId, rate = rate)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { true },
+                nullError = Error.EmptyResult,
+            )
     }
 
     suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean> {
-        return storyApiService.sendListenTime(entityId = entityId, listenTime = listenTimeSeconds)
+        return storyApiService
+            .sendListenTime(entityId = entityId, listenTime = listenTimeSeconds)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { true },
                 nullError = Error.Unknown,
             )
-
     }
-
 }
