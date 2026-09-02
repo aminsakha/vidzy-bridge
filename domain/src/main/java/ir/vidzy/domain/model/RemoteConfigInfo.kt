@@ -9,4 +9,7 @@ data class RemoteConfigInfo(
     val newFeatures: MutableList<String>,
     val podBoxLink: String?,
     val needForceLogout: Boolean = false,
+    val appAccessEnabled: Boolean = true,
+    val loginEnabled: Boolean = true,
+    val challengeEnabled: Boolean = true,
 )

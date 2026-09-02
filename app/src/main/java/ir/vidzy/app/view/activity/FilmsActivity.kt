@@ -3,7 +3,6 @@ package ir.vidzy.app.view.activity
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.text.Editable
@@ -15,8 +14,10 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityFilmsBinding
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.deeplink.handleDeepLink
@@ -27,7 +28,7 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.FilmsViewModel
-import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.domain.runtime.RuntimeConfig
 import org.imaginativeworld.whynotimagecarousel.ImageCarousel
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
@@ -90,8 +91,8 @@ class FilmsActivity : BaseActivity() {
         val screenWith = windowManager.defaultDisplay.width
         val itemWidth =
             (screenWith -
-                rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) -
-                resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal)) / rowCount
+                    rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) -
+                    resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal)) / rowCount
 
         searchedAdapter =
             FilmsAdapter(
@@ -99,7 +100,11 @@ class FilmsActivity : BaseActivity() {
                 mutableListOf(),
                 onClick = { film ->
                     viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
-                    SingleVideoActivity.showVideo(this@FilmsActivity, film)
+                    SingleMoviesActivity.showVideo(
+                        this@FilmsActivity,
+                        film.entityId,
+                        SourceScreens.FILM_LIST
+                    )
                 },
                 this@FilmsActivity,
             )
@@ -110,7 +115,11 @@ class FilmsActivity : BaseActivity() {
                 mutableListOf(),
                 onClick = { film ->
                     viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
-                    SingleVideoActivity.showVideo(this@FilmsActivity, film)
+                    SingleMoviesActivity.showVideo(
+                        this@FilmsActivity,
+                        film.entityId,
+                        SourceScreens.FILM_LIST
+                    )
                 },
                 this@FilmsActivity,
             )
@@ -174,7 +183,8 @@ class FilmsActivity : BaseActivity() {
                     start: Int,
                     count: Int,
                     after: Int,
-                ) {}
+                ) {
+                }
 
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 
@@ -228,7 +238,7 @@ class FilmsActivity : BaseActivity() {
                 override fun onClick(position: Int, carouselItem: CarouselItem) {
                     carouselItem.caption?.let {
                         viewModel.sendClickOnFilmBanner(it)
-                        handleDeepLink(link = it, dataUri = Uri.parse(it))
+                        handleDeepLink(link = it)
                     }
                 }
 

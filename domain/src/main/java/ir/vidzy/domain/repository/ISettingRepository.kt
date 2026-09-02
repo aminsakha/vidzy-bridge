@@ -9,5 +9,4 @@ interface ISettingRepository {
     fun isPermittedToUseApp(): Boolean
 
     fun calculateUsedUsageTime(usageTime: Long)
-
 }

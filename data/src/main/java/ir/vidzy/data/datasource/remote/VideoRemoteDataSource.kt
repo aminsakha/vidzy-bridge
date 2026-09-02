@@ -1,84 +1,82 @@
 package ir.vidzy.data.datasource.remote
 
 import ir.vidzy.data.api.VideoApiService
-import ir.vidzy.data.extension.*
+import ir.vidzy.data.extension.calculateOffsetFromPageNum
+import ir.vidzy.data.extension.mapEntitiesOrError
+import ir.vidzy.data.extension.mapEntityOrError
+import ir.vidzy.data.extension.mapSuccessOrError
 import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.HomeSection
+import ir.vidzy.domain.model.ProductInfo
+import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.model.Video
 import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class VideoRemoteDataSource @Inject constructor(
-    private val videoApiService: VideoApiService
-) {
+class VideoRemoteDataSource @Inject constructor(private val videoApiService: VideoApiService) {
     suspend fun getRelatedVideos(
         videoId: Long,
         page: Int,
-        pageSize: Int = 50
+        pageSize: Int = 50,
     ): Result<List<Video>> =
-        videoApiService.getRelatedVideos(
-            videoId = videoId,
-            offset = calculateOffsetFromPageNum(page),
-            pageSize = pageSize
-        )
+        videoApiService
+            .getRelatedVideos(
+                videoId = videoId,
+                offset = calculateOffsetFromPageNum(page),
+                pageSize = pageSize,
+            )
             .mapEntitiesOrError(
                 getList = { it.result },
-                mapItem = { it.toDomain() },
-                emptyError = Error.Unknown
+                mapItem = { it.toDomain() }
             )
 
     suspend fun getVideo(videoId: Long): Result<Video> =
-        videoApiService.getVideoHash(videoId)
+        videoApiService
+            .getVideoHash(videoId)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it.toDomain() },
-                nullError = Error.Unknown
+                nullError = Error.Unknown,
             )
 
     suspend fun getNextVideo(videoId: Long): Result<Video> =
-        videoApiService.getNextVideo(videoId)
+        videoApiService
+            .getNextVideo(videoId)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it.toDomain() },
-                nullError = Error.Unknown
+                nullError = Error.Unknown,
             )
 
     suspend fun createPlayedEvent(entityId: Long, postId: Long) {
         videoApiService.createPlayEvent(entityId, postId)
     }
 
-    /**
-     * Get the home page's data (banners and videos)
-     */
+    /** Get the home page's data (banners and videos) */
     suspend fun getHomePageData(page: Int): Result<List<HomeSection>> =
-        videoApiService.getHomePageData(calculateOffsetFromPageNum(page))
+        videoApiService
+            .getHomePageData(calculateOffsetFromPageNum(page))
             .mapEntitiesOrError(
                 getList = { it.result },
                 mapItem = { it.toDomain() },
-                emptyError = Error.NotFound
+                emptyError = Error.NotFound,
             )
 
-    /**
-     * Stream
-     */
+    /** Stream */
     suspend fun registerVideoForStream(
         videoId: Long,
         flavor: String,
-        defaultQuality: String,
-        userToken: String?
+        userToken: String?,
     ): Result<Stream> =
-        videoApiService.registerHlsVideoV5(videoId, defaultQuality, flavor)
+        videoApiService
+            .registerHlsVideoV5(videoId, flavor)
             .mapEntityOrError(
                 getOne = { it.singleResult },
-                mapOne = {
-                    it.toDomain(
-                        userToken = userToken ?: "",
-                        defaultQuality = defaultQuality
-                    )
-                },
+                mapOne = { it.toDomain(userToken = userToken ?: "") },
                 onApiError = { code, body, message ->
                     when (code) {
                         HttpURLConnection.HTTP_FORBIDDEN -> Error.AccessDenied
@@ -88,15 +86,13 @@ class VideoRemoteDataSource @Inject constructor(
                         else -> Error.ServerError(message)
                     }
                 },
-                nullError = Error.Unknown
+                nullError = Error.Unknown,
             )
 
-    /**
-     * Download
-     */
-
+    /** Download */
     suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean> =
-        videoApiService.downloadRequest(entityId, marketType)
+        videoApiService
+            .downloadRequest(entityId, marketType)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it },
@@ -107,58 +103,45 @@ class VideoRemoteDataSource @Inject constructor(
                         else -> Error.ServerError(message)
                     }
                 },
-                nullError = Error.Unknown
+                nullError = Error.Unknown,
             )
 
     suspend fun publishDownloadEvent(entityId: Long) {
-        videoApiService.publishDownloadEvent(entityId)
-            .mapSuccessOrError()
+        videoApiService.publishDownloadEvent(entityId).mapSuccessOrError()
     }
 
-    /**
-     * Films
-     */
-
+    /** Films */
     suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int): Result<List<Video>> =
-        videoApiService.getAllFilms(
-            filmName,
-            calculateOffsetFromPageNum(page, pageSize),
-            pageSize
-        ).mapEntitiesOrError(
-            getList = { it.result },
-            mapItem = { it.toDomain() },
-            emptyError = Error.NotFound
-        )
+        videoApiService
+            .getAllFilms(filmName, calculateOffsetFromPageNum(page, pageSize), pageSize)
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() },
+                emptyError = Error.NotFound,
+            )
 
     suspend fun saveWatchTime(
         entityId: Long,
         watchTime: Long,
-        marketType: String
+        marketType: String,
     ): Result<Boolean> =
-        videoApiService.saveWatchTime(entityId, watchTime, marketType)
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { it }
-            )
+        videoApiService
+            .saveWatchTime(entityId, watchTime, marketType)
+            .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
 
-    /**
-     * activity info
-     */
-
+    /** activity info */
     suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> =
-        videoApiService.getUserActivityInfo(entityId)
+        videoApiService
+            .getUserActivityInfo(entityId)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it.toDomain() },
-                nullError = Error.NotFound
+                nullError = Error.NotFound,
             )
 
     /** like */
     suspend fun likeProductToggleAction(postId: Long, isLiked: Boolean): Result<Unit> {
-        return if (isLiked)
-            removeLikeProduct(postId)
-        else
-            likeProduct(postId)
+        return if (isLiked) removeLikeProduct(postId) else likeProduct(postId)
     }
 
     private suspend fun likeProduct(postId: Long): Result<Unit> =
@@ -169,10 +152,7 @@ class VideoRemoteDataSource @Inject constructor(
 
     /** dislike */
     suspend fun dislikeProductToggleAction(postId: Long, isDisliked: Boolean): Result<Unit> {
-        return if (isDisliked)
-            removeDislikeProduct(postId)
-        else
-            dislikeProduct(postId)
+        return if (isDisliked) removeDislikeProduct(postId) else dislikeProduct(postId)
     }
 
     private suspend fun dislikeProduct(postId: Long): Result<Unit> =
@@ -184,23 +164,21 @@ class VideoRemoteDataSource @Inject constructor(
     suspend fun getVideoListByTag(
         tags: List<String>,
         page: Int,
-        pageSize: Int = 50
+        pageSize: Int = 50,
     ): Result<List<Video>> =
-        videoApiService.getTagDataList(
-            calculateOffsetFromPageNum(page, pageSize),
-            pageSize,
-            tags
-        ).mapEntitiesOrError(
-            getList = { it.result },
-            mapItem = { it.toDomain() },
-            emptyError = Error.NotFound
-        )
+        videoApiService
+            .getTagDataList(calculateOffsetFromPageNum(page, pageSize), pageSize, tags)
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() }
+            )
 
     suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> =
-        videoApiService.userCanWatch(entityId, flavor)
+        videoApiService
+            .userCanWatch(entityId, flavor)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it },
-                nullError = Error.Unknown
+                nullError = Error.Unknown,
             )
 }

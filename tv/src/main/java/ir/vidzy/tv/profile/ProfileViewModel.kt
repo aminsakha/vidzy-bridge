@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.EmptyResult
@@ -21,22 +20,22 @@ import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
-import ir.vidzy.tv.coreUi.component.model.ProfileDetailModel
-import ir.vidzy.tv.coreUi.component.model.VideoItemModel
-import ir.vidzy.tv.coreUi.component.model.toProfileDetailModel
-import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.ext.onData
-import ir.vidzy.tv.coreUi.ext.onError
-import ir.vidzy.tv.coreUi.model.FormattedTimeModel
-import ir.vidzy.tv.coreUi.model.UserModel
-import ir.vidzy.tv.coreUi.model.toPresentation
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
-import ir.vidzy.tv.coreUi.viewModel.UiState
-import ir.vidzy.tv.coreUi.viewModel.loadNoResult
-import ir.vidzy.tv.coreUi.viewModel.loadResult
+import ir.vidzy.tv.common.component.model.VideoItemModel
+import ir.vidzy.tv.common.component.model.toVideoItemModel
+import ir.vidzy.tv.common.component.toast.VidzyToastModel
+import ir.vidzy.tv.common.ext.onData
+import ir.vidzy.tv.common.ext.onError
+import ir.vidzy.tv.common.model.FormattedTimeModel
+import ir.vidzy.tv.common.model.UserModel
+import ir.vidzy.tv.common.model.toPresentation
+import ir.vidzy.tv.common.viewModel.BaseViewModel
+import ir.vidzy.tv.common.viewModel.UiState
+import ir.vidzy.tv.common.viewModel.loadNoResult
+import ir.vidzy.tv.common.viewModel.loadResult
 import ir.vidzy.tv.profile.components.model.ChildrenItemModel
+import ir.vidzy.tv.profile.components.model.ProfileDetailModel
 import ir.vidzy.tv.profile.components.model.toChildrenItemModel
+import ir.vidzy.tv.profile.components.model.toProfileDetailModel
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
@@ -82,10 +81,15 @@ constructor(
         var deviceId: String? = null,
         var removeFavouritesState: UiState<Unit> = UiState.NotLoaded,
         val isLogoutState: Boolean = false,
-    )
+    ) {
+        val isLoading =
+            authorizedChildrenState.isLoading ||
+                    removeFavouritesState.isLoading ||
+                    switchAuthorizedChildState.isLoading
+    }
 
     sealed interface Event {
-        data class Toast(val message: KidzyToastModel) : Event
+        data class Toast(val message: VidzyToastModel) : Event
 
         data object NotLoggedIn : Event
 
@@ -144,7 +148,6 @@ constructor(
             call = { getFavoritesUseCase(1, 50) },
             result = {
                 it.onData { data ->
-                    Logger.d("favourites", "getFavourites size is : ${data.size} ")
                     if (!data.isNullOrEmpty()) {
                         setState {
                             copy(
@@ -176,7 +179,7 @@ constructor(
                 setState { copy(removeFavouritesState = it) }
                 it.onData {
                     sendEvent(
-                        Event.Toast(KidzyToastModel(textRes = R.string.video_remove_from_favourite))
+                        Event.Toast(VidzyToastModel(textRes = R.string.video_remove_from_favourite))
                     )
                     getFavourites()
                 }
@@ -220,11 +223,12 @@ constructor(
                                     .map { dependentUser -> dependentUser.toChildrenItemModel() }
                                     .toImmutableList(),
                             authorizedChildrenList =
-                                data.map { children -> children.toPresentation() }.toImmutableList(),
+                                data.map { children -> children.toPresentation() }
+                                    .toImmutableList(),
                         )
                     }
                 }
-                it.onError { e -> sendEvent(Event.Toast(KidzyToastModel(text = e.error.message))) }
+                it.onError { e -> sendEvent(Event.Toast(VidzyToastModel(text = e.error.message))) }
             },
         )
     }
@@ -290,6 +294,7 @@ constructor(
 
     /** get subscription time ends onCreate */
     fun updateActiveSubscriptionStatus() {
+        if (currentState.profileDetail?.isAuthorized == true) return
         viewModelScope.launch {
             getLastActiveSubscriptionOfUserRemainedTime()
             getSubscriptionTimeEnds()
@@ -333,6 +338,6 @@ constructor(
 
     private fun handleError(error: Error) {
         if (error is Error.NotLoggedIn || error is Error.TokenExpired) sendEvent(Event.NotLoggedIn)
-        else sendEvent(Event.Toast(KidzyToastModel(text = error.message)))
+        else sendEvent(Event.Toast(VidzyToastModel(text = error.message)))
     }
 }

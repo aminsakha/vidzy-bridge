@@ -4,7 +4,4 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "FavEntity")
-data class FavEntity(
-    @PrimaryKey
-    val postId: Long
-)
+data class FavEntity(@PrimaryKey val postId: Long)

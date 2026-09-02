@@ -7,7 +7,8 @@ data class RemoteConfigDto(
     @SerializedName("singleResult") private val singleResult: RemoteConfigSingleResultDto?,
     @SerializedName("app-settings") private val rootAppSettings: AppSettingsDto?,
     @SerializedName("shared-setting") private val rootSharedSetting: SharedSettingDto?,
-    @SerializedName("premium-policy-settings") private val rootPremiumPolicySettings: PremiumPolicySettingsDto?,
+    @SerializedName("premium-policy-settings")
+    private val rootPremiumPolicySettings: PremiumPolicySettingsDto?,
     @SerializedName("features-flag") private val rootFeaturesFlag: FeaturesFlagDto?,
 ) {
     val appSettings: AppSettingsDto?
@@ -28,8 +29,7 @@ internal fun RemoteConfigDto.toDomain(
     isForceUpdate: Boolean,
     needForceLogout: Boolean,
 ): RemoteConfigInfo {
-    val isUpdateReady =
-        (appSettings?.lastVersion?.toIntOrNull() ?: 0) > currentVersionCode
+    val isUpdateReady = (appSettings?.lastVersion?.toIntOrNull() ?: 0) > currentVersionCode
     val isForce =
         (appSettings?.leastVersion?.toIntOrNull() ?: 0) > currentVersionCode || isForceUpdate
 
@@ -39,12 +39,15 @@ internal fun RemoteConfigDto.toDomain(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
         title = (appSettings?.title ?: sharedSetting?.title).orEmpty(),
-        description = (appSettings?.generalDescription
-            ?: sharedSetting?.generalDescription).orEmpty(),
+        description =
+            (appSettings?.generalDescription ?: sharedSetting?.generalDescription).orEmpty(),
         link = sharedSetting?.link.orEmpty(),
         newFeatures = features,
         podBoxLink = sharedSetting?.podBoxLink.orEmpty(),
         needForceLogout = needForceLogout,
+        appAccessEnabled = featuresFlag?.appAccessEnable ?: true,
+        loginEnabled = featuresFlag?.loginEnable ?: true,
+        challengeEnabled = featuresFlag?.challengeEnable ?: true,
     )
 }
 
@@ -74,8 +77,7 @@ data class SharedSettingDto(
     @SerializedName("new-features") val newFeatures: MutableList<String>?,
     val title: String?,
     @SerializedName("general-description") val generalDescription: String?,
-    @SerializedName("watch-time-report-interval-minutes")
-    val watchTimeReportIntervalMinutes: Int?,
+    @SerializedName("watch-time-report-interval-minutes") val watchTimeReportIntervalMinutes: Int?,
     @SerializedName("podbox-link") val podBoxLink: String?,
     @SerializedName("default-quality") val defaultQuality: String?,
     @SerializedName("support-number") val supportNumber: String?,
@@ -83,6 +85,7 @@ data class SharedSettingDto(
 )
 
 data class FeaturesFlagDto(
+    @SerializedName("app-access-enable") val appAccessEnable: Boolean?,
     @SerializedName("challenge-enable") val challengeEnable: Boolean?,
     @SerializedName("subscription-enable") val subscriptionEnable: Boolean?,
     @SerializedName("login-enable") val loginEnable: Boolean?,

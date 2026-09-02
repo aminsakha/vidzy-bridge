@@ -6,21 +6,23 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.usecase.character.GetCharacterDataListPagingUseCase
-import ir.vidzy.tv.coreUi.component.model.VideoItemModel
-import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
+import ir.vidzy.tv.common.component.model.VideoItemModel
+import ir.vidzy.tv.common.component.model.toVideoItemModel
+import ir.vidzy.tv.common.viewModel.BaseViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class CharacterListViewModel @Inject constructor(
-    private val getCharacterDataListPagingUseCase: GetCharacterDataListPagingUseCase,
-) : BaseViewModel<CharacterListViewModel.State, CharacterListViewModel.Event>(State()) {
+class CharacterListViewModel
+@Inject
+constructor(private val getCharacterDataListPagingUseCase: GetCharacterDataListPagingUseCase) :
+    BaseViewModel<CharacterListViewModel.State, CharacterListViewModel.Event>(State()) {
 
     data class State(
-        val videosList: MutableStateFlow<PagingData<VideoItemModel>> = MutableStateFlow(PagingData.empty()),
+        val videosList: MutableStateFlow<PagingData<VideoItemModel>> =
+            MutableStateFlow(PagingData.empty()),
         val characterName: String? = null,
     )
 
@@ -44,5 +46,4 @@ class CharacterListViewModel @Inject constructor(
                 }
         }
     }
-
 }

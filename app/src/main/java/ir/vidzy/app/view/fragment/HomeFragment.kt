@@ -8,45 +8,25 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.text.Editable
 import android.text.TextWatcher
-import android.util.Log
-import android.view.KeyEvent
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
-import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.*
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
-import ir.vidzy.app.model.EmptyStateCauseUiModel
-import ir.vidzy.app.model.HomeGroupUiModel
-import ir.vidzy.app.model.HomeUiModel
-import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
+import ir.vidzy.app.feature.serial.SerialActivity
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.videoslist.VideoListActivity
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.closeSoftKey
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hideKeyboard
-import ir.vidzy.app.util.extension.isFade
-import ir.vidzy.app.util.extension.setMargins
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.topToBottomOf
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.showSoftKey
-import ir.vidzy.app.view.activity.CollectionActivity
-import ir.vidzy.app.view.activity.FilmsActivity
-import ir.vidzy.app.view.activity.GridVideoListActivity
-import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SerialActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
-import ir.vidzy.app.view.activity.SubscriptionActivity
+import ir.vidzy.app.view.activity.*
 import ir.vidzy.app.view.adapter.HomeDataAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -54,7 +34,7 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.HomeViewModel
 import ir.vidzy.app.viewmodel.HomeViewModel.SearchButtonMode
-import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.domain.runtime.RuntimeConfig
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
@@ -90,10 +70,15 @@ class HomeFragment : BaseFragment() {
         initObservers()
     }
 
-    fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>): HomeFragment {
-        this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
-        return this
+    override fun onResume() {
+        super.onResume()
+        viewModel.updateActiveSubscriptionStatus()
     }
+
+  fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>): HomeFragment {
+    this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
+    return this
+  }
 
     private fun initObservers() {
 
@@ -198,13 +183,17 @@ class HomeFragment : BaseFragment() {
                                         video.title,
                                         video.type.name.lowercase(),
                                     )
-                                    SingleVideoActivity.showVideo(it, video)
+                                    SingleMoviesActivity.showVideo(
+                                        it,
+                                        video.entityId,
+                                        SourceScreens.HOME
+                                    )
                                 }
                             }
 
                             video.isSeason() -> {
                                 context?.let {
-                                    GridVideoListActivity.showSeasonActivity(
+                                    VideoListActivity.showSeasonActivity(
                                         it,
                                         video.entityId,
                                         video.title,
@@ -215,7 +204,11 @@ class HomeFragment : BaseFragment() {
                             video.isSerial() -> {
                                 context?.let {
                                     viewModel.sendContentSeasonViewEvent(video.title)
-                                    SerialActivity.showSerial(it, serial = video)
+                                    SerialActivity.showSerial(
+                                        it,
+                                        serialId = video.entityId,
+                                        SourceScreens.HOME
+                                    )
                                 }
                             }
                         }
@@ -240,16 +233,15 @@ class HomeFragment : BaseFragment() {
                                 val tags = it.showMoreTags()
                                 if (tags.isEmpty()) return@HomeDataAdapter
                                 context?.let { context ->
-                                    GridVideoListActivity.showTagDataActivity(context, tags)
+                                    VideoListActivity.showTagDataActivity(context, tags)
                                 }
                             }
                         }
                     },
                     onCharacterClick = {
-                        Log.d("initViews", "initViews: on character $it")
                         // got to character page
                         context?.let { context ->
-                            GridVideoListActivity.showCharacterVideosActivity(context, it)
+                            VideoListActivity.showCharacterVideosActivity(context, it)
                         }
                     },
                     onBannerClick = { handleBannerAction(it) },
@@ -260,9 +252,9 @@ class HomeFragment : BaseFragment() {
             val itemWidth: Int =
                 activity?.windowManager?.defaultDisplay?.let {
                     (it.width -
-                        rowCount *
+                            rowCount *
                             (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) -
-                        resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal)) / rowCount
+                            resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal)) / rowCount
                 } ?: run { 100 }
             searchedAdapter =
                 SearchedHomeAdapter(
@@ -276,13 +268,17 @@ class HomeFragment : BaseFragment() {
                                         video.title,
                                         video.type.name.lowercase(),
                                     )
-                                    SingleVideoActivity.showVideo(it, video)
+                                    SingleMoviesActivity.showVideo(
+                                        it,
+                                        video.entityId,
+                                        SourceScreens.HOME
+                                    )
                                 }
                             }
 
                             video.isSeason() -> {
                                 context?.let {
-                                    GridVideoListActivity.showSeasonActivity(
+                                    VideoListActivity.showSeasonActivity(
                                         it,
                                         video.entityId,
                                         video.title,
@@ -292,7 +288,13 @@ class HomeFragment : BaseFragment() {
 
                             video.isSerial() -> {
                                 viewModel.sendContentSeasonViewEvent(video.title)
-                                context?.let { SerialActivity.showSerial(it, video) }
+                                context?.let {
+                                    SerialActivity.showSerial(
+                                        it,
+                                        video.entityId,
+                                        SourceScreens.HOME
+                                    )
+                                }
                             }
                         }
                     },
@@ -316,14 +318,16 @@ class HomeFragment : BaseFragment() {
                         start: Int,
                         count: Int,
                         after: Int,
-                    ) {}
+                    ) {
+                    }
 
                     override fun onTextChanged(
                         s: CharSequence?,
                         start: Int,
                         before: Int,
                         count: Int,
-                    ) {}
+                    ) {
+                    }
 
                     override fun afterTextChanged(s: Editable?) {
                         if (!s.isNullOrEmpty()) {
@@ -414,11 +418,12 @@ class HomeFragment : BaseFragment() {
                 if (!isTvDevice()) {
                     (it as? HomeDataAdapter)?.addAllToPosition(
                         0,
-                        videoGroups.subList(1, videoGroups.size - 1),
+                        videoGroups.subList(1, videoGroups.size),
                     )
                 } else {
                     val withOutFilmAndSerialList =
-                        mutableListOf(videoGroups[0]) + videoGroups.subList(3, videoGroups.size - 1)
+                        mutableListOf(videoGroups[0]) + videoGroups.drop(3)
+
                     (it as? HomeDataAdapter)?.addAllToPosition(0, withOutFilmAndSerialList)
                 }
             }
@@ -508,7 +513,7 @@ class HomeFragment : BaseFragment() {
 
     private fun handleBannerAction(bannerLink: String) {
         if (bannerLink.isNotEmpty()) {
-            activity?.handleDeepLink(link = bannerLink, dataUri = bannerLink.toUri())
+            activity?.handleDeepLink(link = bannerLink)
         }
     }
 

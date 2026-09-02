@@ -10,9 +10,8 @@ class GetAllChallengePagingDataSource(private val dataSource: ChallengeRemoteDat
     PagingSource<Int, Challenge>() {
     override fun getRefreshKey(state: PagingState<Int, Challenge>): Int? =
         state.anchorPosition?.let { anchor ->
-            state.closestPageToPosition(anchor)?.prevKey?.plus(1) ?: state.closestPageToPosition(
-                anchor
-            )?.nextKey?.minus(1)
+            state.closestPageToPosition(anchor)?.prevKey?.plus(1)
+                ?: state.closestPageToPosition(anchor)?.nextKey?.minus(1)
         }
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Challenge> {

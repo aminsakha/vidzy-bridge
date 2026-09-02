@@ -57,7 +57,7 @@
             android:theme="@style/Vidzy.Activity"
             />
         <activity
-            android:name=".view.activity.FavouritesActivity"
+            android:name=".feature.favorite.FavouritesActivity"
             android:exported="false"
             android:theme="@style/Vidzy.Activity"
             />
@@ -75,6 +75,7 @@
             android:exported="true"
             android:theme="@style/Vidzy.FullScreen.Splash"
             >
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -87,6 +88,7 @@
             android:exported="true"
             android:theme="@style/Vidzy.Activity"
             android:launchMode="singleTask">
+
             <intent-filter
                 android:autoVerify="true"
                 android:label="@string/app_name">
@@ -107,13 +109,14 @@
             android:launchMode="singleInstance"
             android:theme="@style/Vidzy" />
         <activity
-            android:name=".view.activity.SubscriptionActivity"
+            android:name=".feature.subscriptions.SubscriptionActivity"
             android:windowSoftInputMode="adjustPan|stateHidden" />
-        <activity android:name=".view.activity.GridVideoListActivity"
+        <activity
+            android:name=".feature.videoslist.VideoListActivity"
             android:theme="@style/Vidzy.Activity"
             />
         <activity
-            android:name=".view.activity.SerialActivity"
+            android:name=".feature.serial.SerialActivity"
             android:windowSoftInputMode="adjustPan"
             android:theme="@style/Vidzy.Activity"
             android:exported="true"/>
@@ -123,7 +126,7 @@
             android:theme="@style/Vidzy.Activity"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
-            android:name=".view.activity.SingleVideoActivity"
+            android:name=".feature.movies.SingleMoviesActivity"
             android:windowSoftInputMode="adjustPan"
             android:theme="@style/Vidzy.Activity"
             android:configChanges="keyboardHidden|orientation|screenSize"
@@ -165,7 +168,7 @@
         </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
 
         <service
-            android:name=".util.downloader.Media3DownloadService"
+            android:name="ir.vidzy.downloader.Media3DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 

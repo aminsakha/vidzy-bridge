@@ -15,5 +15,4 @@ interface IProfileRepository {
     suspend fun getAuthorizedChildren(): Result<List<User>>
 
     suspend fun updateUserProfile(): Result<Unit>
-
 }

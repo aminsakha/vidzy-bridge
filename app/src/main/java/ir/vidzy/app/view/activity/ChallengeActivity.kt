@@ -96,6 +96,8 @@ class ChallengeActivity : BaseActivity() {
 
         vm.closeActivity.observe(this) { finish() }
 
+        vm.challengeEnabled.observe(this) { enabled -> if (!enabled) showChallengeDisabledDialog() }
+
         vm.messageEvent.observe(this) { messageEvent -> messageEvent.showToast(this) }
 
         vm.successEvent.observe(this) { successEvent -> successEvent.showToast(this) }
@@ -107,8 +109,10 @@ class ChallengeActivity : BaseActivity() {
                 ChallengeViewModel.ChallengeState.CHALLENGE_DETAIL -> showChallengeDetailFragment()
                 ChallengeViewModel.ChallengeState.CHALLENGE_SUMMERY ->
                     showChallengeSummeryFragment()
+
                 ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS_CARD ->
                     showChallengeCardQuestion()
+
                 ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS_CLASSIC ->
                     showChallengeClassicQuestion()
             }
@@ -250,6 +254,16 @@ class ChallengeActivity : BaseActivity() {
         DialogManager.showInformationDialog(
             context = this@ChallengeActivity,
             message = getString(R.string.challenge_has_ended_text),
+            onPositive = { finish() },
+            onDismiss = { finish() },
+        )
+    }
+
+    private fun showChallengeDisabledDialog() {
+        DialogManager.showInformationDialog(
+            context = this@ChallengeActivity,
+            message = getString(R.string.feature_disabled_dialog_text),
+            positiveButtonTextRes = R.string.ok,
             onPositive = { finish() },
             onDismiss = { finish() },
         )

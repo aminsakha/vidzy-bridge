@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import ir.vidzy.app.databinding.DialogRateBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-
 class RateDialog : BaseDialog() {
 
     private lateinit var onGoAction: () -> Unit
@@ -19,7 +18,7 @@ class RateDialog : BaseDialog() {
     fun setValues(
         onGoAction: () -> Unit,
         onRememberMe: () -> Unit,
-        onDontShowAction: () -> Unit
+        onDontShowAction: () -> Unit,
     ): RateDialog {
         this.onGoAction = onGoAction
         this.onRememberMe = onRememberMe
@@ -30,7 +29,7 @@ class RateDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogRateBinding.inflate(inflater)
         return binding.root
@@ -39,33 +38,25 @@ class RateDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         showDialog(binding.dialogParent)
 
-        //click listeners
+        // click listeners
         binding.btnAction.setVidzyClickListener {
-            if (::onGoAction.isInitialized)
-                onGoAction()
+            if (::onGoAction.isInitialized) onGoAction()
             closeDialog(binding.dialogParent)
         }
 
-
         binding.btnRememberMe.setVidzyClickListener {
-            if (::onRememberMe.isInitialized)
-                onRememberMe()
+            if (::onRememberMe.isInitialized) onRememberMe()
             dismiss()
         }
 
         binding.dontShowCheckBox.setVidzyClickListener {
-            if (::onDontShowAction.isInitialized)
-                onDontShowAction()
+            if (::onDontShowAction.isInitialized) onDontShowAction()
             dismiss()
         }
 
-
-        binding.btnClose.setVidzyClickListener {
-            dismiss()
-        }
-
+        binding.btnClose.setVidzyClickListener { dismiss() }
     }
 }

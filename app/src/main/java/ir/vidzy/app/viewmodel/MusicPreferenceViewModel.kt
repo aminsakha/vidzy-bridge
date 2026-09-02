@@ -5,9 +5,9 @@ import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import javax.inject.Inject
 
 @HiltViewModel
-class MusicPreferenceViewModel @Inject constructor(
-    private val readMusicStateUseCase: ReadMusicStateUseCase
-) : BaseViewModel() {
+class MusicPreferenceViewModel
+@Inject
+constructor(private val readMusicStateUseCase: ReadMusicStateUseCase) : BaseViewModel() {
 
     fun isBackgroundMusicMuted(): Boolean {
         return readMusicStateUseCase()

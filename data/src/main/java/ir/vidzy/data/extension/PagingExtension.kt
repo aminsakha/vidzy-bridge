@@ -7,15 +7,16 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 
 /**
- * Converts a NetworkResponse into a PagingSource.LoadResult for pagination,
- * handling empty data, errors, and end-of-list detection.
+ * Converts a NetworkResponse into a PagingSource.LoadResult for pagination, handling empty data,
+ * errors, and end-of-list detection.
+ *
  * @param currentPage The current page index being loaded.
  * @param transform A function to map the response body to a list of items for the PagingSource.
  */
 fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
     currentPage: Int,
     pageSize: Int,
-    transform: (T) -> List<R>
+    transform: (T) -> List<R>,
 ): PagingSource.LoadResult<Int, R> {
     return when (this) {
         is NetworkResponse.Success -> {
@@ -28,7 +29,7 @@ fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
                     PagingSource.LoadResult.Page(
                         data = emptyList(),
                         prevKey = if (currentPage == 1) null else currentPage - 1,
-                        nextKey = null
+                        nextKey = null,
                     )
                 }
             }
@@ -36,7 +37,7 @@ fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
             PagingSource.LoadResult.Page(
                 data = data,
                 prevKey = if (currentPage == 1) null else currentPage - 1,
-                nextKey = if (data.size < pageSize) null else currentPage + 1
+                nextKey = if (data.size < pageSize) null else currentPage + 1,
             )
         }
 
@@ -66,13 +67,13 @@ fun <DOMAIN : Any> Result<List<DOMAIN>>.mapPagingResultOrError(
                 return PagingSource.LoadResult.Page(
                     data = emptyList(),
                     prevKey = page - 1,
-                    nextKey = null
+                    nextKey = null,
                 )
 
             PagingSource.LoadResult.Page(
                 data = data,
                 prevKey = if (page == 1) null else page - 1,
-                nextKey = if (data.size < pageSize) null else page + 1
+                nextKey = if (data.size < pageSize) null else page + 1,
             )
         }
 
@@ -80,9 +81,14 @@ fun <DOMAIN : Any> Result<List<DOMAIN>>.mapPagingResultOrError(
             return when (response.error) {
                 is Error.Internet -> PagingSource.LoadResult.Error(Error.Internet)
                 is Error.Unknown -> PagingSource.LoadResult.Error(Error.Unknown)
-                is Error.ServerError -> PagingSource.LoadResult.Error(Error.ServerError(response.error.message))
-                is Error.EmptyResult, Error.NotFound -> PagingSource.LoadResult.Error(Error.EmptyResult)
-                is Error.TokenExpired, Error.NotLoggedIn -> PagingSource.LoadResult.Error(Error.TokenExpired)
+                is Error.ServerError ->
+                    PagingSource.LoadResult.Error(Error.ServerError(response.error.message))
+
+                is Error.EmptyResult,
+                Error.NotFound -> PagingSource.LoadResult.Error(Error.EmptyResult)
+
+                is Error.TokenExpired,
+                Error.NotLoggedIn -> PagingSource.LoadResult.Error(Error.TokenExpired)
                 else -> PagingSource.LoadResult.Error(Error.Unknown)
             }
         }

@@ -12,9 +12,9 @@ java {
 kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_17 } }
 
 dependencies {
-    compileOnly(libs.android.gradlePlugin)
-    compileOnly(libs.kotlin.gradlePlugin)
-    compileOnly(libs.spotless.gradlePlugin)
+    implementation(libs.android.gradlePlugin)
+    implementation(libs.kotlin.gradlePlugin)
+    implementation(libs.compose.gradlePlugin)
 }
 
 tasks {
@@ -30,6 +30,10 @@ gradlePlugin {
             id = "ir.vidzy.gradle.android.application"
             implementationClass = "ir.vidzy.gradle.plugins.app.ApplicationPlugin"
         }
+        register("androidApplicationCompose") {
+            id = "ir.vidzy.gradle.android.application.compose"
+            implementationClass = "ir.vidzy.gradle.plugins.app.ApplicationComposePlugin"
+        }
         register("androidTv") {
             id = "ir.vidzy.gradle.android.tv"
             implementationClass = "ir.vidzy.gradle.plugins.tv.TvPlugin"
@@ -38,13 +42,13 @@ gradlePlugin {
             id = "ir.vidzy.gradle.android.library"
             implementationClass = "ir.vidzy.gradle.plugins.LibraryAndroidPlugin"
         }
+        register("androidLibraryCompose") {
+            id = "ir.vidzy.gradle.android.library.compose"
+            implementationClass = "ir.vidzy.gradle.plugins.LibraryAndroidComposePlugin"
+        }
         register("jvmLibrary") {
             id = "ir.vidzy.gradle.jvm.library"
             implementationClass = "ir.vidzy.gradle.plugins.LibraryJvmPlugin"
-        }
-        register("spotless") {
-            id = "ir.vidzy.gradle.spotless"
-            implementationClass = "ir.vidzy.gradle.plugins.SpotlessPlugin"
         }
     }
 }

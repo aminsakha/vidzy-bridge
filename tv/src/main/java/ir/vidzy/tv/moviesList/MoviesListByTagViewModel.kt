@@ -6,27 +6,27 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.usecase.video.GetVideoListByTagPagingUseCase
-import ir.vidzy.tv.coreUi.component.model.VideoItemModel
-import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
+import ir.vidzy.tv.common.component.model.VideoItemModel
+import ir.vidzy.tv.common.component.model.toVideoItemModel
+import ir.vidzy.tv.common.viewModel.BaseViewModel
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class MoviesListByTagViewModel @Inject constructor(
-    private val getVideoListByTagPagingUseCase: GetVideoListByTagPagingUseCase
-) : BaseViewModel<MoviesListByTagViewModel.State, MoviesListByTagViewModel.Event>(State()) {
+class MoviesListByTagViewModel
+@Inject
+constructor(private val getVideoListByTagPagingUseCase: GetVideoListByTagPagingUseCase) :
+    BaseViewModel<MoviesListByTagViewModel.State, MoviesListByTagViewModel.Event>(State()) {
 
     data class State(
-        val videoListByTag: MutableStateFlow<PagingData<VideoItemModel>> = MutableStateFlow(
-            PagingData.empty()
-        ),
-        val tags: ImmutableList<String> = persistentListOf()
+        val videoListByTag: MutableStateFlow<PagingData<VideoItemModel>> =
+            MutableStateFlow(PagingData.empty()),
+        val tags: ImmutableList<String> = persistentListOf(),
     )
 
     sealed interface Event
@@ -43,11 +43,11 @@ class MoviesListByTagViewModel @Inject constructor(
                 .collectLatest { pagingData ->
                     setState {
                         copy(
-                            videoListByTag = MutableStateFlow(pagingData.map { it.toVideoItemModel() })
+                            videoListByTag =
+                                MutableStateFlow(pagingData.map { it.toVideoItemModel() })
                         )
                     }
                 }
         }
     }
-
 }

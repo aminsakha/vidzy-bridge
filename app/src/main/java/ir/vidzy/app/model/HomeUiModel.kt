@@ -19,9 +19,8 @@ data class HomeUiModel(
     val link: String?,
     val gifHash: String?,
     val ageRange: Int?,
-    val description: String?
+    val description: String?,
 ) : Parcelable
-
 
 fun HomeProduct.toPresentation(): HomeUiModel {
     return HomeUiModel(
@@ -36,7 +35,7 @@ fun HomeProduct.toPresentation(): HomeUiModel {
         link = link,
         gifHash = gifHash,
         ageRange = ageRange,
-        description = description
+        description = description,
     )
 }
 
@@ -53,7 +52,7 @@ internal fun Character.toHome(): HomeUiModel {
         link = null,
         gifHash = null,
         ageRange = 1,
-        description = null
+        description = null,
     )
 }
 

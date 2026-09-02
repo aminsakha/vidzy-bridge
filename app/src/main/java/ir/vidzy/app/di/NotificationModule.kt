@@ -9,7 +9,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.app.notification.NotificationManager
-import ir.vidzy.app.notification.NotificationManager.Companion.channelId
+import ir.vidzy.app.notification.NotificationManager.Companion
+import ir.vidzy.downloader.util.NotificationNavigator
 import javax.inject.Singleton
 
 @Module
@@ -20,26 +21,21 @@ object NotificationModule {
     @Provides
     fun provideNotificationBuilder(
         @ApplicationContext context: Context
-
     ): NotificationCompat.Builder {
-        return NotificationCompat.Builder(context, channelId)
+        return NotificationCompat.Builder(context, Companion.channelId(context))
     }
 
     @Singleton
     @Provides
     fun provideNotificationManager(
         @ApplicationContext context: Context
-
     ): NotificationManagerCompat {
         return NotificationManagerCompat.from(context)
     }
 
     @Singleton
     @Provides
-    fun provideDownloadNotificationManager(
-        @ApplicationContext context: Context,
-        notificationManager: NotificationManagerCompat
-    ): NotificationManager {
-        return NotificationManager(context, notificationManager)
+    fun provideDownloadNotificationManager(navigator: NotificationNavigator): NotificationManager {
+        return NotificationManager(navigator)
     }
 }

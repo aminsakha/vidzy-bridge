@@ -24,7 +24,7 @@ class TryAgainDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
 
         binding = DialogTryAgainBinding.inflate(inflater)
@@ -34,12 +34,12 @@ class TryAgainDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         binding.dialogDescription.text = message
 
         showDialog(binding.dialogParent)
 
-        //click listeners
+        // click listeners
         binding.btnAction.setOnClickListener {
             onTry()
             dismiss()
@@ -49,8 +49,5 @@ class TryAgainDialog : BaseDialog() {
             onNegative()
             dismiss()
         }
-
-
     }
-
 }

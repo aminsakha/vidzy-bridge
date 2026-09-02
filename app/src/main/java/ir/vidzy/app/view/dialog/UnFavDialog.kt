@@ -9,65 +9,48 @@ import ir.vidzy.app.databinding.DialogUnFavBinding
 import ir.vidzy.app.util.extension.loadImage
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-
 class UnFavDialog : BaseDialog() {
-
-
 
     private lateinit var binding: DialogUnFavBinding
     private lateinit var imageHash: String
     private lateinit var onRemoveClick: () -> Unit
 
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogUnFavBinding.inflate(inflater)
         return binding.root
     }
 
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         initViews()
-
     }
 
     private fun initViews() {
         if (::binding.isInitialized)
             binding.apply {
+                if (::imageHash.isInitialized) videoImageView.loadImage(imageHash)
 
-                if (::imageHash.isInitialized)
-                    videoImageView.loadImage(imageHash)
-
-                btnClose.setVidzyClickListener {
-                    dismiss()
-                }
+                btnClose.setVidzyClickListener { dismiss() }
 
                 binding.btnAction.setVidzyClickListener {
-                    if (::onRemoveClick.isInitialized){
+                    if (::onRemoveClick.isInitialized) {
                         onRemoveClick()
                         dismiss()
                     }
                 }
-
             }
     }
 
-    fun setValues(
-        imageHash: String?,
-        onRemoveClick: () -> Unit
-    ): UnFavDialog {
-        imageHash?.let {
-            this.imageHash = imageHash
-        }
+    fun setValues(imageHash: String?, onRemoveClick: () -> Unit): UnFavDialog {
+        imageHash?.let { this.imageHash = imageHash }
         this.onRemoveClick = onRemoveClick
         return this
     }
-
 
     override fun onResume() {
         super.onResume()
@@ -79,10 +62,9 @@ class UnFavDialog : BaseDialog() {
 
     override fun onDestroyView() {
         if (getDialog() != null) {
-            getDialog()?.setDismissMessage(null);
+            getDialog()?.setDismissMessage(null)
         }
         super.onDestroyView()
-
     }
 
     override fun onDismiss(dialog: DialogInterface) {

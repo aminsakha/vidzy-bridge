@@ -5,7 +5,7 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.tv.coreUi.model.SubscriptionModel
+import ir.vidzy.tv.common.model.SubscriptionModel
 
 interface IBuySubscription {
 
@@ -34,5 +34,4 @@ interface IBuySubscription {
     fun getPurchaseErrorMassage(): MutableLiveData<String?>
 
     fun dispose()
-
 }

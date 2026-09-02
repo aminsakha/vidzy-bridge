@@ -15,24 +15,26 @@ data class ChallengeDto(
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
     val prize: String?,
-    val displayType: String
+    val displayType: String,
 )
 
-internal fun ChallengeDto.toDomain(): Challenge = Challenge(
-    entityId = entityId,
-    name = name,
-    termsAndConditions = termsAndConditions,
-    fromDateTime = fromDateTime,
-    toDateTime = toDateTime,
-    winnersPageUrl = winnersPageUrl,
-    backgroundImage = backgroundImage,
-    winnersAnnouncementDateTime = winnersAnnouncementDateTime,
-    prize = prize,
-    challengeVideos = targetProducts.map { it.toDomain() },
-    expired = expired,
-    displayType = when (displayType) {
-        "CLASSIC" -> ChallengeDisplayType.CLASSIC
-        "CARD" -> ChallengeDisplayType.CARD
-        else -> ChallengeDisplayType.CARD
-    }
-)
+internal fun ChallengeDto.toDomain(): Challenge =
+    Challenge(
+        entityId = entityId,
+        name = name,
+        termsAndConditions = termsAndConditions,
+        fromDateTime = fromDateTime,
+        toDateTime = toDateTime,
+        winnersPageUrl = winnersPageUrl,
+        backgroundImage = backgroundImage,
+        winnersAnnouncementDateTime = winnersAnnouncementDateTime,
+        prize = prize,
+        challengeVideos = targetProducts.map { it.toDomain() },
+        expired = expired,
+        displayType =
+            when (displayType) {
+                "CLASSIC" -> ChallengeDisplayType.CLASSIC
+                "CARD" -> ChallengeDisplayType.CARD
+                else -> ChallengeDisplayType.CARD
+            },
+    )

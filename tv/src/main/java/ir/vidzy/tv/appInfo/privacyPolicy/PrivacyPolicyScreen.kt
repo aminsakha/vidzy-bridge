@@ -15,17 +15,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.appInfo.privacyPolicy.PrivacyPolicyViewModel.Event
 import ir.vidzy.tv.appInfo.privacyPolicy.PrivacyPolicyViewModel.State
-import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.ext.Loading
-import ir.vidzy.tv.coreUi.ext.htmlToString
-import ir.vidzy.tv.coreUi.ext.onDataComposable
-import ir.vidzy.tv.coreUi.ext.onLoadingComposable
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
-import ir.vidzy.tv.coreUi.theme.LocalToast
-import ir.vidzy.tv.coreUi.util.SingleEventEffect
+import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.component.loading.Loading
+import ir.vidzy.tv.common.ext.htmlToString
+import ir.vidzy.tv.common.ext.onDataComposable
+import ir.vidzy.tv.common.ext.onLoadingComposable
+import ir.vidzy.tv.common.util.LocalToast
+import ir.vidzy.tv.common.util.SingleEventEffect
 
 @Composable
 fun PrivacyPolicyScreen() {
@@ -33,9 +33,7 @@ fun PrivacyPolicyScreen() {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val toast = LocalToast.current
 
-    LaunchedEffect(Unit) {
-        vm.onLaunch()
-    }
+    LaunchedEffect(Unit) { vm.onLaunch() }
 
     SingleEventEffect(sideEffectFlow = vm.events) { event ->
         when (event) {
@@ -43,14 +41,11 @@ fun PrivacyPolicyScreen() {
         }
     }
 
-    PrivacyPolicyComponent(
-        state = state
-    )
-
+    PrivacyPolicyContent(state = state)
 }
 
 @Composable
-private fun PrivacyPolicyComponent(state: State) {
+private fun PrivacyPolicyContent(state: State) {
     MainBackground {
         Column(
             modifier = Modifier
@@ -58,27 +53,25 @@ private fun PrivacyPolicyComponent(state: State) {
                 .padding(horizontal = 60.dp)
                 .padding(vertical = 30.dp),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.Start
+            horizontalAlignment = Alignment.Start,
         ) {
-
             Text(
                 text = stringResource(R.string.privacy_page_title),
-                style = AppTextStyles.textWhiteVeryLargeBold,
-                modifier = Modifier
-                    .padding(bottom = 16.dp)
+                style = VidzyTheme.typography.titleLarge,
+                color = VidzyTheme.colors.textOnPrimary,
+                modifier = Modifier.padding(bottom = 16.dp),
             )
 
             state.privacyPolicy.onDataComposable {
                 Text(
                     text = it.htmlToString().toString(),
                     modifier = Modifier.fillMaxWidth(),
-                    style = AppTextStyles.textWhiteLarge
+                    style = VidzyTheme.typography.paragraphSmall,
+                    color = VidzyTheme.colors.textOnPrimary,
                 )
             }
 
-            state.privacyPolicy.onLoadingComposable {
-                Loading()
-            }
+            state.privacyPolicy.onLoadingComposable { Loading() }
         }
     }
 }

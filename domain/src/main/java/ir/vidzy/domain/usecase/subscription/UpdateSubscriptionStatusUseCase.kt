@@ -13,13 +13,12 @@ constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
 ) {
     suspend operator fun invoke(): Result<Long> {
-        val profile =
-            runCatching { getUserProfileUseCase().firstOrNull() }
-                .getOrNull()
+        val profile = runCatching { getUserProfileUseCase().firstOrNull() }.getOrNull()
 
         if (profile?.isAuthorized == true) {
             val cachedSubscriptionTimeEnds = repository.getSubscriptionTimeEnds()
-            val activeAccessTimeEnds = maxOf(cachedSubscriptionTimeEnds, System.currentTimeMillis() + 1)
+            val activeAccessTimeEnds =
+                maxOf(cachedSubscriptionTimeEnds, System.currentTimeMillis() + 1)
             return Result.Success(activeAccessTimeEnds)
         }
 

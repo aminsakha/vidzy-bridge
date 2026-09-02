@@ -14,7 +14,7 @@ data class ActivityInfoDto(
     val numOfSaved: Int,
     val numOfShare: Int,
     val postId: Long,
-    val saved: Boolean
+    val saved: Boolean,
 )
 
 internal fun ActivityInfoDto.toDomain(): ProductInfo {

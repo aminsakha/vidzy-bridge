@@ -7,15 +7,15 @@ data class FormOptionDto(
     val title: String,
     val type: String,
     val order: Int,
-    val config: ConfigDto? = null
+    val config: ConfigDto? = null,
 )
 
-
-internal fun FormOptionDto.toDomain(): ChallengeOption = ChallengeOption(
-    id = id,
-    title = title,
-    type = type,
-    imageUrl = config?.imageUrl,
-    maxFileSize = config?.maxFileSize,
-    limitFileSize = config?.limitFileSize
-)
+internal fun FormOptionDto.toDomain(): ChallengeOption =
+    ChallengeOption(
+        id = id,
+        title = title,
+        type = type,
+        imageUrl = config?.imageUrl,
+        maxFileSize = config?.maxFileSize,
+        limitFileSize = config?.limitFileSize,
+    )

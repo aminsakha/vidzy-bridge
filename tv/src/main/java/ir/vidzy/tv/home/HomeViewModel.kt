@@ -2,6 +2,7 @@ package ir.vidzy.tv.home
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Character
 import ir.vidzy.domain.model.HomeProductType
@@ -9,26 +10,27 @@ import ir.vidzy.domain.model.HomeSection
 import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.domain.usecase.video.GetHomeDataUseCase
-import ir.vidzy.tv.coreUi.component.model.BannerSliderModel
-import ir.vidzy.tv.coreUi.component.model.toSliderModel
-import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
-import ir.vidzy.tv.coreUi.ext.onData
-import ir.vidzy.tv.coreUi.ext.onError
-import ir.vidzy.tv.coreUi.model.HomeGroupModel
-import ir.vidzy.tv.coreUi.model.toPresentation
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
-import ir.vidzy.tv.coreUi.viewModel.UiState
-import ir.vidzy.tv.coreUi.viewModel.loadResult
+import ir.vidzy.tv.common.component.model.BannerSliderModel
+import ir.vidzy.tv.common.component.model.toSliderModel
+import ir.vidzy.tv.common.component.model.toVideoItemModel
+import ir.vidzy.tv.common.component.toast.VidzyToastModel
+import ir.vidzy.tv.common.ext.onData
+import ir.vidzy.tv.common.ext.onError
+import ir.vidzy.tv.common.model.HomeGroupModel
+import ir.vidzy.tv.common.model.toPresentation
+import ir.vidzy.tv.common.viewModel.BaseViewModel
+import ir.vidzy.tv.common.viewModel.UiState
+import ir.vidzy.tv.common.viewModel.loadResult
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(
+class HomeViewModel
+@Inject
+constructor(
     private val getHomeDataUseCase: GetHomeDataUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
@@ -44,27 +46,19 @@ class HomeViewModel @Inject constructor(
         val hasPremiumService: Boolean = false,
         val isServerError: Boolean = false,
         val isInternetError: Boolean = false,
-        val isNoData: Boolean = false
+        val isNoData: Boolean = false,
     )
 
     fun clearErrorState() {
-        setState {
-            copy(
-                isServerError = false,
-                isInternetError = false,
-                isNoData = false
-            )
-        }
+        setState { copy(isServerError = false, isInternetError = false, isNoData = false) }
     }
 
     sealed interface Event {
-        data class Toast(val message: KidzyToastModel) : Event
+        data class Toast(val message: VidzyToastModel) : Event
     }
 
     fun searchText(text: String) {
-        setState {
-            copy(searchText = text)
-        }
+        setState { copy(searchText = text) }
     }
 
     fun onLaunch() {
@@ -73,22 +67,12 @@ class HomeViewModel @Inject constructor(
         updateActiveSubscriptionStatus()
     }
 
-
-    /**
-     * Get home page lists
-     */
-
+    /** Get home page lists */
     fun loadHomeData() {
         viewModelScope.launch {
             getHomeData()
             if (currentState.videoList.data.isNullOrEmpty()) {
-                setState {
-                    copy(
-                        hasMoreItem = true,
-                        pageNumber = 1,
-                        isNoData = false
-                    )
-                }
+                setState { copy(hasMoreItem = true, pageNumber = 1, isNoData = false) }
                 getHomeData()
             }
         }
@@ -101,14 +85,10 @@ class HomeViewModel @Inject constructor(
             result = {
                 setState { copy(videosListState = it) }
 
-                it.onData { data ->
-                    handleVideoSuccess(data.map { item -> item.toPresentation() })
-                }
+                it.onData { data -> handleVideoSuccess(data.map { item -> item.toPresentation() }) }
 
-                it.onError { e ->
-                    handleNoVideo(e.error)
-                }
-            }
+                it.onError { e -> handleNoVideo(e.error) }
+            },
         )
     }
 
@@ -129,13 +109,13 @@ class HomeViewModel @Inject constructor(
                     setState { copy(videoList = UiState.Data(updatedList)) }
                     getAllBanners()
                 }
-            }
+            },
         )
     }
 
     private fun addCharactersToVideoList(
         videoList: List<HomeGroupModel>,
-        characters: List<Character>
+        characters: List<Character>,
     ): List<HomeGroupModel> {
         if (characters.isEmpty()) return videoList
 
@@ -150,8 +130,8 @@ class HomeViewModel @Inject constructor(
                 categoryImageHash = null,
                 items = characters.map { it.toVideoItemModel() }.toImmutableList(),
                 type = HomeProductType.Characters,
-                englishTagName = "Characters"
-            )
+                englishTagName = "Characters",
+            ),
         )
 
         return mutable.toList()
@@ -162,36 +142,26 @@ class HomeViewModel @Inject constructor(
 
         val videoData = currentState.videoList.data?.firstOrNull()?.items ?: return
 
-        videoData.forEach {
-            bannerList.add(it.toSliderModel())
-        }
+        videoData.forEach { bannerList.add(it.toSliderModel()) }
 
         setState { copy(banners = bannerList.toImmutableList()) }
     }
 
-    /**
-     * update subscription status each time main opens
-     */
+    /** update subscription status each time main opens */
     fun updateActiveSubscriptionStatus() {
         loadResult(
             state = UiState.NotLoaded,
-            call = {
-                updateSubscriptionStatusUseCase()
-            },
+            call = { updateSubscriptionStatusUseCase() },
             result = {
                 it.onData { data ->
                     setState { copy(hasPremiumService = data - System.currentTimeMillis() > 0) }
                 }
-                it.onError {
-                    setState { copy(hasPremiumService = false) }
-                }
-            }
+                it.onError { setState { copy(hasPremiumService = false) } }
+            },
         )
     }
 
-    /**
-     * handle error
-     */
+    /** handle error */
     private fun handleNoVideo(error: Error? = null) {
         when (error) {
             is Error.Internet -> setState { copy(isInternetError = true) }
@@ -200,10 +170,7 @@ class HomeViewModel @Inject constructor(
             is Error.ServerError -> {
                 sendEvent(
                     Event.Toast(
-                        KidzyToastModel(
-                            text = error.message,
-                            state = KidzyToastState.Error
-                        )
+                        VidzyToastModel(text = error.message, state = VidzyToastState.Error)
                     )
                 )
                 setState { copy(isServerError = true) }
@@ -212,5 +179,4 @@ class HomeViewModel @Inject constructor(
             else -> setState { copy(isServerError = true) }
         }
     }
-
 }

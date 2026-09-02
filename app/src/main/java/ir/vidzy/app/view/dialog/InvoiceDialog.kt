@@ -11,18 +11,17 @@ import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.toCurrency
 
-
 class InvoiceDialog : BaseDialog() {
-
 
     private lateinit var binding: DialogInvoiceBinding
     private lateinit var onActionClick: () -> Unit
     private lateinit var onCloseClick: () -> Unit
     private lateinit var subscriptionUiModel: SubscriptionUiModel
 
-
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogInvoiceBinding.inflate(inflater)
         return binding.root
@@ -32,54 +31,53 @@ class InvoiceDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         initViews()
-
     }
 
-    private fun initViews() = with(binding) {
-        if (::binding.isInitialized) {
+    private fun initViews() =
+        with(binding) {
+            if (::binding.isInitialized) {
 
-            btnClose.setVidzyClickListener {
-                if (::onCloseClick.isInitialized) onCloseClick()
-                dismiss()
-            }
-
-            btnSetVoucher.setVidzyClickListener {
-                if (::onActionClick.isInitialized) onActionClick()
-            }
-
-            if (::subscriptionUiModel.isInitialized) {
-
-                planNameTextView.text = "${subscriptionUiModel.name} : "
-                planPriceTextView.text = buildString {
-                    append(subscriptionUiModel.beforeDiscountPrice.toCurrency())
-                    append(getString(R.string.subscription_activity_toman))
-                }
-                voucherTextView.text =
-                    subscriptionUiModel.discountPrice.toCurrency() + getString(R.string.subscription_activity_toman)
-
-                val taxPrice =
-                    (subscriptionUiModel.price * subscriptionUiModel.taxRate).toInt()
-
-                taxTextView.text = buildString {
-                    append(taxPrice.toCurrency())
-                    append(getString(R.string.subscription_activity_toman))
+                btnClose.setVidzyClickListener {
+                    if (::onCloseClick.isInitialized) onCloseClick()
+                    dismiss()
                 }
 
-                val lastPrice = subscriptionUiModel.price + taxPrice
-
-                lastPriceTextView.text = buildString {
-                    append(lastPrice.toCurrency())
-                    append(getString(R.string.subscription_activity_toman))
+                btnSetVoucher.setVidzyClickListener {
+                    if (::onActionClick.isInitialized) onActionClick()
                 }
 
+                if (::subscriptionUiModel.isInitialized) {
+
+                    planNameTextView.text = "${subscriptionUiModel.name} : "
+                    planPriceTextView.text = buildString {
+                        append(subscriptionUiModel.beforeDiscountPrice.toCurrency())
+                        append(getString(R.string.subscription_activity_toman))
+                    }
+                    voucherTextView.text =
+                        subscriptionUiModel.discountPrice.toCurrency() +
+                                getString(R.string.subscription_activity_toman)
+
+                    val taxPrice = (subscriptionUiModel.price * subscriptionUiModel.taxRate).toInt()
+
+                    taxTextView.text = buildString {
+                        append(taxPrice.toCurrency())
+                        append(getString(R.string.subscription_activity_toman))
+                    }
+
+                    val lastPrice = subscriptionUiModel.price + taxPrice
+
+                    lastPriceTextView.text = buildString {
+                        append(lastPrice.toCurrency())
+                        append(getString(R.string.subscription_activity_toman))
+                    }
+                }
             }
-
-
         }
-    }
 
     fun setValues(
-        subscriptionUiModel: SubscriptionUiModel, onActionClick: () -> Unit, onCloseClick: () -> Unit
+        subscriptionUiModel: SubscriptionUiModel,
+        onActionClick: () -> Unit,
+        onCloseClick: () -> Unit,
     ): InvoiceDialog {
         this.onActionClick = onActionClick
         this.onCloseClick = onCloseClick
@@ -97,10 +95,9 @@ class InvoiceDialog : BaseDialog() {
 
     override fun onDestroyView() {
         if (getDialog() != null) {
-            getDialog()?.setDismissMessage(null);
+            getDialog()?.setDismissMessage(null)
         }
         super.onDestroyView()
-
     }
 
     override fun onDismiss(dialog: DialogInterface) {

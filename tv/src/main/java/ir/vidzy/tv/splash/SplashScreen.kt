@@ -12,32 +12,31 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.ext.LottieView
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
+import ir.vidzy.tv.common.ext.LottieView
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.common.util.MusicManager
 import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen() {
 
     val navigation = LocalNavigation.current
+    val context = LocalContext.current
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Image(
             painter = painterResource(R.drawable.bg_background),
             contentScale = ContentScale.FillBounds,
             contentDescription = null,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
 
         LottieView(
@@ -46,7 +45,7 @@ fun SplashScreen() {
                 .width(3500.dp)
                 .height(1800.dp)
                 .align(Alignment.Center),
-            contentScale = ContentScale.FillWidth
+            contentScale = ContentScale.FillWidth,
         )
 
         Text(
@@ -54,18 +53,17 @@ fun SplashScreen() {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 16.dp),
-            style = AppTextStyles.textTitleWhite
+            style = VidzyTheme.typography.titleMedium,
+            color = VidzyTheme.colors.textOnPrimary,
         )
 
         LaunchedEffect(Unit) {
-            delay(6000)
+            MusicManager.getInstance().playSplashSound(context)
+            delay(5000)
+            MusicManager.getInstance().stopSplashSound()
             navigation.navigate(Screen.Home.route) {
-                popUpTo(Screen.Splash.route) {
-                    inclusive = true
-                }
+                popUpTo(Screen.Splash.route) { inclusive = true }
             }
         }
-
     }
-
 }

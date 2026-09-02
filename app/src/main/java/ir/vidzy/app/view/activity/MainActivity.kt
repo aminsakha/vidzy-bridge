@@ -4,29 +4,28 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.core.view.setPadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
+import ir.vidzy.app.feature.download.DownloadVideoFragment
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.RemoteConfigInfoUiModel
-import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.deeplink.handleDeepLink
 import ir.vidzy.app.util.extension.*
@@ -34,7 +33,6 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
-import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -47,6 +45,7 @@ class MainActivity : BaseActivity() {
         private const val TOAST_DELAY_TIME: Long = 1000
         const val PAGE_STATE_KEY = "page_state_key"
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
+        private const val PAYMENT_URI_KEY = "payment_uri_key"
 
         // FIXME
         private const val PROMOTION_DIALOG_TAG = "PromotionDialogFragment"
@@ -68,22 +67,39 @@ class MainActivity : BaseActivity() {
             intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.PROFILE)
             context.startActivity(intent)
         }
+
+        fun showHomePage(context: Context) {
+            val intent = Intent(context, MainActivity::class.java)
+            intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.HOME)
+            context.startActivity(intent)
+        }
+
+        fun showChallengePage(context: Context) {
+            if (context is MainActivity) {
+                context.viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
+            } else {
+                val intent = Intent(context, MainActivity::class.java)
+                intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.CHALLENGE)
+                context.startActivity(intent)
+            }
+        }
+
+        fun showPaymentResult(context: Context, uri: Uri) {
+            if (context is MainActivity) {
+                context.viewModel.extractionDataFromPaymentUri(uri)
+            } else {
+                val intent = Intent(context, MainActivity::class.java)
+                intent.putExtra(PAYMENT_URI_KEY, uri.toString())
+                context.startActivity(intent)
+            }
+        }
     }
 
     private val viewModel: MainViewModel by viewModels()
-    private val subscriptionViewModel: SubscriptionViewModel by viewModels()
     lateinit var binding: ActivityMainBinding
 
     private var backedOnce = false
 
-    private val requestNotificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            if (BuildConfig.DEBUG && isGranted) {
-                DeveloperToolsNotifier.show(this)
-            }
-        }
-
-    private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
     private var lastShownPromotionId: String? = null
 
     val homeIconViewList: MutableList<View> = arrayListOf()
@@ -103,11 +119,36 @@ class MainActivity : BaseActivity() {
         initView()
         initObservers()
 
-        if (BuildConfig.DEBUG) {
-            maybeShowDeveloperToolsNotification()
-        }
+        checkNotificationPermission()
 
         onBackPressedDispatcher.addCallback(this) { onMainBackPressed() }
+    }
+
+    // Notification
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (BuildConfig.DEBUG && isGranted) {
+                DeveloperToolsNotifier.show(this)
+            }
+        }
+
+    private fun checkNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            if (BuildConfig.DEBUG) {
+                DeveloperToolsNotifier.show(this)
+            }
+            return
+        }
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            if (BuildConfig.DEBUG) {
+                DeveloperToolsNotifier.show(this)
+            }
+        } else {
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -128,6 +169,10 @@ class MainActivity : BaseActivity() {
                         viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
                     }
 
+                    MainViewModel.MainPageState.CHALLENGE -> {
+                        viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
+                    }
+
                     else -> {
                         viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
                     }
@@ -137,18 +182,15 @@ class MainActivity : BaseActivity() {
             with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
                 if (this) viewModel.mustCheckAuthorizedChildren()
             }
+
+            intent.getStringExtra(PAYMENT_URI_KEY)?.let {
+                viewModel.extractionDataFromPaymentUri(Uri.parse(it))
+            }
         }
 
         // check for payment or deep link data
         intent?.data?.apply {
-            handleDeepLink(
-                link = this.toString(),
-                dataUri = this,
-                onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
-                onShowChallengeList = {
-                    viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
-                },
-            )
+            handleDeepLink(link = this.toString())
         }
     }
 
@@ -157,7 +199,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
-        viewModel.checkForSubscriptionAndRemoteConfig(this)
+        viewModel.checkRemoteConfigAndPromotion(this)
     }
 
     override fun onStart() {
@@ -175,22 +217,6 @@ class MainActivity : BaseActivity() {
     override fun onDestroy() {
         viewModel.stopMainInto()
         super.onDestroy()
-    }
-
-    private fun maybeShowDeveloperToolsNotification() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val hasPermission =
-                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-
-            if (hasPermission) {
-                DeveloperToolsNotifier.show(this)
-            } else {
-                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        } else {
-            DeveloperToolsNotifier.show(this)
-        }
     }
 
     private fun onMainBackPressed() {
@@ -253,7 +279,9 @@ class MainActivity : BaseActivity() {
         // challenge
         listOf(binding.btnShowChallenge, binding.btnShowChallengeTextView).forEach { viwe ->
             viwe.setVidzyClickListener {
-                if (!viewModel.isChallengePageState()) {
+                if (viewModel.challengeEnabled.value == false) {
+                    showFeatureDisabledDialog()
+                } else if (!viewModel.isChallengePageState()) {
                     viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.CHALLENGE)
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
                 }
@@ -261,48 +289,7 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    private fun initObservers() {
-
-        // subscription
-        subscriptionViewModel.subscriptionPlans.observe(this) {
-            if (isMarketType && it.isNotEmpty()) {
-                subscriptionViewModel.checkMarketPurchase(this)
-            }
-        }
-
-        subscriptionViewModel.getMarketPurchaseToken().observe(this) {
-            it?.let { token ->
-                if (token.isNotEmpty() && viewModel.hasPremiumService.value == false) {
-                    subscriptionViewModel.getMarketSelectedModel()
-                    subscriptionViewModel.handleMarketPurchaseVerification(this, it)
-                }
-            }
-        }
-
-        subscriptionViewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
-            Logger.d("marketState is :  ${marketState?.name}")
-            when (marketState) {
-                MarketPurchaseState.CONSUMED -> {
-                    Toaster.message(
-                        this,
-                        messageRes = R.string.subscription_plan_activated,
-                        Toast.LENGTH_LONG,
-                        false,
-                    )
-                }
-
-                else -> {}
-            }
-        }
-
-        viewModel.isPaymentSuccess.observe(this) { isSuccess ->
-            if (isSuccess) SubscriptionActivity.showPaymentSuccess(this, viewModel.selectedPlane!!)
-        }
-
-        viewModel.isPaymentFailed.observe(this) { isFailed ->
-            if (isFailed) SubscriptionActivity.showPaymentFailed(this)
-        }
-
+  private fun initObservers() {
         viewModel.mainPageState.observe(this) { mainPageState ->
             when (mainPageState) {
                 MainViewModel.MainPageState.HOME -> {
@@ -314,7 +301,7 @@ class MainActivity : BaseActivity() {
 
                 MainViewModel.MainPageState.PROFILE -> {
                     animateSelectedNavIcon(binding.btnShowProfile)
-                    showFragment(ProfileFragment().setValues { viewModel.getProfile() })
+                    showFragment(ProfileFragment())
                 }
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
@@ -323,8 +310,13 @@ class MainActivity : BaseActivity() {
                 }
 
                 MainViewModel.MainPageState.CHALLENGE -> {
-                    animateSelectedNavIcon(binding.btnShowChallenge)
-                    showFragment(ChallengeFragment())
+                    if (viewModel.challengeEnabled.value == false) {
+                        viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+                        showFeatureDisabledDialog()
+                    } else {
+                        animateSelectedNavIcon(binding.btnShowChallenge)
+                        showFragment(ChallengeFragment())
+                    }
                 }
             }
         }
@@ -358,6 +350,14 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        viewModel.challengeEnabled.observe(this) { enabled ->
+            setChallengeNavigationVisible(enabled)
+            if (!enabled && viewModel.isChallengePageState()) {
+                viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+                showFeatureDisabledDialog()
+            }
+        }
+
         viewModel.errorEvent.observe(this) { error -> error.showToast(this) }
 
         viewModel.loading.observe(this) { loading ->
@@ -385,11 +385,9 @@ class MainActivity : BaseActivity() {
 
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
-            Logger.d("promotionReady", " promotion is :${promotionModel.title}")
             if (!isLandscapeDevice() && shouldShowPromotionDialog(promotionModel))
                 showPromotionDialog(promotionModel)
         }
-
     }
 
     /** dialogs */
@@ -436,14 +434,7 @@ class MainActivity : BaseActivity() {
 
     private fun clickOnPromotionAction(link: String?) {
         if (!link.isNullOrEmpty()) {
-            handleDeepLink(
-                link = link,
-                dataUri = link.toUri(),
-                onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
-                onShowChallengeList = {
-                    viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
-                },
-            )
+            handleDeepLink(link = link)
         }
     }
 
@@ -466,6 +457,25 @@ class MainActivity : BaseActivity() {
             onLogoutClicked = {},
             onDismiss = { viewModel.logout() },
         )
+    }
+
+    private fun showFeatureDisabledDialog() {
+        DialogManager.showInformationDialog(
+            context = this,
+            message = getString(R.string.feature_disabled_dialog_text),
+            onPositive = {},
+        )
+    }
+
+    private fun setChallengeNavigationVisible(isVisible: Boolean) {
+        if (isVisible) {
+            binding.btnShowChallenge.show()
+            binding.btnShowChallengeTextView.show()
+        } else {
+            binding.btnShowChallenge.gone()
+            binding.btnShowChallengeTextView.gone()
+            binding.challengeSelectedBackground.gone()
+        }
     }
 
     private fun showFragment(fragment: BaseFragment) {
@@ -497,7 +507,6 @@ class MainActivity : BaseActivity() {
             }
             // todo , yoyo for background
         } catch (e: Exception) {
-            Logger.d("${e.message}")
         }
     }
 }

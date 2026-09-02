@@ -4,7 +4,6 @@ import androidx.annotation.MainThread
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
-import ir.kidzy.logger.Logger
 import java.util.concurrent.atomic.AtomicBoolean
 
 class SingleLiveEvent<T> : MutableLiveData<T>() {
@@ -13,19 +12,18 @@ class SingleLiveEvent<T> : MutableLiveData<T>() {
     @MainThread
     override fun observe(owner: LifecycleOwner, observer: Observer<in T>) {
         if (hasActiveObservers()) {
-            Logger.d(
-                "TAG",
-                "Multiple observers registered but only one will be notified of changes."
-            )
         }
         // Observe the internal MutableLiveData
-        super.observe(owner, object : Observer<T> {
-            override fun onChanged(t: T) {
-                if (mPending.compareAndSet(true, false)) {
-                    observer.onChanged(t)
+        super.observe(
+            owner,
+            object : Observer<T> {
+                override fun onChanged(t: T) {
+                    if (mPending.compareAndSet(true, false)) {
+                        observer.onChanged(t)
+                    }
                 }
-            }
-        })
+            },
+        )
     }
 
     @MainThread
@@ -34,9 +32,7 @@ class SingleLiveEvent<T> : MutableLiveData<T>() {
         super.setValue(t)
     }
 
-    /**
-     * Used for cases where T is Void, to make calls cleaner.
-     */
+    /** Used for cases where T is Void, to make calls cleaner. */
     @MainThread
     fun call() {
         setValue(null)

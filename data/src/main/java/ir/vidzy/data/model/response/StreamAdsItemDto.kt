@@ -4,17 +4,14 @@ import com.google.gson.annotations.SerializedName
 import ir.vidzy.domain.model.StreamAds
 
 data class StreamAdsItemDto(
-    @SerializedName("m3u8Link")
-    val link: String,
+    @SerializedName("m3u8Link") val link: String,
     val videoHash: String,
-    @SerializedName("skippable")
-    val isSkippable: Boolean,
-    @SerializedName("link")
-    val actionLink: String?,
+    @SerializedName("skippable") val isSkippable: Boolean,
+    @SerializedName("link") val actionLink: String?,
     val skipAfterInSeconds: Int,
     val duration: Int,
     val imageHash: String?,
-    val name: String?
+    val name: String?,
 )
 
 internal fun StreamAdsItemDto.toDomain(): StreamAds {
@@ -26,6 +23,6 @@ internal fun StreamAdsItemDto.toDomain(): StreamAds {
         skipAfterInSeconds,
         duration,
         imageHash,
-        name
+        name,
     )
 }

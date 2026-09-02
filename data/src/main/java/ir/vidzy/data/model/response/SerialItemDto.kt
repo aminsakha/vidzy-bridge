@@ -11,7 +11,7 @@ data class SerialItemDto(
     override val description: String?,
     override val price: Int,
     override val imageHash: String?,
-    val ageRange: Int
+    val ageRange: Int,
 ) : ProductItemDto()
 
 internal fun SerialItemDto.toDomain(): Video {
@@ -25,6 +25,6 @@ internal fun SerialItemDto.toDomain(): Video {
         type = ProductType.Serial,
         isFaved = false,
         videoHash = null,
-        duration = null
+        duration = null,
     )
 }

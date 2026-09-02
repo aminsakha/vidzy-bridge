@@ -13,5 +13,4 @@ abstract class ChallengeBindingModule {
 
     @Binds
     abstract fun bindChallengeRepository(repository: ChallengeRepository): IChallengeRepository
-
 }

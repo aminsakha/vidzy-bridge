@@ -6,7 +6,6 @@ import android.media.MediaPlayer;
 import org.jetbrains.annotations.NotNull;
 
 
-import ir.kidzy.logger.Logger;
 import ir.vidzy.app.R;
 
 /**
@@ -65,7 +64,6 @@ public class MusicManager {
                 try {
                     stopMusic();
                 } catch (Exception e) {
-                    Logger.INSTANCE.e(e);
                 }
             });
             // start playback
@@ -81,7 +79,6 @@ public class MusicManager {
             try {
                 backgroundMediaPlayer.stop();
             } catch (Exception e) {
-                Logger.INSTANCE.e(e);
             }
 
             // release the resources
@@ -97,7 +94,6 @@ public class MusicManager {
             try {
                 backgroundMediaPlayer.pause();
             } catch (IllegalStateException e) {
-                Logger.INSTANCE.e(e);
             }
         }
     }
@@ -133,7 +129,6 @@ public class MusicManager {
                 clickMediaPlayer.start();
             }
         } catch (IllegalStateException e) {
-            Logger.INSTANCE.e(e);
         }
     }
 
@@ -144,7 +139,6 @@ public class MusicManager {
             backgroundMediaPlayer = MediaPlayer.create(context.getApplicationContext(), R.raw.splash_audio);
             backgroundMediaPlayer.start();
         } catch (IllegalStateException e) {
-            Logger.INSTANCE.e(e);
         }
     }
 

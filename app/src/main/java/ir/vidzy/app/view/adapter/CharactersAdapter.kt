@@ -8,8 +8,10 @@ import ir.vidzy.app.model.CharacterUiModel
 import ir.vidzy.app.util.extension.loadCircleImage
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class CharactersAdapter (objects: MutableList<CharacterUiModel>, val onClick: (CharacterUiModel) -> Unit) :
-    BaseRecyclerAdapter<CharacterUiModel, CharactersAdapter.CharacterViewHolder>(objects) {
+class CharactersAdapter(
+    objects: MutableList<CharacterUiModel>,
+    val onClick: (CharacterUiModel) -> Unit,
+) : BaseRecyclerAdapter<CharacterUiModel, CharactersAdapter.CharacterViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -25,7 +27,6 @@ class CharactersAdapter (objects: MutableList<CharacterUiModel>, val onClick: (C
         holder.bind(getItem(position))
     }
 
-
     inner class CharacterViewHolder(private val binding: RowCharacterItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
@@ -35,5 +36,4 @@ class CharactersAdapter (objects: MutableList<CharacterUiModel>, val onClick: (C
             binding.root.setVidzyClickListener { onClick(character) }
         }
     }
-
 }

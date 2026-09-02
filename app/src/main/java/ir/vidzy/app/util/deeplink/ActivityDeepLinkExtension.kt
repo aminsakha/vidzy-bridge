@@ -1,19 +1,23 @@
 package ir.vidzy.app.util.deeplink
 
 import android.app.Activity
-import android.net.Uri
+import android.util.Log
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.feature.movies.SingleMoviesActivity
+import ir.vidzy.app.feature.serial.SerialActivity
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.videoslist.VideoListActivity
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.view.activity.*
 
 /** deep link */
-fun Activity.handleDeepLink(
-    link: String,
-    dataUri: Uri? = null,
-    onBuyingSubscription: (uri: Uri) -> Unit = {},
-    onShowChallengeList: () -> Unit = {},
-) {
-    when (val destination = parseDeepLinkDestination(link, dataUri)) {
+fun Activity.handleDeepLink(link: String) {
+    when (val destination = parseDeepLinkDestination(link).also {  Log.d("deeep","$it") }) {
+        DeepLinkDestination.OpenHome -> {
+            MainActivity.showHomePage(this)
+        }
+
         is DeepLinkDestination.OpenSubscription -> {
             SubscriptionActivity.showSubscription(
                 this,
@@ -23,19 +27,27 @@ fun Activity.handleDeepLink(
         }
 
         is DeepLinkDestination.BuySubscription -> {
-            onBuyingSubscription(destination.uri)
+            MainActivity.showPaymentResult(this, destination.uri)
+        }
+
+        DeepLinkDestination.OpenFilmList -> {
+            FilmsActivity.showMoviesActivity(this)
+        }
+
+        DeepLinkDestination.OpenSerialList -> {
+            CollectionActivity.showCollectionActivity(this)
         }
 
         is DeepLinkDestination.OpenFilm -> {
-            SingleVideoActivity.showVideo(this, destination.videoId)
+            SingleMoviesActivity.showVideo(this, destination.videoId, SourceScreens.DEEPLINK)
         }
 
         is DeepLinkDestination.OpenSeason -> {
-            GridVideoListActivity.showSeasonActivity(this, seasonId = destination.seasonId)
+            VideoListActivity.showSeasonActivity(this, seasonId = destination.seasonId)
         }
 
         is DeepLinkDestination.OpenSerial -> {
-            SerialActivity.showSerial(this, serialId = destination.serialId)
+            SerialActivity.showSerial(this, serialId = destination.serialId, SourceScreens.DEEPLINK)
         }
 
         DeepLinkDestination.OpenProfile -> {
@@ -43,7 +55,7 @@ fun Activity.handleDeepLink(
         }
 
         is DeepLinkDestination.OpenTagData -> {
-            GridVideoListActivity.showTagDataActivity(this, destination.tags)
+            VideoListActivity.showTagDataActivity(this, destination.tags)
         }
 
         is DeepLinkDestination.OpenChallenge -> {
@@ -51,7 +63,7 @@ fun Activity.handleDeepLink(
         }
 
         DeepLinkDestination.OpenChallengeList -> {
-            onShowChallengeList()
+            MainActivity.showChallengePage(this)
         }
 
         is DeepLinkDestination.OpenBrowser -> {

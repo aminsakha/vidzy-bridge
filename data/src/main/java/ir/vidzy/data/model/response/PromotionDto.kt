@@ -38,8 +38,7 @@ internal fun PromotionDto.toDomain(): Banner? {
         hash = jsonAnimationHash
     }
 
-    if (hash.isNullOrBlank())
-        return null
+    if (hash.isNullOrBlank()) return null
 
     return Banner(
         id = entityId,
@@ -47,6 +46,6 @@ internal fun PromotionDto.toDomain(): Banner? {
         gifHash = gifHash,
         link = link,
         jsonAnimationHash = jsonAnimationHash,
-        type = promotionType
+        type = promotionType,
     )
 }

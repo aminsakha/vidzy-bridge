@@ -2,17 +2,20 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.NavigationItem
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.PromotionUiModel
+import ir.vidzy.app.model.RemoteConfigInfoUiModel
+import ir.vidzy.app.model.SubscriptionUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.toPromotionModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
@@ -20,12 +23,23 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
-import ir.vidzy.domain.usecase.general.*
-import ir.vidzy.domain.usecase.profile.*
-import ir.vidzy.domain.usecase.subscription.*
-import kotlinx.coroutines.*
+import ir.vidzy.domain.usecase.general.CheckPromotionUseCase
+import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
+import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUseCase
+import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.SetZypodSubscriptionDialogSkippedUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -44,7 +58,7 @@ constructor(
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val sendEventUseCase: ISendEventUseCase,
+  private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -59,6 +73,7 @@ constructor(
     val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
 
     val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+    val challengeEnabled: MutableLiveData<Boolean> = MutableLiveData(true)
 
     // It is false by default. It will be set to true when the app starts from the splash screen,
     // and then it will be set back to false after checking for authorized children on the home
@@ -78,15 +93,15 @@ constructor(
     val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
     var selectedPlane: SubscriptionUiModel? = null
 
-    enum class MainPageState {
-        PROFILE,
-        HOME,
-        DOWNLOAD,
-        CHALLENGE,
-    }
+  enum class MainPageState {
+    PROFILE,
+    HOME,
+    DOWNLOAD,
+    CHALLENGE,
+  }
 
     init {
-        // set initial value
+        // set initial values
         updateProfile()
         isMute.value = true
         vpnIsConnected.value = false
@@ -119,6 +134,7 @@ constructor(
     fun getProfile() {
         getUserProfileUseCase()
             .onEach { result ->
+                val wasLoggedOut = notLoggedIn.value == true
                 if (result == null) {
                     notLoggedIn.value = true
                     return@onEach
@@ -126,6 +142,9 @@ constructor(
 
                 notLoggedIn.value = false
                 profileUpdated.value = result.toPresentation()
+                if (wasLoggedOut) {
+                    updateProfile()
+                }
 
                 // check children authorization
                 val isNotCached = !result.isCached
@@ -199,8 +218,8 @@ constructor(
 
         if (
             (!paid.isNullOrEmpty() && paid == "True") ||
-                isFree.toBoolean() ||
-                paidByWallet.toBoolean()
+            isFree.toBoolean() ||
+            paidByWallet.toBoolean()
         ) {
             secondsLeft?.let { seconds -> saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L) }
             isPaymentSuccess.value = true
@@ -233,23 +252,20 @@ constructor(
         }
     }
 
-    /** Check For Update */
-    fun checkForSubscriptionAndRemoteConfig(context: Context) {
+    /** Remote config and promotion */
+    fun checkRemoteConfigAndPromotion(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             when (
                 val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
             ) {
                 is Result.Success -> {
-                    Log.d(
-                        "checkForSubscription",
-                        "checkForSubscriptionAndAppUpdate: in chck update succs",
-                    )
+                    challengeEnabled.postValue(result.data.challengeEnabled)
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.postValue(updateInfoModel)
                     } else {
                         if (updateInfoModel.isForceUpdate) {
-                            // if update not ready, but forceUpdate is true, means user data cleared
+                            // if update not ready, but forceUpdate is true, means currentUser data cleared
                             dataCleared.postValue(true)
                         } else {
                             delay(3000)
@@ -259,11 +275,7 @@ constructor(
                 }
 
                 is Result.Error -> {
-                    Log.d(
-                        "checkForSubscription",
-                        "checkForSubscriptionAndAppUpdate: in chck update errror ${result.error.message}",
-                    )
-                    Logger.d("Error in checking for update ")
+                    challengeEnabled.postValue(true)
                 }
 
                 else -> {}
@@ -328,7 +340,6 @@ constructor(
     fun isVpnConnected(context: Context) {
         viewModelScope.launch {
             delay(500)
-            Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")
             vpnIsConnected.value = context.vpnIsConnected()
         }
     }

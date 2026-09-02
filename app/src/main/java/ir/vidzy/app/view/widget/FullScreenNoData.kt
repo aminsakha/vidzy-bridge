@@ -8,7 +8,6 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class FullScreenNoData : FrameLayout {
 
@@ -19,15 +18,15 @@ class FullScreenNoData : FrameLayout {
         initialView()
     }
 
-    constructor(context: Context?, attrs: AttributeSet?) : super(
-        context!!, attrs
-    ) {
+    constructor(context: Context?, attrs: AttributeSet?) : super(context!!, attrs) {
         initialView()
     }
 
-    constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int) : super(
-        context!!, attrs, defStyleAttr
-    ) {
+    constructor(
+        context: Context?,
+        attrs: AttributeSet?,
+        defStyleAttr: Int,
+    ) : super(context!!, attrs, defStyleAttr) {
         initialView()
     }
 
@@ -37,7 +36,7 @@ class FullScreenNoData : FrameLayout {
     }
 
     private fun initialView() {
-/*        btnNoDataAction.setVidzyClickListener {
+        /*        btnNoDataAction.setVidzyClickListener {
             buttonClickListener?.onClick(btnNoDataAction)
         }
 
@@ -49,9 +48,9 @@ class FullScreenNoData : FrameLayout {
     /**
      * Initialize NoData Component
      *
-     * @param icon                txtIcon from material txtIcon font
-     * @param title               text
-     * @param buttonText          button text
+     * @param icon txtIcon from material txtIcon font
+     * @param title text
+     * @param buttonText button text
      * @param buttonClickListener button click listener
      */
     fun setData(
@@ -60,9 +59,9 @@ class FullScreenNoData : FrameLayout {
         @StringRes buttonText: Int,
         buttonClickListener: OnClickListener?,
         backClickListener: OnClickListener?,
-        actionVisibility: Boolean = true
+        actionVisibility: Boolean = true,
     ) {
-/*        imgBackground.visibility = VISIBLE
+        /*        imgBackground.visibility = VISIBLE
         imgBackground.setImageResource(icon)
         txtTitle.text = context.getString(title)
         txtTitle.visibility = VISIBLE
@@ -73,7 +72,6 @@ class FullScreenNoData : FrameLayout {
             btnNoDataAction.visibility = VISIBLE
         else
             btnNoDataAction.visibility = INVISIBLE*/
-
 
     }
 }

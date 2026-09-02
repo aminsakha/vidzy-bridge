@@ -32,12 +32,13 @@ data class VideoItemDto(
 ) : ProductItemDto()
 
 internal fun VideoItemDto.toDomain(): Video {
-    val productType = when (cmsProductTypeUniqueId) {
-        "serial" -> ProductType.Serial
-        "season" -> ProductType.Season
-        "episode" -> ProductType.Episode
-        else -> ProductType.Film
-    }
+    val productType =
+        when (cmsProductTypeUniqueId) {
+            "serial" -> ProductType.Serial
+            "season" -> ProductType.Season
+            "episode" -> ProductType.Episode
+            else -> ProductType.Film
+        }
     return Video(
         postId = postId,
         entityId = entityId,
@@ -48,6 +49,6 @@ internal fun VideoItemDto.toDomain(): Video {
         isFaved = false,
         videoHash = videoHash,
         ageRange = ageRange,
-        duration = duration
+        duration = duration,
     )
 }

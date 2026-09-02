@@ -4,17 +4,18 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import dagger.hilt.android.HiltAndroidApp
-import io.adtrace.sdk.*
-import ir.kidzy.logger.Logger
-import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
-import ir.vidzy.data.runtime.RuntimeConfig
+import io.adtrace.sdk.AdTrace
+import io.adtrace.sdk.AdTraceConfig
+import io.adtrace.sdk.LogLevel
+import ir.vidzy.domain.usecase.environment.InitializeRuntimeConfigUseCase
 import java.io.File
 import javax.inject.Inject
 
 @HiltAndroidApp
 class VidzyApp : Application() {
 
-    @Inject lateinit var environmentLocalDataSource: EnvironmentLocalDataSource
+    @Inject
+    lateinit var initializeRuntimeConfigUseCase: InitializeRuntimeConfigUseCase
 
     override fun onCreate() {
         super.onCreate()
@@ -22,7 +23,7 @@ class VidzyApp : Application() {
         // Some SDK cache implementations expect this path to exist before writing journal.tmp.
         runCatching { File(cacheDir, "caches").mkdirs() }
 
-        RuntimeConfig.initialize(environmentLocalDataSource)
+        initializeRuntimeConfigUseCase()
 
         val environment =
             if (BuildConfig.DEBUG) {
@@ -41,13 +42,9 @@ class VidzyApp : Application() {
     }
 
     inner class AdTraceLifecycleCallbacks : ActivityLifecycleCallbacks {
-        override fun onActivityCreated(p0: Activity, p1: Bundle?) {
-            Logger.d("AdTraceLifecycleCallbacks : onActivityCreated")
-        }
+        override fun onActivityCreated(p0: Activity, p1: Bundle?) {}
 
-        override fun onActivityStarted(p0: Activity) {
-            Logger.d("AdTraceLifecycleCallbacks : onActivityStarted")
-        }
+        override fun onActivityStarted(p0: Activity) {}
 
         override fun onActivityResumed(activity: Activity) {
             AdTrace.onResume()
@@ -57,16 +54,10 @@ class VidzyApp : Application() {
             AdTrace.onPause()
         }
 
-        override fun onActivityStopped(p0: Activity) {
-            Logger.d("AdTraceLifecycleCallbacks : onActivityStopped")
-        }
+        override fun onActivityStopped(p0: Activity) {}
 
-        override fun onActivitySaveInstanceState(p0: Activity, p1: Bundle) {
-            Logger.d("AdTraceLifecycleCallbacks : onActivitySaveInstanceState")
-        }
+        override fun onActivitySaveInstanceState(p0: Activity, p1: Bundle) {}
 
-        override fun onActivityDestroyed(p0: Activity) {
-            Logger.d("AdTraceLifecycleCallbacks : onActivityDestroyed")
-        }
+        override fun onActivityDestroyed(p0: Activity) {}
     }
 }

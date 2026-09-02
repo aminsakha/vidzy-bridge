@@ -7,11 +7,9 @@ import android.view.ViewGroup
 import androidx.annotation.StringRes
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogConfirmationBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-
 
 class ConfirmationDialog : BaseDialog() {
 
@@ -32,7 +30,7 @@ class ConfirmationDialog : BaseDialog() {
         @StringRes positiveButtonTextRes: Int? = R.string.button_confirm_text,
         @StringRes negativeButtonTextRes: Int? = R.string.button_cancel_text,
         onPositive: () -> Unit,
-        onNegative: () -> Unit
+        onNegative: () -> Unit,
     ): ConfirmationDialog {
         this.message = message
         this.positiveButtonTextRes = positiveButtonTextRes
@@ -45,7 +43,7 @@ class ConfirmationDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogConfirmationBinding.inflate(inflater)
         return binding.root
@@ -57,45 +55,38 @@ class ConfirmationDialog : BaseDialog() {
         initView()
     }
 
-    private fun initView() = with(binding) {
-        //set values
-        dialogDescription.text = message
+    private fun initView() =
+        with(binding) {
+            // set values
+            dialogDescription.text = message
 
-        try {
-            dialogParent.postDelayed({
-                try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-                } catch (e: Exception) {
-                    Logger.e(e)
-                }
-            }, 500)
-        } catch (e: Exception) {
-            Logger.e(e)
-        }
+            try {
+                dialogParent.postDelayed(
+                    {
+                        try {
+                            YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
+                        } catch (e: Exception) {
+                        }
+                    },
+                    500,
+                )
+            } catch (e: Exception) {
+            }
 
-        positiveButtonTextRes?.let {
-            baseDialog.btnPositive.text = getString(it)
-        }
-        negativeButtonTextRes?.let {
-            baseDialog.btnNegative.text = getString(it)
-        }
+            positiveButtonTextRes?.let { baseDialog.btnPositive.text = getString(it) }
+            negativeButtonTextRes?.let { baseDialog.btnNegative.text = getString(it) }
 
-        //click listeners
-        baseDialog.btnPositive.setVidzyClickListener {
-            if (::onPositive.isInitialized)
-                onPositive()
-            dismiss()
-        }
+            // click listeners
+            baseDialog.btnPositive.setVidzyClickListener {
+                if (::onPositive.isInitialized) onPositive()
+                dismiss()
+            }
 
-        baseDialog.btnNegative.setVidzyClickListener {
-            if (::onNegative.isInitialized)
-                onNegative()
-            dismiss()
-        }
+            baseDialog.btnNegative.setVidzyClickListener {
+                if (::onNegative.isInitialized) onNegative()
+                dismiss()
+            }
 
-        btnClose.setOnClickListener {
-            dismiss()
+            btnClose.setOnClickListener { dismiss() }
         }
-    }
-
 }

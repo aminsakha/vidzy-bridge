@@ -8,18 +8,16 @@ import ir.vidzy.app.databinding.DialogVpnBinding
 
 class VpnDialog : BaseDialog() {
 
-
     private lateinit var binding: DialogVpnBinding
 
-    fun setValues(
-    ): VpnDialog {
+    fun setValues(): VpnDialog {
         return this
     }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogVpnBinding.inflate(inflater)
         return binding.root
@@ -28,8 +26,7 @@ class VpnDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         showDialog(binding.dialogParent)
-
     }
 }

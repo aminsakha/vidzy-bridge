@@ -10,6 +10,7 @@ data class RemoteConfigInfoUiModel(
     val link: String,
     val newFeatures: MutableList<String>,
     val podBoxLink: String,
+    val challengeEnabled: Boolean,
 )
 
 internal fun RemoteConfigInfo.toPresentation(): RemoteConfigInfoUiModel {
@@ -21,5 +22,6 @@ internal fun RemoteConfigInfo.toPresentation(): RemoteConfigInfoUiModel {
         link,
         newFeatures,
         podBoxLink.toString(),
+        challengeEnabled,
     )
 }

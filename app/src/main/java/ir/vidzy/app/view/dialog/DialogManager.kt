@@ -8,9 +8,7 @@ import androidx.fragment.app.FragmentManager
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.SubscriptionUiModel
 
-
 object DialogManager {
-
 
     fun showLoadingDialog(context: Context?): DialogFragment? {
         context?.let {
@@ -32,26 +30,30 @@ object DialogManager {
         context?.let {
             showDialogFragment(
                 context,
-                ConfirmationDialog().setValues(
-                    message = message,
-                    positiveButtonTextRes = positiveButtonTextRes,
-                    negativeButtonTextRes = negativeButtonTextRes,
-                    onPositive = onPositive,
-                    onNegative = onNegative
-                ),
-                "ConfirmationDialogFragment"
+                ConfirmationDialog()
+                    .setValues(
+                        message = message,
+                        positiveButtonTextRes = positiveButtonTextRes,
+                        negativeButtonTextRes = negativeButtonTextRes,
+                        onPositive = onPositive,
+                        onNegative = onNegative,
+                    ),
+                "ConfirmationDialogFragment",
             )
         }
     }
 
     fun showTryAgainDialog(
-        context: Context?, message: String, onTry: () -> Unit, onNegative: () -> Unit
+        context: Context?,
+        message: String,
+        onTry: () -> Unit,
+        onNegative: () -> Unit,
     ) {
         context?.let {
             showDialogFragment(
                 context,
                 TryAgainDialog().setValues(message, onTry, onNegative),
-                "TryAgainDialogFragment"
+                "TryAgainDialogFragment",
             )
         }
     }
@@ -61,18 +63,19 @@ object DialogManager {
         message: String,
         @StringRes positiveButtonTextRes: Int? = null,
         onDismiss: (() -> Unit)? = null,
-        onPositive: () -> Unit
+        onPositive: () -> Unit,
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                InformationDialog().setValues(
-                    message = message,
-                    positiveButtonTextRes = positiveButtonTextRes,
-                    onDismiss = onDismiss,
-                    onPositive = onPositive
-                ),
-                "InformationDialogFragment"
+                InformationDialog()
+                    .setValues(
+                        message = message,
+                        positiveButtonTextRes = positiveButtonTextRes,
+                        onDismiss = onDismiss,
+                        onPositive = onPositive,
+                    ),
+                "InformationDialogFragment",
             )
         }
     }
@@ -83,13 +86,13 @@ object DialogManager {
         description: String?,
         features: MutableList<String>,
         onPositive: () -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
     ) {
         context?.let {
             showDialogFragment(
                 context,
                 UpdateAppDialog().setValues(title, description, features, onPositive, onDismiss),
-                "UpdateAppDialogFragment"
+                "UpdateAppDialogFragment",
             )
         }
     }
@@ -99,42 +102,34 @@ object DialogManager {
         promotionUiModel: PromotionUiModel,
         onOpenLink: (String?) -> Unit,
         onDismiss: () -> Unit,
-        onEndPromotionBanner: () -> Unit
+        onEndPromotionBanner: () -> Unit,
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                PromotionDialog().setValues(
-                    promotionUiModel,
-                    onOpenLink,
-                    onDismiss,
-                    onEndPromotionBanner
-                ),
-                "PromotionDialogFragment"
+                PromotionDialog()
+                    .setValues(promotionUiModel, onOpenLink, onDismiss, onEndPromotionBanner),
+                "PromotionDialogFragment",
             )
         }
     }
 
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
-        if (!fm.isDestroyed)
-            dialog.show(fm, tag)
-
+        if (!fm.isDestroyed) dialog.show(fm, tag)
     }
-
 
     fun showEndOrReservationDialog(
         context: Context,
         message: String,
         tittle: String,
         onAction: () -> Unit,
-        onClose: () -> Unit
+        onClose: () -> Unit,
     ) {
         showDialogFragment(
             context,
-            ReservationDialog().setValues(
-                message, tittle, onAction, onClose
-            ), ""
+            ReservationDialog().setValues(message, tittle, onAction, onClose),
+            "",
         )
     }
 
@@ -147,58 +142,29 @@ object DialogManager {
     ) {
         showDialogFragment(
             context,
-            NeedPremiumDialog().setValues(
-                message,
-                tittle,
-                onCancel,
-                onAction,
-            ), ""
+            NeedPremiumDialog().setValues(message, tittle, onCancel, onAction),
+            "",
         )
     }
-
 
     fun showOfflineDialog(
         context: Context,
         onDownloadsAction: () -> Unit,
-        onTryAgainAction: () -> Unit
+        onTryAgainAction: () -> Unit,
     ) {
         showDialogFragment(
             context,
-            OfflineDialog().setValues(
-                onDownloadsAction,
-                onTryAgainAction
-            ), ""
+            OfflineDialog().setValues(onDownloadsAction, onTryAgainAction),
+            "",
         )
     }
 
-
     fun showVpnDialog(context: Context) {
-        showDialogFragment(
-            context,
-            VpnDialog().setValues(
-            ), ""
-        )
+        showDialogFragment(context, VpnDialog().setValues(), "")
     }
 
     fun showPaymentLinkQrCodeDialog(context: Context, url: String, plan: SubscriptionUiModel) {
-        showDialogFragment(
-            context,
-            PaymentQrCodeDialog().setValues(
-                url, plan
-            ), ""
-        )
-    }
-
-    fun showSupportDialog(
-        context: Context,
-        onAction: () -> Unit,
-    ) {
-        showDialogFragment(
-            context,
-            SupportDialog().setValues(
-                onAction,
-            ), ""
-        )
+        showDialogFragment(context, PaymentQrCodeDialog().setValues(url, plan), "")
     }
 
     fun showRateDialog(
@@ -209,11 +175,8 @@ object DialogManager {
     ) {
         showDialogFragment(
             context,
-            RateDialog().setValues(
-                onGoAction,
-                onRememberMe,
-                onDontShowAction
-            ), ""
+            RateDialog().setValues(onGoAction, onRememberMe, onDontShowAction),
+            "",
         )
     }
 
@@ -221,12 +184,12 @@ object DialogManager {
         context: Context,
         subscriptionUiModel: SubscriptionUiModel,
         onActionClick: () -> Unit,
-        onCloseClick: () -> Unit
+        onCloseClick: () -> Unit,
     ) {
         showDialogFragment(
             context,
             InvoiceDialog().setValues(subscriptionUiModel, onActionClick, onCloseClick),
-            "showInvoiceDialog"
+            "showInvoiceDialog",
         )
     }
 
@@ -234,54 +197,30 @@ object DialogManager {
         context: Context,
         onLogOutClick: () -> Unit,
         onAboutUsClick: () -> Unit,
-        onPrivacyClick: () -> Unit
+        onPrivacyClick: () -> Unit,
     ) {
         showDialogFragment(
             context,
-            ProfileMoreOptionDialog().setValues(
-                onLogOutClick,
-                onAboutUsClick,
-                onPrivacyClick
-            ),
-            "showProfileMoreOptions"
+            ProfileMoreOptionDialog().setValues(onLogOutClick, onAboutUsClick, onPrivacyClick),
+            "showProfileMoreOptions",
         )
     }
 
-    fun showUnFavDialog(
-        context: Context,
-        imageHash: String?,
-        onRemoveClick: () -> Unit
-    ) {
+    fun showUnFavDialog(context: Context, imageHash: String?, onRemoveClick: () -> Unit) {
         showDialogFragment(
             context,
             UnFavDialog().setValues(imageHash, onRemoveClick),
-            "showUnFavDialog"
+            "showUnFavDialog",
         )
     }
 
-    fun showLogOutDialog(
-        context: Context,
-        onActionClick: () -> Unit,
-        onRemoveClick: () -> Unit,
-    ) {
+    fun showLogOutDialog(context: Context, onActionClick: () -> Unit, onRemoveClick: () -> Unit) {
         showDialogFragment(
             context,
             LogOutDialog().setValues(onActionClick, onRemoveClick),
-            "showLogOutDialog"
+            "showLogOutDialog",
         )
     }
-
-    fun showHasSubDialog(
-        context: Context,
-        onDismissClicked: () -> Unit
-    ) {
-        showDialogFragment(
-            context,
-            HasSubscriptionDialog().setValues(onDismissClicked),
-            "HasSubscriptionDialog"
-        )
-    }
-
 
     fun showMustLoginDialog(
         context: Context,
@@ -292,24 +231,7 @@ object DialogManager {
         showDialogFragment(
             context,
             NeedLoginDialog().setValues(description, onCloseAction, onLoginAction),
-            "NeedLoginDialog"
-
-        )
-
-    }
-
-    fun showEndWatchTimeFreemiumDialog(
-        context: Context,
-        onBuyingSubscriptionClicked: () -> Unit,
-        onCloseClicked: () -> Unit
-    ) {
-        showDialogFragment(
-            context,
-            EndWatchTimeFreemiumDialog().setValues(
-                onBuyingSubscriptionClicked,
-                onCloseClicked
-            ), "EndEpisodeOrMovieFreemiumDialog"
-
+            "NeedLoginDialog",
         )
     }
 
@@ -317,16 +239,12 @@ object DialogManager {
         context: Context,
         message: String,
         onLogoutClicked: () -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
     ) {
         showDialogFragment(
             context,
-            MustLogOutDialog().setValues(
-                message, onLogoutClicked, onDismiss
-            ), "MustLogOutDialog"
-
+            MustLogOutDialog().setValues(message, onLogoutClicked, onDismiss),
+            "MustLogOutDialog",
         )
     }
-
-
 }

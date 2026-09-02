@@ -26,7 +26,7 @@ class UpdateAppDialog : BaseDialog() {
         description: String?,
         features: MutableList<String>,
         onPositive: () -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
     ): UpdateAppDialog {
 
         this.title = title
@@ -38,11 +38,10 @@ class UpdateAppDialog : BaseDialog() {
         return this
     }
 
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogUpdateAppBinding.inflate(inflater)
         return binding.root
@@ -51,29 +50,25 @@ class UpdateAppDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (!TextUtils.isEmpty(title))
-            binding.updateTitle.text = title
+        if (!TextUtils.isEmpty(title)) binding.updateTitle.text = title
 
-        if (!TextUtils.isEmpty(description))
-            binding.updateDescription.text = description
+        if (!TextUtils.isEmpty(description)) binding.updateDescription.text = description
 
         val adapter = UpdateFeaturesAdapter(features)
         binding.updateFeatureList.layoutManager =
             LinearLayoutManager(
                 binding.updateFeatureList.context,
                 LinearLayoutManager.VERTICAL,
-                false
+                false,
             )
         binding.updateFeatureList.setHasFixedSize(true)
         binding.updateFeatureList.adapter = adapter
 
         showDialog(binding.dialogParent)
 
-
-        //click listeners
+        // click listeners
         binding.baseDialogLayout.btnPositive.setVidzyClickListener {
-            if (::onPositive.isInitialized)
-                onPositive()
+            if (::onPositive.isInitialized) onPositive()
             closeDialog(binding.dialogParent)
         }
 
@@ -86,5 +81,4 @@ class UpdateAppDialog : BaseDialog() {
         super.onDismiss(dialog)
         onDismiss()
     }
-
 }

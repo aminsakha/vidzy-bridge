@@ -5,15 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.ChallengeAnswerItemUiModel
-import ir.vidzy.app.model.ChallengeAnswerUiModel
-import ir.vidzy.app.model.ChallengeQuestionUiModel
-import ir.vidzy.app.model.ChallengeUiModel
-import ir.vidzy.app.model.QuestionOptionUiModel
-import ir.vidzy.app.model.questionOptionToString
-import ir.vidzy.app.model.toDomain
-import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.extension.getCurrentTimeMillis
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -21,18 +15,15 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ChallengeDisplayType
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
-import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
-import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
-import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
-import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
-import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
+import ir.vidzy.domain.usecase.challenge.*
+import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeViewModel
@@ -47,6 +38,7 @@ constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val sendEventUseCase: ISendEventUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : BaseViewModel() {
 
     companion object {
@@ -80,6 +72,7 @@ constructor(
     var hasUnverifiedChild: MutableLiveData<Boolean> = MutableLiveData(false)
     var isChildLoginRequired: MutableLiveData<Boolean> = MutableLiveData(false)
     var isChallengeExpired: MutableLiveData<Boolean> = MutableLiveData(false)
+    val challengeEnabled: MutableLiveData<Boolean> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val invalidTextQuestionId: MutableLiveData<Long?> = MutableLiveData()
 
@@ -90,11 +83,11 @@ constructor(
     /** Navigation */
     private fun shouldCloseActivity() =
         currentState.value == ChallengeState.CHALLENGE_DETAIL ||
-            currentState.value == ChallengeState.CHALLENGE_SUMMERY
+                currentState.value == ChallengeState.CHALLENGE_SUMMERY
 
     fun isChallengeQuestionState() =
         currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CARD ||
-            currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CLASSIC
+                currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CLASSIC
 
     fun isChallengeDetailState() = currentState.value == ChallengeState.CHALLENGE_DETAIL
 
@@ -118,7 +111,8 @@ constructor(
 
             currentState.value = lastStates.last()
             lastStates.removeAt(lastStates.lastIndex)
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+        }
     }
 
     fun showChallengeDetail() {
@@ -140,14 +134,32 @@ constructor(
     /** Set data */
     fun setChallengeId(entityId: Long) {
         challengeId = entityId
-        getChallengeDetail()
+        checkChallengeEnabled { getChallengeDetail() }
     }
 
     fun setChallengeDataAndShowDetail(challenge: ChallengeUiModel?) {
         if (challenge == null) return
 
-        updateChallengeState(challenge)
-        navigateBasedOnChallenge(challenge)
+        checkChallengeEnabled {
+            updateChallengeState(challenge)
+            navigateBasedOnChallenge(challenge)
+        }
+    }
+
+    private fun checkChallengeEnabled(onEnabled: () -> Unit) {
+        viewModelScope.launch {
+            val enabled =
+                when (
+                    val result =
+                        getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
+                ) {
+                    is Result.Success -> result.data.challengeEnabled
+                    is Result.Error -> true
+                }
+
+            challengeEnabled.value = enabled
+            if (enabled) onEnabled()
+        }
     }
 
     private fun updateChallengeState(challenge: ChallengeUiModel) {
@@ -322,12 +334,11 @@ constructor(
 
         viewModelScope.launch {
             startLoading()
-            val answerItems =
-                answers.flatMap { (questionId, answerList) ->
-                    answerList.map { answer ->
-                        ChallengeAnswerItemUiModel(questionId = questionId, answer = answer)
-                    }
+            val answerItems = answers.flatMap { (questionId, answerList) ->
+                answerList.map { answer ->
+                    ChallengeAnswerItemUiModel(questionId = questionId, answer = answer)
                 }
+            }
 
             val answerData =
                 ChallengeAnswerUiModel(challengeEntityId = challengeId, answers = answerItems)
@@ -432,7 +443,7 @@ constructor(
         for (question in questions) {
             val isTextQuestion =
                 question.type == QuestionOptionUiModel.TextBox ||
-                    question.type == QuestionOptionUiModel.TextArea
+                        question.type == QuestionOptionUiModel.TextArea
             if (!isTextQuestion) continue
 
             val answer = userAnswers.firstOrNull { it.second == question.id }?.first.orEmpty()
@@ -448,7 +459,7 @@ constructor(
     ): Boolean {
         val isTextQuestion =
             question.type == QuestionOptionUiModel.TextBox ||
-                question.type == QuestionOptionUiModel.TextArea
+                    question.type == QuestionOptionUiModel.TextArea
         if (!isTextQuestion) return true
 
         val maxLength =

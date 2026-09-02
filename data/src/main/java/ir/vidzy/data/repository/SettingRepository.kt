@@ -4,9 +4,9 @@ import ir.vidzy.data.datasource.local.SettingLocalDataSource
 import ir.vidzy.domain.repository.ISettingRepository
 import javax.inject.Inject
 
-class SettingRepository @Inject constructor(
-    private val settingLocalDataSource: SettingLocalDataSource
-) : ISettingRepository {
+class SettingRepository
+@Inject
+constructor(private val settingLocalDataSource: SettingLocalDataSource) : ISettingRepository {
 
     override fun getUsedUsageTime(): Long {
         return settingLocalDataSource.getUsedUsageTime()
@@ -23,5 +23,4 @@ class SettingRepository @Inject constructor(
     override fun calculateUsedUsageTime(usageTime: Long) {
         return settingLocalDataSource.calculateUsedUsageTime(usageTime)
     }
-
 }

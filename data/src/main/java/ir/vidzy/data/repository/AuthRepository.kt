@@ -2,15 +2,10 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.datasource.local.AuthLocalDataSource
 import ir.vidzy.data.datasource.remote.AuthRemoteDataSource
-import ir.vidzy.data.extension.getOrNull
-import ir.vidzy.data.extension.mapResultOrError
-import ir.vidzy.data.extension.mapSuccessResultOrError
-import ir.vidzy.data.extension.requireLogin
+import ir.vidzy.data.extension.*
 import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.entity.toEntity
-import ir.vidzy.data.model.response.RefreshTokenDto
-import ir.vidzy.data.model.response.toDomain
-import ir.vidzy.data.model.response.toEntity
+import ir.vidzy.data.model.response.*
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.repository.IAuthRepository
 import javax.inject.Inject
@@ -48,8 +43,6 @@ constructor(
     override suspend fun getSavesMobileNumber(): String? =
         authLocalDataSource.getSavedMobileNumber()
 
-    override suspend fun getSavesUserName(): String? = authLocalDataSource.getSavedUserName()
-
     override suspend fun revokeToken(): Result<Unit> =
         requireLogin(authLocalDataSource::userNotLoggedIn) {
             authRemoteDataSource
@@ -83,7 +76,6 @@ constructor(
             )
             .mapSuccessResultOrError { data ->
                 authLocalDataSource.apply {
-                    saveUserPhoneNumber(phoneNumber)
                     saveParentToken(data.refreshToken, data.idToken)
                     saveUserInDatabase(data.toEntity(phoneNumber))
                     saveUserTokens(data.accessToken, data.refreshToken)
@@ -146,7 +138,7 @@ constructor(
                     metaData.image,
                     metaData.age,
                     metaData.gender ?: 0,
-                    false,
+                    metaData.authorized,
                     metaData.isChild,
                     phoneNumber = "",
                 )

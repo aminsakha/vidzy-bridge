@@ -11,11 +11,11 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 50700,
-      "versionName": "Vidzy_5.7.0.direct.debug.2",
-      "outputFile": "Vidzy_5.7.0.direct.debug.2_50700.apk"
+      "versionCode": 50800,
+      "versionName": "Vidzy_5.8.0.direct.74.debug",
+      "outputFile": "Vidzy_5.8.0.direct.74.debug_50800.apk"
     }
   ],
   "elementType": "File",
-  "minSdkVersionForDexing": 21
+  "minSdkVersionForDexing": 23
 }

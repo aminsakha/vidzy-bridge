@@ -13,5 +13,5 @@ interface IFavoriteRepository {
 
     suspend fun removeFromFavorites(entityId: Long, postId: Long): Result<Unit>
 
-    suspend fun isFav (postId: Long) : Boolean
+    suspend fun isFav(postId: Long): Boolean
 }

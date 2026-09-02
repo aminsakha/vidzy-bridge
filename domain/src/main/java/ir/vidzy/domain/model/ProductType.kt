@@ -1,5 +1,10 @@
 package ir.vidzy.domain.model
 
 enum class ProductType {
-    Serial, Season, Episode, Film, Banner, Character
+    Serial,
+    Season,
+    Episode,
+    Film,
+    Banner,
+    Character,
 }

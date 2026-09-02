@@ -11,13 +11,14 @@ class ReportCrashUseCase @Inject constructor(private val crashRepository: IGener
         appVersion: String,
         androidVersion: Int?,
         deviceModel: String?,
-        deviceBrand: String?
-    ) = crashRepository.reportCrash(
-        title,
-        stacktrace,
-        appVersion,
-        androidVersion,
-        deviceModel,
-        deviceBrand
-    )
+        deviceBrand: String?,
+    ) =
+        crashRepository.reportCrash(
+            title,
+            stacktrace,
+            appVersion,
+            androidVersion,
+            deviceModel,
+            deviceBrand,
+        )
 }

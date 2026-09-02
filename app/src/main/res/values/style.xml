@@ -604,15 +604,6 @@
     <!-- ========================================================= -->
     <!-- ===== LOTTIE / LOADING ================================== -->
     <!-- ========================================================= -->
-    <style name="Lottie">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:visibility">visible</item>
-        <item name="android:scaleType">centerInside</item>
-        <item name="lottie_autoPlay">true</item>
-        <item name="lottie_loop">true</item>
-    </style>
-
     <style name="LottieLoadingView">
         <item name="android:layout_width">@dimen/lottie_progress_size</item>
         <item name="android:layout_height">@dimen/lottie_progress_size</item>
@@ -976,5 +967,9 @@
     <!-- ========================================================= -->
     <declare-styleable name="CoustomTextView_strokeColor" />
 
+    <style name="BlurDialogFragment.Default.Animation" parent="@android:style/Animation.Activity">
+        <item name="android:windowEnterAnimation">@anim/default_dialog_in</item>
+        <item name="android:windowExitAnimation">@anim/default_dialog_out</item>
+    </style>
 
 </resources>

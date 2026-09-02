@@ -11,23 +11,21 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class CharacterRemoteDataSource @Inject constructor(private val characterApiService: CharacterApiService) {
+class CharacterRemoteDataSource
+@Inject
+constructor(private val characterApiService: CharacterApiService) {
 
     suspend fun getCollectionCharacter(page: Int, pageSize: Int = 50): Result<List<Character>> =
         characterApiService
             .getCollectionCharacter(calculateOffsetFromPageNum(page), pageSize)
-            .mapEntitiesOrError(
-                getList = { it.result },
-                mapItem = { it.toDomain() }
-            )
+            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
 
     suspend fun getCharacterDataList(
-        characterName: String, page: Int, pageSize: Int = 50
+        characterName: String,
+        page: Int,
+        pageSize: Int = 50,
     ): Result<List<Video>> =
         characterApiService
             .getCharacterDataList(characterName, calculateOffsetFromPageNum(page), pageSize)
-            .mapEntitiesOrError(
-                getList = { it.result },
-                mapItem = { it.toDomain() }
-            )
+            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
 }

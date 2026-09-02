@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -12,25 +13,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.PagingData
-import androidx.paging.compose.collectAsLazyPagingItems
+import ir.kidzyland.core.ui.components.search.VidzySearchBar
+import ir.kidzyland.core.ui.components.search.VidzySearchBarSize
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.tv.coreUi.component.LoadMoreItemError
-import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.component.SearchBar
-import ir.vidzy.tv.coreUi.component.VideoItemList
-import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.ext.HandlePagingScreenError
-import ir.vidzy.tv.coreUi.ext.PagingTvLazyVerticalGrid
-import ir.vidzy.tv.coreUi.ext.VideoItemLoadingShimmer
-import ir.vidzy.tv.coreUi.model.VideoModel
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.theme.LocalToast
-import ir.vidzy.tv.coreUi.util.SingleEventEffect
+import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.ext.tvFocusableScale
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.common.util.LocalToast
+import ir.vidzy.tv.common.util.SingleEventEffect
 import ir.vidzy.tv.search.SearchViewModel.Event
-import kotlinx.coroutines.flow.MutableStateFlow
+import ir.vidzy.tv.search.component.SearchFilmList
 
 @Composable
 fun SearchScreen(searchText: String?) {
@@ -40,16 +34,12 @@ fun SearchScreen(searchText: String?) {
     val toast = LocalToast.current
 
     LaunchedEffect(searchText) {
-        searchText?.let {
-            if (it != "{SEARCH_TEXT_ARG}") viewModel.searchTextHomeRoute(searchText)
-        } ?: run {
-            navigation.popBackStack()
-        }
+        searchText?.let { if (it != "{SEARCH_TEXT_ARG}") viewModel.searchTextHomeRoute(searchText) }
+            ?: run { navigation.popBackStack() }
     }
 
     SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-        if (event is Event.Toast)
-            toast.showToast(event.message)
+        if (event is Event.Toast) toast.showToast(event.message)
     }
 
     SearchScreenContent(
@@ -57,11 +47,9 @@ fun SearchScreen(searchText: String?) {
         onChangeValue = viewModel::searchText,
         onSearchClick = viewModel::searchTheWord,
         onItemClick = { id, type ->
-            if (type == ProductType.Serial)
-                navigation.navigate(Screen.SerialDetail.withArg(id))
-            else
-                navigation.navigate(Screen.MoviesDetail.withArg(id))
-        }
+            if (type == ProductType.Serial) navigation.navigate(Screen.SerialDetail.withArg(id))
+            else navigation.navigate(Screen.MoviesDetail.withArg(id))
+        },
     )
 }
 
@@ -70,65 +58,31 @@ fun SearchScreenContent(
     state: SearchViewModel.State,
     onChangeValue: (String) -> Unit,
     onSearchClick: () -> Unit,
-    onItemClick: (Long, ProductType) -> Unit
+    onItemClick: (Long, ProductType) -> Unit,
 ) {
     MainBackground {
         Column(
             modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Spacer(modifier = Modifier.height(32.dp))
 
-            Spacer(
-                modifier = Modifier.height(32.dp)
-            )
-
-            SearchBar(
+            VidzySearchBar(
                 value = state.searchText,
-                hint = stringResource(R.string.search_bar_hint_text),
-                onChangeValue = onChangeValue,
-                onSearchClicked = onSearchClick
+                onValueChange = onChangeValue,
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .tvFocusableScale(),
+                searchModifier = Modifier.tvFocusableScale(1.2f),
+                clearModifier = Modifier.tvFocusableScale(1.2f),
+                placeholder = stringResource(R.string.search_bar_hint_text),
+                showMic = false,
+                size = VidzySearchBarSize.Medium,
+                onSearchClick = onSearchClick,
+                onClearClick = { onChangeValue("") },
             )
 
-            SearchFilmList(
-                data = state.videoList,
-                onItemClick = onItemClick
-            )
+            SearchFilmList(data = state.videoList, onItemClick = onItemClick)
         }
     }
-}
-
-@Composable
-fun SearchFilmList(
-    data: MutableStateFlow<PagingData<VideoModel>>,
-    onItemClick: (Long, ProductType) -> Unit
-) {
-
-    val pagingData = data.collectAsLazyPagingItems()
-
-    pagingData.PagingTvLazyVerticalGrid(
-        item = { item, index, _ ->
-            VideoItemList(
-                data = item.toVideoItemModel(),
-                index = index,
-                dataSize = pagingData.itemCount,
-                startPadding = 6,
-                endPadding = 3,
-                onFocusedItem = {},
-                onItemClick = { id, type, _ ->
-                    onItemClick(id, type)
-                }
-            )
-        },
-        itemShimmer = {
-            VideoItemLoadingShimmer()
-        },
-        errorItem = {
-            LoadMoreItemError {
-                pagingData.retry()
-            }
-        },
-        fullPageError = { error ->
-            error.HandlePagingScreenError(pagingData)
-        }
-    )
 }

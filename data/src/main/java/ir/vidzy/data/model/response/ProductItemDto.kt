@@ -1,6 +1,5 @@
 package ir.vidzy.data.model.response
 
-
 sealed class ProductItemDto {
     abstract val postId: Long
     abstract val entityId: Long

@@ -1,5 +1,6 @@
 package ir.vidzy.data.api.middleware
 
+import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.preferences.VidzyPreferences
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -36,10 +37,7 @@ class HeaderInterceptor(private val vidzyPreferences: VidzyPreferences) : Interc
 
         vidzyPreferences.apply {
             userSsoId?.let { requestBuilder.addHeader("ssoId", it.toString()) }
-
-            versionName?.let { requestBuilder.addHeader("versionName", it) }
-
-            appVersion?.let { requestBuilder.addHeader("appVersion", it.toString()) }
+            requestBuilder.addHeader("appVersion", BuildConfig.VERSION_CODE.toString())
         }
 
         return chain.proceed(requestBuilder.build())

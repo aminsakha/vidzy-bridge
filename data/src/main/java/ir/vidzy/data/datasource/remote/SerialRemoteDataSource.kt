@@ -14,33 +14,28 @@ import javax.inject.Singleton
 @Singleton
 class SerialRemoteDataSource @Inject constructor(private val serialApiService: SerialApiService) {
 
-    suspend fun getAllSerials(
-        page: Int,
-        pageSize: Int
-    ): Result<List<Video>> =
-        serialApiService.getAllSerials(
-            offset = calculateOffsetFromPageNum(page, pageSize),
-            pageSize = pageSize
-        ).mapEntitiesOrError(
-            getList = { it.result },
-            mapItem = { it.toDomain() },
-            emptyError = Error.Unknown
-        )
-
-    suspend fun getSeasonsOfSerialWithEpisodes(
-        serialId: Long,
-    ): Result<List<Season>> =
-        serialApiService.getSeasonsOfSerial(serialId)
-            .mapEntitiesOrError(
-                getList = { if (it.result.isNullOrEmpty()) emptyList() else it.result },
-                mapItem = { it.toDomain() }
-            )
-
-    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> =
-        serialApiService.getEpisodesOfSeason(seasonId)
+    suspend fun getAllSerials(page: Int, pageSize: Int): Result<List<Video>> =
+        serialApiService
+            .getAllSerials(offset = calculateOffsetFromPageNum(page, pageSize), pageSize = pageSize)
             .mapEntitiesOrError(
                 getList = { it.result },
                 mapItem = { it.toDomain() },
-                emptyError = Error.NotFound
+                emptyError = Error.Unknown,
+            )
+
+    suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> =
+        serialApiService
+            .getSeasonsOfSerial(serialId)
+            .mapEntitiesOrError(
+                getList = { if (it.result.isNullOrEmpty()) emptyList() else it.result },
+                mapItem = { it.toDomain() },
+            )
+
+    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> =
+        serialApiService
+            .getEpisodesOfSeason(seasonId)
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() }
             )
 }

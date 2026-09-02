@@ -11,14 +11,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.paging.compose.collectAsLazyPagingItems
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.tv.coreUi.component.LoadMoreItemError
-import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.component.VideoItemList
-import ir.vidzy.tv.coreUi.ext.HandlePagingScreenError
-import ir.vidzy.tv.coreUi.ext.PagingTvLazyVerticalGrid
-import ir.vidzy.tv.coreUi.ext.VideoItemLoadingShimmer
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
+import ir.vidzy.tv.common.component.LoadMoreItemError
+import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.component.VideoItemList
+import ir.vidzy.tv.common.component.loading.VideoItemLoadingShimmer
+import ir.vidzy.tv.common.ext.HandlePagingScreenError
+import ir.vidzy.tv.common.ext.PagingTvLazyVerticalGrid
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
 
 @Composable
 fun CharacterListScreen(charName: String?) {
@@ -28,21 +28,14 @@ fun CharacterListScreen(charName: String?) {
     val navigation = LocalNavigation.current
 
     LaunchedEffect(Unit) {
-        charName?.let {
-            viewModel.setCharacterName(it)
-        } ?: run {
-            navigation.popBackStack()
-        }
+        charName?.let { viewModel.setCharacterName(it) } ?: run { navigation.popBackStack() }
     }
 
     MainBackground {
-
         Column(
-            modifier = Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
             videoList.PagingTvLazyVerticalGrid(
                 item = { item, index, _ ->
                     VideoItemList(
@@ -54,22 +47,14 @@ fun CharacterListScreen(charName: String?) {
                             handleDetailRouteByVideoType(
                                 id = id,
                                 type = type,
-                                navigation = navigation
+                                navigation = navigation,
                             )
-                        }
+                        },
                     )
                 },
-                itemShimmer = {
-                    VideoItemLoadingShimmer()
-                },
-                errorItem = {
-                    LoadMoreItemError {
-                        videoList.retry()
-                    }
-                },
-                fullPageError = { error ->
-                    error.HandlePagingScreenError(videoList)
-                }
+                itemShimmer = { VideoItemLoadingShimmer() },
+                errorItem = { LoadMoreItemError { videoList.retry() } },
+                fullPageError = { error -> error.HandlePagingScreenError(videoList) },
             )
         }
     }
@@ -78,25 +63,14 @@ fun CharacterListScreen(charName: String?) {
 private fun handleDetailRouteByVideoType(
     id: Long,
     type: ProductType,
-    navigation: NavHostController
+    navigation: NavHostController,
 ) {
     when (type) {
-        ProductType.Episode, ProductType.Season -> navigation.navigate(
-            Screen.SerialEpisodeDetail.withArg(
-                id
-            )
-        )
+        ProductType.Episode,
+        ProductType.Season -> navigation.navigate(Screen.SerialEpisodeDetail.withArg(id))
 
-        ProductType.Serial -> navigation.navigate(
-            Screen.SerialDetail.withArg(
-                id
-            )
-        )
+        ProductType.Serial -> navigation.navigate(Screen.SerialDetail.withArg(id))
 
-        else -> navigation.navigate(
-            Screen.MoviesDetail.withArg(
-                id
-            )
-        )
+        else -> navigation.navigate(Screen.MoviesDetail.withArg(id))
     }
 }

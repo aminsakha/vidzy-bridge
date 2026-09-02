@@ -4,7 +4,6 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
@@ -174,12 +173,10 @@ constructor(
         when (searchType) {
             "keyboard" -> {
                 sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
-                Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
                 sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
-                Logger.d("searchButtonMode", "VOICE_READY: ")
             }
         }
 
@@ -216,12 +213,12 @@ constructor(
                 when (
                     val response =
                         searchVideoPagingUseCase(
-                                pageSize = 50,
-                                name = keyword,
-                                searchType = SearchType.Film,
-                                stopAfterFirstPage = true,
-                                initialPage = pageNumSearch,
-                            )
+                            pageSize = 50,
+                            name = keyword,
+                            searchType = SearchType.Film,
+                            stopAfterFirstPage = true,
+                            initialPage = pageNumSearch,
+                        )
                             .firstPageResult()
                             .also {
                                 stopLoading()
@@ -319,7 +316,6 @@ constructor(
 
                 is Result.Error -> {
                     showRateDialog.value = false
-                    Logger.d(result.error.toString())
                 }
             }
         }

@@ -33,7 +33,6 @@ object Toaster {
     private var lastTimeStamp: Long = 0
     private var toast: Toast? = null
 
-
     private fun show(
         context: Context,
         message: String,
@@ -41,7 +40,7 @@ object Toaster {
         @DrawableRes toasterBg: Int = R.drawable.bg_toaster,
         @ColorRes textColor: Int = R.color.white,
         duration: Int = Toast.LENGTH_SHORT,
-        successStyle: Boolean = false
+        successStyle: Boolean = false,
     ) {
 
         val now = System.currentTimeMillis()
@@ -56,8 +55,7 @@ object Toaster {
         }
         val binding: WidgetToasterBinding =
             WidgetToasterBinding.inflate(LayoutInflater.from(context))
-        if (context is Activity)
-            handleToastEdgeToEdge(binding.root, context)
+        if (context is Activity) handleToastEdgeToEdge(binding.root, context)
         binding.toasterParent.setBackgroundResource(toasterBg)
         binding.toastMessage.text = message
         binding.toastMessage.setTextColor(context.resources.getColor(textColor))
@@ -84,7 +82,7 @@ object Toaster {
         if (context is Activity)
             context.window.addContentView(
                 binding.root,
-                ViewGroup.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+                ViewGroup.LayoutParams(MATCH_PARENT, WRAP_CONTENT),
             )
 
         YoYo.with(Techniques.BounceInDown)
@@ -98,7 +96,6 @@ object Toaster {
             }
             .playOn(binding.root)
 
-
         CoroutineScope(Dispatchers.Main + SupervisorJob()).launch {
             delay(lastDuration)
             runCatching {
@@ -107,14 +104,12 @@ object Toaster {
                     .onEnd {
                         runCatching {
                             (binding.root.parent as? ViewGroup)?.removeView(binding.root)
-                        }.onFailure {
-                            it.printStackTrace()
                         }
+                            .onFailure { it.printStackTrace() }
                     }
                     .playOn(binding.root)
-            }.onFailure {
-                it.printStackTrace()
             }
+                .onFailure { it.printStackTrace() }
         }
     }
 
@@ -122,13 +117,14 @@ object Toaster {
         context: Context,
         @StringRes messageRes: Int,
         duration: Int = Toast.LENGTH_SHORT,
-        isFullScreen: Boolean = false
+        isFullScreen: Boolean = false,
     ) {
         show(
             context,
             context.getString(messageRes),
             duration = duration,
-            textColor = R.color.primary_color_purple_500, toasterBg = R.drawable.bg_toaster_message
+            textColor = R.color.primary_color_purple_500,
+            toasterBg = R.drawable.bg_toaster_message,
         )
     }
 
@@ -136,11 +132,14 @@ object Toaster {
         context: Context,
         message: String,
         duration: Int = Toast.LENGTH_SHORT,
-        isFullScreen: Boolean = false
+        isFullScreen: Boolean = false,
     ) {
         show(
-            context, message, duration = duration,
-            textColor = R.color.primary_color_purple_500, toasterBg = R.drawable.bg_toaster_message
+            context,
+            message,
+            duration = duration,
+            textColor = R.color.primary_color_purple_500,
+            toasterBg = R.drawable.bg_toaster_message,
         )
     }
 
@@ -148,13 +147,13 @@ object Toaster {
         context: Context,
         @StringRes messageRes: Int,
         duration: Int = Toast.LENGTH_LONG,
-        isFullScreen: Boolean = false
+        isFullScreen: Boolean = false,
     ) {
         show(
             context,
             context.getString(messageRes),
             iconRes = R.drawable.ic_toast_error,
-            duration = duration
+            duration = duration,
         )
     }
 
@@ -162,21 +161,16 @@ object Toaster {
         context: Context,
         message: String,
         duration: Int = Toast.LENGTH_LONG,
-        isFullScreen: Boolean = false
+        isFullScreen: Boolean = false,
     ) {
-        show(
-            context,
-            message,
-            iconRes = R.drawable.ic_toast_error,
-            duration = duration
-        )
+        show(context, message, iconRes = R.drawable.ic_toast_error, duration = duration)
     }
 
     fun success(
         context: Context,
         @StringRes messageRes: Int,
         duration: Int = Toast.LENGTH_SHORT,
-        isFullScreen: Boolean = false
+        isFullScreen: Boolean = false,
     ) {
         show(
             context,
@@ -184,7 +178,7 @@ object Toaster {
             iconRes = R.drawable.cancel,
             toasterBg = R.drawable.bg_toaster_success,
             duration = duration,
-            successStyle = true
+            successStyle = true,
         )
     }
 
@@ -192,7 +186,7 @@ object Toaster {
         context: Context,
         message: String,
         duration: Int = Toast.LENGTH_SHORT,
-        isFullScreen: Boolean = false
+        isFullScreen: Boolean = false,
     ) {
         show(
             context,
@@ -200,33 +194,25 @@ object Toaster {
             iconRes = R.drawable.cancel,
             toasterBg = R.drawable.bg_toaster_success,
             duration = duration,
-            successStyle = true
+            successStyle = true,
         )
     }
 
-
-    /**
-     * Custom messages
-     */
-
+    /** Custom messages */
     fun exitMessage(context: Context) {
         show(
             context,
             context.getString(R.string.exit_description),
-            iconRes = R.drawable.ic_toast_exit
+            iconRes = R.drawable.ic_toast_exit,
         )
     }
 
     fun mustLoginMessage(
-        context: Context, notLoginTxt: String = context.getString(R.string.error_not_login)
+        context: Context,
+        notLoginTxt: String = context.getString(R.string.error_not_login),
     ) {
-        show(
-            context,
-            notLoginTxt,
-            iconRes = R.drawable.ic_toast_login
-        )
+        show(context, notLoginTxt, iconRes = R.drawable.ic_toast_login)
     }
-
 
     private fun handleToastEdgeToEdge(view: View, activity: Activity) {
         ViewCompat.setOnApplyWindowInsetsListener(view) { view, insets ->
@@ -235,10 +221,9 @@ object Toaster {
                 activity.resources.getDimension(R.dimen.margin_padding_large).toInt(),
                 systemBars.top,
                 activity.resources.getDimension(R.dimen.margin_padding_large).toInt(),
-                systemBars.bottom
+                systemBars.bottom,
             )
             insets
         }
     }
-
 }

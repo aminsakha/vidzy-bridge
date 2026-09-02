@@ -23,15 +23,11 @@ import ir.vidzy.app.util.extension.toCurrency
 
 class PaymentQrCodeDialog : BaseDialog() {
 
-
     private lateinit var binding: DialogPaymentQrCodeBinding
     private lateinit var url: String
     private lateinit var plan: SubscriptionUiModel
 
-    fun setValues(
-        url: String,
-        plan: SubscriptionUiModel
-    ): PaymentQrCodeDialog {
+    fun setValues(url: String, plan: SubscriptionUiModel): PaymentQrCodeDialog {
         this.url = url
         this.plan = plan
         return this
@@ -40,7 +36,7 @@ class PaymentQrCodeDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogPaymentQrCodeBinding.inflate(inflater)
         return binding.root
@@ -49,18 +45,14 @@ class PaymentQrCodeDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
-        //set values
+        // set values
         showDialog(binding.dialogParent)
 
-
         binding.apply {
-
             if (::plan.isInitialized) {
                 binding.planName.text = plan.name
 
-                val taxPrice =
-                    (plan.price * plan.taxRate).toInt()
+                val taxPrice = (plan.price * plan.taxRate).toInt()
 
                 val lastPrice = plan.price + taxPrice
 
@@ -70,54 +62,47 @@ class PaymentQrCodeDialog : BaseDialog() {
                 }
             }
 
-            val options = QrVectorOptions.Builder()
-                .setPadding(.3f)
-                .setBackground(
-                    QrVectorBackground(
-                        drawable = ContextCompat
-                            .getDrawable(root.context, R.drawable.bg_qr_code),
-                    )
-                )
-                .setColors(
-                    QrVectorColors(
-                        dark = QrVectorColor.Solid(
-                            ContextCompat.getColor(
-                                root.context,
-                                R.color.black
-                            )
-                        ),
-                        ball = QrVectorColor.Solid(
-                            ContextCompat.getColor(root.context, R.color.black)
-                        ),
-                        frame = QrVectorColor.Solid(
-                            ContextCompat.getColor(root.context, R.color.black)
+            val options =
+                QrVectorOptions.Builder()
+                    .setPadding(.3f)
+                    .setBackground(
+                        QrVectorBackground(
+                            drawable =
+                                ContextCompat.getDrawable(root.context, R.drawable.bg_qr_code)
                         )
                     )
-                )
-                .setShapes(
-                    QrVectorShapes(
-                        darkPixel = QrVectorPixelShape
-                            .RoundCorners(.5f),
-                        ball = QrVectorBallShape
-                            .RoundCorners(.25f),
-                        frame = QrVectorFrameShape
-                            .RoundCorners(.25f),
+                    .setColors(
+                        QrVectorColors(
+                            dark =
+                                QrVectorColor.Solid(
+                                    ContextCompat.getColor(root.context, R.color.black)
+                                ),
+                            ball =
+                                QrVectorColor.Solid(
+                                    ContextCompat.getColor(root.context, R.color.black)
+                                ),
+                            frame =
+                                QrVectorColor.Solid(
+                                    ContextCompat.getColor(root.context, R.color.black)
+                                ),
+                        )
                     )
-                )
-                .build()
+                    .setShapes(
+                        QrVectorShapes(
+                            darkPixel = QrVectorPixelShape.RoundCorners(.5f),
+                            ball = QrVectorBallShape.RoundCorners(.25f),
+                            frame = QrVectorFrameShape.RoundCorners(.25f),
+                        )
+                    )
+                    .build()
 
             if (::url.isInitialized) {
                 val data = QrData.Url(url)
                 val drawable = QrCodeDrawable(data, options)
                 paymentQrCode.setImageDrawable(drawable)
             }
-
         }
 
-
-        binding.btnClose.setVidzyClickListener {
-            dismiss()
-        }
-
+        binding.btnClose.setVidzyClickListener { dismiss() }
     }
 }

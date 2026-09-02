@@ -39,10 +39,6 @@ constructor(
 
     override suspend fun checkForPromotion(): Result<Banner> = generalLocalDataSource.getPromotion()
 
-    override fun seeThePromotion(id: String) {
-        generalLocalDataSource.seenPromotion(id)
-    }
-
     override fun setMusicState(isMute: Boolean) {
         generalLocalDataSource.setMusicState(isMute)
     }
@@ -68,8 +64,6 @@ constructor(
 
     override suspend fun isUsingIranianIp(): Result<Boolean> =
         generalRemoteDataSource.isUsingIranianIp()
-
-    override fun getSupportNumber(): String = generalLocalDataSource.getSupportNumber()
 
     /** rate */
     override fun setRememberMeDate(newDate: Date) {
@@ -97,32 +91,19 @@ constructor(
         flavor: String,
     ): Result<RemoteConfigInfo> {
         updateInfo?.let { updateInfo ->
-            return if (updateInfo.isForceUpdate) {
-                Result.Success(updateInfo)
-            } else {
-                Result.Error(Error.CheckedOnce)
-            }
+            return Result.Success(updateInfo)
         }
 
         return generalRemoteDataSource.getRemoteConfig(flavor).mapResultOrError {
             val appSettings = it.appSettings
-            generalLocalDataSource.setAppInfo(
-                supportNumber = it.sharedSetting?.supportNumber ?: "",
-                allowedWatchTimeFilm =
-                    (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString(),
-                allowedEpisodeNumber = generalLocalDataSource.getAllowedEpisodeNumber(),
+            generalLocalDataSource.setAllowedWatchTimeFilm(
+                (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString()
             )
-            // send watch time interval
-            if ((it.sharedSetting?.watchTimeReportIntervalMinutes ?: 0) > 0)
-                generalLocalDataSource.setMinWatchTimeForBackend(
-                    (it.sharedSetting?.watchTimeReportIntervalMinutes ?: 0)
-                        .toLong()
-                )
             // check forceLogoutId with preference forceLogoutId
             var needForceLogout = false
             if (
                 (appSettings?.forceLogoutFlag == true) &&
-                    (appSettings.forceLogoutId ?: 0L) != generalLocalDataSource.getForceLogoutId()
+                (appSettings.forceLogoutId ?: 0L) != generalLocalDataSource.getForceLogoutId()
             ) {
                 generalLocalDataSource.setForceLogoutId(appSettings.forceLogoutId ?: 0L)
                 needForceLogout = true
@@ -143,20 +124,8 @@ constructor(
                 )
             updateInfo = info
 
-            it.sharedSetting
-                ?.defaultQuality
-                ?.takeIf { quality -> quality.isNotBlank() }
-                ?.let { quality -> generalLocalDataSource.setDefaultVideoQuality(quality) }
-
             return@mapResultOrError info
         }
     }
 
-    override fun resetCheckUpdateFlag() {
-        updateInfo = null
-    }
-
-    override fun setAppParameters(versionName: String, versionCode: Int) {
-        generalLocalDataSource.setAppParameters(versionName, versionCode)
-    }
 }
