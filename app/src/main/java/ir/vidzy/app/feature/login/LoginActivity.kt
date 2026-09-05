@@ -1,9 +1,8 @@
-package ir.vidzy.app.view.activity
+package ir.vidzy.app.feature.login
 
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,27 +13,26 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.login.common.loginNavigationTransitionSpec
-import ir.vidzy.app.feature.login.otp.*
+import ir.vidzy.app.feature.login.otp.OtpScreenRoot
 import ir.vidzy.app.feature.login.otp.receiver.OtpRetrieverDelegate
-import ir.vidzy.app.feature.login.phonenumber.*
+import ir.vidzy.app.feature.login.phonenumber.LoginDestination
+import ir.vidzy.app.feature.login.phonenumber.PhoneNumberScreenRoot
 import ir.vidzy.app.feature.login.selectchild.SelectChildScreenRoot
-import ir.vidzy.app.feature.login.selectchild.SelectChildViewModel
+import ir.vidzy.app.view.activity.BaseActivity
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
+import kotlinx.coroutines.flow.MutableSharedFlow
 
 @AndroidEntryPoint
 class LoginActivity : BaseActivity() {
 
-    private val phoneNumberViewModel: PhoneNumberViewModel by viewModels()
-    private val otpViewModel: OtpViewModel by viewModels()
-    private val selectChildViewModel: SelectChildViewModel by viewModels()
-
     private var destination: LoginDestination by mutableStateOf(LoginDestination.PhoneNumber)
+    private val receivedOtpCodes = MutableSharedFlow<String>(extraBufferCapacity = 1)
     private val otpRetriever: OtpRetrieverDelegate by lazy {
         OtpRetrieverDelegate(
             context = this,
             onOtpReceived = { otpCode ->
-                otpViewModel.onAction(OtpContract.Action.OtpCodeChanged(otpCode))
+                receivedOtpCodes.tryEmit(otpCode)
             },
         )
     }
@@ -42,7 +40,6 @@ class LoginActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupBackHandler()
-        initObservers()
 
         setContent {
             ProvideVidzyTheme {
@@ -60,17 +57,17 @@ class LoginActivity : BaseActivity() {
                         when (currentDestination) {
                             LoginDestination.PhoneNumber ->
                                 PhoneNumberScreenRoot(
-                                    viewModel = phoneNumberViewModel,
                                     onNavigateToOtp = { phoneNumber ->
                                         destination = LoginDestination.Otp(phoneNumber)
                                     },
                                     onNavigateBack = { showMainActivity() },
+                                    onLoginDisabled = ::showLoginDisabledDialog,
                                 )
 
                             is LoginDestination.Otp -> {
                                 OtpScreenRoot(
-                                    viewModel = otpViewModel,
                                     phoneNumber = currentDestination.phoneNumber,
+                                    receivedOtpCodes = receivedOtpCodes,
                                     onNavigateBack = { destination = LoginDestination.PhoneNumber },
                                     onNavigateToPhoneNumber = {
                                         destination = LoginDestination.PhoneNumber
@@ -92,7 +89,6 @@ class LoginActivity : BaseActivity() {
 
                             is LoginDestination.SelectChild ->
                                 SelectChildScreenRoot(
-                                    viewModel = selectChildViewModel,
                                     authorizedChildren = currentDestination.authorizedChildren,
                                     onNavigateBack = { destination = LoginDestination.PhoneNumber },
                                     onFinishLogin = {
@@ -107,12 +103,6 @@ class LoginActivity : BaseActivity() {
                     }
                 }
             }
-        }
-    }
-
-    private fun initObservers() {
-        phoneNumberViewModel.loginEnabled.observe(this) { enabled ->
-            if (!enabled) showLoginDisabledDialog()
         }
     }
 

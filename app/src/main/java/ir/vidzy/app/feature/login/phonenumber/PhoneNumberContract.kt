@@ -10,6 +10,7 @@ object PhoneNumberContract {
         val isLoading: Boolean = false,
         val isSubmitButtonEnabled: Boolean = false,
         val hasPhoneNumberError: Boolean = false,
+        val isLoginEnabled: Boolean? = null,
     )
 
     sealed interface Action {

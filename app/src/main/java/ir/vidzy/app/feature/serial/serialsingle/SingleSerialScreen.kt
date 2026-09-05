@@ -28,16 +28,19 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.login.LoginActivity
+import ir.vidzy.app.feature.player.PlayVideoActivity
 import ir.vidzy.app.feature.serial.component.*
 import ir.vidzy.app.feature.serial.serialsingle.component.SerialActionBar
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
-import ir.vidzy.app.view.activity.*
+import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.flow.StateFlow
 
 @SuppressLint("UnsafeOptInUsageError")
 @Composable
 fun SingleSerialScreenRoot(
+    viewModel: SingleSerialViewModel = hiltViewModel(),
     serialId: Long,
     seasonId: Long,
     source: SourceScreens,
@@ -45,10 +48,9 @@ fun SingleSerialScreenRoot(
     onShareClick: (String, Long) -> Unit,
     onNavigateBack: () -> Unit
 ) {
-    val vm = hiltViewModel<SingleSerialViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
     val intent by intent.collectAsState()
 
     LaunchedEffect(intent) {
@@ -70,7 +72,7 @@ fun SingleSerialScreenRoot(
         onNavigateBack()
     }
 
-    CollectSideEffect(vm.sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             SingleSerialContract.Effect.NavigateToBack -> onNavigateBack()
             SingleSerialContract.Effect.NavigateToDownload -> MainActivity.showDownloadPage(context)

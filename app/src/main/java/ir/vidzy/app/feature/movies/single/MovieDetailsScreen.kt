@@ -27,25 +27,28 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.login.LoginActivity
 import ir.vidzy.app.feature.movies.single.component.*
+import ir.vidzy.app.feature.player.PlayVideoActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
-import ir.vidzy.app.view.activity.*
+import ir.vidzy.app.view.activity.FilmsActivity
+import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.flow.StateFlow
 
 @OptIn(UnstableApi::class)
 @Composable
 fun MovieDetailsScreenRoot(
+    viewModel: MovieDetailsViewModel = hiltViewModel(),
     movieId: Long,
     source: SourceScreens,
     intent: StateFlow<Intent?>,
     onShareClick: (String, Long) -> Unit,
     onNavigateBack: () -> Unit
 ) {
-    val vm = hiltViewModel<MovieDetailsViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
     val intent by intent.collectAsState()
 
     LaunchedEffect(intent) {
@@ -63,7 +66,7 @@ fun MovieDetailsScreenRoot(
         onAction(MovieDetailsContract.Action.OnLaunch(movieId, source))
     }
 
-    CollectSideEffect(vm.sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             MovieDetailsContract.Effect.NavigateToBack -> onNavigateBack()
             MovieDetailsContract.Effect.NavigateToLogin -> context.startActivity(

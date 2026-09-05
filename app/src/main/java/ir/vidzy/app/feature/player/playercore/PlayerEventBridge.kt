@@ -7,9 +7,7 @@ import androidx.media3.common.*
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.analytics.AnalyticsListener
-import androidx.media3.exoplayer.analytics.PlaybackStats
-import androidx.media3.exoplayer.analytics.PlaybackStatsListener
+import androidx.media3.exoplayer.analytics.*
 import ir.vidzy.app.feature.player.PlayVideoContract.Action
 import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackErrorKind
 import kotlinx.coroutines.delay
@@ -26,20 +24,36 @@ internal fun BindPlayerListeners(
     val currentOnAction by rememberUpdatedState(onAction)
     val watchTimeReporter =
         remember(player) {
-            WatchTimeReporter { entityId, totalPlayTimeMs ->
+            WatchTimeReporter { entityId, watchDurationMs, playbackPositionMs, totalDurationMs ->
                 currentOnAction(
                     Action.WatchTimeFinalized(
                         entityId = entityId,
-                        totalPlayTimeMs = totalPlayTimeMs,
+                        watchDurationMs = watchDurationMs,
+                        playbackPositionMs = playbackPositionMs,
+                        totalDurationMs = totalDurationMs,
                     ),
                 )
             }
         }
     val playbackStatsListener =
         remember(player) {
-            PlaybackStatsListener(false) { eventTime, playbackStats ->
+            PlaybackStatsListener(true) { eventTime, playbackStats ->
                 eventTime.playbackIdentity()?.takeIf(PlaybackIdentity::isPlaylistItem)?.let {
-                    watchTimeReporter.addPlaybackStats(it.entityId, playbackStats)
+                    val totalDurationMs =
+                        if (eventTime.windowIndex in 0 until eventTime.timeline.windowCount) {
+                            eventTime.timeline
+                                .getWindow(eventTime.windowIndex, Timeline.Window())
+                                .durationMs
+                        } else {
+                            C.TIME_UNSET
+                        }
+                    watchTimeReporter.addPlaybackStats(
+                        entityId = it.entityId,
+                        playbackStats = playbackStats,
+                        playbackPositionMs =
+                            playbackStats.mediaTimeHistory.lastOrNull()?.get(1) ?: C.TIME_UNSET,
+                        totalDurationMs = totalDurationMs,
+                    )
                 }
             }
         }
@@ -182,18 +196,34 @@ private fun PlaybackException.httpStatusCode(): Int? {
 }
 
 private class WatchTimeReporter(
-    private val onWatchTimeReady: (entityId: Long, totalPlayTimeMs: Long) -> Unit,
+    private val onWatchTimeReady: (
+        entityId: Long,
+        watchDurationMs: Long,
+        playbackPositionMs: Long,
+        totalDurationMs: Long,
+    ) -> Unit,
 ) {
     private val playbackStatsByEntityId = mutableMapOf<Long, PlaybackStats>()
+    private val playbackProgressByEntityId = mutableMapOf<Long, PlaybackProgress>()
     private val pendingTransitionEntityIds = linkedSetOf<Long>()
     private var activeEntityId: Long? = null
 
     @OptIn(UnstableApi::class)
-    fun addPlaybackStats(entityId: Long, playbackStats: PlaybackStats) {
+    fun addPlaybackStats(
+        entityId: Long,
+        playbackStats: PlaybackStats,
+        playbackPositionMs: Long,
+        totalDurationMs: Long,
+    ) {
         playbackStatsByEntityId[entityId] =
             playbackStatsByEntityId[entityId]?.let { previousStats ->
                 PlaybackStats.merge(previousStats, playbackStats)
             } ?: playbackStats
+        playbackProgressByEntityId[entityId] =
+            PlaybackProgress(
+                playbackPositionMs = playbackPositionMs,
+                totalDurationMs = totalDurationMs,
+            )
     }
 
     fun onMediaItemTransition(identity: PlaybackIdentity) {
@@ -217,8 +247,21 @@ private class WatchTimeReporter(
 
     @OptIn(UnstableApi::class)
     private fun report(entityId: Long) {
-        val totalPlayTimeMs =
+        val watchDurationMs =
             playbackStatsByEntityId.remove(entityId)?.totalPlayTimeMs ?: return
-        if (totalPlayTimeMs > 0) onWatchTimeReady(entityId, totalPlayTimeMs)
+        val progress = playbackProgressByEntityId.remove(entityId) ?: return
+        if (watchDurationMs > 0) {
+            onWatchTimeReady(
+                entityId,
+                watchDurationMs,
+                progress.playbackPositionMs,
+                progress.totalDurationMs,
+            )
+        }
     }
+
+    private data class PlaybackProgress(
+        val playbackPositionMs: Long,
+        val totalDurationMs: Long,
+    )
 }

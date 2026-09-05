@@ -1,25 +1,16 @@
 package ir.vidzy.data.repository
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
+import androidx.paging.*
 import ir.vidzy.data.datasource.local.GeneralLocalDataSource
-import ir.vidzy.data.datasource.paging.GetAllFilmPagingDataSource
-import ir.vidzy.data.datasource.paging.GetRelatedVideosPagingDataSource
-import ir.vidzy.data.datasource.paging.GetVideoListByTagPagingDataSource
+import ir.vidzy.data.datasource.paging.*
 import ir.vidzy.data.datasource.remote.VideoRemoteDataSource
 import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.HomeProductType
-import ir.vidzy.domain.model.HomeSection
-import ir.vidzy.domain.model.ProductInfo
-import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.IVideoRepository
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
 class VideoRepository
 @Inject
@@ -120,9 +111,18 @@ constructor(
 
     override suspend fun saveWatchTime(
         entityId: Long,
-        watchTime: Long,
+        watchDurationSeconds: Long,
+        playbackPositionSeconds: Long,
+        totalDurationSeconds: Long,
         marketType: String,
-    ): Result<Boolean> = videoRemoteDataSource.saveWatchTime(entityId, watchTime, marketType)
+    ): Result<Boolean> =
+        videoRemoteDataSource.saveWatchTime(
+            entityId,
+            watchDurationSeconds,
+            playbackPositionSeconds,
+            totalDurationSeconds,
+            marketType,
+        )
 
     override suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> =
         videoRemoteDataSource.getUserActivityInfo(entityId)

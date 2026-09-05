@@ -670,13 +670,15 @@ constructor(
     }
 
     private fun saveWatchTime(action: Action.WatchTimeFinalized) {
-        val seconds = action.totalPlayTimeMs / 1000
-        if (seconds <= 0) return
+        val watchDurationSeconds = action.watchDurationMs / 1000
+        if (watchDurationSeconds <= 0) return
 
         watchTimeScope.launch {
             saveWatchTimeUseCase(
                 entityId = action.entityId,
-                watchTime = seconds,
+                watchDurationSeconds = watchDurationSeconds,
+                playbackPositionSeconds = action.playbackPositionMs.coerceAtLeast(0) / 1000,
+                totalDurationSeconds = action.totalDurationMs.coerceAtLeast(0) / 1000,
                 marketType = BuildConfig.FLAVOR,
             )
         }

@@ -19,6 +19,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.appbar.VidzyAppBar
 import ir.kidzyland.core.ui.components.avatar.VidzyAvatar
 import ir.kidzyland.core.ui.components.avatar.VidzyAvatarSize
@@ -35,21 +37,20 @@ import ir.vidzy.domain.model.User
 
 @Composable
 fun SelectChildScreenRoot(
-    viewModel: SelectChildViewModel,
+    viewModel: SelectChildViewModel = hiltViewModel(),
     authorizedChildren: List<User>,
     onNavigateBack: () -> Unit,
     onFinishLogin: () -> Unit,
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
-    val sideEffect = viewModel.sideEffect
 
     LaunchedEffect(authorizedChildren) {
         onAction(SelectChildContract.Action.Initialize(authorizedChildren))
     }
 
-    CollectSideEffect(sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             SelectChildContract.Effect.NavigateBack -> onNavigateBack()
 
@@ -64,7 +65,7 @@ fun SelectChildScreenRoot(
         }
     }
 
-    SelectChildScreen(state = uiState, onAction = onAction)
+    SelectChildScreen(state = state, onAction = onAction)
 }
 
 @Composable

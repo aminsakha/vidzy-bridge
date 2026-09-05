@@ -1,21 +1,18 @@
-package ir.vidzy.app.view.activity
+package ir.vidzy.app.feature.splash
 
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
-import ir.vidzy.app.feature.splash.SplashScreenRoot
-import ir.vidzy.app.feature.splash.SplashViewModel
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.view.activity.BaseActivity
+import ir.vidzy.app.view.activity.MainActivity
 
 @SuppressLint("CustomSplashScreen")
 @AndroidEntryPoint
 class SplashActivity : BaseActivity() {
-
-    private val viewModel: SplashViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,7 +20,6 @@ class SplashActivity : BaseActivity() {
         setContent {
             ProvideVidzyTheme {
                 SplashScreenRoot(
-                    viewModel = viewModel,
                     onPlaySplashSound = {
                         MusicManager.getInstance().playSplashSound(this)
                     },

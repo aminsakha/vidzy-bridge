@@ -1,27 +1,12 @@
 package ir.vidzy.app.feature.subscriptions.subscriptionplans
 
 import android.content.Intent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -31,10 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.kidzyland.core.ui.components.button.VidzyButton
-import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
-import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
-import ir.kidzyland.core.ui.components.button.VidzyIconButton
+import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.dialog.LoginDialog
 import ir.kidzyland.core.ui.components.input.VidzyInput
 import ir.kidzyland.core.ui.components.input.VidzyInputState
@@ -43,35 +25,31 @@ import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.login.LoginActivity
 import ir.vidzy.app.feature.subscriptions.subscriptionbill.SubscriptionBillDialogScreenRoot
-import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.ActiveSubscriptionDialog
-import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionHeader
-import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.SubscriptionPlanItem
-import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.ZypodCollaborationDialog
+import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.*
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
-import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
 
 @Composable
 fun SubscriptionPlansScreenRoot(
+    viewModel: SubscriptionPlansViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit,
     onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit,
     onNavigateToError: (List<SubscriptionPlanItemModel>, SubscriptionBillModel?) -> Unit
 ) {
-    val vm = hiltViewModel<SubscriptionPlansViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
-    val sideEffect = vm.sideEffect
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
 
     LaunchedEffect(Unit) {
         onAction(SubscriptionPlansContract.Action.GetSubSubscriptionsList)
     }
 
-    CollectSideEffect(sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             is SubscriptionPlansContract.Effect.ShowErrorMessage -> {
                 Toaster.error(context, effect.message.asString(context))

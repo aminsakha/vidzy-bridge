@@ -19,6 +19,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.appbar.VidzyAppBar
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.input.*
@@ -31,11 +33,13 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.model.User
+import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun OtpScreenRoot(
-    viewModel: OtpViewModel,
+    viewModel: OtpViewModel = hiltViewModel(),
     phoneNumber: String,
+    receivedOtpCodes: Flow<String>,
     onNavigateBack: () -> Unit,
     onNavigateToPhoneNumber: () -> Unit,
     onNavigateToSelectChild: (List<User>) -> Unit,
@@ -43,9 +47,14 @@ fun OtpScreenRoot(
     onStartListeningForOtp: () -> Unit,
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
-    val sideEffect = viewModel.sideEffect
+
+    LaunchedEffect(receivedOtpCodes) {
+        receivedOtpCodes.collect { otpCode ->
+            onAction(OtpContract.Action.OtpCodeChanged(otpCode))
+        }
+    }
 
     LaunchedEffect(phoneNumber) {
         onAction(OtpContract.Action.InitializeOtpSession(phoneNumber = phoneNumber))
@@ -54,7 +63,7 @@ fun OtpScreenRoot(
         }
     }
 
-    CollectSideEffect(sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             OtpContract.Effect.NavigateBack -> onNavigateBack()
 
@@ -76,7 +85,7 @@ fun OtpScreenRoot(
         }
     }
 
-    OtpScreen(state = uiState, onAction = onAction)
+    OtpScreen(state = state, onAction = onAction)
 }
 
 @Composable
