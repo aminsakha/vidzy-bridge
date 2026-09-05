@@ -12,39 +12,24 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.auth.GetSavesMobileNumberUseCase
 import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
-import ir.kidzyland.domain.usecases.challenge.GetActiveChallengeUseCase
-import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
-import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
-import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseCase
-import ir.kidzyland.domain.usecases.challenge.RemindNextChallengeUseCase
-import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
-import ir.kidzyland.domain.usecases.challenge.UploadChallengeFileUseCase
+import ir.kidzyland.domain.usecases.challenge.*
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.profile.LogOutUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.FileReadStateUiModel
-import ir.kidzyland.story.model.challenge.ChallengeAnswerItemUiModel
-import ir.kidzyland.story.model.challenge.ChallengeAnswerUiModel
-import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
-import ir.kidzyland.story.model.challenge.ChallengeUiModel
-import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
-import ir.kidzyland.story.model.challenge.questionOptionToString
-import ir.kidzyland.story.model.challenge.toDomain
-import ir.kidzyland.story.model.challenge.toPresentation
+import ir.kidzyland.story.model.challenge.*
 import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
-import java.io.File
-import javax.inject.Inject
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import java.io.File
+import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeViewModel
@@ -60,6 +45,7 @@ constructor(
     private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+    private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
     // record audio
     private val uploadChallengeFileUseCase: UploadChallengeFileUseCase,
     private val recorderManager: AudioRecorderManager,
@@ -484,7 +470,11 @@ constructor(
                 }
 
             val answerData =
-                ChallengeAnswerUiModel(challengeEntityId = challengeId, answers = answerItems)
+                ChallengeAnswerUiModel(
+                    challengeEntityId = challengeId,
+                    answers = answerItems,
+                    mobile = getSavesMobileNumberUseCase().orEmpty(),
+                )
                     .toDomain()
 
             when (val result = submitAnswerUseCase(answerData)) {
