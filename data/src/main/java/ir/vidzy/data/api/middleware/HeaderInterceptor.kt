@@ -5,7 +5,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
 import retrofit2.Invocation
-import java.util.UUID
 
 /** for detecting apis that need authorization in header */
 annotation class NeedAuthentication
@@ -35,7 +34,6 @@ class HeaderInterceptor(
         val requestBuilder =
             original
                 .newBuilder()
-                .header("Correlation-Id", UUID.randomUUID().toString())
                 .header("App-Name", "Vidzy")
                 .header("App-Version", appVersion)
                 .header("Platform", "android")
