@@ -5,7 +5,9 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.text.method.ScrollingMovementMethod
+import android.util.Log
 import android.view.*
+import android.webkit.URLUtil
 import android.widget.ImageButton
 import androidx.activity.*
 import androidx.annotation.OptIn
@@ -27,6 +29,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents.PlayStoryProgress
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryPlaybackBinding
 import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import ir.kidzyland.story.slider.model.Slide
 import ir.kidzyland.story.util.MusicManager
@@ -36,10 +39,10 @@ import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
-import java.io.File
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.*
 import kotlinx.coroutines.guava.await
+import java.io.File
+import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {
@@ -630,10 +633,36 @@ class StoryPlaybackActivity : BaseActivity() {
     }
 
     fun handleBackPressed() {
+        if (openExitRedirectIfNeeded()) return
         if (isTaskRoot) {
             startActivity(Intent(this, HomeActivity::class.java))
         }
         finish()
+    }
+
+    private fun openExitRedirectIfNeeded(): Boolean {
+        if (viewModel.isExitRedirectConsumed) return false
+        val redirectUrl =
+            intent
+                .getStringExtra(EXIT_REDIRECT_URL)
+                ?.trim()
+                ?.let(URLUtil::guessUrl)
+                ?.takeIf(URLUtil::isNetworkUrl)
+                ?: return false
+        val redirectUri = Uri.parse(redirectUrl)
+
+        viewModel.isExitRedirectConsumed = true
+        val (durationSeconds, listenTimeSeconds) =
+            MediaPlaybackService.getCurrentStoryPlaybackTimesSeconds()
+        val url =
+            redirectUri
+                .buildUpon()
+                .appendQueryParameter(DURATION_QUERY_PARAMETER, durationSeconds.toString())
+                .appendQueryParameter(LISTEN_TIME_QUERY_PARAMETER, listenTimeSeconds.toString())
+                .build()
+                .toString()
+        openUrlInBrowser(url)
+        return true
     }
 
     fun removeSystemUi(window: Window) {
@@ -660,6 +689,9 @@ class StoryPlaybackActivity : BaseActivity() {
         private const val NOT_SET = -1L
         private const val STORY_MODEL = "STORY_EXTRA"
         private const val STORY_ID = "STORY_ID_EXTRA"
+        private const val EXIT_REDIRECT_URL = "EXIT_REDIRECT_URL_EXTRA"
+        private const val DURATION_QUERY_PARAMETER = "duration"
+        private const val LISTEN_TIME_QUERY_PARAMETER = "listenTime"
 
         fun playStory(context: Context?, story: StoryUiModel) {
             context?.let {
@@ -669,11 +701,13 @@ class StoryPlaybackActivity : BaseActivity() {
             }
         }
 
-        fun playStory(context: Context?, entityId: Long) {
+        fun playStory(context: Context?, entityId: Long, exitRedirectUrl: String? = null) {
             context?.let {
                 val intent = Intent(context, StoryPlaybackActivity::class.java)
 
                 intent.putExtra(STORY_ID, entityId)
+                Log.d("playStory", "playStory: link is $exitRedirectUrl")
+                exitRedirectUrl?.let { intent.putExtra(EXIT_REDIRECT_URL, it) }
                 it.startActivity(intent)
             }
         }

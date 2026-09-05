@@ -13,20 +13,28 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.util.EventLogger
 import androidx.media3.session.*
 import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
-import ir.kidzyland.domain.usecases.story.SendStoryListenTimeUseCase
+import ir.kidzyland.domain.usecases.story.SendStoryListenProgressUseCase
 import ir.kidzyland.story.playback.data.Media3AuthHttpDataSourceFactory
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @UnstableApi
 abstract class MediaPlaybackService : MediaLibraryService() {
 
-    private companion object {
+    companion object {
         private const val STORY_ID_EXTRA = "STORY_ID_EXTRA"
+        private var activeService: MediaPlaybackService? = null
+
+        fun getCurrentStoryPlaybackTimesSeconds(): Pair<Long, Int> {
+            val service = activeService ?: return 0L to 0
+            val durationMs = service.player.duration.takeIf { it > 0 } ?: 0
+            return TimeUnit.MILLISECONDS.toSeconds(durationMs) to
+                (service.getListenTimeSeconds(service.currentStatsListener) ?: 0)
+        }
     }
 
     private lateinit var player: ExoPlayer
@@ -41,7 +49,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
     @Inject lateinit var downloadCache: SimpleCache
 
-    @Inject lateinit var sendStoryListenTimeUseCase: SendStoryListenTimeUseCase
+    @Inject lateinit var sendStoryListenProgressUseCase: SendStoryListenProgressUseCase
 
     abstract fun getSessionSingleTopActivity(): PendingIntent?
 
@@ -55,6 +63,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         initializeSession()
         setListener(MediaSessionServiceListener(this))
         setMediaNotificationProvider(DefaultMediaNotificationProvider.Builder(this).build())
+        activeService = this
     }
 
     private fun initializeSession() {
@@ -88,9 +97,11 @@ abstract class MediaPlaybackService : MediaLibraryService() {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     val newStoryId = extractStoryId(mediaItem)
                     if (newStoryId != currentStoryId) {
-                        sendListenTimeIfNeeded(
-                            currentStoryId,
-                            getListenTimeSeconds(currentStatsListener),
+                        sendListenProgressIfNeeded(
+                            storyId = currentStoryId,
+                            listenDurationSeconds = getListenTimeSeconds(currentStatsListener),
+                            playbackPositionSeconds = getPlaybackPositionSeconds(),
+                            totalDurationSeconds = getTotalDurationSeconds(),
                         )
                         initializePlaybackStats(mediaItem, newStoryId)
                     } else if (currentStatsListener == null) {
@@ -100,9 +111,11 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (playbackState == Player.STATE_ENDED) {
-                        sendListenTimeIfNeeded(
-                            currentStoryId,
-                            getListenTimeSeconds(currentStatsListener),
+                        sendListenProgressIfNeeded(
+                            storyId = currentStoryId,
+                            listenDurationSeconds = getListenTimeSeconds(currentStatsListener),
+                            playbackPositionSeconds = getPlaybackPositionSeconds(),
+                            totalDurationSeconds = getTotalDurationSeconds(),
                         )
                     }
                 }
@@ -115,6 +128,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        if (activeService === this) activeService = null
         currentStatsListener?.let { player.removeAnalyticsListener(it) }
         currentStatsListener = null
 
@@ -127,7 +141,12 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        sendListenTimeIfNeeded(currentStoryId, getListenTimeSeconds(currentStatsListener))
+        sendListenProgressIfNeeded(
+            storyId = currentStoryId,
+            listenDurationSeconds = getListenTimeSeconds(currentStatsListener),
+            playbackPositionSeconds = getPlaybackPositionSeconds(),
+            totalDurationSeconds = getTotalDurationSeconds(),
+        )
         pauseAllPlayersAndStopSelf()
     }
 
@@ -151,14 +170,19 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         } ?: mediaItem?.mediaId?.toLongOrNull()
     }
 
-    private fun sendListenTimeIfNeeded(storyId: Long?, listenTimeSeconds: Int?) {
+    private fun sendListenProgressIfNeeded(
+        storyId: Long?,
+        listenDurationSeconds: Int?,
+        playbackPositionSeconds: Int,
+        totalDurationSeconds: Int,
+    ) {
 
         val resolvedStoryId = storyId ?: return
         if (resolvedStoryId <= 0L) {
             return
         }
 
-        if (listenTimeSeconds == null || listenTimeSeconds <= 0) {
+        if (listenDurationSeconds == null || listenDurationSeconds <= 0) {
             return
         }
 
@@ -174,16 +198,19 @@ abstract class MediaPlaybackService : MediaLibraryService() {
                 val hasSentBefore = sentSecondsByStoryId.containsKey(resolvedStoryId)
                 val previouslySentSeconds =
                     if (hasSentBefore) sentSecondsByStoryId[resolvedStoryId] ?: 0 else 0
-                if (listenTimeSeconds <= previouslySentSeconds) {
+                if (listenDurationSeconds <= previouslySentSeconds) {
                     return@withLock
                 }
-                val deltaSeconds = listenTimeSeconds - previouslySentSeconds
-                if (deltaSeconds <= 0) {
-                    return@withLock
+                runCatching {
+                    sendStoryListenProgressUseCase(
+                        entityId = resolvedStoryId,
+                        listenDurationSeconds = listenDurationSeconds,
+                        playbackPositionSeconds = playbackPositionSeconds,
+                        totalDurationSeconds = totalDurationSeconds,
+                    )
                 }
-                runCatching { sendStoryListenTimeUseCase(resolvedStoryId, deltaSeconds) }
                     .onSuccess {
-                        sentSecondsByStoryId[resolvedStoryId] = previouslySentSeconds + deltaSeconds
+                        sentSecondsByStoryId[resolvedStoryId] = listenDurationSeconds
                     }
                     .onFailure {}
             }
@@ -194,5 +221,14 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         val stats = statsListener?.combinedPlaybackStats ?: return null
         val seconds = TimeUnit.MILLISECONDS.toSeconds(stats.totalPlayTimeMs)
         return seconds.toInt()
+    }
+
+    private fun getPlaybackPositionSeconds(): Int {
+        return TimeUnit.MILLISECONDS.toSeconds(player.currentPosition.coerceAtLeast(0L)).toInt()
+    }
+
+    private fun getTotalDurationSeconds(): Int {
+        val durationMs = player.duration.takeIf { it > 0 } ?: return 0
+        return TimeUnit.MILLISECONDS.toSeconds(durationMs).toInt()
     }
 }

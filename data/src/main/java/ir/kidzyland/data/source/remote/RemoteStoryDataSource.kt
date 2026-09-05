@@ -111,9 +111,29 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
             )
     }
 
-    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean> {
+    suspend fun sendListenProgress(
+        entityId: Long,
+        listenDurationSeconds: Int,
+        playbackPositionSeconds: Int,
+        totalDurationSeconds: Int,
+    ): Result<Boolean> {
         return storyApiService
-            .sendListenTime(entityId = entityId, listenTime = listenTimeSeconds)
+            .sendListenProgress(
+                entityId = entityId,
+                listenDurationSeconds = listenDurationSeconds,
+                playbackPositionSeconds = playbackPositionSeconds,
+                totalDurationSeconds = totalDurationSeconds,
+            )
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { true },
+                nullError = Error.Unknown,
+            )
+    }
+
+    suspend fun sendDownloaded(entityId: Long): Result<Boolean> {
+        return storyApiService
+            .sendDownloaded(entityId = entityId)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { true },
