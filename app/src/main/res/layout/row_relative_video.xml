@@ -1,72 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/parent"
+    android:layout_width="@dimen/single_video_relative_videos_holder_width"
+    android:layout_height="wrap_content"
+    android:layout_marginLeft="@dimen/margin_padding_small"
+    android:layout_marginRight="@dimen/margin_padding_small"
+    android:background="@drawable/bg_row_video_hover"
+    android:padding="@dimen/single_video_relative_videos_holder_padding">
 
-    <data>
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/videoPicture"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/single_video_relative_list_holder_height" />
 
-        <import type="android.view.View" />
-
-        <variable
-            name="video"
-            type="ir.vidzy.app.model.VideoUiModel" />
-
-    </data>
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/videoLockParent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center">
 
 
-    <FrameLayout
-        android:id="@+id/parent"
-        android:layout_width="@dimen/single_video_relative_videos_holder_width"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginRight="@dimen/margin_padding_small"
-        android:background="@drawable/bg_row_video_hover"
-        android:padding="@dimen/single_video_relative_videos_holder_padding">
+        <TextView
+            android:id="@+id/txtTitle"
+            style="@style/Text.White.XNormal.Right"
+            android:layout_width="0dp"
+            android:layout_alignRight="@+id/videoLockParent"
+            android:layout_alignBottom="@+id/videoLockParent"
+            android:layout_alignParentRight="true"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            android:elevation="2dp"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="5"
+            android:singleLine="true"
+            app:layout_constraintBottom_toBottomOf="@id/videoLockParent"
+            app:layout_constraintRight_toRightOf="@id/videoLockParent"
+            tools:text="خوک صورتی" />
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/videoPicture"
-            cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
-            imageUrl="@{video.image}"
+        <View
             android:layout_width="match_parent"
-            android:layout_height="@dimen/single_video_relative_list_holder_height" />
+            android:layout_height="50dp"
+            android:layout_alignLeft="@+id/videoLockParent"
+            android:background="@drawable/bg_text_row_video"
+            app:layout_constraintBottom_toBottomOf="@id/videoLockParent" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/videoLockParent"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center">
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
-
-
-            <TextView
-                android:id="@+id/txtTitle"
-                style="@style/Text.White.XNormal.Right"
-                selectable="@{true}"
-                android:layout_width="0dp"
-                android:layout_alignRight="@+id/videoLockParent"
-                android:layout_alignBottom="@+id/videoLockParent"
-                android:layout_alignParentRight="true"
-                android:layout_marginLeft="@dimen/margin_padding_tiny"
-                android:layout_marginTop="@dimen/margin_padding_small"
-                android:layout_marginRight="@dimen/margin_padding_xTiny"
-                android:layout_marginBottom="@dimen/margin_padding_tiny"
-                android:elevation="2dp"
-                android:ellipsize="marquee"
-                android:marqueeRepeatLimit="5"
-                android:singleLine="true"
-                android:text="@{video.title}"
-                app:layout_constraintBottom_toBottomOf="@id/videoLockParent"
-                app:layout_constraintRight_toRightOf="@id/videoLockParent"
-                tools:text="خوک صورتی" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_alignLeft="@+id/videoLockParent"
-                android:background="@drawable/bg_text_row_video"
-                app:layout_constraintBottom_toBottomOf="@id/videoLockParent" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </FrameLayout>
-</layout>
+</FrameLayout>

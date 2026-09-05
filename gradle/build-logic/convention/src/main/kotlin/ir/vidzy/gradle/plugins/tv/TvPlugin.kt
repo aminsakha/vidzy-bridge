@@ -1,23 +1,22 @@
 package ir.vidzy.gradle.plugins.tv
 
 import com.android.build.api.dsl.ApplicationExtension
-import com.android.build.gradle.AppExtension
-import com.android.build.gradle.internal.api.BaseVariantOutputImpl
 import ir.vidzy.gradle.SDKVersions
 import ir.vidzy.gradle.TvVersion
+import ir.vidzy.gradle.configureCompose
 import ir.vidzy.gradle.configureKotlinAndroid
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.getByType
 
 class TvPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             with(pluginManager) {
                 apply("com.android.application")
-                apply("org.jetbrains.kotlin.android")
+                apply("org.jetbrains.kotlin.plugin.compose")
                 apply("org.jetbrains.kotlin.plugin.parcelize")
-                apply("org.jetbrains.kotlin.kapt")
             }
 
             // Get properties from gradle.properties
@@ -27,6 +26,9 @@ class TvPlugin : Plugin<Project> {
             val debugFileBaseUrl = findProperty("DEBUG_FILE_BASE_URL")?.toString() ?: ""
             val imageBaseUrl = findProperty("IMAGE_BASE_URL")?.toString() ?: ""
             val fileBaseUrl = findProperty("FILE_BASE_URL")?.toString() ?: ""
+
+            val extension = extensions.getByType<ApplicationExtension>()
+            configureCompose(extension)
 
             extensions.configure<ApplicationExtension> {
                 namespace = "ir.vidzy.app.tv"
@@ -39,9 +41,6 @@ class TvPlugin : Plugin<Project> {
 
                     versionCode = TvVersion.versionCode
                     versionName = TvVersion.versionName
-
-                    // apk, aab name
-                    setProperty("archivesBaseName", versionName + "_" + versionCode)
 
                     // svg support
                     vectorDrawables { useSupportLibrary = true }
@@ -117,16 +116,8 @@ class TvPlugin : Plugin<Project> {
 
                 buildFeatures {
                     buildConfig = true
+                    resValues = true
                     compose = true
-                }
-            }
-
-            extensions.configure<AppExtension> {
-                applicationVariants.all {
-                    outputs.all {
-                        val outputImpl = this as BaseVariantOutputImpl
-                        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
-                    }
                 }
             }
         }

@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowRelativeVideoBinding
 import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.util.extension.loadAdjustable
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class RelativeVideosAdapter(
@@ -36,9 +37,16 @@ class RelativeVideosAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(video: VideoUiModel) {
-            binding.video = video
-            binding.executePendingBindings()
             binding.parent.setVidzyClickListener { onClick(video) }
+            binding.videoPicture.apply {
+                loadAdjustable(
+                    video.image,
+                    context.resources.getDimension(R.dimen.home_video_row_image_corner_radius)
+                        .toInt()
+                )
+            }
+            binding.txtTitle.text = video.title
+            binding.txtTitle.setSelected(true)
         }
     }
 }

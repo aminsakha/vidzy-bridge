@@ -1,3 +1,6 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -19,22 +22,29 @@ fun RepositoryHandler.addRepos() {
 
 allprojects { repositories { addRepos() } }
 
-val installGitHooks =
-    tasks.register<Copy>("installGitHooks") {
-        group = "git hooks"
-        description = "Install/upgrade the pre-commit hook into .git/hooks"
-
-        val gitHooksDir = file("${rootProject.rootDir}/.git/hooks")
-
-        // Skip safely if .git does not exist (CI, zip source, etc.)
-        onlyIf { gitHooksDir.exists() }
-
-        from(file("${rootProject.rootDir}/scripts/pre-commit"))
-        into(gitHooksDir)
-        fileMode = 0b111101101 // 755
-
-        doLast { println("Pre-commit hook installed/updated") }
+subprojects {
+    tasks.withType<KotlinCompile>().configureEach {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
+}
+
+val installGitHooks = tasks.register<Copy>("installGitHooks") {
+    group = "git hooks"
+    description = "Install/upgrade the pre-commit hook into .git/hooks"
+
+    val gitHooksDir = file("${rootProject.rootDir}/.git/hooks")
+
+    onlyIf { gitHooksDir.exists() }
+
+    from(file("${rootProject.rootDir}/scripts/pre-commit"))
+    into(gitHooksDir)
+
+    doLast {
+        val hook = gitHooksDir.resolve("pre-commit")
+        hook.setExecutable(true)
+        println("Pre-commit hook installed/updated")
+    }
+}
 
 /** Run installGitHooks before every build-related task */
 gradle.projectsEvaluated {
