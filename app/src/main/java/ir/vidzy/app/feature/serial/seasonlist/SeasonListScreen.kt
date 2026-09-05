@@ -3,25 +3,11 @@ package ir.vidzy.app.feature.serial.seasonlist
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -38,31 +24,28 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.serial.component.SerialHeaderBanner
-import ir.vidzy.app.feature.serial.component.VideoDescription
-import ir.vidzy.app.feature.serial.component.VideoListItem
-import ir.vidzy.app.feature.serial.component.VideoListItemLoadingShimmer
+import ir.vidzy.app.feature.login.LoginActivity
+import ir.vidzy.app.feature.serial.component.*
 import ir.vidzy.app.feature.serial.seasonlist.component.SeasonItem
 import ir.vidzy.app.feature.serial.seasonlist.component.VideoReactionButtons
-import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
 fun SeasonListScreenRoot(
+    viewModel: SeasonListViewModel = hiltViewModel(),
     serialId: Long,
     onNavigateToSingleSerial: (Long, Long) -> Unit,
     onNavigateBack: () -> Unit
 ) {
-    val vm = hiltViewModel<SeasonListViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
 
     LaunchedEffect(Unit) {
         onAction(SeasonListContract.Action.OnLaunch(serialId))
     }
 
-    CollectSideEffect(vm.sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             is SeasonListContract.Effect.ShowError -> Toaster.error(
                 context, effect.message.asString(context)

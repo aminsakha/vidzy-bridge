@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
@@ -47,7 +48,9 @@ import kotlin.time.Duration.Companion.milliseconds
 @OptIn(UnstableApi::class)
 @Composable
 fun PlayVideoScreenRoot(
-    viewModel: PlayVideoViewModel,
+    viewModel: PlayVideoViewModel = hiltViewModel(),
+    initialAction: Action?,
+    resumeEventKey: Long,
     downloadCache: SimpleCache,
     isPictureInPictureUiHidden: Boolean,
     onPictureInPictureParamsChanged: (Boolean, Rect, VideoSize) -> Unit,
@@ -59,6 +62,17 @@ fun PlayVideoScreenRoot(
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
+
+    LaunchedEffect(initialAction) {
+        initialAction?.let(onAction)
+    }
+
+    LaunchedEffect(resumeEventKey) {
+        if (resumeEventKey > 0) {
+            onAction(Action.ScreenResumed)
+        }
+    }
+
     val player =
         rememberManagedPlayer(
             activeSource = state.playbackSource,

@@ -14,25 +14,16 @@ import ir.vidzy.app.feature.download.model.DownloadStateUiModel
 import ir.vidzy.app.feature.download.model.toDownloadUiModel
 import ir.vidzy.app.feature.serial.serialsingle.SingleSerialContract.Effect.ShareSerial
 import ir.vidzy.app.mapper.toUiText
-import ir.vidzy.app.model.toDomain
-import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.model.toVideoUiModel
+import ir.vidzy.app.model.*
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
-import ir.vidzy.domain.usecase.favorite.IsFavUseCase
-import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.*
 import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
-import ir.vidzy.domain.usecase.video.GetVideoUseCase
-import ir.vidzy.domain.usecase.video.UserCanWatchUseCase
-import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
-import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
-import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
-import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
+import ir.vidzy.domain.usecase.video.*
+import ir.vidzy.downloader.domain.usecase.*
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -84,7 +75,7 @@ class SingleSerialViewModel @Inject constructor(
 
             SingleSerialContract.Action.PauseDownloadVideo -> pauseDownload()
             SingleSerialContract.Action.ResumeDownloadVideo -> resumeDownload()
-            SingleSerialContract.Action.StartDownload -> getDownloadDetail()
+            SingleSerialContract.Action.StartDownload -> viewModelScope.launch { startDownload() }
             SingleSerialContract.Action.ShowSubscription -> {
                 sendSubscriptionViewEvent()
                 emitSideEffect(SingleSerialContract.Effect.NavigateToSubscription)
@@ -279,7 +270,7 @@ class SingleSerialViewModel @Inject constructor(
                     }
                 }
             }
-            updateUiState { copy(isLoading = true) }
+            updateUiState { copy(isLoading = false) }
         }
     }
 
@@ -290,17 +281,7 @@ class SingleSerialViewModel @Inject constructor(
             when (val result = downloadRequestUseCase(serial.entityId, BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     if (result.data) {
-                        updateUiState {
-                            copy(
-                                videoDownloadState = SingleSerialContract.VideoDownloadState.IsDownloading
-                            )
-                        }
-                        emitSideEffect(
-                            SingleSerialContract.Effect.ShowMessage(
-                                UiText.StringResource(R.string.single_download_is_started)
-                            )
-                        )
-                        startDownload()
+                        updateUiState { copy(needDownloadConformation = true) }
                     }
                 }
 
@@ -308,9 +289,7 @@ class SingleSerialViewModel @Inject constructor(
                     when (result.error) {
                         Error.AccessDenied -> updateUiState { copy(needDownloadPremiumService = true) }
 
-                        Error.NotLoggedIn -> updateUiState { copy(showLoginDialog = true) }
-
-                        else -> emitSideEffect(SingleSerialContract.Effect.ShowError(result.error.toUiText()))
+                        else -> handleError(result.error)
                     }
                 }
             }
@@ -343,6 +322,14 @@ class SingleSerialViewModel @Inject constructor(
 
     private suspend fun startDownload() {
         val serial = uiState.value.serial ?: return
+        updateUiState {
+            copy(videoDownloadState = SingleSerialContract.VideoDownloadState.IsDownloading)
+        }
+        emitSideEffect(
+            SingleSerialContract.Effect.ShowMessage(
+                UiText.StringResource(R.string.single_download_is_started)
+            )
+        )
         try {
             val handshakeSuccess = startDownloadUseCase(
                 videoModel = serial.toDomain(),
@@ -382,7 +369,7 @@ class SingleSerialViewModel @Inject constructor(
             return
         }
 
-        updateUiState { copy(needDownloadConformation = true) }
+        getDownloadDetail()
     }
 
     /** handle payment */

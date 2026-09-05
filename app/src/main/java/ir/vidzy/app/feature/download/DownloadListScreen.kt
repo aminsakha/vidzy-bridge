@@ -3,14 +3,9 @@ package ir.vidzy.app.feature.download
 import androidx.annotation.OptIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,24 +23,23 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.download.component.DownloadEmptyList
 import ir.vidzy.app.feature.download.component.DownloadVideoItem
-import ir.vidzy.app.view.activity.PlayVideoActivity
+import ir.vidzy.app.feature.player.PlayVideoActivity
 
 @OptIn(UnstableApi::class)
 @Composable
 fun DownloadListScreenRoot(
+    viewModel: DownloadsListViewModel = hiltViewModel(),
     onShowMessage: (String) -> Unit,
 ) {
-    val vm = hiltViewModel<DownloadsListViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
-    val sideEffect = vm.sideEffect
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
 
     LaunchedEffect(Unit) {
         onAction(DownloadListContract.Action.GetAllDownloads)
     }
 
-    CollectSideEffect(sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             is DownloadListContract.Effect.NavigateOfflineVideoScreen -> {
                 PlayVideoActivity.showOfflineVideo(context, effect.video)

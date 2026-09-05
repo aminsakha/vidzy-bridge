@@ -7,9 +7,17 @@ import javax.inject.Inject
 class SaveWatchTimeUseCase @Inject constructor(private val repository: IVideoRepository) {
     suspend operator fun invoke(
         entityId: Long,
-        watchTime: Long,
+        watchDurationSeconds: Long,
+        playbackPositionSeconds: Long,
+        totalDurationSeconds: Long,
         marketType: String,
     ): Result<Boolean> {
-        return repository.saveWatchTime(entityId, watchTime, marketType)
+        return repository.saveWatchTime(
+            entityId,
+            watchDurationSeconds,
+            playbackPositionSeconds,
+            totalDurationSeconds,
+            marketType,
+        )
     }
 }

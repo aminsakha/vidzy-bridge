@@ -22,6 +22,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
+import ir.vidzy.app.feature.challenge.list.ChallengeFragment
 import ir.vidzy.app.feature.download.DownloadVideoFragment
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.PromotionUiModel
@@ -30,7 +31,8 @@ import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.deeplink.handleDeepLink
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.*
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.HomeFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import kotlinx.coroutines.delay

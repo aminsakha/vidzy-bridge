@@ -1,7 +1,6 @@
 package ir.vidzy.app.feature.login.phonenumber
 
 import androidx.core.text.isDigitsOnly
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.common.UiText
@@ -35,8 +34,6 @@ constructor(
 
     private var lastRequestedPhoneNumber: String? = null
     private var otpSessionValidUntil: TimeSource.Monotonic.ValueTimeMark? = null
-    val loginEnabled: MutableLiveData<Boolean> = MutableLiveData()
-
     init {
         checkLoginEnabled()
         loadSavedPhoneNumber()
@@ -100,7 +97,7 @@ constructor(
 
     private fun checkLoginEnabled() {
         viewModelScope.launch {
-            loginEnabled.value =
+            val loginEnabled =
                 when (
                     val result =
                         getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
@@ -108,6 +105,7 @@ constructor(
                     is Result.Success -> result.data.loginEnabled
                     is Result.Error -> true
                 }
+            updateUiState { copy(isLoginEnabled = loginEnabled) }
         }
     }
 

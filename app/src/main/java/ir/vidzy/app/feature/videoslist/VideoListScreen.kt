@@ -3,21 +3,9 @@ package ir.vidzy.app.feature.videoslist
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -38,6 +26,7 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.download.model.DownloadUiModel
+import ir.vidzy.app.feature.login.LoginActivity
 import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.feature.videoslist.VideoListActivity.Companion.showSeasonActivity
@@ -45,7 +34,6 @@ import ir.vidzy.app.feature.videoslist.component.VideoListEmptyList
 import ir.vidzy.app.feature.videoslist.component.VideoListItem
 import ir.vidzy.app.feature.videoslist.model.VideoListType
 import ir.vidzy.app.model.VideoUiModel
-import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.model.ProductType
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -53,16 +41,16 @@ import kotlinx.coroutines.flow.filter
 
 @Composable
 fun VideoListScreenRoot(
+    viewModel: VideoListViewModel = hiltViewModel(),
     type: VideoListType,
     name: String?,
     id: Long?,
     tags: List<String>?,
     onNavigateBack: () -> Unit
 ) {
-    val vm = hiltViewModel<VideoListViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
 
     LaunchedEffect(Unit) {
         if (type == VideoListType.TGA && tags.isNullOrEmpty()) {
@@ -83,7 +71,7 @@ fun VideoListScreenRoot(
         )
     }
 
-    CollectSideEffect(vm.sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             is VideoListContract.Effect.ShowError ->
                 Toaster.error(context, effect.message.asString(context))

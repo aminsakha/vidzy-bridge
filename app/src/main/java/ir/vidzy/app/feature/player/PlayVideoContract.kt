@@ -163,7 +163,9 @@ object PlayVideoContract {
 
         data class WatchTimeFinalized(
             val entityId: Long,
-            val totalPlayTimeMs: Long,
+            val watchDurationMs: Long,
+            val playbackPositionMs: Long,
+            val totalDurationMs: Long,
         ) : Action
     }
 

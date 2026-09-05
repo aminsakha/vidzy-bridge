@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity
+package ir.vidzy.app.feature.player
 
 import android.app.PictureInPictureParams
 import android.app.PictureInPictureUiState
@@ -13,21 +13,21 @@ import android.os.Bundle
 import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
 import androidx.annotation.OptIn
 import androidx.compose.runtime.*
 import androidx.media3.common.VideoSize
+import androidx.compose.runtime.*
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.cache.SimpleCache
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.feature.player.*
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.deeplink.handleDeepLink
 import ir.vidzy.app.util.removeSystemUi
+import ir.vidzy.app.view.activity.BaseActivity
 import ir.vidzy.app.view.widget.Toaster
 import javax.inject.Inject
 
@@ -69,7 +69,7 @@ class PlayVideoActivity : BaseActivity() {
         }
     }
 
-    private val viewModel: PlayVideoViewModel by viewModels()
+    private var resumeEventKey by mutableLongStateOf(0L)
     private var hidePlayerUiForPictureInPicture by mutableStateOf(false)
     private var shouldEnterPictureInPicture = false
     private val supportsPictureInPicture by lazy {
@@ -84,12 +84,13 @@ class PlayVideoActivity : BaseActivity() {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        handleIntentData(intent)
+        val initialAction = parseIntentData(intent)
 
         setContent {
             ProvideVidzyTheme {
                 PlayVideoScreenRoot(
-                    viewModel = viewModel,
+                    initialAction = initialAction,
+                    resumeEventKey = resumeEventKey,
                     downloadCache = downloadCache,
                     isPictureInPictureUiHidden = hidePlayerUiForPictureInPicture,
                     onPictureInPictureParamsChanged = ::updatePictureInPictureParams,
@@ -130,6 +131,7 @@ class PlayVideoActivity : BaseActivity() {
             hidePlayerUiForPictureInPicture = false
         }
         viewModel.onAction(PlayVideoContract.Action.ScreenResumed)
+        resumeEventKey++
     }
 
     override fun onUserLeaveHint() {
@@ -207,36 +209,36 @@ class PlayVideoActivity : BaseActivity() {
     }
 
     @Suppress("DEPRECATION")
-    private fun handleIntentData(sourceIntent: Intent?) {
-        sourceIntent?.extras?.apply {
-            when {
-                containsKey(EXTRA_VIDEO) -> {
-                    val video = getParcelable<VideoUiModel>(EXTRA_VIDEO) ?: return@apply
-                    val isOffline = getBoolean(EXTRA_IS_OFFLINE_PLAYER_TYPE, false)
-                    viewModel.onAction(
-                        if (isOffline) {
-                            PlayVideoContract.Action.InitializeOffline(video)
-                        } else {
-                            PlayVideoContract.Action.InitializeOnline(video)
+    private fun parseIntentData(sourceIntent: Intent?): PlayVideoContract.Action? {
+        val action =
+            sourceIntent?.extras?.let { extras ->
+                when {
+                    extras.containsKey(EXTRA_VIDEO) -> {
+                        extras.getParcelable<VideoUiModel>(EXTRA_VIDEO)?.let { video ->
+                            if (extras.getBoolean(EXTRA_IS_OFFLINE_PLAYER_TYPE, false)) {
+                                PlayVideoContract.Action.InitializeOffline(video)
+                            } else {
+                                PlayVideoContract.Action.InitializeOnline(video)
+                            }
                         }
-                    )
-                }
+                    }
 
-                containsKey(EXTRA_VIDEO_ID) ->
-                    viewModel.onAction(
-                        PlayVideoContract.Action.InitializeVideoId(getLong(EXTRA_VIDEO_ID))
-                    )
-
-                containsKey(EXTRA_CHALLENGE_VIDEO_ID) ->
-                    viewModel.onAction(
-                        PlayVideoContract.Action.InitializeChallenge(
-                            getLong(EXTRA_CHALLENGE_VIDEO_ID)
+                    extras.containsKey(EXTRA_VIDEO_ID) ->
+                        PlayVideoContract.Action.InitializeVideoId(
+                            extras.getLong(EXTRA_VIDEO_ID),
                         )
-                    )
+
+                    extras.containsKey(EXTRA_CHALLENGE_VIDEO_ID) ->
+                        PlayVideoContract.Action.InitializeChallenge(
+                            extras.getLong(EXTRA_CHALLENGE_VIDEO_ID),
+                        )
+
+                    else -> null
+                }
             }
-        }
 
         sourceIntent?.data?.let { handleDeepLink(it.toString()) }
+        return action
     }
 }
 
