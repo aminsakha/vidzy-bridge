@@ -1,6 +1,6 @@
 package ir.vidzy.gradle.plugins
 
-import com.android.build.gradle.LibraryExtension
+import com.android.build.api.dsl.LibraryExtension
 import ir.vidzy.gradle.configureCompose
 import org.gradle.api.Plugin
 import org.gradle.api.Project
