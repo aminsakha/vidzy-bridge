@@ -11,9 +11,9 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 40100,
-      "versionName": "Parandeh_4.1.0.bazaar.release",
-      "outputFile": "Parandeh_4.1.0.bazaar.release_40100.apk"
+      "versionCode": 40201,
+      "versionName": "Parandeh_4.2.1.bazaar.release",
+      "outputFile": "Parandeh_4.2.1.bazaar.release_40201.apk"
     }
   ],
   "elementType": "File",
@@ -22,14 +22,14 @@
       "minApi": 28,
       "maxApi": 30,
       "baselineProfiles": [
-        "baselineProfiles/1/Parandeh_4.1.0.bazaar.release_40100.dm"
+        "baselineProfiles/1/Parandeh_4.2.1.bazaar.release_40201.dm"
       ]
     },
     {
       "minApi": 31,
       "maxApi": 2147483647,
       "baselineProfiles": [
-        "baselineProfiles/0/Parandeh_4.1.0.bazaar.release_40100.dm"
+        "baselineProfiles/0/Parandeh_4.2.1.bazaar.release_40201.dm"
       ]
     }
   ],
