@@ -77,6 +77,7 @@ dependencies {
     testImplementation(libs.androidx.junit)
 
     implementation(libs.paging.runtime)
+    implementation(libs.paging.compose)
     implementation(libs.coil)
     implementation(libs.coil.net)
     implementation(libs.compose.shimmer)

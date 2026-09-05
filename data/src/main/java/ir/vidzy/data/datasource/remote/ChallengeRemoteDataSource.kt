@@ -1,7 +1,8 @@
 package ir.vidzy.data.datasource.remote
 
 import ir.vidzy.data.api.ChallengeApiService
-import ir.vidzy.data.extension.*
+import ir.vidzy.data.extension.mapEntitiesOrError
+import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.model.body.toBody
 import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
@@ -15,12 +16,9 @@ class ChallengeRemoteDataSource
 @Inject
 constructor(private val challengeApiService: ChallengeApiService) {
 
-    suspend fun getAllChallenges(page: Int, pageSize: Int): Result<List<Challenge>> =
+    suspend fun getAllChallenges(): Result<List<Challenge>> =
         challengeApiService
-            .getAllChallenges(
-                offset = calculateOffsetFromPageNum(page, pageSize),
-                pageSize = pageSize,
-            )
+            .getAllChallenges()
             .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
 
     suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> =
