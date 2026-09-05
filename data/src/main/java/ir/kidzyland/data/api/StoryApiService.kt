@@ -54,9 +54,17 @@ interface StoryApiService {
     suspend fun getAllStoryCategories(): GenericResponse<CategoryDto>
 
     @NeedAuthentication
-    @POST("api/product/listen-time")
-    suspend fun sendListenTime(
+    @POST("api/product/listen-progress")
+    suspend fun sendListenProgress(
         @Query("entityId") entityId: Long,
-        @Query("listenTime") listenTime: Int,
+        @Query("listenDurationSeconds") listenDurationSeconds: Int,
+        @Query("playbackPositionSeconds") playbackPositionSeconds: Int,
+        @Query("totalDurationSeconds") totalDurationSeconds: Int,
+    ): GenericResponse<Boolean>
+
+    @NeedAuthentication
+    @POST("api/product/downloaded")
+    suspend fun sendDownloaded(
+        @Query("entityId") entityId: Long,
     ): GenericResponse<Boolean>
 }
