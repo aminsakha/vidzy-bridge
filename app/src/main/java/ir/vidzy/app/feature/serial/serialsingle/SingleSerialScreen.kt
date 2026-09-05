@@ -306,8 +306,8 @@ private fun SingleSerialScreen(
                 confirmButtonText = stringResource(R.string.button_confirm_text),
                 deniedButtonText = stringResource(R.string.button_cancel_text),
                 onConfirmClick = {
-                    onAction(SingleSerialContract.Action.StartDownload)
                     onAction(SingleSerialContract.Action.DismissDialog)
+                    onAction(SingleSerialContract.Action.StartDownload)
                 },
                 onDeniedClick = { onAction(SingleSerialContract.Action.DismissDialog) },
                 onDismissRequest = { onAction(SingleSerialContract.Action.DismissDialog) })

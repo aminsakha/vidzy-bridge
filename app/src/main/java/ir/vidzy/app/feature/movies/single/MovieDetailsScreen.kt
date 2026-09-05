@@ -297,8 +297,8 @@ private fun MovieDetailsScreen(
                 confirmButtonText = stringResource(R.string.button_confirm_text),
                 deniedButtonText = stringResource(R.string.button_cancel_text),
                 onConfirmClick = {
-                    onAction(MovieDetailsContract.Action.StartDownload)
                     onAction(MovieDetailsContract.Action.DismissDialog)
+                    onAction(MovieDetailsContract.Action.StartDownload)
                 },
                 onDeniedClick = { onAction(MovieDetailsContract.Action.DismissDialog) },
                 onDismissRequest = { onAction(MovieDetailsContract.Action.DismissDialog) })
