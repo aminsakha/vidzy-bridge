@@ -74,7 +74,9 @@ class SliderAdapter(
 
     /** Display the gallery image into the image view provided. */
     private fun loadImage(imageView: ImageView, url: String) {
-        if (!TextUtils.isEmpty(url)) {
+        if (TextUtils.isEmpty(url)) {
+            imageView.setImageResource(R.drawable.ic_image_placeholder)
+        } else {
             val radiusInPixel =
                 imageView.context.resources.getDimensionPixelSize(R.dimen.image_corners)
             Glide.with(imageView.context)
