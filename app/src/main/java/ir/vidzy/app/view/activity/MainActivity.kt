@@ -485,7 +485,7 @@ class MainActivity : BaseActivity() {
 
     internal fun navigateFromHomeBanner(link: String) {
         if (link.isNotBlank()) {
-            handleDeepLink(link = link, dataUri = link.toUri())
+            handleDeepLink(link = link)
         }
     }
 
