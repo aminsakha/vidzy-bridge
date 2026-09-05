@@ -107,9 +107,18 @@ constructor(
 
     override suspend fun saveWatchTime(
         entityId: Long,
-        watchTime: Long,
+        watchDurationSeconds: Long,
+        playbackPositionSeconds: Long,
+        totalDurationSeconds: Long,
         marketType: String,
-    ): Result<Boolean> = videoRemoteDataSource.saveWatchTime(entityId, watchTime, marketType)
+    ): Result<Boolean> =
+        videoRemoteDataSource.saveWatchTime(
+            entityId,
+            watchDurationSeconds,
+            playbackPositionSeconds,
+            totalDurationSeconds,
+            marketType,
+        )
 
     override suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> =
         videoRemoteDataSource.getUserActivityInfo(entityId)

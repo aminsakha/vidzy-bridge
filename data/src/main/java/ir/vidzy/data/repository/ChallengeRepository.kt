@@ -1,8 +1,6 @@
 package ir.vidzy.data.repository
 
-import androidx.paging.*
 import ir.vidzy.data.datasource.local.GeneralLocalDataSource
-import ir.vidzy.data.datasource.paging.GetAllChallengePagingDataSource
 import ir.vidzy.data.datasource.remote.ChallengeRemoteDataSource
 import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -10,7 +8,6 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.IChallengeRepository
 import javax.inject.Inject
-import kotlinx.coroutines.flow.Flow
 
 class ChallengeRepository
 @Inject
@@ -23,17 +20,8 @@ constructor(
     override suspend fun getChallengeBanner(marketType: String): Result<ChallengeBanner> =
         generalLocalDataSource.getChallengeBanner()
 
-    override fun getAllChallenges(pageSize: Int): Flow<PagingData<Challenge>> =
-        Pager(
-                config =
-                    PagingConfig(
-                        pageSize = pageSize,
-                        initialLoadSize = pageSize,
-                        enablePlaceholders = false,
-                    ),
-                pagingSourceFactory = { GetAllChallengePagingDataSource(challengeRemoteDataSource) },
-            )
-            .flow
+    override suspend fun getAllChallenges(): Result<List<Challenge>> =
+        challengeRemoteDataSource.getAllChallenges()
 
     override suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> =
         challengeRemoteDataSource.getChallengeDetail(challengeId)

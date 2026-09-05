@@ -8,8 +8,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.login.LoginActivity
 import ir.vidzy.app.util.messageHandler.PopupEvent
-import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

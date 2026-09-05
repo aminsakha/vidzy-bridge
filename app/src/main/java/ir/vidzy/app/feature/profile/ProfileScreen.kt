@@ -90,9 +90,9 @@ private fun ProfileScreen(
             modifier =
                 Modifier
                     .size(528.dp)
-                    .align(Alignment.BottomCenter)
+                    .align(Alignment.BottomCenter)   .blur(60.dp)
                     .offset(y = 264.dp)
-                    .blur(60.dp)
+
                     .background(
                         color = VidzyTheme.colors.backgroundBrand,
                         shape = CircleShape,

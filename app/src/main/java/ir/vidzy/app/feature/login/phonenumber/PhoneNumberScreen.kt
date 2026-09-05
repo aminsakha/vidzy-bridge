@@ -17,6 +17,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.appbar.VidzyAppBar
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.input.*
@@ -31,16 +33,22 @@ import ir.vidzy.app.view.widget.Toaster
 
 @Composable
 fun PhoneNumberScreenRoot(
-    viewModel: PhoneNumberViewModel,
+    viewModel: PhoneNumberViewModel = hiltViewModel(),
     onNavigateToOtp: (String) -> Unit,
     onNavigateBack: () -> Unit,
+    onLoginDisabled: () -> Unit,
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
-    val sideEffect = viewModel.sideEffect
 
-    CollectSideEffect(sideEffect) { effect ->
+    LaunchedEffect(state.isLoginEnabled) {
+        if (state.isLoginEnabled == false) {
+            onLoginDisabled()
+        }
+    }
+
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             is PhoneNumberContract.Effect.NavigateToOtp -> onNavigateToOtp(effect.phoneNumber)
 
@@ -55,7 +63,7 @@ fun PhoneNumberScreenRoot(
         }
     }
 
-    PhoneNumberScreen(state = uiState, onAction = onAction)
+    PhoneNumberScreen(state = state, onAction = onAction)
 }
 
 @Composable

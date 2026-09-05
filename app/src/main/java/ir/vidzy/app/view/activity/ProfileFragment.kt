@@ -15,6 +15,7 @@ import ir.vidzy.app.feature.favorite.FavouritesActivity
 import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.feature.profile.ProfileScreenRoot
 import ir.vidzy.app.feature.profile.ProfileViewModel
+import ir.vidzy.app.feature.splash.SplashActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.view.fragment.BaseFragment

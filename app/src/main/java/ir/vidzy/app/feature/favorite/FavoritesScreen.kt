@@ -3,13 +3,7 @@ package ir.vidzy.app.feature.favorite
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,22 +26,21 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.favorite.component.FavoriteEmptyList
 import ir.vidzy.app.feature.favorite.component.FavoritesItem
+import ir.vidzy.app.feature.login.LoginActivity
 import ir.vidzy.app.feature.movies.SingleMoviesActivity
 import ir.vidzy.app.util.extension.createImageUrl
-import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
 fun FavoritesListScreenRoot(
+    viewModel: FavoritesListViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit
 ) {
-    val vm = hiltViewModel<FavoritesListViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
-    val sideEffect = vm.sideEffect
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
 
-    CollectSideEffect(sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             is FavoritesListContract.Effect.ShowMessage ->
                 Toaster.error(context, effect.message.asString(context))

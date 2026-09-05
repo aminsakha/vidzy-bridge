@@ -1,15 +1,13 @@
 package ir.vidzy.domain.repository
 
-import androidx.paging.PagingData
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
-import kotlinx.coroutines.flow.Flow
 
 interface IChallengeRepository {
 
     suspend fun getChallengeBanner(marketType: String): Result<ChallengeBanner>
 
-    fun getAllChallenges(pageSize: Int): Flow<PagingData<Challenge>>
+    suspend fun getAllChallenges(): Result<List<Challenge>>
 
     suspend fun getChallengeDetail(challengeId: Long): Result<Challenge>
 

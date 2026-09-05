@@ -14,28 +14,16 @@ import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
-import ir.vidzy.domain.usecase.video.GetVideoUseCase
-import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
-import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
+import ir.vidzy.domain.usecase.video.*
 import ir.vidzy.tv.common.component.toast.VidzyToastModel
-import ir.vidzy.tv.common.ext.createImageUrl
-import ir.vidzy.tv.common.ext.onData
-import ir.vidzy.tv.common.ext.onError
+import ir.vidzy.tv.common.ext.*
 import ir.vidzy.tv.common.model.VideoModel
 import ir.vidzy.tv.common.model.toPresentation
-import ir.vidzy.tv.common.viewModel.BaseViewModel
-import ir.vidzy.tv.common.viewModel.UiState
-import ir.vidzy.tv.common.viewModel.loadResult
+import ir.vidzy.tv.common.viewModel.*
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
+import kotlinx.coroutines.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @HiltViewModel
 class VideoPlayerViewModel
@@ -294,22 +282,34 @@ constructor(
         }
     }
 
-    private fun getListenTimeSeconds(statsListener: PlaybackStatsListener?): Int? {
+    private fun getListenTimeSeconds(statsListener: PlaybackStatsListener?): Long? {
         val stats = statsListener?.combinedPlaybackStats ?: return null
-        return TimeUnit.MILLISECONDS.toSeconds(stats.totalPlayTimeMs).toInt()
+        return TimeUnit.MILLISECONDS.toSeconds(stats.totalPlayTimeMs)
     }
 
     private fun sendFinalWatchTime() {
         if (finalWatchTimeSent) return
 
-        val entityId = currentState.video?.entityId
-        if (entityId == null) return
+        val entityId = currentState.video?.entityId ?: return
 
-        val seconds = getListenTimeSeconds(watchTimeStatsListener)
-        if (seconds == null || seconds <= 0) return
+        val watchDurationSeconds = getListenTimeSeconds(watchTimeStatsListener)
+        if (watchDurationSeconds == null || watchDurationSeconds <= 0) return
+        val player = watchTimeStatsPlayer ?: return
+        val playbackPositionSeconds =
+            TimeUnit.MILLISECONDS.toSeconds(player.currentPosition.coerceAtLeast(0))
+        val totalDurationSeconds =
+            TimeUnit.MILLISECONDS.toSeconds(player.duration.coerceAtLeast(0))
 
         finalWatchTimeSent = true
-        watchTimeScope.launch { saveWatchTimeUseCase(entityId, seconds.toLong(), "bazaar") }
+        watchTimeScope.launch {
+            saveWatchTimeUseCase(
+                entityId = entityId,
+                watchDurationSeconds = watchDurationSeconds,
+                playbackPositionSeconds = playbackPositionSeconds,
+                totalDurationSeconds = totalDurationSeconds,
+                marketType = "bazaar",
+            )
+        }
     }
 
     private fun clearWatchTimeStatsListener() {

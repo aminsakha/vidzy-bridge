@@ -4,16 +4,10 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,22 +17,21 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.kidzyland.core.ui.components.dialog.LoginDialog
-import ir.kidzyland.core.ui.components.dialog.VidzyCommonDialog
-import ir.kidzyland.core.ui.components.dialog.VidzyDialogSize
+import ir.kidzyland.core.ui.components.dialog.*
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.login.LoginActivity
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.toCurrency
-import ir.vidzy.app.view.activity.LoginActivity
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
 fun SubscriptionBillDialogScreenRoot(
+    viewModel: SubscriptionBillViewModel = hiltViewModel(),
     data: SubscriptionBillModel,
     entityId: String? = null,
     redirectUrl: String? = null,
@@ -47,18 +40,16 @@ fun SubscriptionBillDialogScreenRoot(
     onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit,
     onNavigateToError: () -> Unit
 ) {
-    val vm = hiltViewModel<SubscriptionBillViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
-    val sideEffect = vm.sideEffect
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
 
     LaunchedEffect(Unit) {
         onAction(SubscriptionBillContract.Action.SetBillData(data))
         onAction(SubscriptionBillContract.Action.SetInitialData(entityId, redirectUrl, voucher))
     }
 
-    CollectSideEffect(sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             is SubscriptionBillContract.Effect.ShowErrorMessage -> {
                 Toaster.error(context, effect.message.asString(context))

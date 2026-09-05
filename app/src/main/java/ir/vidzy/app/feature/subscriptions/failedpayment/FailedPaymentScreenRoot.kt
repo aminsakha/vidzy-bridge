@@ -2,25 +2,11 @@ package ir.vidzy.app.feature.subscriptions.failedpayment
 
 import android.app.Activity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -31,16 +17,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.kidzyland.core.ui.components.button.VidzyButton
-import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
-import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
-import ir.kidzyland.core.ui.components.button.VidzyIconButton
+import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.dialog.DialogSizeMode
 import ir.kidzyland.core.ui.components.dialog.VidzyDialog
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
-import ir.kidzyland.core.ui.components.toast.VidzyToast
-import ir.kidzyland.core.ui.components.toast.VidzyToastSize
-import ir.kidzyland.core.ui.components.toast.VidzyToastState
+import ir.kidzyland.core.ui.components.toast.*
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
@@ -54,16 +35,15 @@ import ir.vidzy.app.util.extension.openUrlInBrowser
 
 @Composable
 fun FailedPaymentScreenRoot(
+    viewModel: FailedPaymentViewModel = hiltViewModel(),
     plans: List<SubscriptionPlanItemModel>,
     bill: SubscriptionBillModel?,
     onNavigateToSuccess: (SubscriptionPaymentReceiptModel) -> Unit,
     onNavigateBack: () -> Unit
 ) {
-    val vm = hiltViewModel<FailedPaymentViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
-    val sideEffect = vm.sideEffect
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
 
     LaunchedEffect(plans) {
         onAction(
@@ -77,7 +57,7 @@ fun FailedPaymentScreenRoot(
         )
     }
 
-    CollectSideEffect(sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             FailedPaymentContract.Effect.NavigateBack -> onNavigateBack()
             is FailedPaymentContract.Effect.NavigateToSuccess -> onNavigateToSuccess(effect.receipt)

@@ -22,24 +22,23 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.download.component.DownloadEmptyList
 import ir.vidzy.app.feature.download.component.DownloadVideoItem
-import ir.vidzy.app.view.activity.PlayVideoActivity
+import ir.vidzy.app.feature.player.PlayVideoActivity
 
 @OptIn(UnstableApi::class)
 @Composable
 fun DownloadListScreenRoot(
+    viewModel: DownloadsListViewModel = hiltViewModel(),
     onShowMessage: (String) -> Unit,
 ) {
-    val vm = hiltViewModel<DownloadsListViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val onAction = vm::onAction
-    val sideEffect = vm.sideEffect
     val context = LocalContext.current
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val onAction = viewModel::onAction
 
     LaunchedEffect(Unit) {
         onAction(DownloadListContract.Action.GetAllDownloads)
     }
 
-    CollectSideEffect(sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             is DownloadListContract.Effect.NavigateOfflineVideoScreen -> {
                 PlayVideoActivity.showOfflineVideo(context, effect.video)
