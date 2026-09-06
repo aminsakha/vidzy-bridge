@@ -1,16 +1,9 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.response.ActivityInfoDto
-import ir.vidzy.data.model.response.HomePageItemDto
-import ir.vidzy.data.model.response.StreamItemResponseDto
-import ir.vidzy.data.model.response.VideoItemDto
+import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
-import retrofit2.http.DELETE
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface VideoApiService {
 
@@ -93,7 +86,7 @@ interface VideoApiService {
     ): GenericResponse<Boolean>
 
     @NeedAuthentication
-    @POST("api/product/publishDownloadEvent")
+    @POST("api/product/downloaded")
     suspend fun publishDownloadEvent(@Query("entityId") entityId: Long): GenericResponse<String>
 
     /** Films */
@@ -113,12 +106,12 @@ interface VideoApiService {
 
     /** watch time */
     @NeedAuthentication
-    @POST(
-        "api/product/save-film-and-episode-watchtime-and-check-is-user-allowed-to-continue-watching"
-    )
+    @POST("api/v2/product/watch-progress")
     suspend fun saveWatchTime(
         @Query("entityId") entityId: Long,
-        @Query("watchTime") watchTime: Long,
+        @Query("watchDurationSeconds") watchDurationSeconds: Long,
+        @Query("playbackPositionSeconds") playbackPositionSeconds: Long,
+        @Query("totalDurationSeconds") totalDurationSeconds: Long,
         @Query("marketType") marketType: String,
     ): GenericResponse<Boolean>
 

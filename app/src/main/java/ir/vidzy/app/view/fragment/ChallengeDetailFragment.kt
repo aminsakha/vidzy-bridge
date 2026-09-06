@@ -11,24 +11,16 @@ import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeDetailBinding
+import ir.vidzy.app.feature.player.PlayVideoActivity
 import ir.vidzy.app.model.ChallengeUiModel
 import ir.vidzy.app.model.toSlider
-import ir.vidzy.app.util.extension.getCurrentTimeMillis
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hide
-import ir.vidzy.app.util.extension.loadImage
-import ir.vidzy.app.util.extension.setMargins
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.toPersianDateText
-import ir.vidzy.app.util.extension.toPersianEndDate
-import ir.vidzy.app.view.activity.PlayVideoActivity
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
-import javax.inject.Inject
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselOnScrollListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class ChallengeDetailFragment : BaseFragment() {

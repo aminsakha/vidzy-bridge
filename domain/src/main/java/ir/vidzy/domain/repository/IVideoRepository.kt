@@ -2,11 +2,7 @@ package ir.vidzy.domain.repository
 
 import androidx.paging.PagingData
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.HomeSection
-import ir.vidzy.domain.model.ProductInfo
-import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.model.*
 import kotlinx.coroutines.flow.Flow
 
 interface IVideoRepository {
@@ -44,7 +40,13 @@ interface IVideoRepository {
 
     fun getAllowedWatchTimeFilm(): String?
 
-    suspend fun saveWatchTime(entityId: Long, watchTime: Long, marketType: String): Result<Boolean>
+    suspend fun saveWatchTime(
+        entityId: Long,
+        watchDurationSeconds: Long,
+        playbackPositionSeconds: Long,
+        totalDurationSeconds: Long,
+        marketType: String,
+    ): Result<Boolean>
 
     suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo>
 
