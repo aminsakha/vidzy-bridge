@@ -4,6 +4,7 @@ plugins {
     id("ir.kidzyland.gradle.android.library")
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -15,33 +16,41 @@ android {
         buildConfigField("String", "AUTH_VALUE", project.property("AUTH_VALUE") as String)
     }
 
-    buildFeatures { buildConfig = true }
+    buildFeatures {
+        buildConfig = true
+        resValues = true
+    }
 }
 
 dependencies {
+    // Project Modules
     implementation(project(":domain"))
 
+    // Dependency Injection
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
 
+    // Async
     implementation(libs.coroutines.core)
 
+    // Networking
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.moshi)
+    implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp.logging)
-
-    implementation(libs.room.runtime)
-    kapt(libs.room.compiler)
-    implementation(libs.room.ktx)
-
     implementation(libs.gson)
 
+    // Database
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    implementation(libs.room.ktx)
+
+    // Pagination
     implementation(libs.paging.runtime)
 
+    // Upload
     implementation(libs.resumable.upload.java)
     implementation(libs.resumable.upload.android)
-
-    implementation(libs.retrofit.converter.gson)
 
     constraints {
         val coreVersion = "1.15.0"
