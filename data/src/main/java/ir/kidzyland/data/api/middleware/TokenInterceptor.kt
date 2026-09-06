@@ -50,7 +50,6 @@ class HeaderInterceptor(private val getTokenUseCase: Lazy<GetTokenUseCase>) : In
                 originalHttpUrl.port == apiBaseUrl.port
         ) {
             requestBuilder
-                .header("Correlation-Id", UUID.randomUUID().toString())
                 .header("App-Name", "Parande")
                 .header("App-Version", appVersion)
                 .header("Platform", "android")
