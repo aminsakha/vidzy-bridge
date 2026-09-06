@@ -13,6 +13,9 @@ android {
     }
 }
 
+// apk, aab name
+base.archivesName.set("${android.defaultConfig.versionName}_${android.defaultConfig.versionCode}")
+
 dependencies {
     // Project Modules
     implementation(project(":core:ui"))
@@ -92,4 +95,15 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+}
+
+// Custom APK naming
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val versionName = output.versionName.orNull ?: variant.name
+            val versionCode = output.versionCode.orNull ?: 0
+            output.outputFileName.set("${versionName}_${versionCode}.apk")
+        }
+    }
 }

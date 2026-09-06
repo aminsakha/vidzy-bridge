@@ -1,6 +1,8 @@
 package ir.kidzyland.gradle.plugins
 
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.gradle.AppExtension
+import com.android.build.gradle.internal.api.BaseVariantOutputImpl
 import ir.kidzyland.gradle.AppVersion
 import ir.kidzyland.gradle.SDKVersions
 import ir.kidzyland.gradle.configureCompose

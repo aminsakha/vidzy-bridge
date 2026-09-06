@@ -1,25 +1,26 @@
 variables:
   # ── JVM / Gradle tuning ───────────────────────────────────────────────────
-  # Runner spec: 8 GB RAM, 4-core CPU.
+  # Runner spec: 8 GB RAM, 4-core CPU, dedicated (one job at a time, no
+  # sharing with other pipelines).
   # Budget: ~500 MB OS + ~200 MB GitLab runner agent = ~7.3 GB available.
-  # We allocate 4 GB to the Gradle JVM and leave the rest for the OS, the
-  # runner agent, and any parallel jobs that may share the runner.
+  # Since the runner is fully dedicated, we allocate 6 GB to the Gradle JVM
+  # and leave ~1-1.5 GB slack for the OS and runner agent.
   #
-  # -Xms1g
-  #   Initial heap size. Pre-allocates 1 GB at JVM startup so the JVM does
+  # -Xms2g
+  #   Initial heap size. Pre-allocates 2 GB at JVM startup so the JVM does
   #   not waste time growing the heap in small increments during the early,
   #   busy phase of a Gradle build.
   #
-  # -Xmx4g
+  # -Xmx6g
   #   Maximum heap size. Gradle, the Kotlin compiler, D8/R8, and all
-  #   annotation processors compete for this pool. 4 GB gives ample room on
-  #   an 8 GB runner while still leaving headroom for the OS and other
-  #   processes. Raise to 5g only if this runner is fully dedicated (no
-  #   concurrent jobs).
+  #   annotation processors compete for this pool. 6 GB uses most of the
+  #   8 GB runner while still leaving headroom for the OS and runner agent.
+  #   Do not raise further — 6g heap + metaspace + JVM native overhead
+  #   already peaks near 7-7.5 GB.
   #
-  # -XX:MaxMetaspaceSize=768m
+  # -XX:MaxMetaspaceSize=1g
   #   Caps the off-heap Metaspace (JVM class metadata). Kotlin + Android
-  #   toolchain loads thousands of classes; 768 MB prevents unbounded native
+  #   toolchain loads thousands of classes; 1 GB prevents unbounded native
   #   memory growth without triggering OutOfMemoryError on large projects.
   #
   # -XX:+UseG1GC
@@ -40,9 +41,9 @@ variables:
   #   system locale. Prevents garbled output or build failures when resource
   #   files or error messages contain non-ASCII characters.
   GRADLE_JVM_ARGS: >-
-    -Xms1g
-    -Xmx4g
-    -XX:MaxMetaspaceSize=768m
+    -Xms2g
+    -Xmx6g
+    -XX:MaxMetaspaceSize=1g
     -XX:+UseG1GC
     -XX:SoftRefLRUPolicyMSPerMB=1
     -Dfile.encoding=UTF-8
@@ -55,13 +56,14 @@ variables:
   #   Allows Gradle to execute independent subproject tasks in parallel.
   #   Safe on a 4-core runner and cuts multi-module build times noticeably.
   #
-  # -Dorg.gradle.workers.max=2
-  #   Caps the Gradle worker API thread pool at 2. Keeps memory-per-worker
-  #   predictable; raise to 3 only if the runner is fully dedicated.
+  # -Dorg.gradle.workers.max=4
+  #   Caps the Gradle worker API thread pool at 4, matching the runner's
+  #   4 physical cores. Safe since the runner is fully dedicated — no other
+  #   job competes for CPU.
   GRADLE_OPTS: >-
     -Dorg.gradle.daemon=false
     -Dorg.gradle.parallel=true
-    -Dorg.gradle.workers.max=2
+    -Dorg.gradle.workers.max=4
     -Dorg.gradle.jvmargs=${GRADLE_JVM_ARGS}
 
   # Default to empty so online builds work without setting this explicitly.
