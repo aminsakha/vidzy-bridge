@@ -1,6 +1,5 @@
 package ir.vidzy.data.util
 
-import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.RefreshTokenApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.util.ITokenRefresher
@@ -32,10 +31,9 @@ constructor(
         retryCounter += 1
         val refreshToken = vidzyPreferences.refreshToken
         refreshToken?.let {
-            val appVersion = BuildConfig.VERSION_CODE ?: -1
             val tokenResponse =
                 refreshTokenApiService
-                    .refreshToken(refreshToken = it, appVersion = appVersion.toString())
+                    .refreshToken(refreshToken = it)
                     .execute()
             if (tokenResponse.isSuccessful) {
                 resetCounter()
