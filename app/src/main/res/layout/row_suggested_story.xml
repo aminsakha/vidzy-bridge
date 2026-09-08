@@ -43,7 +43,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/Text.Bold.White"
-            selectable="@{true}"
+
             android:text="@{story.persianName}"
             android:textSize="@dimen/text_size_small"
             android:layout_marginLeft="@dimen/margin_padding_small"

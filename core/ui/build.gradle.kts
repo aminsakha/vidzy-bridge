@@ -1,6 +1,7 @@
 plugins {
     id("ir.kidzyland.gradle.android.library.compose")
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -10,26 +11,29 @@ android {
 }
 
 dependencies {
+    // AndroidX & Lifecycle
     implementation(libs.androidx.runtime)
     implementation(libs.lifecycle.runtime)
 
-    // hilt
+    // Dependency Injection
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
-    kapt(libs.hilt.androidx.compiler)
+    ksp(libs.hilt.compiler)
+    ksp(libs.hilt.androidx.compiler)
 
-    // coroutine
+    // Coroutines
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
 
-    // analytics
+    // Analytics & Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
     implementation(libs.install.referrer)
     implementation(libs.adtrace)
 
-    // date and time
+    // Date & Time
     implementation(libs.persian.date)
+
+    // Image Loading
     implementation(libs.coil3.compose)
 }

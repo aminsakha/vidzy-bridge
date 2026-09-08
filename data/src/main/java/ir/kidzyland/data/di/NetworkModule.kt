@@ -2,6 +2,7 @@ package ir.kidzyland.data.di
 
 import android.content.Context
 import com.google.gson.Gson
+import dagger.Lazy
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,6 +24,7 @@ import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.data.util.ApiMonitorInterceptor
 import ir.kidzyland.data.util.CheckConnectivityUtil
 import ir.kidzyland.data.util.TokenRefresher
+import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
 import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
@@ -58,8 +60,9 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideHeaderInterceptor(storyPreferences: StoryPreferences): HeaderInterceptor {
-        return HeaderInterceptor(storyPreferences)
+    fun provideHeaderInterceptor(getTokenUseCase: Lazy<GetTokenUseCase>): HeaderInterceptor {
+        // Defer the repository graph: its Retrofit clients depend on this interceptor.
+        return HeaderInterceptor(getTokenUseCase)
     }
 
     @Provides

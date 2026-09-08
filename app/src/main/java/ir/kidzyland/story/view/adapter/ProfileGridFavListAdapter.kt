@@ -57,6 +57,8 @@ class ProfileGridFavListAdapter(
                     ),
             )
 
+            binding.txtTitle.isSelected = true
+
             binding.unFavButton.setStoryClickListener { onUnFavClick(story) }
 
             binding.parent.setStoryClickListener { onClick(story) }

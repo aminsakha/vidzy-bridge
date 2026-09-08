@@ -26,10 +26,6 @@ tasks {
 
 gradlePlugin {
     plugins {
-        register("androidApplicationCompose") {
-            id = "ir.kidzyland.gradle.android.application.compose"
-            implementationClass = "ir.kidzyland.gradle.plugins.ApplicationComposePlugin"
-        }
         register("androidApplication") {
             id = "ir.kidzyland.gradle.android.application"
             implementationClass = "ir.kidzyland.gradle.plugins.ApplicationPlugin"
@@ -45,6 +41,10 @@ gradlePlugin {
         register("jvmLibrary") {
             id = "ir.kidzyland.gradle.jvm.library"
             implementationClass = "ir.kidzyland.gradle.plugins.LibraryJvmPlugin"
+        }
+        register("androidHilt") {
+            id = "ir.kidzyland.gradle.android.hilt"
+            implementationClass = "ir.kidzyland.gradle.plugins.HiltPlugin"
         }
     }
 }

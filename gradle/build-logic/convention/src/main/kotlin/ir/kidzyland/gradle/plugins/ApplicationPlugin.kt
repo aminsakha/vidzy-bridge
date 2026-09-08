@@ -5,23 +5,27 @@ import com.android.build.gradle.AppExtension
 import com.android.build.gradle.internal.api.BaseVariantOutputImpl
 import ir.kidzyland.gradle.AppVersion
 import ir.kidzyland.gradle.SDKVersions
+import ir.kidzyland.gradle.configureCompose
 import ir.kidzyland.gradle.configureKotlinAndroid
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.getByType
 
 class ApplicationPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             with(pluginManager) {
                 apply("com.android.application")
-                apply("org.jetbrains.kotlin.android")
+                apply("org.jetbrains.kotlin.plugin.compose")
                 apply("org.jetbrains.kotlin.plugin.parcelize")
-                apply("kotlin-kapt")
+                apply("ir.kidzyland.gradle.android.hilt")
             }
 
             val adtraceKey = findProperty("ADTRACE_KEY")?.toString() ?: ""
+            val extension = extensions.getByType<ApplicationExtension>()
+            configureCompose(extension)
 
             extensions.configure<ApplicationExtension> {
                 configureKotlinAndroid()
@@ -32,9 +36,6 @@ class ApplicationPlugin : Plugin<Project> {
 
                     versionCode = AppVersion.versionCode
                     versionName = AppVersion.versionName
-
-                    // apk, aab name
-                    setProperty("archivesBaseName", versionName + "_" + versionCode)
 
                     // svg support
                     vectorDrawables { useSupportLibrary = true }
@@ -117,18 +118,10 @@ class ApplicationPlugin : Plugin<Project> {
                     viewBinding = true
                     dataBinding = true
                     buildConfig = true
+                    resValues = true
                 }
 
                 testOptions { unitTests.isIncludeAndroidResources = true }
-            }
-
-            extensions.configure<AppExtension> {
-                applicationVariants.all {
-                    outputs.all {
-                        val outputImpl = this as BaseVariantOutputImpl
-                        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
-                    }
-                }
             }
 
             dependencies {}
