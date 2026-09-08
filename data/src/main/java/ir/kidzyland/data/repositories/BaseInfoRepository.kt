@@ -29,21 +29,13 @@ constructor(
         return baseInfoRemoteDataSource.getAllBanners()
     }
 
-    override suspend fun reportCrash(
-        title: String,
-        stacktrace: String,
-        appVersion: String,
-        androidVersion: Int?,
-        deviceModel: String?,
-        deviceBrand: String?,
+    override suspend fun reportClientMessage(
+        type: String,
+        metadata: Map<String, Any?>,
     ): Result<Unit> {
-        return baseInfoRemoteDataSource.reportCrash(
-            title = title,
-            stacktrace = stacktrace,
-            appVersion = appVersion,
-            androidVersion = androidVersion,
-            deviceModel = deviceModel,
-            deviceBrand = deviceBrand,
+        return baseInfoRemoteDataSource.reportClientMessage(
+            type = type,
+            metadata = metadata,
         )
     }
 
