@@ -40,7 +40,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
             val service = activeService ?: return 0L to 0
             val durationMs = service.player.duration.takeIf { it > 0 } ?: 0
             return TimeUnit.MILLISECONDS.toSeconds(durationMs) to
-                (service.getListenTimeSeconds(service.currentStatsListener) ?: 0)
+                    (service.getListenTimeSeconds(service.currentStatsListener) ?: 0)
         }
     }
 
@@ -55,13 +55,17 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     private val sentSecondsByStoryId = ConcurrentHashMap<Long, Int>()
     private val storySendMutexes = ConcurrentHashMap<Long, Mutex>()
 
-    @Inject lateinit var getTokenUseCase: GetTokenUseCase
+    @Inject
+    lateinit var getTokenUseCase: GetTokenUseCase
 
-    @Inject lateinit var downloadCache: SimpleCache
+    @Inject
+    lateinit var downloadCache: SimpleCache
 
-    @Inject lateinit var reportClientMessageUseCase: ReportClientMessageUseCase
+    @Inject
+    lateinit var reportClientMessageUseCase: ReportClientMessageUseCase
 
-    @Inject lateinit var sendStoryListenProgressUseCase: SendStoryListenProgressUseCase
+    @Inject
+    lateinit var sendStoryListenProgressUseCase: SendStoryListenProgressUseCase
 
     abstract fun getSessionSingleTopActivity(): PendingIntent?
 
@@ -81,10 +85,10 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     private fun initializeSession() {
         mediaLibrarySession =
             MediaLibrarySession.Builder(
-                    this,
-                    player,
-                    MediaLibrarySessionCallback(this@MediaPlaybackService),
-                )
+                this,
+                player,
+                MediaLibrarySessionCallback(this@MediaPlaybackService),
+            )
                 .also { builder ->
                     getSessionSingleTopActivity()?.let { builder.setSessionActivity(it) }
                 }
@@ -108,10 +112,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
             object : Player.Listener {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     val newStoryId = extractStoryId(mediaItem)
-                    sendListenTimeIfNeeded(
-                        currentStoryId,
-                        getListenTimeSeconds(currentStatsListener),
-                    )
+
                     reportPlaybackStatsIfNeeded()
                     initializePlaybackStats(mediaItem, newStoryId)
                     if (newStoryId != currentStoryId) {
@@ -259,17 +260,17 @@ abstract class MediaPlaybackService : MediaLibraryService() {
                 "total_play_time_ms" to playbackStats.totalPlayTimeMs,
                 "abandoned_before_ready" to (playbackStats.abandonedBeforeReadyCount > 0),
                 "mean_join_time_ms" to
-                    playbackStats.meanJoinTimeMs.takeUnless { it == C.TIME_UNSET },
+                        playbackStats.meanJoinTimeMs.takeUnless { it == C.TIME_UNSET },
                 "wait_time_ratio" to playbackStats.waitTimeRatio,
                 "total_rebuffer_count" to playbackStats.totalRebufferCount,
                 "total_rebuffer_time_ms" to playbackStats.totalRebufferTimeMs,
                 "max_rebuffer_time_ms" to
-                    playbackStats.maxRebufferTimeMs.takeUnless { it == C.TIME_UNSET },
+                        playbackStats.maxRebufferTimeMs.takeUnless { it == C.TIME_UNSET },
                 "rebuffer_time_ratio" to playbackStats.rebufferTimeRatio,
                 "total_seek_count" to playbackStats.totalSeekCount,
                 "total_audio_underruns" to playbackStats.totalAudioUnderruns,
                 "mean_bandwidth_bps" to
-                    playbackStats.meanBandwidth.takeUnless { it == C.LENGTH_UNSET },
+                        playbackStats.meanBandwidth.takeUnless { it == C.LENGTH_UNSET },
                 "fatal_error_count" to playbackStats.fatalErrorCount,
                 "non_fatal_error_count" to playbackStats.nonFatalErrorCount,
                 "total_join_time_ms" to playbackStats.totalJoinTimeMs,
@@ -279,11 +280,11 @@ abstract class MediaPlaybackService : MediaLibraryService() {
             )
         serviceScope.launch {
             runCatching {
-                    reportClientMessageUseCase(
-                        type = ReportClientMessageUseCase.PLAYBACK_STATS,
-                        metadata = metadata,
-                    )
-                }
+                reportClientMessageUseCase(
+                    type = ReportClientMessageUseCase.PLAYBACK_STATS,
+                    metadata = metadata,
+                )
+            }
                 .onFailure {}
         }
     }
@@ -315,7 +316,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
                 "renderer_name" to rendererError?.rendererName,
                 "renderer_format" to rendererError?.rendererFormat?.let(Format::toLogString),
                 "renderer_format_support" to
-                    rendererError?.rendererFormat?.let { rendererError.rendererFormatSupport },
+                        rendererError?.rendererFormat?.let { rendererError.rendererFormatSupport },
                 "playback_position_ms" to player.currentPosition.takeIf { it >= 0L },
                 "duration_ms" to player.duration.takeIf { it >= 0L },
                 "network_type" to getNetworkType(),
@@ -324,11 +325,11 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
         serviceScope.launch {
             runCatching {
-                    reportClientMessageUseCase(
-                        type = ReportClientMessageUseCase.PLAYBACK_ERROR,
-                        metadata = metadata,
-                    )
-                }
+                reportClientMessageUseCase(
+                    type = ReportClientMessageUseCase.PLAYBACK_ERROR,
+                    metadata = metadata,
+                )
+            }
                 .onFailure {}
         }
     }
@@ -346,20 +347,20 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
     private fun getNetworkType(): String? {
         return runCatching {
-                val connectivityManager =
-                    getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-                val network = connectivityManager.activeNetwork ?: return@runCatching "none"
-                val capabilities =
-                    connectivityManager.getNetworkCapabilities(network)
-                        ?: return@runCatching null
-                when {
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "vpn"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-                    else -> "other"
-                }
+            val connectivityManager =
+                getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = connectivityManager.activeNetwork ?: return@runCatching "none"
+            val capabilities =
+                connectivityManager.getNetworkCapabilities(network)
+                    ?: return@runCatching null
+            when {
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "vpn"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+                else -> "other"
             }
+        }
             .getOrNull()
     }
 
