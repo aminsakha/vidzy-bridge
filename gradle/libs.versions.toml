@@ -55,7 +55,6 @@ otpView = "2.1.2"
 lottie = "6.6.7"
 yoyo = "2.4"
 slider = "2.1.0"
-qrGenerator = "1.6.2"
 skeleton = "1.0.0-beta01"
 shimmer = "0.5.0"
 
@@ -165,7 +164,6 @@ lottie = { module = "com.airbnb.android:lottie", version.ref = "lottie" }
 yoyo-animation = { module = "com.daimajia.androidanimations:library", version.ref = "yoyo" }
 yoyo-easing = { module = "com.daimajia.easing:library", version.ref = "yoyo" }
 slider = { module = "org.imaginativeworld.whynotimagecarousel:whynotimagecarousel", version.ref = "slider" }
-qr-generator = { module = "com.github.alexzhirkevich:custom-qr-generator", version.ref = "qrGenerator" }
 skeleton = { module = "com.ericktijerou.koleton:koleton", version.ref = "skeleton" }
 shimmer = { module = "com.facebook.shimmer:shimmer", version.ref = "shimmer" }
 

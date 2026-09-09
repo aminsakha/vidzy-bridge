@@ -67,8 +67,6 @@ dependencies {
 
     implementation(libs.slider)
 
-    implementation(libs.qr.generator)
-
     implementation(libs.skeleton)
     implementation(libs.shimmer)
 

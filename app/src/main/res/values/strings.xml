@@ -157,40 +157,19 @@
     <string name="activity_play_full_pirce">اینترنت تمام بها</string>
     <!--Subscription-->
     <string name="subscription_plan_price" formatted="false">%s تومان</string>
-    <string name="subscription_plan_not_selected_error">هنوز اشتراکت رو انتخاب نکردی</string>
     <string name="subscription_plan_activated">خرید اشتراک موفقیت آمیزه و تا دقایقی دیگر فعال میشه</string>
-    <string name="subscription_payment_link_send_to_parent">لینک پرداخت به شماره پدر یا مادرت پیامک شد</string>
     <string name="subscription_plan_canceled">خرید اشتراک موفقیت آمیز نبود :(</string>
     <string name="subscription_voucher_applied">کدتخفیف اعمال شد</string>
-    <string name="subscription_time_left">  %s مانده تا پایان اشتراک </string>
-    <string name="subscription_voucher_title"><font size="13">کد تخفیفت رو وارد کن. </font></string>
     <string name="subscription_voucher_button">ثبت کد</string>
-    <string name="subscription_voucher_button_delete">حذف کد</string>
     <string name="subscription_voucher_tax_title">مالیات : </string>
     <string name="subscription_voucher_action_button">پرداخت</string>
     <string name="subscription_voucher_not_set_error">کد تخفیفت رو وارد کن</string>
     <string name="subscription_voucher_not_found_error">کد تخفیف درست نیست</string>
     <string name="subscription_voucher_already_used_error">کد تخفیف قبلا استفاده شده</string>
     <string name="subscription_voucher_not_active_error">کد قبلا استفاده شده</string>
-    <string name="subscription_must_login_to_bazaar">"برای ادامه باید وارد بازار بشی! "</string>
-    <string name="subscription_must_install_bazaar_application">به نظر میرسه برنامه بازار رو گوشیت نصب نیست، دوست داری رو گوشیت نصبش کنی؟ </string>
-    <string name="subscription_is_bought_not_active">اشتراکت تا دقایقی دیگه فعال میشه و میتونی کارتون رو ببینی (: </string>
     <string name="subscription_do_not_use_myket_market">مایکت از این قابلیت پشتیبانی نمی کند. برای استفاده از کد تخفیف، ویدزی را از فروشگاه دیگری دانلود و نصب کن.</string>
-    <string name="subscription_premium_services_title">با تهیه اشتراک ویدزی میتونی از امکانات ویژه زیر استفاده کنی</string>
-    <string name="subscription_premium_service_has_subscription_title">با اشتراک ویژه ای که داری، میتونی از امکانات زیر استفاده کنی</string>
-    <string name="subscription_premium_service_download_and_watch">دانلود و تماشای آفلاین</string>
-    <string name="subscription_premium_service_watch_unlimited">تماشای نامحدود</string>
-    <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
-    <string name="subscription_activity_toman">"  تومان "</string>
-    <string name="subscription_activity_dont_need_sub">نیازی به خرید اشتراک نیست!</string>
-    <string name="dialog_has_subscription_title">اشتراک </string>
-    <string name="dialog_has_subscription_description">از اشتراکت باقی مونده</string>
-    <string name="subscription_activity_scan_code">برای پرداخت کد زیر را اسکن کن! </string>
-    <string name="subscription_invoice_plan_label">اشتراک سه ماهه : </string>
     <string name="subscription_invoice_discount_label">مبلغ تخفیف : </string>
-    <string name="subscription_invoice_total_label">مبلغ نهایی پرداخت : </string>
     <string name="subscription_list_title">اشتراک‌های تماشای نامحدود ویدزی</string>
-    <string name="activity_subscription_sub_title">در غیر این صورت می تونی روزانه به صورت رایگان   %1$s دقیقه کارتون ببینی</string>
     <string name="subscription_payment_failed_text">توی خرید اشتراکت مشکلی پیش اومده، اگر پول از حسابت کم شده طی 72 ساعت به کارتت بازگشت داده میشه.</string>
     <string name="subscription_payment_failed_status_message_text">متاسفانه در خرید اشتراک مشکلی پیش اومده!</string>
     <string name="subscription_payment_success_status_message_text">خرید اشتراک با موفقیت انجام شد</string>
@@ -199,7 +178,6 @@
     <string name="subscription_payment_product_type_text">نوع اشتراک :</string>
     <string name="subscription_activate_time_text">اشتراکت تا چند لحظه دیگه فعال میشه</string>
     <string name="subscription_navigate_after_7_second_text">بعد از ۷ ثانیه به ویدزی منتقل میشی </string>
-    <string name="subscription_product_price_text" formatted="false">%s تومن</string>
     <string name="subscription_detail_shop_title_text">امکانات اختصاصی اشتراک تماشای نامحدود ویدزی</string>
     <string name="subscription_detail_shop_desc_text">تماشای رایگان بدون اشتراک : روزانه  100 دقیقه</string>
     <string name="subscription_detail_offline_watch_text">تماشای آفلاین</string>

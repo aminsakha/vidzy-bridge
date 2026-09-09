@@ -67,7 +67,6 @@
 
     <dimen name="edit_text_height">65dp</dimen>
 
-    <dimen name="right_arrow_icon_size">30dp</dimen>
     <dimen name="collection_character_width">60dp</dimen>
     <dimen name="collection_character_height">60dp</dimen>
 
