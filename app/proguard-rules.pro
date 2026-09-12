@@ -6,7 +6,6 @@
 -dontpreverify
 -verbose
 -optimizations !code/simplification/arithmetic,!field/*,!class/merging/*
--flattenpackagehierarchy
 -allowaccessmodification
 -keepattributes *Annotation*
 -renamesourcefileattribute SourceFile

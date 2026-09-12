@@ -1,6 +1,7 @@
 package ir.vidzy.app.view.activity
 
 import android.app.Activity
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -13,6 +14,7 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.R
@@ -20,7 +22,6 @@ import ir.vidzy.app.databinding.ActivityCollectionBinding
 import ir.vidzy.app.feature.serial.SerialActivity
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.RQ_SPEECH_REC
 import ir.vidzy.app.util.extension.askSpeechInput
 import ir.vidzy.app.util.extension.changeState
@@ -75,10 +76,10 @@ class CollectionActivity : BaseActivity() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
-            GlideApp.get(this).clearMemory()
-        } else if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_MODERATE) {
-            GlideApp.with(this).onTrimMemory(TRIM_MEMORY_MODERATE)
+        Glide.get(this).trimMemory(level)
+
+        if (level == ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+            Glide.get(this).clearMemory()
         }
     }
 

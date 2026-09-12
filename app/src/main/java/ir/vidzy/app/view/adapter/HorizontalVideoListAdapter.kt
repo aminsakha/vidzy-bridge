@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowVideoBinding
 import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.util.extension.loadAdjustable
 import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
@@ -32,9 +33,6 @@ class HorizontalVideoListAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(video: VideoUiModel, position: Int) {
-            binding.video = video
-            binding.executePendingBindings()
-
             binding.parent.setVidzyClickListener { onClick(video) }
 
             // this item is the last item
@@ -44,6 +42,16 @@ class HorizontalVideoListAdapter(
                         .getDimension(R.dimen.margin_padding_normal)
                         .toInt()
                 binding.root.setMargins(leftMarginPx = margin)
+            }
+
+            binding.txtTitle.text = video.title
+            binding.txtTitle.setSelected(true)
+            binding.videoPicture.apply {
+                loadAdjustable(
+                    video.image,
+                    context.resources.getDimension(R.dimen.home_video_row_image_corner_radius)
+                        .toInt()
+                )
             }
         }
     }

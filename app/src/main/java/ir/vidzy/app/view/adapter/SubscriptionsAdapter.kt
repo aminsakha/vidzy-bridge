@@ -40,9 +40,6 @@ class SubscriptionsAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: SubscriptionUiModel, position: Int) {
-            binding.plan = item
-            binding.executePendingBindings()
-
             context?.let {
                 if (item.beforeDiscountPrice > item.price) {
                     binding.beforeDiscountPrice.setText(
@@ -72,6 +69,23 @@ class SubscriptionsAdapter(
                 notifyDataSetChanged()
                 onItemSelected(item)
                 onItemSelectedBackground(position % 3)
+            }
+
+            binding.apply {
+                planName.text = item.name
+                planName.setSelected(true)
+
+                beforeDiscountPrice.text = itemView.context.getString(
+                    R.string.subscription_plan_price,
+                    item.beforeDiscountPrice
+                )
+                beforeDiscountPrice.setSelected(true)
+
+                planPrice.text = itemView.context.getString(
+                    R.string.subscription_plan_price,
+                    item.price
+                )
+                planPrice.setSelected(true)
             }
         }
     }

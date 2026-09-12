@@ -1,8 +1,10 @@
 package ir.vidzy.app.view.activity
 
 import android.app.Activity
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.text.Editable
@@ -13,6 +15,7 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.R
@@ -73,10 +76,10 @@ class FilmsActivity : BaseActivity() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level == TRIM_MEMORY_COMPLETE) {
-            GlideApp.get(this).clearMemory()
-        } else if (level == TRIM_MEMORY_MODERATE) {
-            GlideApp.with(this).onTrimMemory(TRIM_MEMORY_MODERATE)
+        Glide.get(this).trimMemory(level)
+
+        if (level == ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+            Glide.get(this).clearMemory()
         }
     }
 

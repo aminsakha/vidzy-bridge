@@ -1,6 +1,7 @@
 plugins {
     id("ir.vidzy.gradle.android.library")
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -9,25 +10,35 @@ android {
 }
 
 dependencies {
+    // Project Modules
     implementation(project(":domain"))
+    implementation(project(":core:data"))
+
+    // AndroidX Core & Paging
     implementation(libs.kotlin.stdlib)
+    implementation(libs.paging.runtime)
 
+    // Dependency Injection (Hilt)
     implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
+    ksp(libs.hilt.compiler)
 
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.bundles.firebase)
-
-    implementation(libs.adtrace)
-
+    // Coroutines & Concurrency
     implementation(libs.coroutines.core)
 
+    // Networking & Serialization
     api(libs.bundles.retrofit)
     api(libs.okhttp.logging)
 
+    // Persistence (Room)
     implementation(libs.room.runtime)
-    kapt(libs.room.compiler)
+    ksp(libs.room.compiler)
     implementation(libs.room.ktx)
 
-    implementation(libs.paging.runtime)
+    // Firebase & Analytics
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.bundles.firebase)
+    implementation(libs.adtrace)
+
+    // Test
+    testImplementation(libs.junit)
 }

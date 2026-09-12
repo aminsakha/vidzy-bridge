@@ -85,7 +85,16 @@ fun <DOMAIN : Any> Result<List<DOMAIN>>.mapPagingResultOrError(
                     PagingSource.LoadResult.Error(Error.ServerError(response.error.message))
 
                 is Error.EmptyResult,
-                Error.NotFound -> PagingSource.LoadResult.Error(Error.EmptyResult)
+                Error.NotFound ->
+                    if (page == 1) {
+                        PagingSource.LoadResult.Error(Error.EmptyResult)
+                    } else {
+                        PagingSource.LoadResult.Page(
+                            data = emptyList(),
+                            prevKey = page - 1,
+                            nextKey = null,
+                        )
+                    }
 
                 is Error.TokenExpired,
                 Error.NotLoggedIn -> PagingSource.LoadResult.Error(Error.TokenExpired)

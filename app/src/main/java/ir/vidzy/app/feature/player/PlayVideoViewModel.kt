@@ -38,7 +38,6 @@ constructor(
     private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
     private val getVideoUseCase: GetVideoUseCase,
     private val getNextVideoUseCase: GetNextVideoUseCase,
-    private val createPlayEventUseCase: CreatePlayEventUseCase,
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
@@ -352,13 +351,9 @@ constructor(
                 }
             }
 
-        val completedTarget = pendingRegistrationTarget
         setCurrentVideo(video)
         pendingVideo = null
         pendingRegistrationTarget = RegistrationTarget.ReplaceCurrent
-        if (completedTarget != RegistrationTarget.ReplaceCurrent) {
-            sendVideoStartPlayEvent(entityId = source.entityId, video = video)
-        }
 
         updateUiState {
             copy(
@@ -622,9 +617,6 @@ constructor(
         currentEntityId = entry.source.entityId
         pendingVideo = null
         pendingRegistrationTarget = RegistrationTarget.ReplaceCurrent
-        if (action.shouldCreatePlayEvent) {
-            sendVideoStartPlayEvent(entityId = entry.source.entityId, video = entry.video)
-        }
         updateUiState {
             copy(
                 playbackSource = entry.source,
@@ -693,12 +685,6 @@ constructor(
             )
         }
         emitSideEffect(Effect.ShowMessage(message))
-    }
-
-    private fun sendVideoStartPlayEvent(entityId: Long, video: VideoUiModel?) {
-        viewModelScope.launch {
-            createPlayEventUseCase(entityId = entityId, postId = video?.postId ?: 0)
-        }
     }
 
     private fun sendVideoPlayFailEvent(errorMessage: String) {

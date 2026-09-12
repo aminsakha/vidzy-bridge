@@ -73,22 +73,6 @@ fun VideoUiModel.toDomain(): Video =
         description = description,
     )
 
-fun HomeUiModel.toVideoModel(): VideoUiModel {
-    return VideoUiModel(
-        entityId = entityId,
-        postId = postId,
-        type = type,
-        title = title,
-        image = image,
-        videoHash = videoHash,
-        isFaved = isFaved,
-        ageRange,
-        null,
-        description = null,
-        download = null,
-    )
-}
-
 internal fun Download.toVideoUiModel(): VideoUiModel {
     val metadata = DownloadMetadata.fromRequestData(this.request.data)
     return VideoUiModel(

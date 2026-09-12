@@ -1,7 +1,6 @@
 package ir.vidzy.gradle.plugins.app
 
-import com.android.build.api.dsl.ApplicationExtension
-import com.android.build.gradle.AppExtension
+import com.android.build.api.dsl.LibraryExtension
 import ir.vidzy.gradle.configureCompose
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -13,7 +12,7 @@ class ApplicationComposePlugin : Plugin<Project> {
         with(target) {
             apply(plugin = "org.jetbrains.kotlin.plugin.compose")
 
-            val extension = extensions.getByType<AppExtension>()
+            val extension = extensions.getByType<LibraryExtension>()
             configureCompose(extension)
         }
     }

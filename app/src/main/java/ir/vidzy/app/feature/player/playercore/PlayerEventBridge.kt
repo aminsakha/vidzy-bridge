@@ -142,8 +142,6 @@ private fun createPlayerListener(
             onAction(
                 Action.PlaylistItemChanged(
                     sourceKey = identity.sourceKey,
-                    shouldCreatePlayEvent =
-                        reason != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED,
                 ),
             )
         }

@@ -3,7 +3,7 @@ package ir.vidzy.data.datasource.remote
 import ir.vidzy.data.api.SearchApiService
 import ir.vidzy.data.extension.calculateOffsetFromPageNum
 import ir.vidzy.data.extension.mapEntitiesOrError
-import ir.vidzy.data.model.response.toDomain
+import ir.vidzy.data.model.response.search.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SearchType
