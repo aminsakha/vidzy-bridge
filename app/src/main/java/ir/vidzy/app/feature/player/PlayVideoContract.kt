@@ -2,6 +2,7 @@ package ir.vidzy.app.feature.player
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.domain.model.ClientMessageType
 
 object PlayVideoContract {
 
@@ -163,6 +164,11 @@ object PlayVideoContract {
             val watchDurationMs: Long,
             val playbackPositionMs: Long,
             val totalDurationMs: Long,
+        ) : Action
+
+        data class ReportClientMessage(
+            val type: ClientMessageType,
+            val metadata: Map<String, Any?>,
         ) : Action
     }
 

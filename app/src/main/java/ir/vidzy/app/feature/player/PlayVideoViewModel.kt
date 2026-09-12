@@ -25,6 +25,7 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
+import ir.vidzy.domain.usecase.general.ReportClientMessageUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.video.*
 import kotlinx.coroutines.*
@@ -41,6 +42,7 @@ constructor(
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
+    private val reportClientMessageUseCase: ReportClientMessageUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<State, Action, Effect>(State()) {
 
@@ -57,6 +59,7 @@ constructor(
     private var registerJob: Job? = null
     private var sourceSequence = 0L
     private val watchTimeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val clientMessageScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var hasMoreContent = true
     private var retryAfterSubscription = false
     private var pendingRetryPositionMs = 0L
@@ -93,6 +96,7 @@ constructor(
             is Action.TracksChanged -> updateUiState { copy(qualityOptions = action.qualities) }
             is Action.TrackSelected -> selectTrack(action.option)
             is Action.WatchTimeFinalized -> saveWatchTime(action)
+            is Action.ReportClientMessage -> reportClientMessage(action)
         }
     }
 
@@ -673,6 +677,12 @@ constructor(
                 totalDurationSeconds = action.totalDurationMs.coerceAtLeast(0) / 1000,
                 marketType = BuildConfig.FLAVOR,
             )
+        }
+    }
+
+    private fun reportClientMessage(action: Action.ReportClientMessage) {
+        clientMessageScope.launch {
+            reportClientMessageUseCase(action.type, action.metadata)
         }
     }
 
