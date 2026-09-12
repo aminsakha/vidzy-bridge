@@ -7,8 +7,7 @@ import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.RemoteConfigInfo
+import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.IGeneralRepository
 import java.util.Date
 import javax.inject.Inject
@@ -45,22 +44,10 @@ constructor(
 
     override fun readMusicState(): Boolean = generalLocalDataSource.readMusicState()
 
-    override suspend fun reportCrash(
-        title: String,
-        stacktrace: String,
-        appVersion: String,
-        androidVersion: Int?,
-        deviceModel: String?,
-        deviceBrand: String?,
-    ): Result<Unit> =
-        generalRemoteDataSource.reportCrash(
-            title,
-            stacktrace,
-            appVersion,
-            androidVersion,
-            deviceModel,
-            deviceBrand,
-        )
+    override suspend fun reportClientMessage(
+        type: ClientMessageType,
+        metadata: Map<String, Any?>,
+    ): Result<Unit> = generalRemoteDataSource.reportClientMessage(type, metadata)
 
     override suspend fun isUsingIranianIp(): Result<Boolean> =
         generalRemoteDataSource.isUsingIranianIp()
