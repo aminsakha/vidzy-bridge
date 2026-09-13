@@ -17,14 +17,28 @@ android {
 base.archivesName.set("${android.defaultConfig.versionName}_${android.defaultConfig.versionCode}")
 
 dependencies {
+    val appComposeBom = platform(libs.compose.bom)
+
     // Project Modules
     implementation(project(":core:ui"))
     implementation(project(":data"))
     implementation(project(":domain"))
 
     // Kotlin & Core
-    implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
+
+    // Compose
+    implementation(appComposeBom)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.ui)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.compose.navigation)
+    implementation(libs.hilt.navigation.compose)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
 
     // Firebase & Analytics
     implementation(platform(libs.firebase.bom))
@@ -43,7 +57,11 @@ dependencies {
     ksp(libs.hilt.androidx.compiler)
 
     // Media & Player
-    implementation(libs.bundles.media3)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.exoplayer.hls)
+    implementation(libs.media3.exoplayer.dash)
+    implementation(libs.media3.session)
+    implementation(libs.media3.common.ktx)
 
 }
 

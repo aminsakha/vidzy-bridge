@@ -18,7 +18,7 @@ appcompat = "1.7.1"
 lifecycle = "2.11.0"
 
 # Firebase & Analytics
-firebaseBom = "33.16.0"
+firebaseBom = "34.19.0"
 installReferrer = "2.2"
 adtrace = "2.6.1"
 playServicesAuth = "21.3.0"
@@ -39,7 +39,7 @@ shimmer = "0.5.0"
 yoyo = "2.4"
 
 # Compose
-composeBom = "2026.06.01"
+composeBom = "2026.09.00"
 activityCompose = "1.13.0"
 composeNavigation = "2.9.8"
 hiltNavigationCompose = "1.4.0"
@@ -65,7 +65,7 @@ kotlin-metadata-jvm = "2.3.0-Beta1"
 room = "2.8.4"
 
 # Media
-media3 = "1.9.0"
+media3 = "1.11.1"
 
 # Image Loading
 glide = "5.0.7"
@@ -145,6 +145,7 @@ kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-
 lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime", version.ref = "lifecycle" }
 lifecycle-compiler = { module = "androidx.lifecycle:lifecycle-compiler", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-combine-livedata = { module = "com.github.Zhuinden:livedata-combinetuple-kt", version.ref = "combineLivedata" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
