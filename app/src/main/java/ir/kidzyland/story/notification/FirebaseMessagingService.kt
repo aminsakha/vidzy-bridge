@@ -7,13 +7,13 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import dagger.hilt.android.AndroidEntryPoint
 import io.adtrace.sdk.AdTrace
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.NotificationUiModel
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import kotlinx.coroutines.*
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
-import kotlinx.coroutines.*
 
 @AndroidEntryPoint
 class FirebaseMessagingService() : FirebaseMessagingService() {
@@ -32,6 +32,9 @@ class FirebaseMessagingService() : FirebaseMessagingService() {
         private const val NOTIFICATION_LINK_KEY = "Link"
         private const val NOTIFICATION_ID_KEY = "NotificationId"
     }
+
+    private fun createImageUrlFromHash(imageHash: String?): String =
+        "${RuntimeConfig.env.imageBaseUrl}$imageHash"
 
     override fun onMessageReceived(newMessage: RemoteMessage) {
         val extras = newMessage.data

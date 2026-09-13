@@ -13,12 +13,9 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import ir.kidzyland.story.BuildConfig
-import ir.kidzyland.story.R
+import ir.kidzyland.story.*
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.NotificationUiModel
-import ir.kidzyland.story.view.activity.DownloadActivity
-import ir.kidzyland.story.view.activity.SplashActivity
 import javax.inject.Inject
 import kotlin.random.Random
 
@@ -79,7 +76,7 @@ constructor(
 
         notificationCompatBuilder
             .setSmallIcon(smallIcon)
-            .setColor(ContextCompat.getColor(context, R.color.button_primary_color))
+            .setColor(ContextCompat.getColor(context, R.color.notification_accent))
             .setContentTitle(notificationModel.title)
             .setContentText(notificationModel.message)
             .priority = NotificationCompat.PRIORITY_HIGH
@@ -123,8 +120,8 @@ constructor(
             when (notificationModel.type) {
                 NotificationType.LINK ->
                     Intent(Intent.ACTION_VIEW, Uri.parse(notificationModel.link))
-                NotificationType.DOWNLOAD -> DownloadActivity.getDownloadIntent(context)
-                else -> Intent(context, SplashActivity::class.java)
+                NotificationType.DOWNLOAD -> Intent(context, MainActivity::class.java)
+                else -> Intent(context, MainActivity::class.java)
             }
 
         return PendingIntent.getActivity(
@@ -146,7 +143,7 @@ constructor(
                 .setContentTitle(notificationModel.title)
                 .setContentText(notificationModel.message)
                 .setSmallIcon(R.drawable.notif_small_icon)
-                .setColor(ContextCompat.getColor(context, R.color.button_primary_color))
+                .setColor(ContextCompat.getColor(context, R.color.notification_accent))
                 .setOngoing(ongoing)
                 .setAutoCancel(!ongoing)
                 .setOnlyAlertOnce(true)

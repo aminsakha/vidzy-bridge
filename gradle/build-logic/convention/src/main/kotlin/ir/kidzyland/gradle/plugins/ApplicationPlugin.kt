@@ -1,17 +1,10 @@
 package ir.kidzyland.gradle.plugins
 
 import com.android.build.api.dsl.ApplicationExtension
-import com.android.build.gradle.AppExtension
-import com.android.build.gradle.internal.api.BaseVariantOutputImpl
-import ir.kidzyland.gradle.AppVersion
-import ir.kidzyland.gradle.SDKVersions
-import ir.kidzyland.gradle.configureCompose
-import ir.kidzyland.gradle.configureKotlinAndroid
+import ir.kidzyland.gradle.*
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.configure
-import org.gradle.kotlin.dsl.dependencies
-import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.*
 
 class ApplicationPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -115,8 +108,8 @@ class ApplicationPlugin : Plugin<Project> {
                 }
 
                 buildFeatures {
-                    viewBinding = true
-                    dataBinding = true
+                    viewBinding = false
+                    dataBinding = false
                     buildConfig = true
                     resValues = true
                 }

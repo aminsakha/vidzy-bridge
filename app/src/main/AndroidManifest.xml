@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    package="ir.kidzyland.story">
-
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -10,8 +7,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <application
         android:name=".App"
@@ -20,130 +15,45 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:requestLegacyExternalStorage="true"
-        android:resizeableActivity="false"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="false"
-        android:testOnly="false"
+        android:supportsRtl="true"
         android:theme="@style/Story"
-        android:usesCleartextTraffic="true"
-        tools:ignore="LockedOrientationActivity"
-        tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic">
-
+        android:usesCleartextTraffic="true">
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/notif_small_icon" />
-
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/color_accent" />
+            android:resource="@color/notification_accent" />
 
         <activity
-            android:name=".view.activity.StoryDetailsActivity"
-            android:exported="false"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".view.activity.ProfileActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape" />
-         <!-- support very long phone -->
-        <meta-data
-            android:name="android.max_aspect"
-            android:value="2.1" />
-
-        <activity
-            android:name=".view.activity.HomeActivity"
+            android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTask"
-            android:screenOrientation="landscape">
-            <intent-filter android:label="@string/app_name">
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data
-                    android:host="web.parandehapp.ir"
-                    android:scheme="parandeh" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".view.activity.DownloadActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape" />
-
-        <activity
-            android:name=".view.activity.SplashActivity"
-            android:exported="true"
-            android:screenOrientation="landscape">
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:host="web.parandehapp.ir" android:scheme="parandeh" />
+            </intent-filter>
         </activity>
-        <activity
-            android:name=".view.activity.SearchActivity"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".view.activity.WebViewActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape" />
-
-        <activity
-            android:name=".view.activity.CrashActivity"
-            android:exported="false"
-            android:launchMode="singleInstance"
-            android:screenOrientation="landscape"
-            android:theme="@style/Story.Transparent" />
-        <activity
-            android:name=".view.activity.LoginActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape"
-            android:windowSoftInputMode="adjustPan|stateHidden" />
-
-        <activity
-            android:name=".view.activity.ChallengeActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape"
-            android:windowSoftInputMode="adjustPan|stateHidden"/>
-
-        <activity
-            android:name=".view.activity.StoryListActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".view.activity.FavouritesActivity"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".playback.ui.activity.StoryPlaybackActivity"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape"
-            android:exported="false" />
 
         <service
             android:name=".util.downloader.Media3DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-
         <service
             android:name=".playback.ui.service.StoryPlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
-
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
-
         </service>
-
-        <!-- firebase -->
         <service
             android:name=".notification.FirebaseMessagingService"
             android:enabled="true"
@@ -152,7 +62,7 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-        <!-- AdTrace -->
+
         <receiver
             android:name="io.adtrace.sdk.AdTraceReferrerReceiver"
             android:exported="true"
@@ -162,18 +72,14 @@
             </intent-filter>
         </receiver>
 
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
-
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-
     </application>
-
 </manifest>

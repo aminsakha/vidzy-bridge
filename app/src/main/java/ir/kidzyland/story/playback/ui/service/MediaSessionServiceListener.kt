@@ -35,7 +35,7 @@ class MediaSessionServiceListener(val service: MediaPlaybackService) :
             ensureNotificationChannel(notificationManagerCompat)
             val builder =
                 NotificationCompat.Builder(service, CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_parande_home)
+                    .setSmallIcon(R.drawable.notif_small_icon)
                     .setContentTitle("notification_content_title")
                     .setStyle(
                         NotificationCompat.BigTextStyle().bigText("notification_content_text")
