@@ -1,27 +1,19 @@
 package ir.vidzy.app.feature.subscriptions
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.content.ServiceConnection
+import android.content.*
 import android.os.Bundle
 import android.os.IBinder
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.farsitel.bazaar.ILoginCheckService
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.databinding.ActivitySubscriptionBinding
 import ir.vidzy.app.feature.subscriptions.common.SubscriptionDestination
 import ir.vidzy.app.feature.subscriptions.failedpayment.FailedPaymentScreenRoot
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.SubscriptionPlansScreenRoot
@@ -35,8 +27,6 @@ class SubscriptionActivity : BaseActivity() {
     var service: ILoginCheckService? = null
     var connection: LoginCheckServiceConnection? = null
     var isLoggedIn: Boolean? = null
-
-    private lateinit var binding: ActivitySubscriptionBinding
 
     companion object {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
@@ -62,10 +52,6 @@ class SubscriptionActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivitySubscriptionBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        handleEdgeToEdge(binding.root)
-
         handleIntent(intent)
 
         setContent {

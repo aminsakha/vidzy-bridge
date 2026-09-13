@@ -15,7 +15,6 @@ import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.general.*
@@ -75,7 +74,6 @@ constructor(
 
     val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
-    var selectedPlane: SubscriptionUiModel? = null
 
   enum class MainPageState {
     PROFILE,
@@ -179,28 +177,6 @@ constructor(
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
-        val productName = paymentUri?.getQueryParameter("name")
-        val price = paymentUri?.getQueryParameter("price")
-        val trackingId = paymentUri?.getQueryParameter("trackingId")
-
-        selectedPlane =
-            SubscriptionUiModel(
-                name = productName ?: "",
-                price = price?.toInt() ?: 0,
-                voucher = trackingId,
-                id = 0,
-                periodType = SubscriptionDuration.DAILY,
-                periodCount = 0,
-                taxRate = 0f,
-                seconds = 0L,
-                cafeBazarProductId = "",
-                myketProductId = "",
-                productId = 0L,
-                imageHash = null,
-                beforeDiscountPrice = 0,
-                discountPrice = 0,
-            )
-
         if (
             (!paid.isNullOrEmpty() && paid == "True") ||
             isFree.toBoolean() ||

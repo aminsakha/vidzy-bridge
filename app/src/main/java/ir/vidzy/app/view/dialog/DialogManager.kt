@@ -6,7 +6,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import ir.vidzy.app.model.PromotionUiModel
-import ir.vidzy.app.model.SubscriptionUiModel
 
 object DialogManager {
 
@@ -163,10 +162,6 @@ object DialogManager {
         showDialogFragment(context, VpnDialog().setValues(), "")
     }
 
-    fun showPaymentLinkQrCodeDialog(context: Context, url: String, plan: SubscriptionUiModel) {
-        showDialogFragment(context, PaymentQrCodeDialog().setValues(url, plan), "")
-    }
-
     fun showRateDialog(
         context: Context,
         onGoAction: () -> Unit,
@@ -177,19 +172,6 @@ object DialogManager {
             context,
             RateDialog().setValues(onGoAction, onRememberMe, onDontShowAction),
             "",
-        )
-    }
-
-    fun showInvoiceDialog(
-        context: Context,
-        subscriptionUiModel: SubscriptionUiModel,
-        onActionClick: () -> Unit,
-        onCloseClick: () -> Unit,
-    ) {
-        showDialogFragment(
-            context,
-            InvoiceDialog().setValues(subscriptionUiModel, onActionClick, onCloseClick),
-            "showInvoiceDialog",
         )
     }
 
