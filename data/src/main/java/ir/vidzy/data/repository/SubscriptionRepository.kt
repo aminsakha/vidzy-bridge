@@ -1,22 +1,16 @@
 package ir.vidzy.data.repository
 
 import ir.vidzy.data.datasource.remote.SubscriptionRemoteDataSource
-import ir.vidzy.data.extension.mapResultOrError
-import ir.vidzy.data.extension.mapResultOrHandleError
-import ir.vidzy.data.extension.mapResultsTrueOrFalse
-import ir.vidzy.data.extension.requireLogin
+import ir.vidzy.data.extension.*
 import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.PurchasedSubscription
-import ir.vidzy.domain.model.Subscription
-import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.model.Voucher
+import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.ISubscriptionRepository
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import javax.inject.Inject
 
 class SubscriptionRepository
 @Inject
@@ -45,7 +39,7 @@ constructor(
                 .getActiveSubscriptionPlan()
                 .mapResultOrHandleError(
                     call = { data ->
-                        setSubscriptionParameters(data.remained, data.status, data.plan.name)
+                        setSubscriptionParameters(data.remained, data.status, data.plan?.name.orEmpty())
                         getSubscriptionTimeEnds()
                     },
                     error = { error ->
@@ -158,7 +152,7 @@ constructor(
     override suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> =
         requireLogin(::userNotLoggedIn) {
             subscriptionRemoteDataSource.getActiveSubscriptionOfUserInfo().mapResultOrError {
-                setSubscriptionParameters(it.remained, it.status, it.plan.name)
+                setSubscriptionParameters(it.remained, it.status, it.plan?.name.orEmpty())
                 it.toDomain()
             }
         }

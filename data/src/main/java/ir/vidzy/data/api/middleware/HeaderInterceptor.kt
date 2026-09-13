@@ -1,7 +1,7 @@
 package ir.vidzy.data.api.middleware
 
-import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.preferences.VidzyPreferences
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
 import retrofit2.Invocation
@@ -9,35 +9,47 @@ import retrofit2.Invocation
 /** for detecting apis that need authorization in header */
 annotation class NeedAuthentication
 
+/** Add only the standardized first-party headers, preserving existing request behavior. */
+annotation class ApiHeadersOnly
+
 /** Add user token in the request's header if needed */
-class HeaderInterceptor(private val vidzyPreferences: VidzyPreferences) : Interceptor {
+class HeaderInterceptor(
+    private val vidzyPreferences: VidzyPreferences,
+    private val apiBaseUrlProvider: () -> String,
+    private val appVersion: String,
+    private val deviceName: String,
+) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
-
         val original = chain.request()
-        val originalHttpUrl = original.url
+        val apiBaseUrl = apiBaseUrlProvider().toHttpUrl()
+        if (
+            original.url.scheme != apiBaseUrl.scheme ||
+                original.url.host != apiBaseUrl.host ||
+                original.url.port != apiBaseUrl.port
+        ) {
+            return chain.proceed(original)
+        }
+
         val requestBuilder =
             original
                 .newBuilder()
-                .addHeader("Content-Type", "application/json")
-                .addHeader("Accept-Language", "fa")
-                .url(originalHttpUrl)
+                .header("App-Name", "Vidzy")
+                .header("App-Version", appVersion)
+                .header("Platform", "android")
+                .header("Device-Name", deviceName)
 
-        // check need authentication or not
-        val needAuthAnnotation =
-            original
-                .tag(Invocation::class.java)
-                ?.method()
-                ?.getAnnotation(NeedAuthentication::class.java)
-
-        when {
-            needAuthAnnotation != null ->
-                vidzyPreferences.userToken?.let { requestBuilder.addHeader("accessToken", it) }
+        val invokedMethod = original.tag(Invocation::class.java)?.method()
+        if (invokedMethod?.getAnnotation(ApiHeadersOnly::class.java) != null) {
+            return chain.proceed(requestBuilder.build())
         }
 
-        vidzyPreferences.apply {
-            userSsoId?.let { requestBuilder.addHeader("ssoId", it.toString()) }
-            requestBuilder.addHeader("appVersion", BuildConfig.VERSION_CODE.toString())
+        requestBuilder
+            .addHeader("Content-Type", "application/json")
+            .addHeader("Accept-Language", "fa")
+
+        if (invokedMethod?.getAnnotation(NeedAuthentication::class.java) != null) {
+            vidzyPreferences.userToken?.let { requestBuilder.addHeader("accessToken", it) }
         }
 
         return chain.proceed(requestBuilder.build())

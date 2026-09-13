@@ -78,6 +78,7 @@ constructor(
   enum class MainPageState {
     PROFILE,
     HOME,
+    SEARCH,
     DOWNLOAD,
     CHALLENGE,
   }

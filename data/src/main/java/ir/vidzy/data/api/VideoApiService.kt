@@ -35,14 +35,6 @@ interface VideoApiService {
         @Query("enableAI") enableAI: Boolean = false,
     ): GenericResponse<VideoItemDto>
 
-    /** Create video played event */
-    @NeedAuthentication
-    @POST("api/product/publishViewEvent")
-    suspend fun createPlayEvent(
-        @Query("entityId") entityId: Long,
-        @Query("postId") postId: Long,
-    ): GenericResponse<Unit>
-
     /** Fav & unFav */
     @NeedAuthentication
     @GET("api/product/getUserProductFavoriteList")

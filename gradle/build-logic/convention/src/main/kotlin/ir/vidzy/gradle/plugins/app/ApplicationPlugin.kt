@@ -1,25 +1,24 @@
 package ir.vidzy.gradle.plugins.app
 
 import com.android.build.api.dsl.ApplicationExtension
-import com.android.build.gradle.AppExtension
-import com.android.build.gradle.internal.api.BaseVariantOutputImpl
-import ir.vidzy.gradle.SDKVersions
 import ir.vidzy.gradle.AppVersion
+import ir.vidzy.gradle.SDKVersions
+import ir.vidzy.gradle.configureCompose
 import ir.vidzy.gradle.configureKotlinAndroid
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
-import org.jetbrains.kotlin.gradle.plugin.KaptExtension
+import org.gradle.kotlin.dsl.getByType
 
 class ApplicationPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             with(pluginManager) {
                 apply("com.android.application")
-                apply("org.jetbrains.kotlin.android")
+                apply("org.jetbrains.kotlin.plugin.compose")
                 apply("org.jetbrains.kotlin.plugin.parcelize")
-                apply("org.jetbrains.kotlin.kapt")
+                apply("ir.vidzy.gradle.android.hilt")
             }
 
             // Get properties from gradle.properties
@@ -30,6 +29,9 @@ class ApplicationPlugin : Plugin<Project> {
             val paymentSingleRedirectUrl = findProperty("PAYMENT_SINGLE_REDIRECT_URL")?.toString() ?: ""
             val bazaarRsaKey = findProperty("BAZAAR_RSA_KEY")?.toString() ?: ""
             val myketRsaKey = findProperty("MYKET_RSA_KEY")?.toString() ?: ""
+
+            val extension = extensions.getByType<ApplicationExtension>()
+            configureCompose(extension)
 
             extensions.configure<ApplicationExtension> {
                 namespace = "ir.vidzy.app"
@@ -43,8 +45,6 @@ class ApplicationPlugin : Plugin<Project> {
                     versionCode = AppVersion.versionCode
                     versionName = AppVersion.versionName
 
-                    // apk, aab name
-                    setProperty("archivesBaseName", versionName + "_" + versionCode)
 
                     // svg support
                     vectorDrawables { useSupportLibrary = true }
@@ -154,20 +154,8 @@ class ApplicationPlugin : Plugin<Project> {
                     viewBinding = true
                     compose = true
                     aidl = true
+                    resValues = true
                 }
-            }
-
-            extensions.configure<AppExtension> {
-                applicationVariants.all {
-                    outputs.all {
-                        val outputImpl = this as BaseVariantOutputImpl
-                        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
-                    }
-                }
-            }
-
-            extensions.configure<KaptExtension> {
-                correctErrorTypes = true
             }
 
             dependencies {}

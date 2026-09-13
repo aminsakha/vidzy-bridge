@@ -46,10 +46,6 @@ class VideoRemoteDataSource @Inject constructor(private val videoApiService: Vid
                 nullError = Error.Unknown,
             )
 
-    suspend fun createPlayedEvent(entityId: Long, postId: Long) {
-        videoApiService.createPlayEvent(entityId, postId)
-    }
-
     /** Get the home page's data (banners and videos) */
     suspend fun getHomePageData(page: Int): Result<List<HomeSection>> =
         videoApiService

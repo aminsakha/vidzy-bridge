@@ -1,34 +1,32 @@
 package ir.vidzy.gradle
 
-import com.android.build.gradle.BaseExtension
+import com.android.build.api.dsl.CommonExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.provideDelegate
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinTopLevelExtension
+import org.jetbrains.kotlin.gradle.dsl.*
 
 internal fun Project.configureKotlinAndroid() {
-    extensions.configure<BaseExtension> {
-        compileSdkVersion(SDKVersions.COMPILE_SDK)
+    extensions.configure<CommonExtension> {
+        compileSdk = SDKVersions.COMPILE_SDK
 
-        defaultConfig {
+        defaultConfig.apply {
             minSdk = SDKVersions.MIN_SDK
-            targetSdk = SDKVersions.TARGET_SDK
             testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }
-
-        compileOptions {
+        compileOptions.apply {
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17
         }
+        buildFeatures.buildConfig = true
+        buildFeatures.resValues = true
     }
 
     configureKotlin<KotlinAndroidProjectExtension>()
 }
+
 
 /** Configure base Kotlin options for JVM (non-Android) */
 internal fun Project.configureKotlinJvm() {
@@ -53,8 +51,6 @@ private inline fun <reified T : KotlinTopLevelExtension> Project.configureKotlin
 
             freeCompilerArgs.addAll(
                 "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
-                "-opt-in=coil.annotation.ExperimentalCoilApi",
-                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
             )
         }
     }

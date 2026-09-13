@@ -12,8 +12,6 @@ interface IVideoRepository {
 
     suspend fun getNextVideo(videoId: Long): Result<Video>
 
-    suspend fun createPlayEvent(entityId: Long, postId: Long)
-
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>>
 
     fun getRelatedVideosPaging(videoId: Long, pageSize: Int): Flow<PagingData<Video>>

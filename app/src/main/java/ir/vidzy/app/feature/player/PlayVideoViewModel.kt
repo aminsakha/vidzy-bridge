@@ -25,6 +25,7 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
+import ir.vidzy.domain.usecase.general.ReportClientMessageUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.video.*
 import kotlinx.coroutines.*
@@ -38,10 +39,10 @@ constructor(
     private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
     private val getVideoUseCase: GetVideoUseCase,
     private val getNextVideoUseCase: GetNextVideoUseCase,
-    private val createPlayEventUseCase: CreatePlayEventUseCase,
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
+    private val reportClientMessageUseCase: ReportClientMessageUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<State, Action, Effect>(State()) {
 
@@ -58,6 +59,7 @@ constructor(
     private var registerJob: Job? = null
     private var sourceSequence = 0L
     private val watchTimeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val clientMessageScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var hasMoreContent = true
     private var retryAfterSubscription = false
     private var pendingRetryPositionMs = 0L
@@ -94,6 +96,7 @@ constructor(
             is Action.TracksChanged -> updateUiState { copy(qualityOptions = action.qualities) }
             is Action.TrackSelected -> selectTrack(action.option)
             is Action.WatchTimeFinalized -> saveWatchTime(action)
+            is Action.ReportClientMessage -> reportClientMessage(action)
         }
     }
 
@@ -352,13 +355,9 @@ constructor(
                 }
             }
 
-        val completedTarget = pendingRegistrationTarget
         setCurrentVideo(video)
         pendingVideo = null
         pendingRegistrationTarget = RegistrationTarget.ReplaceCurrent
-        if (completedTarget != RegistrationTarget.ReplaceCurrent) {
-            sendVideoStartPlayEvent(entityId = source.entityId, video = video)
-        }
 
         updateUiState {
             copy(
@@ -622,9 +621,6 @@ constructor(
         currentEntityId = entry.source.entityId
         pendingVideo = null
         pendingRegistrationTarget = RegistrationTarget.ReplaceCurrent
-        if (action.shouldCreatePlayEvent) {
-            sendVideoStartPlayEvent(entityId = entry.source.entityId, video = entry.video)
-        }
         updateUiState {
             copy(
                 playbackSource = entry.source,
@@ -684,6 +680,12 @@ constructor(
         }
     }
 
+    private fun reportClientMessage(action: Action.ReportClientMessage) {
+        clientMessageScope.launch {
+            reportClientMessageUseCase(action.type, action.metadata)
+        }
+    }
+
     private fun showSourceError(message: UiText) {
         updateUiState {
             copy(
@@ -693,12 +695,6 @@ constructor(
             )
         }
         emitSideEffect(Effect.ShowMessage(message))
-    }
-
-    private fun sendVideoStartPlayEvent(entityId: Long, video: VideoUiModel?) {
-        viewModelScope.launch {
-            createPlayEventUseCase(entityId = entityId, postId = video?.postId ?: 0)
-        }
     }
 
     private fun sendVideoPlayFailEvent(errorMessage: String) {

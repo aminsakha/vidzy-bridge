@@ -41,6 +41,8 @@
     <dimen name="margin_padding_huge">100dp</dimen>
     <dimen name="margin_padding_xHuge">190dp</dimen>
     <dimen name="margin_padding_dialog">32dp</dimen>
+    <dimen name="main_bottom_navigation_content_padding">96dp</dimen>
+    <dimen name="main_bottom_navigation_device_offset">32dp</dimen>
     <!--Icon Size-->
     <dimen name="iconSize_xSmall">16dp</dimen>
     <dimen name="iconSize_normal">20dp</dimen>

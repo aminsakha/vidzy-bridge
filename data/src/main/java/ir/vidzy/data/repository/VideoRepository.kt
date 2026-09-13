@@ -26,10 +26,6 @@ constructor(
     override suspend fun getNextVideo(videoId: Long): Result<Video> =
         videoRemoteDataSource.getNextVideo(videoId)
 
-    override suspend fun createPlayEvent(entityId: Long, postId: Long) {
-        videoRemoteDataSource.createPlayedEvent(entityId, postId)
-    }
-
     override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> =
         videoRemoteDataSource.getRelatedVideos(videoId, page)
 

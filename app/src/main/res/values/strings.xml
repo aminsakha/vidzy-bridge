@@ -86,9 +86,10 @@
     <string name="fragment_home_movie_searched_prefix">سینمایی :</string>
     <string name="activity_main_downloads_tittle">دانلودها</string>
     <string name="activity_main_home_tittle">خانه</string>
+    <string name="activity_main_search_title">جستجو</string>
     <string name="activity_main_profile_tittle">پروفایل</string>
     <string name="activity_main_challenge_tittle">چالش</string>
-    <string name="home_activity_search_not_found">کارتونی پیدا نشد /:</string>
+    <string name="home_activity_search_not_found">کارتونی پیدا نشد :)</string>
     <!-- profile-->
     <string name="dialog_update_buy_subscription">خرید اشتراک</string>
     <string name="dialog_update_profile_confirm_button">تایید</string>
