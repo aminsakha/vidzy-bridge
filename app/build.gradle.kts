@@ -5,6 +5,9 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// apk, aab name
+base.archivesName.set("${android.defaultConfig.versionName}_${android.defaultConfig.versionCode}")
+
 dependencies {
     // Project Modules
     implementation(project(":domain"))
@@ -130,4 +133,16 @@ dependencies {
     implementation(libs.retrofit.moshi.converter)
     implementation(libs.androidx.ui.tooling)
     implementation(libs.androidx.ui.test.manifest)
+}
+
+
+// Custom APK naming
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val versionName = output.versionName.orNull ?: variant.name
+            val versionCode = output.versionCode.orNull ?: 0
+            output.outputFileName.set("${versionName}_${versionCode}.apk")
+        }
+    }
 }
