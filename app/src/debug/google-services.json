@@ -1,10 +1,29 @@
 {
   "project_info": {
-    "project_number": "564042048889",
-    "project_id": "vidzydebug",
-    "storage_bucket": "vidzydebug.firebasestorage.app"
+    "project_number": "244306852143",
+    "project_id": "city-debug-92773",
+    "storage_bucket": "city-debug-92773.firebasestorage.app"
   },
   "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:244306852143:android:fd841054611f52550e89da",
+        "android_client_info": {
+          "package_name": "ir.kidzyland.story.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByCF3Zn2kwuYAJV7wOnkxpievlgTmpQ1o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
     {
       "client_info": {
         "mobilesdk_app_id": "1:244306852143:android:babee5e0acd649ad0e89da",
