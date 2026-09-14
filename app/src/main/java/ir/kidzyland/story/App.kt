@@ -12,12 +12,8 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class App : Application() {
-
-    companion object {
-        var isApplicationUp = false
-    }
-
-    @Inject lateinit var environmentLocalDataSource: EnvironmentLocalDataSource
+    @Inject
+    lateinit var environmentLocalDataSource: EnvironmentLocalDataSource
 
     override fun onCreate() {
         super.onCreate()
@@ -33,7 +29,7 @@ class App : Application() {
         val config = AdTraceConfig(this, BuildConfig.ADTRACE_KEY, environment)
         config.setAppSecret(1, 810702948, 1932368372, 8408010769, 5835514500)
         config.setEventBufferingEnabled(true)
-        config.setPlayStoreKidsAppEnabled(false)
+        config.isPlayStoreKidsAppEnabled = false
 
         AdTrace.onCreate(config)
 
