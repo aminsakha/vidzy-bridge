@@ -5,4 +5,9 @@
     <string name="foreground_download_downloaded_percent">Downloaded %1$d%%</string>
     <string name="download_complete">Download complete</string>
     <string name="foreground_download_error">Download failed</string>
+    <string name="error_no_network">اینترنت رو چک کن</string>
+    <string name="error_token_expired">توکن شما منقضی شده</string>
+    <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
+    <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>
+    <string name="error_server_unknown">انگار پرنده تو دردسر افتاده! ولی ما زودی درستش میکنیم</string>
 </resources>
