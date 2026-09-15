@@ -1,23 +1,18 @@
 package ir.kidzyland.core.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 
 /** Entry point for Compose tokens in Parande app. */
 @Composable
 fun ProvideParandeTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val colors = if (darkTheme) DarkParandeColors else LightParandeColors
     val typography = parandeDefaultTypography()
 
     CompositionLocalProvider(
-        LocalParandeColors provides colors,
+        LocalParandeColors provides DefaultParandeColors,
         LocalParandeTypography provides typography,
         LocalLayoutDirection provides LayoutDirection.Rtl,
         content = content,

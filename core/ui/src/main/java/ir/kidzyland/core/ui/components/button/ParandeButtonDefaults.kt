@@ -2,203 +2,124 @@ package ir.kidzyland.core.ui.components.button
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.ParandeTheme
 
-enum class ParandeButtonSpec(val buttonHeight: Dp, val iconHeight: Dp) {
-    Small(buttonHeight = 32.dp, iconHeight = 12.dp),
-    Medium(buttonHeight = 40.dp, iconHeight = 16.dp),
-    Large(buttonHeight = 48.dp, iconHeight = 20.dp),
-    Giant(buttonHeight = 56.dp, iconHeight = 24.dp);
+enum class ParandeButtonStyle {
+    Filled,
+    Outline,
+    Text,
+}
 
-    val textStyle: TextStyle
+enum class ParandeButtonColor {
+    Primary,
+    Secondary,
+    Tertiary,
+    Error,
+    Success,
+}
+
+enum class ParandeButtonSize(
+    internal val height: Dp,
+    internal val horizontalPadding: Dp,
+    internal val contentSpacing: Dp,
+    internal val iconSize: Dp,
+    internal val iconGlyphSize: Dp,
+    internal val cornerRadius: Dp,
+) {
+    Tiny(24.dp, 8.dp, 8.dp, 20.dp, 12.dp, 6.dp),
+    Small(32.dp, 8.dp, 8.dp, 24.dp, 16.dp, 8.dp),
+    Medium(40.dp, 8.dp, 8.dp, 24.dp, 16.dp, 10.dp),
+    Large(48.dp, 8.dp, 8.dp, 32.dp, 20.dp, 10.dp);
+
+    internal val textStyle: TextStyle
         @Composable
         get() =
             when (this) {
+                Tiny -> ParandeTheme.typography.labelTiny
                 Small,
                 Medium -> ParandeTheme.typography.labelSmall
                 Large -> ParandeTheme.typography.labelMedium
-                Giant -> ParandeTheme.typography.labelLarge
             }
-}
 
-sealed interface ParandeButtonStyle {
-    sealed interface Text : ParandeButtonStyle
-
-    sealed interface Filled : Text {
-        data object Secondary : Filled
-
-        data object Primary : Filled
-
-        data object Error : Filled
-
-        data object Success : Filled
-    }
-
-    sealed interface Tonal : Text {
-        data object Enabled : Tonal
-
-        data object Active : Tonal
-    }
-
-    sealed interface Outline : Text {
-        data object Primary : Outline
-
-        data object Secondary : Outline
-
-        data object Error : Outline
-
-        data object Success : Outline
-    }
-
-    sealed interface Icon : ParandeButtonStyle {
-        data object Primary : Icon
-
-        data object Secondary : Icon
-
-        data object Error : Icon
-
-        data object Success : Icon
-    }
+    internal val iconButtonHorizontalPadding: Dp
+        get() = (height - iconSize) / 2
 }
 
 internal object ParandeButtonDefaults {
     @Composable
-    fun buttonColors(style: ParandeButtonStyle, enabled: Boolean): ResolvedParandeButtonColors {
+    fun colors(
+        style: ParandeButtonStyle,
+        color: ParandeButtonColor,
+        enabled: Boolean,
+    ): ResolvedParandeButtonColors {
         val colors = ParandeTheme.colors
 
         if (!enabled) {
             return when (style) {
-                is ParandeButtonStyle.Filled ->
+                ParandeButtonStyle.Filled ->
                     ResolvedParandeButtonColors(
-                        background = SolidColor(colors.surfaceDisable),
-                        contentColor = colors.onSurfaceDisable,
-                        borderColor = colors.borderButton,
+                        container = colors.surfaceDisable,
+                        content = colors.onSurfaceDisable,
+                        border = colors.borderDisabled,
                     )
 
-                is ParandeButtonStyle.Tonal,
-                is ParandeButtonStyle.Outline ->
+                ParandeButtonStyle.Outline ->
                     ResolvedParandeButtonColors(
-                        background = SolidColor(Color.Transparent),
-                        contentColor = colors.textDisable,
-                        borderColor = colors.textDisable,
+                        container = colors.surfaceCard,
+                        content = colors.onSurfaceDisable,
+                        border = colors.borderDisabled,
                     )
 
-                is ParandeButtonStyle.Icon -> {
+                ParandeButtonStyle.Text ->
                     ResolvedParandeButtonColors(
-                        background = SolidColor(Color.Transparent),
-                        contentColor = colors.surfaceDisable,
-                        borderColor = Color.Transparent,
+                        container = Color.Transparent,
+                        content = colors.onSurfaceDisable,
+                        border = Color.Transparent,
                     )
-                }
             }
         }
 
+        val semanticColor =
+            when (color) {
+                ParandeButtonColor.Primary -> colors.brandPrimary
+                ParandeButtonColor.Secondary -> colors.brandSecondary
+                ParandeButtonColor.Tertiary -> colors.tertiary
+                ParandeButtonColor.Error -> colors.error
+                ParandeButtonColor.Success -> colors.success
+            }
+        val onSemanticColor =
+            when (color) {
+                ParandeButtonColor.Primary -> colors.onBrandPrimary
+                ParandeButtonColor.Secondary -> colors.onBrandSecondary
+                ParandeButtonColor.Tertiary -> colors.onTertiary
+                ParandeButtonColor.Error -> colors.onError
+                ParandeButtonColor.Success -> colors.onSuccess
+            }
+
         return when (style) {
-            ParandeButtonStyle.Filled.Primary ->
+            ParandeButtonStyle.Filled ->
                 ResolvedParandeButtonColors(
-                    background =
-                        Brush.verticalGradient(listOf(colors.brandPrimary, colors.brandSecondary)),
-                    contentColor = colors.onBrandSecondary,
-                    borderColor = colors.borderButton,
+                    container = semanticColor,
+                    content = onSemanticColor,
+                    border = colors.borderDefault,
                 )
 
-            ParandeButtonStyle.Filled.Secondary ->
+            ParandeButtonStyle.Outline ->
                 ResolvedParandeButtonColors(
-                    background =
-                        Brush.verticalGradient(
-                            listOf(colors.brandSecondary, colors.secondaryContainer)
-                        ),
-                    contentColor = colors.onBrandSecondary,
-                    borderColor = colors.borderButton,
+                    container = colors.surfaceCard,
+                    content = semanticColor,
+                    border = semanticColor,
                 )
 
-            ParandeButtonStyle.Filled.Error ->
+            ParandeButtonStyle.Text ->
                 ResolvedParandeButtonColors(
-                    background = SolidColor(colors.error),
-                    contentColor = colors.onError,
-                    borderColor = colors.borderButton,
-                )
-
-            ParandeButtonStyle.Filled.Success ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(colors.success),
-                    contentColor = colors.onSuccess,
-                    borderColor = colors.borderButton,
-                )
-
-            ParandeButtonStyle.Tonal.Enabled ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(colors.primaryContainer),
-                    contentColor = colors.brandPrimary,
-                    borderColor = colors.borderButton,
-                )
-
-            ParandeButtonStyle.Tonal.Active ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(colors.tertiary),
-                    contentColor = colors.brandPrimary,
-                    borderColor = colors.borderButton,
-                    hasShadow = true,
-                )
-
-            ParandeButtonStyle.Outline.Primary ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(Color.Transparent),
-                    contentColor = colors.brandPrimary,
-                    borderColor = colors.brandPrimary,
-                )
-
-            ParandeButtonStyle.Outline.Secondary ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(Color.Transparent),
-                    contentColor = colors.brandSecondary,
-                    borderColor = colors.brandSecondary,
-                )
-
-            ParandeButtonStyle.Outline.Error ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(Color.Transparent),
-                    contentColor = colors.error,
-                    borderColor = colors.error,
-                )
-
-            ParandeButtonStyle.Outline.Success ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(Color.Transparent),
-                    contentColor = colors.success,
-                    borderColor = colors.success,
-                )
-
-            ParandeButtonStyle.Icon.Error ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(Color.Transparent),
-                    contentColor = colors.error,
-                    borderColor = Color.Transparent,
-                )
-
-            ParandeButtonStyle.Icon.Primary ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(Color.Transparent),
-                    contentColor = colors.brandPrimary,
-                    borderColor = Color.Transparent,
-                )
-
-            ParandeButtonStyle.Icon.Secondary ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(Color.Transparent),
-                    contentColor = colors.brandSecondary,
-                    borderColor = Color.Transparent,
-                )
-
-            ParandeButtonStyle.Icon.Success ->
-                ResolvedParandeButtonColors(
-                    background = SolidColor(Color.Transparent),
-                    contentColor = colors.success,
-                    borderColor = Color.Transparent,
+                    container = Color.Transparent,
+                    content = semanticColor,
+                    border = Color.Transparent,
                 )
         }
     }
@@ -206,8 +127,7 @@ internal object ParandeButtonDefaults {
 
 @Immutable
 internal data class ResolvedParandeButtonColors(
-    val background: Brush,
-    val contentColor: Color,
-    val borderColor: Color = Color.Unspecified,
-    val hasShadow: Boolean = false,
+    val container: Color,
+    val content: Color,
+    val border: Color,
 )

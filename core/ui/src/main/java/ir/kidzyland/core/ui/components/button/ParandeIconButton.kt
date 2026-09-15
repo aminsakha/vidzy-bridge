@@ -1,40 +1,40 @@
 package ir.kidzyland.core.ui.components.button
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
-import ir.kidzyland.core.ui.components.button.ParandeButtonDefaults.buttonColors
+import ir.kidzyland.core.ui.components.button.ParandeButtonDefaults.colors
 
 @Composable
 fun ParandeIconButton(
-    onClick: () -> Unit,
     @DrawableRes icon: Int,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    buttonSpec: ParandeButtonSpec,
-    style: ParandeButtonStyle.Icon,
+    style: ParandeButtonStyle = ParandeButtonStyle.Filled,
+    color: ParandeButtonColor = ParandeButtonColor.Primary,
+    size: ParandeButtonSize = ParandeButtonSize.Medium,
     enabled: Boolean = true,
+    loading: Boolean = false,
 ) {
-    val buttonColors = buttonColors(style = style, enabled = enabled)
+    val buttonColors = colors(style = style, color = color, enabled = enabled)
 
-    Box(
-        modifier =
-            modifier
-                .height(buttonSpec.buttonHeight)
-                .clickable(enabled = enabled, onClick = onClick)
-                .padding(horizontal = 24.dp),
-        contentAlignment = Alignment.Center,
+    // Removed direct read of `contentDescription` property getter inside semantics block which caused UnsupportedOperationException at runtime
+    ParandeButtonSurface(
+        modifier = modifier.size(size.height),
+        style = style,
+        size = size,
+        colors = buttonColors,
+        enabled = enabled,
+        loading = loading,
+        contentPadding = PaddingValues(horizontal = size.iconButtonHorizontalPadding),
+        onClick = onClick,
     ) {
-        Icon(
-            modifier = Modifier.size(buttonSpec.iconHeight),
-            painter = painterResource(icon),
-            contentDescription = "",
-            tint = buttonColors.contentColor,
-        )
+        if (loading) {
+            ParandeButtonLoadingIndicator(size = size, color = buttonColors.content)
+        } else {
+            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+        }
     }
 }

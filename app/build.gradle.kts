@@ -47,6 +47,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
+    implementation(libs.play.services.auth)
     implementation(libs.install.referrer)
     implementation(libs.adtrace)
 
@@ -66,6 +67,8 @@ dependencies {
     implementation(libs.media3.session)
     implementation(libs.media3.common.ktx)
 
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
 }
 
 // Custom APK naming

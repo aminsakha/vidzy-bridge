@@ -8,3 +8,6 @@ data object HomeRoute : NavKey
 
 @Serializable
 data object ProfileRoute : NavKey
+
+@Serializable
+data object LoginRoute : NavKey

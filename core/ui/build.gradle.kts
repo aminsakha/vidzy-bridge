@@ -10,6 +10,12 @@ android {
     buildFeatures { buildConfig = true }
 }
 
+configurations.configureEach {
+    resolutionStrategy.force(
+        "androidx.compose.material3:material3-android:${libs.versions.composeMaterial3.get()}",
+    )
+}
+
 dependencies {
     // AndroidX & Lifecycle
     implementation(libs.androidx.runtime)
@@ -36,4 +42,8 @@ dependencies {
 
     // Image Loading
     implementation(libs.coil3.compose)
+
+    // Design System
+    implementation(libs.compose.shimmer)
+    implementation(libs.compose.pager.indicator)
 }

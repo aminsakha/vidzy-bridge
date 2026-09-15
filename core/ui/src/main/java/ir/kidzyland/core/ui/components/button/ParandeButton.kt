@@ -1,90 +1,238 @@
 package ir.kidzyland.core.ui.components.button
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import ir.kidzyland.core.ui.components.button.ParandeButtonDefaults.buttonColors
-import ir.kidzyland.core.ui.extensions.conditional
+import ir.kidzyland.core.ui.components.button.ParandeButtonDefaults.colors
+import kotlin.math.roundToInt
 
 @Composable
 fun ParandeButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: ParandeButtonStyle.Text,
-    buttonSpec: ParandeButtonSpec,
+    style: ParandeButtonStyle = ParandeButtonStyle.Filled,
+    color: ParandeButtonColor = ParandeButtonColor.Primary,
+    size: ParandeButtonSize = ParandeButtonSize.Medium,
     enabled: Boolean = true,
+    loading: Boolean = false,
     @DrawableRes leadingIcon: Int? = null,
     @DrawableRes trailingIcon: Int? = null,
 ) {
-    val buttonColors = buttonColors(style = style, enabled = enabled)
-    val shape = RoundedCornerShape(12.dp)
+    val buttonColors = colors(style = style, color = color, enabled = enabled)
 
-    Row(
-        modifier =
-            modifier
-                .height(buttonSpec.buttonHeight)
-                .conditional(condition = buttonColors.hasShadow) {
-                    dropShadow(
-                        shape = shape,
-                        shadow =
-                            Shadow(
-                                radius = 4.dp,
-                                spread = 0.dp,
-                                color = Color.Black.copy(alpha = 0.25f),
-                                offset = DpOffset(x = 0.dp, y = 4.dp),
-                            ),
-                    )
-                }
-                .clip(shape)
-                .background(buttonColors.background, shape)
-                .border(2.dp, buttonColors.borderColor, shape)
-                .clickable(enabled = enabled, onClick = onClick)
-                .padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+    ParandeButtonSurface(
+        modifier = modifier,
+        style = style,
+        size = size,
+        colors = buttonColors,
+        enabled = enabled,
+        loading = loading,
+        contentPadding = PaddingValues(horizontal = size.horizontalPadding),
+        onClick = onClick,
     ) {
-        leadingIcon?.let {
-            Icon(
-                modifier = Modifier.size(12.dp),
-                painter = painterResource(it),
-                contentDescription = "",
-                tint = buttonColors.contentColor,
-            )
-        }
+        Row(
+            modifier = Modifier.alpha(if (loading) 0f else 1f),
+            horizontalArrangement = Arrangement.spacedBy(size.contentSpacing),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leadingIcon?.let { icon ->
+                ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+            }
 
-        if (text.isNotBlank())
-            Text(
+            BasicText(
                 text = text,
-                style =
-                    buttonSpec.textStyle.copy(
-                        color = buttonColors.contentColor,
-                        textAlign = TextAlign.Center,
-                    ),
+                style = size.textStyle.copy(color = buttonColors.content),
                 maxLines = 1,
             )
 
-        trailingIcon?.let {
-            Icon(
-                modifier = Modifier.size(12.dp),
-                painter = painterResource(it),
-                contentDescription = "",
-                tint = buttonColors.contentColor,
-            )
+            trailingIcon?.let { icon ->
+                ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+            }
+        }
+
+        if (loading) {
+            ParandeButtonLoadingIndicator(size = size, color = buttonColors.content)
         }
     }
 }
+
+@Composable
+internal fun ParandeButtonSurface(
+    style: ParandeButtonStyle,
+    size: ParandeButtonSize,
+    colors: ResolvedParandeButtonColors,
+    enabled: Boolean,
+    loading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val canClick = enabled && !loading
+    val hasBorder = style != ParandeButtonStyle.Text
+    val pressDepth = if (hasBorder) BUTTON_BORDER_DEPTH else 0.dp
+    val pressDepthPx = with(LocalDensity.current) { pressDepth.toPx() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val frontOffset =
+        animateFloatAsState(
+            targetValue = if (canClick && isPressed) pressDepthPx else 0f,
+            animationSpec =
+                when {
+                    !canClick -> snap()
+                    isPressed -> tween(100, easing = FastOutSlowInEasing)
+                    else -> tween(250, easing = FastOutSlowInEasing)
+                },
+            label = "ParandeButtonPressOffset",
+        )
+    val shape = RoundedCornerShape(size.cornerRadius)
+
+    Box(
+        modifier = modifier.height(size.height),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        ParandeButtonContainer(
+            modifier = Modifier.matchParentSize(),
+            shape = shape,
+            colors = colors,
+            hasBorder = hasBorder,
+            frontOffset = { IntOffset(x = 0, y = frontOffset.value.roundToInt()) },
+        )
+
+        Box(
+            modifier =
+                Modifier.offset { IntOffset(x = 0, y = frontOffset.value.roundToInt()) }
+                    .height(size.height - pressDepth)
+                    .clip(shape)
+                    .clickable(
+                        enabled = canClick,
+                        interactionSource = interactionSource,
+                        indication = ripple(bounded = true, color = colors.content.copy(alpha = 0.24f)),
+                        role = Role.Button,
+                        onClick = onClick,
+                    )
+                    .padding(contentPadding),
+            contentAlignment = Alignment.Center,
+            content = content,
+        )
+    }
+}
+
+@Composable
+internal fun ParandeButtonContainer(
+    shape: RoundedCornerShape,
+    colors: ResolvedParandeButtonColors,
+    hasBorder: Boolean,
+    modifier: Modifier = Modifier,
+    frontOffset: () -> IntOffset = { IntOffset.Zero },
+) {
+    val borderDepth = if (hasBorder) BUTTON_BORDER_DEPTH else 0.dp
+
+    Box(modifier = modifier) {
+        if (hasBorder) {
+            Box(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .padding(bottom = borderDepth)
+                        .offset { IntOffset(x = 0, y = borderDepth.roundToPx()) }
+                        .background(color = colors.border, shape = shape),
+            )
+        }
+
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .padding(bottom = borderDepth)
+                    .offset { frontOffset() }
+                    .then(
+                        if (hasBorder) {
+                            Modifier.border(BorderStroke(BUTTON_BORDER_WIDTH, colors.border), shape)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .clip(shape)
+                    .background(color = colors.container),
+        )
+    }
+}
+
+@Composable
+internal fun ParandeButtonLoadingIndicator(
+    size: ParandeButtonSize,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    val transition = rememberInfiniteTransition(label = "ParandeButtonLoading")
+    val rotation =
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(animation = tween(900, easing = LinearEasing)),
+            label = "ParandeButtonLoadingRotation",
+        )
+
+    Canvas(modifier = modifier.size(size.iconSize).progressSemantics()) {
+        val inset = this.size.minDimension * LOADING_INDICATOR_INSET_FRACTION
+        drawArc(
+            color = color,
+            startAngle = rotation.value,
+            sweepAngle = LOADING_INDICATOR_SWEEP,
+            useCenter = false,
+            topLeft = Offset(inset, inset),
+            size = Size(
+                width = this.size.width - (inset * 2),
+                height = this.size.height - (inset * 2),
+            ),
+            style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
+        )
+    }
+}
+
+@Composable
+internal fun ParandeButtonIcon(
+    @DrawableRes icon: Int,
+    size: ParandeButtonSize,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.size(size.iconSize),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(size.iconGlyphSize),
+            colorFilter = ColorFilter.tint(tint),
+        )
+    }
+}
+
+private val BUTTON_BORDER_WIDTH = 1.dp
+private val BUTTON_BORDER_DEPTH = 1.dp
+private const val LOADING_INDICATOR_INSET_FRACTION = 0.2083f
+private const val LOADING_INDICATOR_SWEEP = 270f

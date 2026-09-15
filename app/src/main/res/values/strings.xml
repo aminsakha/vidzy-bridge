@@ -10,4 +10,25 @@
     <string name="error_not_login">برای دسترسی به این قسمت باید وارد شوید</string>
     <string name="error_access_denied">امکان دسترسی برای شما وجود ندارد</string>
     <string name="error_server_unknown">انگار پرنده تو دردسر افتاده! ولی ما زودی درستش میکنیم</string>
+    <string name="login_phone_title">پدر/ مادر عزیز\nشماره موبایلت رو وارد کن.</string>
+    <string name="login_phone_placeholder">09…</string>
+    <string name="login_phone_error">شماره تلفن رو اشتباه وارد کردی!</string>
+    <string name="login_continue">ادامه</string>
+    <string name="login_info_title">دوست عزیز</string>
+    <string name="login_info_description">اگر در زیپاد فرزند احراز شده داری، با لاگین کردن می‌تونی با حساب کاربری فرزندت وارد بشی.</string>
+    <string name="login_about">درباره ما</string>
+    <string name="login_privacy">حریم خصوصی</string>
+    <string name="login_unavailable_message">ورود به حساب کاربری فعلا در دسترس نیست. لطفا کمی بعد دوباره تلاش کن.</string>
+    <string name="login_otp_title">لطفا کد تایید رو وارد کن.</string>
+    <string name="login_otp_description">کد تایید به شماره %1$s پیامک شد.</string>
+    <string name="login_otp_countdown">%1$s</string>
+    <string name="login_otp_not_received">کد رو دریافت نکردی؟</string>
+    <string name="login_otp_resend">دریافت دوباره کد</string>
+    <string name="login_otp_error_empty">لطفا کد تایید رو وارد کن.</string>
+    <string name="login_otp_error_invalid">کد تایید باید ۶ رقم باشه.</string>
+    <string name="login_edit_phone">ویرایش شماره</string>
+    <string name="login_select_child_title">با کدوم فرزند وارد پرنده میشی؟</string>
+    <string name="login_select_child_confirm">انتخاب</string>
+    <string name="login_success">به پرنده خوش اومدی!</string>
+    <string name="login_success_with_name">%1$s، به پرنده خوش اومدی!</string>
 </resources>
