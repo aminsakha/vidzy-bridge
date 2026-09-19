@@ -14,6 +14,12 @@ data object ProfileRoute : NavKey
 data object PhoneNumberRoute : NavKey
 
 @Serializable
+data object AboutUsRoute : NavKey
+
+@Serializable
+data object PrivacyPolicyRoute : NavKey
+
+@Serializable
 data class OtpRoute(
     val phoneNumber: String,
     val expiresInSeconds: Int,

@@ -42,6 +42,10 @@ constructor(
             SelectChildContract.Action.SubmitClicked -> submitSelectedChild()
             SelectChildContract.Action.BackClicked ->
                 emitSideEffect(SelectChildContract.Effect.NavigateToPhoneNumber)
+            SelectChildContract.Action.AboutUsClicked ->
+                emitSideEffect(SelectChildContract.Effect.NavigateToAboutUs)
+            SelectChildContract.Action.PrivacyPolicyClicked ->
+                emitSideEffect(SelectChildContract.Effect.NavigateToPrivacyPolicy)
         }
     }
 

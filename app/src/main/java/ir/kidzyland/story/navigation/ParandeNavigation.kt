@@ -12,6 +12,8 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.*
 import androidx.navigation3.ui.NavDisplay
 import ir.kidzyland.story.feature.home.HomeScreenRoot
+import ir.kidzyland.story.feature.info.InfoPageType
+import ir.kidzyland.story.feature.info.InfoScreenRoot
 import ir.kidzyland.story.feature.login.otp.OtpScreenRoot
 import ir.kidzyland.story.feature.login.phonenumber.PhoneNumberScreenRoot
 import ir.kidzyland.story.feature.login.selectchild.SelectChildScreenRoot
@@ -31,6 +33,8 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
             backStack.removeLastOrNull()
         }
     }
+    val navigateToAboutUs: () -> Unit = { backStack.add(AboutUsRoute) }
+    val navigateToPrivacyPolicy: () -> Unit = { backStack.add(PrivacyPolicyRoute) }
 
     NavDisplay(
         backStack = backStack,
@@ -62,6 +66,8 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                     onNavigateToOtp = { phoneNumber, expiresInSeconds ->
                         backStack.add(OtpRoute(phoneNumber, expiresInSeconds))
                     },
+                    onNavigateToAboutUs = navigateToAboutUs,
+                    onNavigateToPrivacyPolicy = navigateToPrivacyPolicy,
                 )
             }
             entry<OtpRoute> { route ->
@@ -73,6 +79,8 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                         backStack.add(SelectChildRoute(authorizedChildren))
                     },
                     onFinishLogin = navigateToHome,
+                    onNavigateToAboutUs = navigateToAboutUs,
+                    onNavigateToPrivacyPolicy = navigateToPrivacyPolicy,
                 )
             }
             entry<SelectChildRoute> { route ->
@@ -80,6 +88,20 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                     authorizedChildren = route.authorizedChildren,
                     onNavigateToPhoneNumber = navigateToPhoneNumber,
                     onFinishLogin = navigateToHome,
+                    onNavigateToAboutUs = navigateToAboutUs,
+                    onNavigateToPrivacyPolicy = navigateToPrivacyPolicy,
+                )
+            }
+            entry<AboutUsRoute> {
+                InfoScreenRoot(
+                    pageType = InfoPageType.AboutUs,
+                    onNavigateBack = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<PrivacyPolicyRoute> {
+                InfoScreenRoot(
+                    pageType = InfoPageType.PrivacyPolicy,
+                    onNavigateBack = { backStack.removeLastOrNull() },
                 )
             }
         },

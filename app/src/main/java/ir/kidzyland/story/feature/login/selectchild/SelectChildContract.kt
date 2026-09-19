@@ -28,10 +28,18 @@ object SelectChildContract {
         data object SubmitClicked : Action
 
         data object BackClicked : Action
+
+        data object AboutUsClicked : Action
+
+        data object PrivacyPolicyClicked : Action
     }
 
     sealed interface Effect {
         data object NavigateToPhoneNumber : Effect
+
+        data object NavigateToAboutUs : Effect
+
+        data object NavigateToPrivacyPolicy : Effect
 
         data object FinishLogin : Effect
 

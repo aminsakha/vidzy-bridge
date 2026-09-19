@@ -31,10 +31,18 @@ object OtpContract {
         data object BackClicked : Action
 
         data object EditPhoneNumberClicked : Action
+
+        data object AboutUsClicked : Action
+
+        data object PrivacyPolicyClicked : Action
     }
 
     sealed interface Effect {
         data object NavigateToPhoneNumber : Effect
+
+        data object NavigateToAboutUs : Effect
+
+        data object NavigateToPrivacyPolicy : Effect
 
         data class NavigateToSelectChild(
             val authorizedChildren: List<AuthorizedChildNavigationData>,

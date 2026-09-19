@@ -36,6 +36,8 @@ fun SelectChildScreenRoot(
     authorizedChildren: List<AuthorizedChildNavigationData>,
     onNavigateToPhoneNumber: () -> Unit,
     onFinishLogin: () -> Unit,
+    onNavigateToAboutUs: () -> Unit,
+    onNavigateToPrivacyPolicy: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SelectChildViewModel = hiltViewModel(),
 ) {
@@ -49,6 +51,8 @@ fun SelectChildScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             SelectChildContract.Effect.NavigateToPhoneNumber -> onNavigateToPhoneNumber()
+            SelectChildContract.Effect.NavigateToAboutUs -> onNavigateToAboutUs()
+            SelectChildContract.Effect.NavigateToPrivacyPolicy -> onNavigateToPrivacyPolicy()
             SelectChildContract.Effect.FinishLogin -> onFinishLogin()
             is SelectChildContract.Effect.ShowMessage -> {
                 toastHost.show(effect.message, ParandeTopToastType.Error)
@@ -78,6 +82,10 @@ private fun SelectChildScreen(
         modifier = modifier,
         showInformationCard = false,
         onBackClick = { onAction(SelectChildContract.Action.BackClicked) },
+        onAboutUsClick = { onAction(SelectChildContract.Action.AboutUsClicked) },
+        onPrivacyPolicyClick = {
+            onAction(SelectChildContract.Action.PrivacyPolicyClicked)
+        },
     ) {
         LoginCard(modifier = Modifier.height(cardHeight)) {
             Column(

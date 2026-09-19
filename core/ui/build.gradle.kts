@@ -10,12 +10,6 @@ android {
     buildFeatures { buildConfig = true }
 }
 
-configurations.configureEach {
-    resolutionStrategy.force(
-        "androidx.compose.material3:material3-android:${libs.versions.composeMaterial3.get()}",
-    )
-}
-
 dependencies {
     // AndroidX & Lifecycle
     implementation(libs.androidx.runtime)

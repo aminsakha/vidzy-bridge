@@ -20,10 +20,18 @@ object PhoneNumberContract {
         data object SubmitClicked : Action
 
         data object BackClicked : Action
+
+        data object AboutUsClicked : Action
+
+        data object PrivacyPolicyClicked : Action
     }
 
     sealed interface Effect {
         data object NavigateBack : Effect
+
+        data object NavigateToAboutUs : Effect
+
+        data object NavigateToPrivacyPolicy : Effect
 
         data class NavigateToOtp(val mobileNumber: String, val expiresInSeconds: Int) : Effect
 

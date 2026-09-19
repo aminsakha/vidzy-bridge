@@ -28,4 +28,7 @@
     <string name="login_otp_error_invalid">کد تایید باید ۶ رقم باشه.</string>
     <string name="login_select_child_title">با کدوم فرزند وارد پرنده میشی؟</string>
     <string name="login_select_child_confirm">انتخاب</string>
+    <string name="info_about_title">درباره پرنده</string>
+    <string name="info_privacy_title">حریم خصوصی</string>
+    <string name="info_retry">دوباره تلاش کن</string>
 </resources>

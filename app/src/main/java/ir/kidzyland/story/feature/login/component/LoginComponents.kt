@@ -24,6 +24,8 @@ import ir.kidzyland.story.R
 @Composable
 internal fun LoginScreenScaffold(
     onBackClick: () -> Unit,
+    onAboutUsClick: () -> Unit,
+    onPrivacyPolicyClick: () -> Unit,
     modifier: Modifier = Modifier,
     showInformationCard: Boolean = true,
     content: @Composable () -> Unit,
@@ -54,7 +56,10 @@ internal fun LoginScreenScaffold(
             }
         }
 
-        LoginFooter()
+        LoginFooter(
+            onAboutUsClick = onAboutUsClick,
+            onPrivacyPolicyClick = onPrivacyPolicyClick,
+        )
     }
 }
 
@@ -124,22 +129,28 @@ private fun LoginInformationCard() {
 }
 
 @Composable
-private fun LoginFooter() {
+private fun LoginFooter(
+    onAboutUsClick: () -> Unit,
+    onPrivacyPolicyClick: () -> Unit,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LoginFooterLink(textRes = R.string.login_about)
-        LoginFooterLink(textRes = R.string.login_privacy)
+        LoginFooterLink(textRes = R.string.login_about, onClick = onAboutUsClick)
+        LoginFooterLink(textRes = R.string.login_privacy, onClick = onPrivacyPolicyClick)
     }
 }
 
 @Composable
-private fun LoginFooterLink(@StringRes textRes: Int) {
+private fun LoginFooterLink(
+    @StringRes textRes: Int,
+    onClick: () -> Unit,
+) {
     ParandeButton(
         text = stringResource(textRes),
-        onClick = {},
+        onClick = onClick,
         style = ParandeButtonStyle.Text,
         color = ParandeButtonColor.Primary,
         size = ParandeButtonSize.Medium,

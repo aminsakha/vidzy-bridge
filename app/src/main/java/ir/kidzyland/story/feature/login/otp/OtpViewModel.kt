@@ -48,6 +48,10 @@ constructor(
             OtpContract.Action.BackClicked,
             OtpContract.Action.EditPhoneNumberClicked ->
                 emitSideEffect(OtpContract.Effect.NavigateToPhoneNumber)
+            OtpContract.Action.AboutUsClicked ->
+                emitSideEffect(OtpContract.Effect.NavigateToAboutUs)
+            OtpContract.Action.PrivacyPolicyClicked ->
+                emitSideEffect(OtpContract.Effect.NavigateToPrivacyPolicy)
         }
     }
 

@@ -42,6 +42,8 @@ fun OtpScreenRoot(
     onNavigateToPhoneNumber: () -> Unit,
     onNavigateToSelectChild: (List<AuthorizedChildNavigationData>) -> Unit,
     onFinishLogin: () -> Unit,
+    onNavigateToAboutUs: () -> Unit,
+    onNavigateToPrivacyPolicy: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OtpViewModel = hiltViewModel(),
 ) {
@@ -79,6 +81,14 @@ fun OtpScreenRoot(
                 otpRetrieverDelegate.stop()
                 onNavigateToPhoneNumber()
             }
+            OtpContract.Effect.NavigateToAboutUs -> {
+                otpRetrieverDelegate.stop()
+                onNavigateToAboutUs()
+            }
+            OtpContract.Effect.NavigateToPrivacyPolicy -> {
+                otpRetrieverDelegate.stop()
+                onNavigateToPrivacyPolicy()
+            }
             is OtpContract.Effect.NavigateToSelectChild -> {
                 otpRetrieverDelegate.stop()
                 onNavigateToSelectChild(effect.authorizedChildren)
@@ -114,6 +124,8 @@ private fun OtpScreen(
     LoginScreenScaffold(
         modifier = modifier,
         onBackClick = { onAction(OtpContract.Action.BackClicked) },
+        onAboutUsClick = { onAction(OtpContract.Action.AboutUsClicked) },
+        onPrivacyPolicyClick = { onAction(OtpContract.Action.PrivacyPolicyClicked) },
     ) {
         LoginCard(modifier = Modifier.animateContentSize().height(cardHeight)) {
             Column(

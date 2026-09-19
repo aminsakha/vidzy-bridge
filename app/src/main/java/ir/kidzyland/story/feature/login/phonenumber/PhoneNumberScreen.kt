@@ -31,6 +31,8 @@ import ir.kidzyland.core.ui.R as CoreUiR
 fun PhoneNumberScreenRoot(
     onNavigateBack: () -> Unit,
     onNavigateToOtp: (mobileNumber: String, expiresInSeconds: Int) -> Unit,
+    onNavigateToAboutUs: () -> Unit,
+    onNavigateToPrivacyPolicy: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PhoneNumberViewModel = hiltViewModel(),
 ) {
@@ -44,6 +46,8 @@ fun PhoneNumberScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             PhoneNumberContract.Effect.NavigateBack -> onNavigateBack()
+            PhoneNumberContract.Effect.NavigateToAboutUs -> onNavigateToAboutUs()
+            PhoneNumberContract.Effect.NavigateToPrivacyPolicy -> onNavigateToPrivacyPolicy()
             is PhoneNumberContract.Effect.NavigateToOtp ->
                 onNavigateToOtp(effect.mobileNumber, effect.expiresInSeconds)
             is PhoneNumberContract.Effect.ShowMessage -> {
@@ -68,6 +72,10 @@ private fun PhoneNumberScreen(
     LoginScreenScaffold(
         modifier = modifier,
         onBackClick = { onAction(PhoneNumberContract.Action.BackClicked) },
+        onAboutUsClick = { onAction(PhoneNumberContract.Action.AboutUsClicked) },
+        onPrivacyPolicyClick = {
+            onAction(PhoneNumberContract.Action.PrivacyPolicyClicked)
+        },
     ) {
         LoginCard(
             modifier =

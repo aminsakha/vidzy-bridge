@@ -46,6 +46,10 @@ constructor(
             PhoneNumberContract.Action.SubmitClicked -> submitMobileNumber()
             PhoneNumberContract.Action.BackClicked ->
                 emitSideEffect(PhoneNumberContract.Effect.NavigateBack)
+            PhoneNumberContract.Action.AboutUsClicked ->
+                emitSideEffect(PhoneNumberContract.Effect.NavigateToAboutUs)
+            PhoneNumberContract.Action.PrivacyPolicyClicked ->
+                emitSideEffect(PhoneNumberContract.Effect.NavigateToPrivacyPolicy)
         }
     }
 
