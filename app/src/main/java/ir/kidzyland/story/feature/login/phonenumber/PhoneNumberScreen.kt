@@ -1,13 +1,12 @@
 package ir.kidzyland.story.feature.login.phonenumber
 
-import android.widget.Toast
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -18,6 +17,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.textfield.ParandeTextField
+import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
+import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
@@ -30,12 +31,11 @@ import ir.kidzyland.core.ui.R as CoreUiR
 fun PhoneNumberScreenRoot(
     onNavigateBack: () -> Unit,
     onNavigateToOtp: (mobileNumber: String, expiresInSeconds: Int) -> Unit,
-    onLoginDisabled: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PhoneNumberViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val toastHost = LocalParandeToastHost.current
 
     LaunchedEffect(Unit) {
         viewModel.onAction(PhoneNumberContract.Action.InitialDataRequested)
@@ -44,12 +44,10 @@ fun PhoneNumberScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             PhoneNumberContract.Effect.NavigateBack -> onNavigateBack()
-            PhoneNumberContract.Effect.LoginDisabled -> onLoginDisabled()
             is PhoneNumberContract.Effect.NavigateToOtp ->
                 onNavigateToOtp(effect.mobileNumber, effect.expiresInSeconds)
             is PhoneNumberContract.Effect.ShowMessage -> {
-                val message = effect.message.asString(context)
-                if (message.isNotBlank()) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                toastHost.show(effect.message, ParandeTopToastType.Error)
             }
         }
     }
@@ -72,7 +70,9 @@ private fun PhoneNumberScreen(
         onBackClick = { onAction(PhoneNumberContract.Action.BackClicked) },
     ) {
         LoginCard(
-            modifier = Modifier.height(if (state.validationError == null) 195.dp else 214.dp)
+            modifier =
+                Modifier.animateContentSize()
+                    .height(if (state.hasValidationError) 214.dp else 195.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 49.dp, vertical = 24.dp),
@@ -94,10 +94,10 @@ private fun PhoneNumberScreen(
                     label = stringResource(R.string.login_phone_placeholder),
                     helperText =
                         stringResource(R.string.login_phone_error)
-                            .takeIf { state.validationError != null },
+                            .takeIf { state.hasValidationError },
                     leadingIcon = CoreUiR.drawable.ic_parande_text_field_phone,
                     enabled = !state.isLoading && state.isLoginEnabled,
-                    isError = state.validationError != null,
+                    isError = state.hasValidationError,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
                 Spacer(Modifier.height(16.dp))
@@ -118,7 +118,10 @@ private fun PhoneNumberScreen(
 @Composable
 private fun PhoneNumberDefaultPreview() {
     ProvideParandeTheme {
-        PhoneNumberScreen(state = PhoneNumberContract.State(isInitialLoading = false), onAction = {})
+        PhoneNumberScreen(
+            state = PhoneNumberContract.State(isInitialLoading = false),
+            onAction = {},
+        )
     }
 }
 
@@ -127,7 +130,12 @@ private fun PhoneNumberDefaultPreview() {
 private fun PhoneNumberFilledPreview() {
     ProvideParandeTheme {
         PhoneNumberScreen(
-            state = PhoneNumberContract.State(mobileNumber = "09123456789", isInitialLoading = false),
+            state =
+                PhoneNumberContract.State(
+                    mobileNumber = "09123456789",
+                    isInitialLoading = false,
+                    canSubmit = true,
+                ),
             onAction = {},
         )
     }
@@ -141,7 +149,7 @@ private fun PhoneNumberErrorPreview() {
             state =
                 PhoneNumberContract.State(
                     mobileNumber = "09123",
-                    validationError = PhoneNumberContract.ValidationError.INVALID,
+                    hasValidationError = true,
                     isInitialLoading = false,
                 ),
             onAction = {},

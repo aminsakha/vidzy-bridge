@@ -1,6 +1,7 @@
 package ir.kidzyland.story.feature.login.otp
 
-import android.widget.Toast
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -9,40 +10,55 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.textfield.ParandeTextField
 import ir.kidzyland.core.ui.components.textfield.ParandeTextFieldType
+import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
+import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
-import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.login.component.LoginCard
 import ir.kidzyland.story.feature.login.component.LoginScreenScaffold
-import kotlinx.coroutines.flow.Flow
+import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
+import ir.kidzyland.story.feature.login.otp.receiver.OtpRetrieverDelegate
+import kotlinx.coroutines.flow.MutableSharedFlow
 
 @Composable
 fun OtpScreenRoot(
     phoneNumber: String,
     expiresInSeconds: Int,
-    receivedOtpCodes: Flow<String>,
     onNavigateToPhoneNumber: () -> Unit,
-    onNavigateToSelectChild: (List<User>) -> Unit,
-    onFinishLogin: (displayName: String?) -> Unit,
-    onStartListeningForOtp: () -> Unit,
+    onNavigateToSelectChild: (List<AuthorizedChildNavigationData>) -> Unit,
+    onFinishLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OtpViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val toastHost = LocalParandeToastHost.current
+    val receivedOtpCodes = remember { MutableSharedFlow<String>(extraBufferCapacity = 1) }
+    val otpRetrieverDelegate =
+        remember(context.applicationContext) {
+            OtpRetrieverDelegate(context.applicationContext) { otpCode ->
+                receivedOtpCodes.tryEmit(otpCode)
+            }
+        }
+
+    DisposableEffect(otpRetrieverDelegate) {
+        onDispose(otpRetrieverDelegate::stop)
+    }
 
     LaunchedEffect(receivedOtpCodes) {
         receivedOtpCodes.collect { code ->
@@ -54,19 +70,26 @@ fun OtpScreenRoot(
         viewModel.onAction(
             OtpContract.Action.InitializeOtpSession(phoneNumber, expiresInSeconds)
         )
-        if (phoneNumber.isNotBlank()) onStartListeningForOtp()
+        if (phoneNumber.isNotBlank()) otpRetrieverDelegate.start()
     }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
-            OtpContract.Effect.NavigateToPhoneNumber -> onNavigateToPhoneNumber()
-            is OtpContract.Effect.NavigateToSelectChild ->
+            OtpContract.Effect.NavigateToPhoneNumber -> {
+                otpRetrieverDelegate.stop()
+                onNavigateToPhoneNumber()
+            }
+            is OtpContract.Effect.NavigateToSelectChild -> {
+                otpRetrieverDelegate.stop()
                 onNavigateToSelectChild(effect.authorizedChildren)
-            is OtpContract.Effect.FinishLogin -> onFinishLogin(effect.displayName)
-            OtpContract.Effect.StartListeningForOtp -> onStartListeningForOtp()
+            }
+            OtpContract.Effect.FinishLogin -> {
+                otpRetrieverDelegate.stop()
+                onFinishLogin()
+            }
+            OtpContract.Effect.StartListeningForOtp -> otpRetrieverDelegate.start()
             is OtpContract.Effect.ShowMessage -> {
-                val message = effect.message.asString(context)
-                if (message.isNotBlank()) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                toastHost.show(effect.message, ParandeTopToastType.Error)
             }
         }
     }
@@ -80,12 +103,11 @@ private fun OtpScreen(
     onAction: (OtpContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val showResend = state.remainingSeconds <= 0
+    val showResend = state.isSessionInitialized && state.remainingSeconds <= 0
     val cardHeight =
         when {
             showResend -> 278.dp
             state.hasOtpError -> 257.dp
-            state.otpCode.isNotEmpty() -> 246.dp
             else -> 238.dp
         }
 
@@ -93,9 +115,9 @@ private fun OtpScreen(
         modifier = modifier,
         onBackClick = { onAction(OtpContract.Action.BackClicked) },
     ) {
-        LoginCard(modifier = Modifier.height(cardHeight)) {
+        LoginCard(modifier = Modifier.animateContentSize().height(cardHeight)) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 49.dp, vertical = 24.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 49.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -119,52 +141,62 @@ private fun OtpScreen(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(24.dp))
-                ParandeTextField(
-                    value = state.otpCode,
-                    onValueChange = { onAction(OtpContract.Action.OtpCodeChanged(it)) },
-                    modifier = Modifier.width(215.dp),
-                    helperText =
-                        if (state.hasOtpError) {
-                            stringResource(R.string.login_otp_error_invalid)
-                        } else {
-                            stringResource(
-                                R.string.login_otp_countdown,
-                                formatOtpCountdown(state.remainingSeconds),
-                            )
-                        },
-                    enabled = !state.isLoading,
-                    isError = state.hasOtpError,
-                    type = ParandeTextFieldType.Code,
-                    keyboardOptions =
-                        KeyboardOptions(
-                            keyboardType = KeyboardType.NumberPassword,
-                            imeAction = ImeAction.Done,
-                        ),
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    ParandeTextField(
+                        value = state.otpCode,
+                        onValueChange = { onAction(OtpContract.Action.OtpCodeChanged(it)) },
+                        modifier = Modifier.width(215.dp),
+                        helperText =
+                            if (state.hasOtpError) {
+                                stringResource(R.string.login_otp_error_invalid)
+                            } else {
+                                stringResource(
+                                    R.string.login_otp_countdown,
+                                    state.formattedCountdown,
+                                )
+                            },
+                        isError = state.hasOtpError,
+                        type = ParandeTextFieldType.Code,
+                        keyboardOptions =
+                            KeyboardOptions(
+                                keyboardType = KeyboardType.NumberPassword,
+                                imeAction = ImeAction.Done,
+                            ),
+                    )
+                }
 
-                if (showResend) {
-                    Spacer(Modifier.height(12.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.login_otp_not_received),
-                            style = ParandeTheme.typography.overlineSmall,
-                            color = ParandeTheme.colors.textOnSurface,
-                        )
-                        ParandeButton(
-                            text = stringResource(R.string.login_otp_resend),
-                            onClick = { onAction(OtpContract.Action.ResendClicked) },
-                            style = ParandeButtonStyle.Text,
-                            color = ParandeButtonColor.Tertiary,
-                            size = ParandeButtonSize.Tiny,
-                            enabled = state.canResend,
-                        )
+                Crossfade(targetState = showResend, label = "OtpResend") { isResendVisible ->
+                    if (isResendVisible) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Spacer(Modifier.height(12.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.login_otp_not_received),
+                                    style = ParandeTheme.typography.overlineSmall,
+                                    color = ParandeTheme.colors.textOnSurface,
+                                )
+                                ParandeButton(
+                                    text = stringResource(R.string.login_otp_resend),
+                                    onClick = {
+                                        onAction(OtpContract.Action.ResendClicked)
+                                    },
+                                    style = ParandeButtonStyle.Text,
+                                    color = ParandeButtonColor.Tertiary,
+                                    size = ParandeButtonSize.Tiny,
+                                    enabled = state.canResend,
+                                )
+                            }
+                        }
                     }
                 }
 
-                Spacer(Modifier.height(if (showResend) 16.dp else 16.dp))
+                Spacer(Modifier.height(16.dp))
                 ParandeButton(
                     text = stringResource(R.string.login_continue),
                     onClick = { onAction(OtpContract.Action.SubmitClicked) },
@@ -183,7 +215,14 @@ private fun OtpScreen(
 private fun OtpDefaultPreview() {
     ProvideParandeTheme {
         OtpScreen(
-            state = OtpContract.State(phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹", remainingSeconds = 97),
+            state =
+                OtpContract.State(
+                    phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
+                    isSessionInitialized = true,
+                    remainingSeconds = 97,
+                    formattedCountdown = "01 : 37",
+                    canResend = false,
+                ),
             onAction = {},
         )
     }
@@ -198,7 +237,11 @@ private fun OtpEnteredPreview() {
                 OtpContract.State(
                     phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
                     otpCode = "123456",
+                    isSessionInitialized = true,
                     remainingSeconds = 27,
+                    formattedCountdown = "00 : 27",
+                    canSubmit = true,
+                    canResend = false,
                 ),
             onAction = {},
         )
@@ -214,8 +257,11 @@ private fun OtpErrorPreview() {
                 OtpContract.State(
                     phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
                     otpCode = "123",
+                    isSessionInitialized = true,
                     remainingSeconds = 45,
+                    formattedCountdown = "00 : 45",
                     hasOtpError = true,
+                    canResend = false,
                 ),
             onAction = {},
         )
@@ -227,7 +273,11 @@ private fun OtpErrorPreview() {
 private fun OtpResendPreview() {
     ProvideParandeTheme {
         OtpScreen(
-            state = OtpContract.State(phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹"),
+            state =
+                OtpContract.State(
+                    phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
+                    isSessionInitialized = true,
+                ),
             onAction = {},
         )
     }
@@ -242,8 +292,11 @@ private fun OtpLoadingPreview() {
                 OtpContract.State(
                     phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
                     otpCode = "123456",
+                    isSessionInitialized = true,
                     remainingSeconds = 27,
+                    formattedCountdown = "00 : 27",
                     isLoading = true,
+                    canResend = false,
                 ),
             onAction = {},
         )

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.components.toast.ParandeToastHost
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.navigation.ParandeNavigation
 
@@ -18,11 +19,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ProvideParandeTheme {
-                ParandeNavigation(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .safeDrawingPadding(),
-                )
+                ParandeToastHost {
+                    ParandeNavigation(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .safeDrawingPadding(),
+                    )
+                }
             }
         }
     }

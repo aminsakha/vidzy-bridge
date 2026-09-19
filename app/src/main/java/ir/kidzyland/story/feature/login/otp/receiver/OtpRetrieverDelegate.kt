@@ -55,6 +55,6 @@ class OtpRetrieverDelegate(
     }
 
     private companion object {
-        val OTP_REGEX = Regex("(?<!\\d)\\d{6}(?!\\d)")
+        val OTP_REGEX = Regex("\\d{6}")
     }
 }

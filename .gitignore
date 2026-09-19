@@ -233,3 +233,6 @@ fabric.properties
 !/gradle/wrapper/gradle-wrapper.jar
 
 .qodo
+
+# Temporary agent task state. Keep durable guidance in AGENTS.md or docs/agent/.
+/.tasks/

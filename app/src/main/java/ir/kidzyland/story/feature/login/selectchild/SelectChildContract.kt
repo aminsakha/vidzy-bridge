@@ -1,7 +1,7 @@
 package ir.kidzyland.story.feature.login.selectchild
 
 import ir.kidzyland.core.ui.common.UiText
-import ir.kidzyland.domain.models.profile.User
+import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
 
 object SelectChildContract {
     data class State(
@@ -9,10 +9,8 @@ object SelectChildContract {
         val selectedChildSsoId: Long? = null,
         val isLoading: Boolean = false,
         val errorMessage: UiText? = null,
-    ) {
-        val canSubmit: Boolean
-            get() = selectedChildSsoId != null && !isLoading
-    }
+        val canSubmit: Boolean = false,
+    )
 
     data class AuthorizedChildUiModel(
         val ssoId: Long,
@@ -21,7 +19,9 @@ object SelectChildContract {
     )
 
     sealed interface Action {
-        data class Initialize(val authorizedChildren: List<User>) : Action
+        data class Initialize(
+            val authorizedChildren: List<AuthorizedChildNavigationData>,
+        ) : Action
 
         data class ChildClicked(val ssoId: Long) : Action
 
@@ -33,7 +33,7 @@ object SelectChildContract {
     sealed interface Effect {
         data object NavigateToPhoneNumber : Effect
 
-        data class FinishLogin(val displayName: String) : Effect
+        data object FinishLogin : Effect
 
         data class ShowMessage(val message: UiText) : Effect
     }

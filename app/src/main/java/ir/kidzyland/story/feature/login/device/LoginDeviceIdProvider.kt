@@ -1,15 +1,14 @@
 package ir.kidzyland.story.feature.login.device
 
-import com.google.firebase.messaging.FirebaseMessaging
+import com.google.firebase.installations.FirebaseInstallations
 import kotlinx.coroutines.suspendCancellableCoroutine
 import javax.inject.Inject
 import kotlin.coroutines.resume
 
-class FirebaseLoginDeviceTokenProvider @Inject constructor() : LoginDeviceTokenProvider {
-    @Suppress("DEPRECATION")
-    override suspend fun getToken(): String? =
+class LoginDeviceIdProvider @Inject constructor() {
+    suspend fun getDeviceId(): String? =
         suspendCancellableCoroutine { continuation ->
-            FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            FirebaseInstallations.getInstance().id.addOnCompleteListener { task ->
                 if (continuation.isActive) {
                     continuation.resume(if (task.isSuccessful) task.result else null)
                 }

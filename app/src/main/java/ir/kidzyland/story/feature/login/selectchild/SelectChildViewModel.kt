@@ -7,10 +7,10 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.domain.models.profile.UserType
 import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
-import ir.kidzyland.story.feature.login.device.LoginDeviceTokenProvider
+import ir.kidzyland.story.feature.login.device.LoginDeviceIdProvider
+import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
 import ir.kidzyland.story.mapper.toUiText
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -20,16 +20,20 @@ class SelectChildViewModel
 @Inject
 constructor(
     private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
-    private val loginDeviceTokenProvider: LoginDeviceTokenProvider,
+    private val loginDeviceIdProvider: LoginDeviceIdProvider,
     private val sendEventUseCase: ISendEventUseCase,
 ) :
     MviViewModel<
-        SelectChildContract.State,
-        SelectChildContract.Action,
-        SelectChildContract.Effect,
-    >(initialUiState = SelectChildContract.State()) {
+            SelectChildContract.State,
+            SelectChildContract.Action,
+            SelectChildContract.Effect,
+            >(initialUiState = SelectChildContract.State()) {
     private var deviceId: String? = null
-    private var hasRequestedDeviceId = false
+    private var initializedChildren: List<AuthorizedChildNavigationData>? = null
+
+    init {
+        viewModelScope.launch { deviceId = loginDeviceIdProvider.getDeviceId() }
+    }
 
     override fun onAction(action: SelectChildContract.Action) {
         when (action) {
@@ -41,24 +45,26 @@ constructor(
         }
     }
 
-    private fun initialize(children: List<User>) {
-        if (uiState.value.isLoading) return
-        loadDeviceId()
+    private fun initialize(children: List<AuthorizedChildNavigationData>) {
+        val distinctChildren = children.distinctBy(AuthorizedChildNavigationData::ssoId)
+        if (distinctChildren.isEmpty()) {
+            emitSideEffect(SelectChildContract.Effect.NavigateToPhoneNumber)
+            return
+        }
+        if (initializedChildren == distinctChildren) return
+        initializedChildren = distinctChildren
+        val selectedChildSsoId = uiState.value.selectedChildSsoId?.takeIf { selectedId ->
+            distinctChildren.any { it.ssoId == selectedId }
+        }
         updateUiState {
             copy(
-                authorizedChildren = children.map { child -> child.toUiModel() },
-                selectedChildSsoId = selectedChildSsoId?.takeIf { selectedId ->
-                    children.any { it.ssoId == selectedId }
-                },
+                authorizedChildren = distinctChildren.map { child -> child.toUiModel() },
+                selectedChildSsoId = selectedChildSsoId,
+                isLoading = false,
                 errorMessage = null,
+                canSubmit = selectedChildSsoId != null,
             )
         }
-    }
-
-    private fun loadDeviceId() {
-        if (hasRequestedDeviceId) return
-        hasRequestedDeviceId = true
-        viewModelScope.launch { deviceId = loginDeviceTokenProvider.getToken() }
     }
 
     private fun selectChild(ssoId: Long) {
@@ -67,7 +73,9 @@ constructor(
         if (currentState.authorizedChildren.none { it.ssoId == ssoId }) return
 
         sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
-        updateUiState { copy(selectedChildSsoId = ssoId, errorMessage = null) }
+        updateUiState {
+            copy(selectedChildSsoId = ssoId, errorMessage = null, canSubmit = true)
+        }
     }
 
     private fun submitSelectedChild() {
@@ -78,7 +86,7 @@ constructor(
                 it.ssoId == currentState.selectedChildSsoId
             } ?: return
 
-        updateUiState { copy(isLoading = true, errorMessage = null) }
+        updateUiState { copy(isLoading = true, errorMessage = null, canSubmit = false) }
         viewModelScope.launch {
             when (
                 val result =
@@ -86,16 +94,19 @@ constructor(
             ) {
                 is Result.Success -> {
                     sendLoginResultEvent(isSuccess = true)
-                    updateUiState { copy(isLoading = false) }
-                    emitSideEffect(SelectChildContract.Effect.FinishLogin(selectedChild.name))
+                    updateUiState { copy(isLoading = false, canSubmit = true) }
+                    emitSideEffect(SelectChildContract.Effect.FinishLogin)
                 }
+
                 is Result.Error -> {
                     sendLoginResultEvent(
                         isSuccess = false,
                         errorMessage = result.error.analyticsName(),
                     )
                     val message = result.error.toUiText()
-                    updateUiState { copy(isLoading = false, errorMessage = message) }
+                    updateUiState {
+                        copy(isLoading = false, errorMessage = message, canSubmit = true)
+                    }
                     emitSideEffect(SelectChildContract.Effect.ShowMessage(message))
                 }
             }
@@ -112,7 +123,8 @@ constructor(
         )
     }
 
-    private fun User.toUiModel(): SelectChildContract.AuthorizedChildUiModel =
+    private fun AuthorizedChildNavigationData.toUiModel():
+            SelectChildContract.AuthorizedChildUiModel =
         SelectChildContract.AuthorizedChildUiModel(
             ssoId = ssoId,
             name = name?.takeIf(String::isNotBlank) ?: username,

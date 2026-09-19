@@ -71,14 +71,15 @@ fun ParandeTextField(
         animationSpec = tween(160),
         label = "TextFieldContainer",
     )
-    val contentColor by animateColorAsState(
-        targetValue = when {
-            !enabled -> colors.textDisable
-            focused || value.isNotEmpty() -> colors.textBrand
-            else -> colors.textOnSurfaceVariant
-        },
+    val enteredTextColor by animateColorAsState(
+        targetValue = if (enabled) colors.textBrand else colors.textDisable,
         animationSpec = tween(160),
-        label = "TextFieldContent",
+        label = "TextFieldEnteredText",
+    )
+    val hintColor by animateColorAsState(
+        targetValue = if (enabled) colors.textOnSurfaceVariant else colors.textDisable,
+        animationSpec = tween(160),
+        label = "TextFieldHint",
     )
     val helperColor by animateColorAsState(
         targetValue = when {
@@ -93,6 +94,11 @@ fun ParandeTextField(
         targetValue = if (enabled) colors.onTertiaryContainer else colors.onSurfaceDisable,
         animationSpec = tween(160),
         label = "TextFieldIcon",
+    )
+    val codePlaceholderColor by animateColorAsState(
+        targetValue = if (enabled) colors.borderVariant else colors.borderDisabled,
+        animationSpec = tween(160),
+        label = "TextFieldCodePlaceholder",
     )
     val isCode = type == ParandeTextFieldType.Code
 
@@ -109,9 +115,9 @@ fun ParandeTextField(
                 singleLine = true,
                 keyboardOptions = keyboardOptions,
                 interactionSource = interactionSource,
-                cursorBrush = SolidColor(contentColor),
+                cursorBrush = SolidColor(enteredTextColor),
                 textStyle = ParandeTheme.typography.labelSmall.copy(
-                    color = contentColor,
+                    color = enteredTextColor,
                     textAlign = if (isCode) TextAlign.Center else TextAlign.Start,
                     textDirection = if (isCode) TextDirection.Ltr else TextDirection.Content,
                     letterSpacing = if (isCode) 18.sp else 0.sp,
@@ -121,7 +127,12 @@ fun ParandeTextField(
                         ParandeButtonContainer(
                             modifier = Modifier.matchParentSize(),
                             shape = RoundedCornerShape(8.dp),
-                            colors = ResolvedParandeButtonColors(containerColor, contentColor, borderColor),
+                            colors =
+                                ResolvedParandeButtonColors(
+                                    containerColor,
+                                    enteredTextColor,
+                                    borderColor,
+                                ),
                             hasBorder = true,
                         )
                         Row(
@@ -148,7 +159,7 @@ fun ParandeTextField(
                             }
                             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                                 if (isCode) {
-                                    val slotCount = maxOf(4, value.length)
+                                    val slotCount = maxOf(6, value.length)
                                     Box(Modifier.align(Alignment.Center).width((slotCount * 26 - 3).dp).height(20.dp)) {
                                         Row(
                                             modifier = Modifier.fillMaxSize().clearAndSetSemantics {},
@@ -157,8 +168,11 @@ fun ParandeTextField(
                                             repeat(slotCount) { index ->
                                                 ParandeCodeSlot(
                                                     digit = value.getOrNull(index),
-                                                    textStyle = ParandeTheme.typography.labelSmall.copy(color = contentColor),
-                                                    placeholderColor = if (enabled) colors.borderVariant else colors.borderDisabled,
+                                                    textStyle =
+                                                        ParandeTheme.typography.labelSmall.copy(
+                                                            color = enteredTextColor
+                                                        ),
+                                                    placeholderColor = codePlaceholderColor,
                                                     showCursor = enabled && focused && index == value.length,
                                                     modifier = Modifier.weight(1f),
                                                 )
@@ -171,7 +185,14 @@ fun ParandeTextField(
                                 } else {
                                     if (value.isEmpty()) {
                                         label?.let {
-                                            BasicText(it, style = ParandeTheme.typography.labelSmall.copy(color = contentColor), maxLines = 1)
+                                            BasicText(
+                                                text = it,
+                                                style =
+                                                    ParandeTheme.typography.labelSmall.copy(
+                                                        color = hintColor
+                                                    ),
+                                                maxLines = 1,
+                                            )
                                         }
                                     }
                                     innerTextField()

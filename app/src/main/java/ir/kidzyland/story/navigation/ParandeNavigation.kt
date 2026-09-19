@@ -1,74 +1,99 @@
 package ir.kidzyland.story.navigation
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.*
+import androidx.compose.animation.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.*
 import androidx.navigation3.ui.NavDisplay
-import ir.kidzyland.core.ui.components.toast.ParandeTopToast
-import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
-import ir.kidzyland.story.feature.home.HomeScreen
-import ir.kidzyland.story.feature.login.LoginFlowScreen
+import ir.kidzyland.story.feature.home.HomeScreenRoot
+import ir.kidzyland.story.feature.login.otp.OtpScreenRoot
+import ir.kidzyland.story.feature.login.phonenumber.PhoneNumberScreenRoot
+import ir.kidzyland.story.feature.login.selectchild.SelectChildScreenRoot
 import ir.kidzyland.story.feature.profile.ProfileScreen
-import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ParandeNavigation(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(HomeRoute)
-    var loginSuccessMessage by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(loginSuccessMessage) {
-        if (loginSuccessMessage != null) {
-            delay(LOGIN_SUCCESS_MESSAGE_DURATION_MILLIS.milliseconds)
-            loginSuccessMessage = null
+    val backStack = rememberNavBackStack(HomeRoute, PhoneNumberRoute)
+    val forwardDirection =
+        if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    val navigateToHome: () -> Unit = {
+        backStack.clear()
+        backStack.add(HomeRoute)
+    }
+    val navigateToPhoneNumber: () -> Unit = {
+        while (backStack.lastOrNull() !is PhoneNumberRoute && backStack.size > 1) {
+            backStack.removeLastOrNull()
         }
     }
 
-    Box(modifier = modifier) {
-        NavDisplay(
-            backStack = backStack,
-            modifier = Modifier.fillMaxSize(),
-            onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-            entryProvider = entryProvider {
-                entry<HomeRoute> {
-                    HomeScreen(
-                        onProfileClick = { backStack.add(ProfileRoute) },
-                        onLoginClick = { backStack.add(LoginRoute) },
-                    )
-                }
-                entry<ProfileRoute> {
-                    ProfileScreen()
-                }
-                entry<LoginRoute> {
-                    LoginFlowScreen(
-                        onNavigateBack = { backStack.removeLastOrNull() },
-                        onLoginFinished = { successMessage ->
-                            if (backStack.lastOrNull() is LoginRoute) {
-                                backStack.removeLastOrNull()
-                            }
-                            if (backStack.isEmpty()) backStack.add(HomeRoute)
-                            loginSuccessMessage = successMessage
-                        },
-                    )
-                }
-            },
-        )
-
-        loginSuccessMessage?.let { message ->
-            ParandeTopToast(
-                message = message,
-                modifier = Modifier.width(312.dp),
-                type = ParandeTopToastType.Secondary,
-            )
-        }
-    }
+    NavDisplay(
+        backStack = backStack,
+        modifier = modifier.fillMaxSize(),
+        onBack = {
+            if (backStack.lastOrNull() is SelectChildRoute) {
+                navigateToPhoneNumber()
+            } else if (backStack.size > 1) {
+                backStack.removeLastOrNull()
+            }
+        },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        transitionSpec = { horizontalSlideTransition(forwardDirection) },
+        popTransitionSpec = { horizontalSlideTransition(-forwardDirection) },
+        predictivePopTransitionSpec = { horizontalSlideTransition(-forwardDirection) },
+        entryProvider = entryProvider {
+            entry<HomeRoute> {
+                HomeScreenRoot()
+            }
+            entry<ProfileRoute> {
+                ProfileScreen()
+            }
+            entry<PhoneNumberRoute> {
+                PhoneNumberScreenRoot(
+                    onNavigateBack = { backStack.removeLastOrNull() },
+                    onNavigateToOtp = { phoneNumber, expiresInSeconds ->
+                        backStack.add(OtpRoute(phoneNumber, expiresInSeconds))
+                    },
+                )
+            }
+            entry<OtpRoute> { route ->
+                OtpScreenRoot(
+                    phoneNumber = route.phoneNumber,
+                    expiresInSeconds = route.expiresInSeconds,
+                    onNavigateToPhoneNumber = navigateToPhoneNumber,
+                    onNavigateToSelectChild = { authorizedChildren ->
+                        backStack.add(SelectChildRoute(authorizedChildren))
+                    },
+                    onFinishLogin = navigateToHome,
+                )
+            }
+            entry<SelectChildRoute> { route ->
+                SelectChildScreenRoot(
+                    authorizedChildren = route.authorizedChildren,
+                    onNavigateToPhoneNumber = navigateToPhoneNumber,
+                    onFinishLogin = navigateToHome,
+                )
+            }
+        },
+    )
 }
 
-private const val LOGIN_SUCCESS_MESSAGE_DURATION_MILLIS = 2_000L
+private fun horizontalSlideTransition(direction: Int) =
+    slideInHorizontally(
+        initialOffsetX = { fullWidth -> fullWidth * direction },
+        animationSpec = tween(NAV_TRANSITION_DURATION_MILLIS, easing = FastOutSlowInEasing),
+    ) togetherWith
+        slideOutHorizontally(
+            targetOffsetX = { fullWidth -> -fullWidth * direction },
+            animationSpec = tween(NAV_TRANSITION_DURATION_MILLIS, easing = FastOutSlowInEasing),
+        )
+
+private const val NAV_TRANSITION_DURATION_MILLIS = 300

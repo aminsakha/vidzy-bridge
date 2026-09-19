@@ -1,6 +1,7 @@
 package ir.kidzyland.story.navigation
 
 import androidx.navigation3.runtime.NavKey
+import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -10,4 +11,15 @@ data object HomeRoute : NavKey
 data object ProfileRoute : NavKey
 
 @Serializable
-data object LoginRoute : NavKey
+data object PhoneNumberRoute : NavKey
+
+@Serializable
+data class OtpRoute(
+    val phoneNumber: String,
+    val expiresInSeconds: Int,
+) : NavKey
+
+@Serializable
+data class SelectChildRoute(
+    val authorizedChildren: List<AuthorizedChildNavigationData>,
+) : NavKey

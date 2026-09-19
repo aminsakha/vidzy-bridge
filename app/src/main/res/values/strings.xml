@@ -26,9 +26,6 @@
     <string name="login_otp_resend">دریافت دوباره کد</string>
     <string name="login_otp_error_empty">لطفا کد تایید رو وارد کن.</string>
     <string name="login_otp_error_invalid">کد تایید باید ۶ رقم باشه.</string>
-    <string name="login_edit_phone">ویرایش شماره</string>
     <string name="login_select_child_title">با کدوم فرزند وارد پرنده میشی؟</string>
     <string name="login_select_child_confirm">انتخاب</string>
-    <string name="login_success">به پرنده خوش اومدی!</string>
-    <string name="login_success_with_name">%1$s، به پرنده خوش اومدی!</string>
 </resources>

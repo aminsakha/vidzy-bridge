@@ -1,6 +1,7 @@
 package ir.kidzyland.core.ui.components.button
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -8,11 +9,9 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -51,28 +50,35 @@ fun ParandeButton(
         contentPadding = PaddingValues(horizontal = size.horizontalPadding),
         onClick = onClick,
     ) {
-        Row(
-            modifier = Modifier.alpha(if (loading) 0f else 1f),
-            horizontalArrangement = Arrangement.spacedBy(size.contentSpacing),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            leadingIcon?.let { icon ->
-                ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+        Crossfade(
+            targetState = loading,
+            modifier = Modifier.height(size.iconSize),
+            label = "ParandeButtonLoading",
+        ) { isLoading ->
+            Box(modifier = Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) {
+                if (isLoading) {
+                    ParandeButtonLoadingIndicator(size = size, color = buttonColors.content)
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(size.contentSpacing),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        leadingIcon?.let { icon ->
+                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+                        }
+
+                        BasicText(
+                            text = text,
+                            style = size.textStyle.copy(color = buttonColors.content),
+                            maxLines = 1,
+                        )
+
+                        trailingIcon?.let { icon ->
+                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+                        }
+                    }
+                }
             }
-
-            BasicText(
-                text = text,
-                style = size.textStyle.copy(color = buttonColors.content),
-                maxLines = 1,
-            )
-
-            trailingIcon?.let { icon ->
-                ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
-            }
-        }
-
-        if (loading) {
-            ParandeButtonLoadingIndicator(size = size, color = buttonColors.content)
         }
     }
 }
@@ -97,19 +103,26 @@ internal fun ParandeButtonSurface(
     val isPressed by interactionSource.collectIsPressedAsState()
     val frontOffset =
         animateFloatAsState(
-            targetValue = if (canClick && isPressed) pressDepthPx else 0f,
+            targetValue = if (isPressed) pressDepthPx else 0f,
             animationSpec =
-                when {
-                    !canClick -> snap()
-                    isPressed -> tween(100, easing = FastOutSlowInEasing)
-                    else -> tween(250, easing = FastOutSlowInEasing)
+                if (isPressed) {
+                    tween(100, easing = FastOutSlowInEasing)
+                } else {
+                    tween(250, easing = FastOutSlowInEasing)
                 },
             label = "ParandeButtonPressOffset",
         )
     val shape = RoundedCornerShape(size.cornerRadius)
 
     Box(
-        modifier = modifier.height(size.height),
+        modifier =
+            modifier.height(size.height).clickable(
+                enabled = canClick,
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.TopCenter,
     ) {
         ParandeButtonContainer(
@@ -125,13 +138,6 @@ internal fun ParandeButtonSurface(
                 Modifier.offset { IntOffset(x = 0, y = frontOffset.value.roundToInt()) }
                     .height(size.height - pressDepth)
                     .clip(shape)
-                    .clickable(
-                        enabled = canClick,
-                        interactionSource = interactionSource,
-                        indication = ripple(bounded = true, color = colors.content.copy(alpha = 0.24f)),
-                        role = Role.Button,
-                        onClick = onClick,
-                    )
                     .padding(contentPadding),
             contentAlignment = Alignment.Center,
             content = content,

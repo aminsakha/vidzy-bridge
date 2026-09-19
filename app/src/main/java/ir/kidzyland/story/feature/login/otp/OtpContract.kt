@@ -1,22 +1,20 @@
 package ir.kidzyland.story.feature.login.otp
 
 import ir.kidzyland.core.ui.common.UiText
-import ir.kidzyland.domain.models.profile.User
+import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
 
 object OtpContract {
     data class State(
         val phoneNumber: String = "",
         val otpCode: String = "",
+        val isSessionInitialized: Boolean = false,
         val remainingSeconds: Int = 0,
+        val formattedCountdown: String = "00 : 00",
         val isLoading: Boolean = false,
         val hasOtpError: Boolean = false,
-    ) {
-        val canSubmit: Boolean
-            get() = otpCode.length == OTP_CODE_LENGTH && !isLoading
-
-        val canResend: Boolean
-            get() = remainingSeconds <= 0 && !isLoading
-    }
+        val canSubmit: Boolean = false,
+        val canResend: Boolean = false,
+    )
 
     sealed interface Action {
         data class InitializeOtpSession(
@@ -38,39 +36,14 @@ object OtpContract {
     sealed interface Effect {
         data object NavigateToPhoneNumber : Effect
 
-        data class NavigateToSelectChild(val authorizedChildren: List<User>) : Effect
+        data class NavigateToSelectChild(
+            val authorizedChildren: List<AuthorizedChildNavigationData>,
+        ) : Effect
 
-        data class FinishLogin(val displayName: String?) : Effect
+        data object FinishLogin : Effect
 
         data object StartListeningForOtp : Effect
 
         data class ShowMessage(val message: UiText) : Effect
     }
-
-    internal sealed interface AuthorizedChildrenResolution {
-        data object Parent : AuthorizedChildrenResolution
-
-        data class SingleChild(val child: User) : AuthorizedChildrenResolution
-
-        data class SelectChildren(val children: List<User>) : AuthorizedChildrenResolution
-    }
 }
-
-internal fun validateOtpCode(otpCode: String): Boolean =
-    otpCode.length == OTP_CODE_LENGTH && otpCode.all(Char::isDigit)
-
-internal fun formatOtpCountdown(remainingSeconds: Int): String {
-    val safeSeconds = remainingSeconds.coerceAtLeast(0)
-    return "%02d : %02d".format(safeSeconds / 60, safeSeconds % 60)
-}
-
-internal fun resolveAuthorizedChildren(
-    children: List<User>
-): OtpContract.AuthorizedChildrenResolution =
-    when (children.size) {
-        0 -> OtpContract.AuthorizedChildrenResolution.Parent
-        1 -> OtpContract.AuthorizedChildrenResolution.SingleChild(children.first())
-        else -> OtpContract.AuthorizedChildrenResolution.SelectChildren(children)
-    }
-
-internal const val OTP_CODE_LENGTH = 6

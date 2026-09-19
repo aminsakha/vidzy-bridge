@@ -1,16 +1,15 @@
 package ir.kidzyland.story.feature.login.selectchild
 
-import android.widget.Toast
-import androidx.compose.foundation.border
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.lerp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,24 +21,26 @@ import ir.kidzyland.core.ui.components.avatar.ParandeAvatar
 import ir.kidzyland.core.ui.components.avatar.ParandeAvatarSize
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
+import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
+import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
-import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.login.component.LoginCard
 import ir.kidzyland.story.feature.login.component.LoginScreenScaffold
+import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
 
 @Composable
 fun SelectChildScreenRoot(
-    authorizedChildren: List<User>,
+    authorizedChildren: List<AuthorizedChildNavigationData>,
     onNavigateToPhoneNumber: () -> Unit,
-    onFinishLogin: (displayName: String) -> Unit,
+    onFinishLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SelectChildViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val toastHost = LocalParandeToastHost.current
 
     LaunchedEffect(authorizedChildren) {
         viewModel.onAction(SelectChildContract.Action.Initialize(authorizedChildren))
@@ -48,10 +49,9 @@ fun SelectChildScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             SelectChildContract.Effect.NavigateToPhoneNumber -> onNavigateToPhoneNumber()
-            is SelectChildContract.Effect.FinishLogin -> onFinishLogin(effect.displayName)
+            SelectChildContract.Effect.FinishLogin -> onFinishLogin()
             is SelectChildContract.Effect.ShowMessage -> {
-                val message = effect.message.asString(context)
-                if (message.isNotBlank()) Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                toastHost.show(effect.message, ParandeTopToastType.Error)
             }
         }
     }
@@ -94,7 +94,7 @@ private fun SelectChildScreen(
                 FlowRow(
                     modifier = Modifier.width(264.dp),
                     maxItemsInEachRow = 3,
-                    horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.Start),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     state.authorizedChildren.forEach { child ->
@@ -141,7 +141,40 @@ private fun SelectChildItem(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-//    val previewAvatar = if (LocalInspectionMode.current) ir.kidzyland.core.ui.R.drawable.ic_placeholder_avatar_core_version else null
+    val ringColor = ParandeTheme.colors.tertiary
+    val selectionTransition =
+        updateTransition(targetState = isSelected, label = "SelectChildSelection")
+    val ringScale by
+        selectionTransition.animateFloat(
+            transitionSpec = {
+                spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                )
+            },
+            label = "SelectChildRingScale",
+        ) { selected ->
+            if (selected) 1f else 0.88f
+        }
+    val ringAlpha by
+        selectionTransition.animateFloat(
+            transitionSpec = {
+                spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMedium,
+                )
+            },
+            label = "SelectChildRingAlpha",
+        ) { selected ->
+            if (selected) 1f else 0f
+        }
+    val textStyleProgress by
+        selectionTransition.animateFloat(
+            transitionSpec = { tween(durationMillis = 150) },
+            label = "SelectChildTextStyle",
+        ) { selected ->
+            if (selected) 1f else 0f
+        }
 
     Column(
         modifier = Modifier.width(72.dp).clickable(enabled = enabled, onClick = onClick),
@@ -150,18 +183,17 @@ private fun SelectChildItem(
         Box(
             modifier =
                 Modifier.size(72.dp)
-                    .then(
-                        if (isSelected) {
-                            Modifier.border(3.dp, ParandeTheme.colors.tertiary, CircleShape)
-                        } else {
-                            Modifier
-                        }
-                    ),
+                    .drawBehind {
+                        drawCircle(
+                            color = ringColor.copy(alpha = ringAlpha),
+                            radius = size.minDimension / 2f * ringScale,
+                        )
+                    },
             contentAlignment = Alignment.Center,
         ) {
             ParandeAvatar(
                 size = ParandeAvatarSize.Giant,
-                imageModel =  child.avatar,
+                imageModel = child.avatar,
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -169,11 +201,11 @@ private fun SelectChildItem(
             text = child.name,
             modifier = Modifier.fillMaxWidth(),
             style =
-                if (isSelected) {
-                    ParandeTheme.typography.titleMedium
-                } else {
-                    ParandeTheme.typography.bodyLarge
-                },
+                lerp(
+                    ParandeTheme.typography.bodyLarge,
+                    ParandeTheme.typography.titleMedium,
+                    textStyleProgress,
+                ),
             color = ParandeTheme.colors.textBrand,
             textAlign = TextAlign.Center,
             maxLines = 1,
@@ -213,17 +245,29 @@ private fun SelectFiveChildrenPreview() {
     }
 }
 
-@Preview(name = "انتخاب کودک - انتخاب‌شده", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(
+    name = "انتخاب کودک - تعاملی",
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 760,
+)
 @Composable
 private fun SelectChildSelectedPreview() {
+    var selectedChildSsoId by remember { mutableStateOf<Long?>(2L) }
+
     ProvideParandeTheme {
         SelectChildScreen(
             state =
                 SelectChildContract.State(
                     authorizedChildren = previewChildren.take(2),
-                    selectedChildSsoId = 2,
+                    selectedChildSsoId = selectedChildSsoId,
+                    canSubmit = selectedChildSsoId != null,
                 ),
-            onAction = {},
+            onAction = { action ->
+                if (action is SelectChildContract.Action.ChildClicked) {
+                    selectedChildSsoId = action.ssoId
+                }
+            },
         )
     }
 }
@@ -254,6 +298,7 @@ private fun SelectChildErrorPreview() {
                     authorizedChildren = previewChildren.take(2),
                     selectedChildSsoId = 2,
                     errorMessage = UiText.DynamicString("اینترنت رو چک کن"),
+                    canSubmit = true,
                 ),
             onAction = {},
         )
