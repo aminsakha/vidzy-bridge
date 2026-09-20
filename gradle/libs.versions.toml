@@ -58,7 +58,7 @@ hiltAndroidx = "1.4.0"
 # Async & Data Flow
 coroutines = "1.11.0"
 combineLivedata = "2.0.0"
-paging = "3.5.0"
+paging = "3.5.1"
 kotlinxImmutable = "0.5.1"
 kotlin-metadata-jvm = "2.3.0-Beta1"
 
@@ -166,6 +166,7 @@ room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 # Paging
 paging-runtime = { module = "androidx.paging:paging-runtime", version.ref = "paging" }
 paging-common = { module = "androidx.paging:paging-common", version.ref = "paging" }
+paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
 
 # Media
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
@@ -179,6 +180,7 @@ media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }
 coil3-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil3" }
+coil3-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil3" }
 
 # Utilities
 persian-date = { group = "com.github.samanzamani", name = "PersianDate", version.ref = "persianDate" }

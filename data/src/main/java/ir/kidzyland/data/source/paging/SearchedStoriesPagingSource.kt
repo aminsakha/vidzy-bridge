@@ -19,19 +19,17 @@ import ir.kidzyland.domain.models.story.SearchedStoryState
 class SearchedStoriesPagingSource(private val storyName: String, private val api: StoryApiService) :
     PagingSource<Int, SearchedStoryState>() {
     override fun getRefreshKey(state: PagingState<Int, SearchedStoryState>): Int? =
-        state.anchorPosition?.let { anchor ->
-            state.closestPageToPosition(anchor)?.prevKey?.plus(1)
-                ?: state.closestPageToPosition(anchor)?.nextKey?.minus(1)
+        state.anchorPosition?.let { anchorPosition ->
+            (anchorPosition - state.config.initialLoadSize / 2).coerceAtLeast(0)
         }
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, SearchedStoryState> {
-        val currentPage = params.key ?: 1
-        val offset = (currentPage - 1) * params.loadSize
+        val offset = params.key ?: 0
 
         val data = api.searchStory(name = storyName, offset = offset, pageSize = params.loadSize)
 
         if (
-            currentPage == 1 && data is NetworkResponse.Success && data.body.result.isNullOrEmpty()
+            offset == 0 && data is NetworkResponse.Success && data.body.result.isNullOrEmpty()
         ) {
             val favoritesData = api.mostFavoritesStories(offset = 0, size = params.loadSize)
 
@@ -47,7 +45,7 @@ class SearchedStoriesPagingSource(private val storyName: String, private val api
             }
         }
 
-        return data.toLoadResult(currentPage, pageSize = params.loadSize) { response ->
+        return data.toLoadResult(offset = offset, pageSize = params.loadSize) { response ->
             response.result?.map { it.toDomain(isSearched = true) } ?: emptyList()
         }
     }

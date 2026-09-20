@@ -4,8 +4,9 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.FavoriteApiService
 import ir.kidzyland.data.models.response.story.toDomain
-import ir.kidzyland.data.source.paging.AllFavouritesStoriesPagingSource
-import ir.kidzyland.data.util.*
+import ir.kidzyland.data.source.paging.OffsetPagingSource
+import ir.kidzyland.data.util.mapEntitiesAllowEmpty
+import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.story.Story
 import javax.inject.Inject
@@ -34,14 +35,14 @@ constructor(private val favoriteApiService: FavoriteApiService) {
                     enablePlaceholders = false,
                 ),
             pagingSourceFactory = {
-                AllFavouritesStoriesPagingSource(
-                    loadResult = { offset, pageSize, currentPage ->
+                OffsetPagingSource(
+                    loadPage = { offset, pageSize ->
                         favoriteApiService
                             .getMyFavoriteStories(offset = offset, pageSize = pageSize)
-                            .toLoadResult(currentPage = currentPage, pageSize = pageSize) { response
-                                ->
-                                response.result?.map { it.toDomain() } ?: emptyList()
-                            }
+                            .mapEntitiesAllowEmpty(
+                                getList = { response -> response.result },
+                                mapItem = { story -> story.toDomain() },
+                            )
                     }
                 )
             },

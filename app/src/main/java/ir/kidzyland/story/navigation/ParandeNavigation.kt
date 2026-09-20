@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.*
 import androidx.navigation3.ui.NavDisplay
+import ir.kidzyland.story.feature.categories.AllCategoriesScreenRoot
 import ir.kidzyland.story.feature.home.HomeScreenRoot
 import ir.kidzyland.story.feature.info.InfoPageType
 import ir.kidzyland.story.feature.info.InfoScreenRoot
@@ -21,7 +22,7 @@ import ir.kidzyland.story.feature.profile.ProfileScreen
 
 @Composable
 fun ParandeNavigation(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(HomeRoute, PhoneNumberRoute)
+    val backStack = rememberNavBackStack(AllCategoriesRoute)
     val forwardDirection =
         if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
     val navigateToHome: () -> Unit = {
@@ -101,6 +102,11 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
             entry<PrivacyPolicyRoute> {
                 InfoScreenRoot(
                     pageType = InfoPageType.PrivacyPolicy,
+                    onNavigateBack = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<AllCategoriesRoute> {
+                AllCategoriesScreenRoot(
                     onNavigateBack = { backStack.removeLastOrNull() },
                 )
             }

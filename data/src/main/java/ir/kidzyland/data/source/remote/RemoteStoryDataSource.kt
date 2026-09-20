@@ -5,17 +5,13 @@ import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.models.response.story.toDomain
 import ir.kidzyland.data.models.response.toDomain
-import ir.kidzyland.data.source.paging.AllStoriesPagingSource
+import ir.kidzyland.data.runtime.RuntimeConfig
+import ir.kidzyland.data.source.paging.OffsetPagingSource
 import ir.kidzyland.data.source.paging.SearchedStoriesPagingSource
-import ir.kidzyland.data.util.mapEntitiesOrError
-import ir.kidzyland.data.util.mapEntityOrError
-import ir.kidzyland.data.util.toLoadResult
+import ir.kidzyland.data.util.*
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.story.Category
-import ir.kidzyland.domain.models.story.HLSItem
-import ir.kidzyland.domain.models.story.SearchedStoryState
-import ir.kidzyland.domain.models.story.Story
+import ir.kidzyland.domain.models.story.*
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -70,9 +66,13 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
     }
 
     suspend fun getAllStoryCategories(): Result<List<Category>> {
+        val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
         return storyApiService
             .getAllStoryCategories()
-            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain(imageBaseUrl) },
+            )
     }
 
     fun getAllProductsOfCategory(categoryId: Long, pageSize: Int): Pager<Int, Story> {
@@ -84,17 +84,18 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
                     enablePlaceholders = false,
                 ),
             pagingSourceFactory = {
-                AllStoriesPagingSource(
-                    loadResult = { offset, pageSize, currentPage ->
+                OffsetPagingSource(
+                    loadPage = { offset, pageSize ->
                         storyApiService
                             .getAllProductsOfCategory(
                                 id = categoryId,
                                 offset = offset,
                                 pageSize = pageSize,
                             )
-                            .toLoadResult(currentPage, pageSize = pageSize) { response ->
-                                response.result?.map { it.toDomain() } ?: emptyList()
-                            }
+                            .mapEntitiesAllowEmpty(
+                                getList = { response -> response.result },
+                                mapItem = { story -> story.toDomain() },
+                            )
                     }
                 )
             },

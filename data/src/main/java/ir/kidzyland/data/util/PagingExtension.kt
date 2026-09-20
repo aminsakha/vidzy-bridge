@@ -9,11 +9,11 @@ import ir.kidzyland.domain.base.Error
  * Converts a NetworkResponse into a PagingSource.LoadResult for pagination, handling empty data,
  * errors, and end-of-list detection.
  *
- * @param currentPage The current page index being loaded.
+ * @param offset The raw backend offset being loaded.
  * @param transform A function to map the response body to a list of items for the PagingSource.
  */
 fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
-    currentPage: Int,
+    offset: Int,
     pageSize: Int,
     transform: (T) -> List<R>,
 ): PagingSource.LoadResult<Int, R> {
@@ -22,21 +22,17 @@ fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
             val data = transform(body)
 
             if (data.isEmpty()) {
-                return if (currentPage == 1) {
-                    PagingSource.LoadResult.Error(Error.EmptyResult)
-                } else {
-                    PagingSource.LoadResult.Page(
-                        data = emptyList(),
-                        prevKey = if (currentPage == 1) null else currentPage - 1,
-                        nextKey = null,
-                    )
-                }
+                return PagingSource.LoadResult.Page(
+                    data = emptyList(),
+                    prevKey = if (offset == 0) null else (offset - pageSize).coerceAtLeast(0),
+                    nextKey = null,
+                )
             }
 
             PagingSource.LoadResult.Page(
                 data = data,
-                prevKey = if (currentPage == 1) null else currentPage - 1,
-                nextKey = if (data.size < pageSize) null else currentPage + 1,
+                prevKey = if (offset == 0) null else (offset - pageSize).coerceAtLeast(0),
+                nextKey = if (data.size < pageSize) null else offset + data.size,
             )
         }
 
