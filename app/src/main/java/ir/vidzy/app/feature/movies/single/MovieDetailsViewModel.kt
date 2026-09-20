@@ -121,29 +121,32 @@ class MovieDetailsViewModel @Inject constructor(
         val movieId = uiState.value.movieId ?: return
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (val result = getVideoUseCase(movieId)) {
-                is Result.Success -> {
-                    val data = result.data.toPresentation()
-                    if (data.videoHash.isNullOrEmpty())
-                        emitSideEffect(MovieDetailsContract.Effect.ShowError(UiText.StringResource(R.string.single_activity_need_subscription)))
-                    updateUiState {
-                        copy(
-                            isFave = data.isFaved,
-                            movie = data
+            try {
+                when (val result = getVideoUseCase(movieId)) {
+                    is Result.Success -> {
+                        val data = result.data.toPresentation()
+                        if (data.videoHash.isNullOrEmpty())
+                            emitSideEffect(MovieDetailsContract.Effect.ShowError(UiText.StringResource(R.string.single_activity_need_subscription)))
+                        updateUiState {
+                            copy(
+                                isFave = data.isFaved,
+                                movie = data
+                            )
+                        }
+                        sendVideoDetailViewEvent(
+                            contentTitle = data.title,
+                            contentType = data.type.name.lowercase(),
+                            source = uiState.value.eventSourceScreen
                         )
+                        getFavFromDb()
                     }
-                    sendVideoDetailViewEvent(
-                        contentTitle = data.title,
-                        contentType = data.type.name.lowercase(),
-                        source = uiState.value.eventSourceScreen
-                    )
-                    getFavFromDb()
+
+                    is Result.Error -> handleError(result.error)
+
                 }
-
-                is Result.Error -> handleError(result.error)
-
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
@@ -152,21 +155,24 @@ class MovieDetailsViewModel @Inject constructor(
 
         viewModelScope.launch {
             updateUiState { copy(isSuggestedMoviesLoading = true) }
-            when (
-                val result = getRelatedVideosUseCase(movieId, 1)
-            ) {
-                is Result.Success -> updateUiState {
-                    copy(
-                        suggestedMoviesList = result.data.map { it.toPresentation() }
-                            .toImmutableList(),
-                        isEmptySuggestedList = false
-                    )
-                }
+            try {
+                when (
+                    val result = getRelatedVideosUseCase(movieId, 1)
+                ) {
+                    is Result.Success -> updateUiState {
+                        copy(
+                            suggestedMoviesList = result.data.map { it.toPresentation() }
+                                .toImmutableList(),
+                            isEmptySuggestedList = false
+                        )
+                    }
 
-                is Result.Error ->
-                    updateUiState { copy(isEmptySuggestedList = true) }
+                    is Result.Error ->
+                        updateUiState { copy(isEmptySuggestedList = true) }
+                }
+            } finally {
+                updateUiState { copy(isSuggestedMoviesLoading = false) }
             }
-            updateUiState { copy(isSuggestedMoviesLoading = false) }
         }
     }
 
@@ -174,13 +180,16 @@ class MovieDetailsViewModel @Inject constructor(
         val movieId = uiState.value.movieId ?: return
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (val result = getUserProductInfoUseCase(movieId)) {
-                is Result.Success ->
-                    updateUiState { copy(movieInfo = result.data.toPresentation()) }
+            try {
+                when (val result = getUserProductInfoUseCase(movieId)) {
+                    is Result.Success ->
+                        updateUiState { copy(movieInfo = result.data.toPresentation()) }
 
-                else -> {}
+                    else -> {}
+                }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
@@ -189,23 +198,26 @@ class MovieDetailsViewModel @Inject constructor(
         val movieInfo = uiState.value.movieInfo ?: return
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (
-                val result =
-                    likeProductToggleActionUseCase(
-                        postId = movieInfo.postId,
-                        isLiked = movieInfo.liked,
-                    )
-            ) {
-                is Result.Success -> {
-                    val updatedSerialInfo =
-                        if (movieInfo.liked) movieInfo.removeLike()
-                        else movieInfo.like()
-                    updateUiState { copy(movieInfo = updatedSerialInfo) }
-                }
+            try {
+                when (
+                    val result =
+                        likeProductToggleActionUseCase(
+                            postId = movieInfo.postId,
+                            isLiked = movieInfo.liked,
+                        )
+                ) {
+                    is Result.Success -> {
+                        val updatedSerialInfo =
+                            if (movieInfo.liked) movieInfo.removeLike()
+                            else movieInfo.like()
+                        updateUiState { copy(movieInfo = updatedSerialInfo) }
+                    }
 
-                is Result.Error -> handleError(result.error)
+                    is Result.Error -> handleError(result.error)
+                }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
@@ -213,23 +225,26 @@ class MovieDetailsViewModel @Inject constructor(
         val movieInfo = uiState.value.movieInfo ?: return
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (
-                val result =
-                    dislikeProductToggleActionUseCase(
-                        postId = movieInfo.postId,
-                        isDisliked = movieInfo.disliked,
-                    )
-            ) {
-                is Result.Success -> {
-                    val updatedSerialInfo =
-                        if (movieInfo.disliked) movieInfo.removeDisLike()
-                        else movieInfo.disLike()
-                    updateUiState { copy(movieInfo = updatedSerialInfo) }
-                }
+            try {
+                when (
+                    val result =
+                        dislikeProductToggleActionUseCase(
+                            postId = movieInfo.postId,
+                            isDisliked = movieInfo.disliked,
+                        )
+                ) {
+                    is Result.Success -> {
+                        val updatedSerialInfo =
+                            if (movieInfo.disliked) movieInfo.removeDisLike()
+                            else movieInfo.disLike()
+                        updateUiState { copy(movieInfo = updatedSerialInfo) }
+                    }
 
-                is Result.Error -> handleError(result.error)
+                    is Result.Error -> handleError(result.error)
+                }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
@@ -258,76 +273,85 @@ class MovieDetailsViewModel @Inject constructor(
         val movie = uiState.value.movie ?: return
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (val result = addToFavoritesUseCase(movie.entityId, movie.postId)) {
-                is Result.Success -> {
-                    sendFavoriteAddedEvent(movie.title, movie.type.name.lowercase())
-                    emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
-                    updateUiState { copy(isFave = true) }
-                }
+            try {
+                when (val result = addToFavoritesUseCase(movie.entityId, movie.postId)) {
+                    is Result.Success -> {
+                        sendFavoriteAddedEvent(movie.title, movie.type.name.lowercase())
+                        emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
+                        updateUiState { copy(isFave = true) }
+                    }
 
-                is Result.Error -> handleError(result.error)
+                    is Result.Error -> handleError(result.error)
+                }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
     private fun removeFromFavourites() {
         val movie = uiState.value.movie ?: return
-        updateUiState { copy(isLoading = true) }
         viewModelScope.launch {
-            when (val result = removeFromFavoritesUseCase(movie.entityId, movie.postId)) {
-                is Result.Success -> {
-                    sendRemoveFavoriteEvent(movie.title, movie.type.name.lowercase())
-                    emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
-                    updateUiState { copy(isFave = false) }
-                }
+            updateUiState { copy(isLoading = true) }
+            try {
+                when (val result = removeFromFavoritesUseCase(movie.entityId, movie.postId)) {
+                    is Result.Success -> {
+                        sendRemoveFavoriteEvent(movie.title, movie.type.name.lowercase())
+                        emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
+                        updateUiState { copy(isFave = false) }
+                    }
 
-                is Result.Error -> handleError(result.error)
+                    is Result.Error -> handleError(result.error)
+                }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
     /** play */
     private fun userCanWatch() {
-        val movie = uiState.value.movie ?: return
-        if (uiState.value.isDownloadedVideo) {
-            emitSideEffect(MovieDetailsContract.Effect.NavigateToOfflinePlayer(movie))
-            return
-        }
-
         registerVideoJob = viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (val result = userCanWatchUseCase(movie.entityId, BuildConfig.FLAVOR)) {
-                is Result.Success -> {
-                    if (result.data) {
-                        emitSideEffect(MovieDetailsContract.Effect.NavigateToOnlinePlayer(movie.entityId))
-                        return@launch
-                    }
-                    emitSideEffect(MovieDetailsContract.Effect.ShowError(UiText.StringResource(R.string.single_activity_need_subscription)))
+            try {
+                val movie = uiState.value.movie ?: return@launch
+                if (uiState.value.isDownloadedVideo) {
+                    emitSideEffect(MovieDetailsContract.Effect.NavigateToOfflinePlayer(movie))
+                    return@launch
                 }
 
-                is Result.Error -> {
-                    emitSideEffect(MovieDetailsContract.Effect.ShowError(result.error.toUiText()))
-                    when (result.error) {
-                        Error.AccessDenied ->
-                            emitSideEffect(
-                                MovieDetailsContract.Effect.ShowError(
-                                    UiText.StringResource(
-                                        R.string.single_activity_need_subscription
+                when (val result = userCanWatchUseCase(movie.entityId, BuildConfig.FLAVOR)) {
+                    is Result.Success -> {
+                        if (result.data) {
+                            emitSideEffect(MovieDetailsContract.Effect.NavigateToOnlinePlayer(movie.entityId))
+                            return@launch
+                        }
+                        emitSideEffect(MovieDetailsContract.Effect.ShowError(UiText.StringResource(R.string.single_activity_need_subscription)))
+                    }
+
+                    is Result.Error -> {
+                        emitSideEffect(MovieDetailsContract.Effect.ShowError(result.error.toUiText()))
+                        when (result.error) {
+                            Error.AccessDenied ->
+                                emitSideEffect(
+                                    MovieDetailsContract.Effect.ShowError(
+                                        UiText.StringResource(
+                                            R.string.single_activity_need_subscription
+                                        )
                                     )
                                 )
-                            )
 
-                        Error.NotLoggedIn ->
-                            updateUiState { copy(showLoginDialog = true) }
+                            Error.NotLoggedIn ->
+                                updateUiState { copy(showLoginDialog = true) }
 
-                        else ->
-                            updateUiState { copy(needTryAgainToWatch = true) }
+                            else ->
+                                updateUiState { copy(needTryAgainToWatch = true) }
+                        }
                     }
                 }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
