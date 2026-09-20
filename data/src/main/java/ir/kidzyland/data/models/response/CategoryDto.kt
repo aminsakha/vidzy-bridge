@@ -14,16 +14,19 @@ data class CategoryDto(
     val order: String?,
 )
 
-internal fun CategoryDto.toDomain(): Category {
+internal fun CategoryDto.toDomain(imageBaseUrl: String): Category {
 
     return Category(
         id = id,
         name = name,
         displayName = name,
-        image = preview,
-        iconSquare = icon,
-        children = children?.map { it.toDomain() },
+        image = preview.toImageUrl(imageBaseUrl),
+        iconSquare = icon.toImageUrl(imageBaseUrl),
+        children = children?.map { it.toDomain(imageBaseUrl) },
         level = level,
         order = order,
     )
 }
+
+private fun String?.toImageUrl(imageBaseUrl: String): String? =
+    takeUnless { it.isNullOrBlank() }?.let { imageBaseUrl + it }
