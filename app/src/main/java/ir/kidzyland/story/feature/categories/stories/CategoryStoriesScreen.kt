@@ -2,8 +2,7 @@ package ir.kidzyland.story.feature.categories.stories
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +18,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -93,26 +91,28 @@ private fun CategoryStoriesScreen(
     modifier: Modifier = Modifier,
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
-            modifier = modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Box(modifier = Modifier.fillMaxSize().widthIn(max = 360.dp)) {
-                ParandeTopBar(
-                    title =
-                        state.categoryName.ifBlank {
-                            stringResource(R.string.categories_title)
-                        },
-                    actionOneIcon = R.drawable.ic_login_back,
-                    onActionOneClick = {
-                        onAction(CategoryStoriesContract.Action.BackClicked)
+        Column(modifier
+            .fillMaxSize()
+            .background(ParandeTheme.colors.surfaceBackground)) {
+            ParandeTopBar(
+                title =
+                    state.categoryName.ifBlank {
+                        stringResource(R.string.categories_title)
                     },
-                    modifier =
-                        Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
-                            .condition(screenContentState == ScreenContentState.Loading) {
-                                blur(3.dp)
-                            },
-                )
+                actionOneIcon = R.drawable.ic_login_back,
+                onActionOneClick = {
+                    onAction(CategoryStoriesContract.Action.BackClicked)
+                },
+                modifier =
+                    Modifier
+                        .padding(horizontal = 24.dp, vertical = 24.dp)
+                        .condition(screenContentState == ScreenContentState.Loading) {
+                            blur(3.dp)
+                        },
+            )
+
+            Box(
+            ) {
                 Crossfade(
                     targetState = screenContentState,
                     label = "CategoryStoriesContentState",
@@ -144,6 +144,7 @@ private fun CategoryStoriesScreen(
                 }
             }
         }
+
     }
 }
 
@@ -151,8 +152,9 @@ private fun CategoryStoriesScreen(
 private fun CategoryStoriesLoading() {
     Box(
         modifier =
-            Modifier.fillMaxSize()
-                .background(ParandeTheme.colors.surfaceCard.copy(alpha = 0.4f)),
+            Modifier
+                .fillMaxSize()
+                .background(ParandeTheme.colors.surfaceBackground),
         contentAlignment = Alignment.Center,
     ) {
         ParandeLoadingIndicator(
@@ -177,7 +179,7 @@ private fun CategoryStoriesGrid(
         contentPadding =
             PaddingValues(
                 start = 24.dp,
-                top = 96.dp,
+                //   top = 66.dp,
                 end = 24.dp,
                 bottom = 24.dp,
             ),
@@ -201,7 +203,7 @@ private fun CategoryStoriesGrid(
 
         items(
             count = stories.itemCount,
-            key = { index -> "${stories[index]?.entityId}-$index" },
+            key = { index -> "${stories.peek(index)?.entityId}-$index" },
         ) { index ->
             stories[index]?.let { story -> CategoryStoryItem(story = story) }
         }
@@ -213,7 +215,9 @@ private fun CategoryStoriesGrid(
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
                     Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         ParandeLoadingIndicator(
@@ -229,7 +233,9 @@ private fun CategoryStoriesGrid(
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
                     Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         ParandeButton(
@@ -297,14 +303,19 @@ private fun CategoryStoryItem(story: CategoryStoryUiModel) {
 
     Box(
         modifier =
-            Modifier.fillMaxWidth().height(148.dp)
+            Modifier
+                .fillMaxWidth()
+                .height(148.dp)
                 .background(ParandeTheme.colors.borderDefault, cardShape),
     ) {
         SubcomposeAsyncImage(
             model = story.previewImageUrl,
             contentDescription = story.name,
             modifier =
-                Modifier.fillMaxWidth().height(118.dp).clip(imageShape)
+                Modifier
+                    .fillMaxWidth()
+                    .height(118.dp)
+                    .clip(imageShape)
                     .border(1.dp, ParandeTheme.colors.borderDefault, imageShape),
             contentScale = ContentScale.Crop,
         ) {
@@ -325,7 +336,8 @@ private fun CategoryStoryItem(story: CategoryStoryUiModel) {
                     StoryImageState.Loading ->
                         Box(
                             modifier =
-                                Modifier.fillMaxSize()
+                                Modifier
+                                    .fillMaxSize()
                                     .condition(!isInspection) {
                                         shimmer()
                                     }
@@ -338,7 +350,8 @@ private fun CategoryStoryItem(story: CategoryStoryUiModel) {
                     StoryImageState.Error ->
                         Box(
                             modifier =
-                                Modifier.fillMaxSize()
+                                Modifier
+                                    .fillMaxSize()
                                     .background(ParandeTheme.colors.surfaceDisable),
                         )
                 }
@@ -346,16 +359,25 @@ private fun CategoryStoryItem(story: CategoryStoryUiModel) {
         }
 
         Box(
-            modifier = Modifier.fillMaxWidth().height(40.dp).align(Alignment.BottomCenter),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .align(Alignment.BottomCenter),
         ) {
             Box(
                 modifier =
-                    Modifier.matchParentSize().padding(bottom = 1.dp).offset(y = 1.dp)
+                    Modifier
+                        .matchParentSize()
+                        .padding(bottom = 1.dp)
+                        .offset(y = 1.dp)
                         .background(ParandeTheme.colors.borderDefault, titleShape),
             )
             Box(
                 modifier =
-                    Modifier.matchParentSize().padding(bottom = 1.dp).clip(titleShape)
+                    Modifier
+                        .matchParentSize()
+                        .padding(bottom = 1.dp)
+                        .clip(titleShape)
                         .background(ParandeTheme.colors.surface)
                         .border(1.dp, ParandeTheme.colors.borderDefault, titleShape)
                         .padding(horizontal = 8.dp),
@@ -363,21 +385,23 @@ private fun CategoryStoryItem(story: CategoryStoryUiModel) {
             ) {
                 BasicText(
                     text = story.name,
+                    modifier = Modifier.basicMarquee(),
                     style =
                         ParandeTheme.typography.caption.copy(
                             color = ParandeTheme.colors.onSurface,
                             lineHeight = 15.sp,
                             textAlign = TextAlign.Center,
                         ),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1,
                 )
             }
         }
 
         StoryRating(
             rate = story.rate,
-            modifier = Modifier.align(Alignment.TopEnd).padding(start = 8.dp, top = 8.dp),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(start = 8.dp, top = 8.dp),
         )
     }
 }
@@ -390,7 +414,9 @@ private fun StoryRating(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier =
-                modifier.height(21.dp).clip(RoundedCornerShape(4.dp))
+                modifier
+                    .height(21.dp)
+                    .clip(RoundedCornerShape(4.dp))
                     .background(ParandeTheme.colors.surfaceDisable)
                     .border(1.dp, ParandeTheme.colors.borderDefault, RoundedCornerShape(4.dp))
                     .padding(horizontal = 4.dp),
@@ -421,9 +447,11 @@ private fun resolveScreenContentState(
     when {
         metadataLoadState == CategoryStoriesContract.MetadataLoadState.Error ->
             ScreenContentState.Error
+
         refreshLoadState is LoadState.Error -> ScreenContentState.Error
         metadataLoadState != CategoryStoriesContract.MetadataLoadState.Success ->
             ScreenContentState.Loading
+
         refreshLoadState is LoadState.Loading -> ScreenContentState.Loading
         else -> ScreenContentState.Content
     }
@@ -507,7 +535,12 @@ private fun CategoryStoriesErrorPreview() {
     }
 }
 
-@Preview(name = "داستان‌های دسته‌بندی - بارگذاری", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(
+    name = "داستان‌های دسته‌بندی - بارگذاری",
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 760
+)
 @Composable
 private fun CategoryStoriesLoadingPreview() {
     val stories = flowOf(PagingData.empty<CategoryStoryUiModel>()).collectAsLazyPagingItems()

@@ -110,6 +110,7 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
             config =
                 PagingConfig(
                     pageSize = pageSize,
+                    prefetchDistance = 2,
                     initialLoadSize = pageSize,
                     enablePlaceholders = false,
                 ),
