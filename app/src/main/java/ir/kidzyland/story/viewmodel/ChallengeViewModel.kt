@@ -21,7 +21,6 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.FileReadStateUiModel
 import ir.kidzyland.story.model.challenge.*
-import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
@@ -328,19 +327,19 @@ constructor(
         if (isLoading()) return
         getUserProfileUseCase()
             .onEach { result ->
-                if (result == null) {
-                    handleError(Error.NotLoggedIn)
-                    return@onEach
-                }
-                val data = result.toPresentation()
-                when {
-                    data.isParentLoggedIn() -> getAuthorizedChildren()
-                    data.isChildLoggedIn() && data.isAuthorized -> {
-                        isChildLoginRequired.value = false
+//                if (result == null) {
+//                    handleError(Error.NotLoggedIn)
+//                    return@onEach
+//                }
+//                val data = result.toPresentation()
+//                when {
+//                    data.isParentLoggedIn() -> getAuthorizedChildren()
+//                    data.isChildLoggedIn() && data.isAuthorized -> {
+//                        isChildLoginRequired.value = false
                         getChallengeQuestions()
-                    }
-                    data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value = true
-                }
+//                    }
+//                    data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value = true
+//                }
             }
             .launchIn(viewModelScope)
     }
