@@ -34,6 +34,10 @@ constructor(
             CategoryStoriesContract.Action.RetryClicked -> retryCategoryMetadata()
             CategoryStoriesContract.Action.BackClicked ->
                 emitSideEffect(CategoryStoriesContract.Effect.NavigateBack)
+            is CategoryStoriesContract.Action.StoryClicked ->
+                emitSideEffect(
+                    CategoryStoriesContract.Effect.NavigateToPlayer(action.storyId),
+                )
         }
     }
 

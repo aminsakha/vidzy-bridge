@@ -19,6 +19,7 @@ import ir.kidzyland.story.feature.info.InfoScreenRoot
 import ir.kidzyland.story.feature.login.otp.OtpScreenRoot
 import ir.kidzyland.story.feature.login.phonenumber.PhoneNumberScreenRoot
 import ir.kidzyland.story.feature.login.selectchild.SelectChildScreenRoot
+import ir.kidzyland.story.feature.player.PlayerScreenRoot
 import ir.kidzyland.story.feature.profile.ProfileScreen
 
 @Composable
@@ -118,6 +119,16 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                 CategoryStoriesScreenRoot(
                     parentCategoryId = route.parentCategoryId,
                     onNavigateBack = { backStack.removeLastOrNull() },
+                    onNavigateToPlayer = { storyId -> backStack.add(PlayerRoute(storyId)) },
+                )
+            }
+            entry<PlayerRoute> { route ->
+                PlayerScreenRoot(
+                    storyId = route.storyId,
+                    onNavigateToStory = { storyId ->
+                        backStack.removeLastOrNull()
+                        backStack.add(PlayerRoute(storyId))
+                    },
                 )
             }
         },

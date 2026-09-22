@@ -47,6 +47,7 @@ import kotlin.math.roundToInt
 fun CategoryStoriesScreenRoot(
     parentCategoryId: Long,
     onNavigateBack: () -> Unit,
+    onNavigateToPlayer: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CategoryStoriesViewModel = hiltViewModel(),
 ) {
@@ -62,6 +63,8 @@ fun CategoryStoriesScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             CategoryStoriesContract.Effect.NavigateBack -> onNavigateBack()
+            is CategoryStoriesContract.Effect.NavigateToPlayer ->
+                onNavigateToPlayer(effect.storyId)
         }
     }
 
@@ -139,6 +142,9 @@ private fun CategoryStoriesScreen(
                                     )
                                 },
                                 onPagingRetry = onPagingRetry,
+                                onStoryClick = { storyId ->
+                                    onAction(CategoryStoriesContract.Action.StoryClicked(storyId))
+                                },
                             )
                     }
                 }
@@ -172,6 +178,7 @@ private fun CategoryStoriesGrid(
     stories: LazyPagingItems<CategoryStoryUiModel>,
     onFilterSelected: (Long) -> Unit,
     onPagingRetry: () -> Unit,
+    onStoryClick: (Long) -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -205,7 +212,12 @@ private fun CategoryStoriesGrid(
             count = stories.itemCount,
             key = { index -> "${stories.peek(index)?.entityId}-$index" },
         ) { index ->
-            stories[index]?.let { story -> CategoryStoryItem(story = story) }
+            stories[index]?.let { story ->
+                CategoryStoryItem(
+                    story = story,
+                    onClick = { onStoryClick(story.entityId) },
+                )
+            }
         }
 
         when (stories.loadState.append) {
@@ -295,7 +307,10 @@ private fun CategoryFilters(
 }
 
 @Composable
-private fun CategoryStoryItem(story: CategoryStoryUiModel) {
+private fun CategoryStoryItem(
+    story: CategoryStoryUiModel,
+    onClick: () -> Unit,
+) {
     val cardShape = RoundedCornerShape(10.dp)
     val imageShape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
     val titleShape = RoundedCornerShape(8.dp)
@@ -306,6 +321,7 @@ private fun CategoryStoryItem(story: CategoryStoryUiModel) {
             Modifier
                 .fillMaxWidth()
                 .height(148.dp)
+                .clickable(onClick = onClick)
                 .background(ParandeTheme.colors.borderDefault, cardShape),
     ) {
         SubcomposeAsyncImage(

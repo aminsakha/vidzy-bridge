@@ -4,8 +4,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
-import ir.kidzyland.data.models.response.story.CategoryStoryDto
-import ir.kidzyland.data.models.response.story.toDomain
+import ir.kidzyland.data.models.response.story.*
 import ir.kidzyland.data.models.response.toDomain
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.data.source.paging.OffsetPagingSource
@@ -14,6 +13,7 @@ import ir.kidzyland.data.util.*
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.story.*
+import ir.kidzyland.domain.models.story.SearchedStoryState
 import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -48,9 +48,13 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
     }
 
     suspend fun getSuggestedStories(storyId: Long): Result<List<Story>> {
+        val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
         return storyApiService
             .getSuggestedStories(storyId)
-            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toSuggestedStoryDomain(imageBaseUrl) },
+            )
     }
 
     /** Search For stories */

@@ -84,6 +84,17 @@ internal fun StoryDTO.toDomain(): Story {
     )
 }
 
+internal fun StoryDTO.toSuggestedStoryDomain(imageBaseUrl: String): Story =
+    toDomain().copy(
+        persianName = customFields?.persianName?.value?.takeIf(String::isNotBlank) ?: name,
+        previewImage = customFields?.previewImage?.value.toImageUrl(imageBaseUrl),
+    )
+
+private fun String?.toImageUrl(imageBaseUrl: String): String? =
+    takeUnless { it.isNullOrBlank() }?.let { path ->
+        if (path.startsWith("http://") || path.startsWith("https://")) path else imageBaseUrl + path
+    }
+
 typealias IsSearched = Boolean
 
 typealias SearchedStoryState = Pair<IsSearched, Story>
