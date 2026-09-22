@@ -33,6 +33,7 @@ import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
+import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
@@ -108,13 +109,9 @@ private fun CategoryStoriesScreen(
                     },
                     modifier =
                         Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
-                            .then(
-                                if (screenContentState == ScreenContentState.Loading) {
-                                    Modifier.blur(3.dp)
-                                } else {
-                                    Modifier
-                                },
-                            ),
+                            .condition(screenContentState == ScreenContentState.Loading) {
+                                blur(3.dp)
+                            },
                 )
                 Crossfade(
                     targetState = screenContentState,
@@ -329,7 +326,9 @@ private fun CategoryStoryItem(story: CategoryStoryUiModel) {
                         Box(
                             modifier =
                                 Modifier.fillMaxSize()
-                                    .then(if (!isInspection) Modifier.shimmer() else Modifier)
+                                    .condition(!isInspection) {
+                                        shimmer()
+                                    }
                                     .background(ParandeTheme.colors.surfaceDisable),
                         )
 

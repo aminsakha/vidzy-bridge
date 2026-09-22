@@ -28,6 +28,7 @@ import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
+import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
@@ -78,7 +79,9 @@ private fun AllCategoriesScreen(
                     onActionOneClick = { onAction(AllCategoriesContract.Action.BackClicked) },
                     modifier =
                         Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
-                            .then(if (state.isLoading) Modifier.blur(3.dp) else Modifier),
+                            .condition(state.isLoading) {
+                                blur(3.dp)
+                            },
                 )
 
                 when {
@@ -189,7 +192,9 @@ private fun CategoryItem(
                         Box(
                             modifier =
                                 Modifier.fillMaxSize()
-                                    .then(if (!isInspection) Modifier.shimmer() else Modifier)
+                                    .condition(!isInspection) {
+                                        shimmer()
+                                    }
                                     .background(ParandeTheme.colors.primaryContainer),
                         )
 
