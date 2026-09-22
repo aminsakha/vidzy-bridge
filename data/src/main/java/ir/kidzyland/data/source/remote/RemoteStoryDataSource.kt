@@ -3,6 +3,8 @@ package ir.kidzyland.data.source.remote
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.models.response.adapter.NetworkResponse
+import ir.kidzyland.data.models.response.story.CategoryStoryDto
 import ir.kidzyland.data.models.response.story.toDomain
 import ir.kidzyland.data.models.response.toDomain
 import ir.kidzyland.data.runtime.RuntimeConfig
@@ -12,6 +14,7 @@ import ir.kidzyland.data.util.*
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.story.*
+import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -75,7 +78,34 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
             )
     }
 
-    fun getAllProductsOfCategory(categoryId: Long, pageSize: Int): Pager<Int, Story> {
+    suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails> =
+        when (val response = storyApiService.getCategoryById(categoryId)) {
+            is NetworkResponse.Success -> {
+                when {
+                    response.body.hasError ->
+                        Result.Error(Error.ServerError(response.body.message))
+
+                    else ->
+                        response.body.toDomain()?.let { category -> Result.Success(category) }
+                            ?: Result.Error(Error.NotFound)
+                }
+            }
+
+            NetworkResponse.SuccessWithOutBody -> Result.Error(Error.NotFound)
+            is NetworkResponse.ApiError ->
+                when (response.code) {
+                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                    else -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                }
+
+            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
+        }
+
+    fun getAllProductsOfCategory(categoryId: Long, pageSize: Int): Pager<Int, CategoryStory> {
+        val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
         return Pager(
             config =
                 PagingConfig(
@@ -94,7 +124,9 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
                             )
                             .mapEntitiesAllowEmpty(
                                 getList = { response -> response.result },
-                                mapItem = { story -> story.toDomain() },
+                                mapItem = { story: CategoryStoryDto ->
+                                    story.toDomain(imageBaseUrl)
+                                },
                             )
                     }
                 )

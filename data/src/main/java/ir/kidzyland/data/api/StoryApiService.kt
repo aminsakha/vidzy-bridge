@@ -1,14 +1,11 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.models.response.CategoryByIdResponseDto
 import ir.kidzyland.data.models.response.CategoryDto
-import ir.kidzyland.data.models.response.adapter.GenericResponse
-import ir.kidzyland.data.models.response.story.HlsDTO
-import ir.kidzyland.data.models.response.story.RateDTO
-import ir.kidzyland.data.models.response.story.StoryDTO
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
+import ir.kidzyland.data.models.response.adapter.*
+import ir.kidzyland.data.models.response.story.*
+import retrofit2.http.*
 
 interface StoryApiService {
 
@@ -39,9 +36,9 @@ interface StoryApiService {
     @GET("api/product/products-of-category")
     suspend fun getAllProductsOfCategory(
         @Query("offset") offset: Int = 0,
-        @Query("size") pageSize: Int = 50,
+        @Query("size") pageSize: Int = 15,
         @Query("id") id: Long,
-    ): GenericResponse<StoryDTO>
+    ): GenericResponse<CategoryStoryDto>
 
     @NeedAuthentication
     @POST("api/product/rate")
@@ -52,6 +49,11 @@ interface StoryApiService {
 
     @GET("api/product/all-story-categories")
     suspend fun getAllStoryCategories(): GenericResponse<CategoryDto>
+
+    @GET("api/product/category-by-id")
+    suspend fun getCategoryById(
+        @Query("id") categoryId: Long,
+    ): NetworkResponse<CategoryByIdResponseDto, ResponseError>
 
     @NeedAuthentication
     @POST("api/product/listen-progress")

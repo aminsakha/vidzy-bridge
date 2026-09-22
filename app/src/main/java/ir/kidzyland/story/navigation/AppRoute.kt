@@ -23,6 +23,9 @@ data object PrivacyPolicyRoute : NavKey
 data object AllCategoriesRoute : NavKey
 
 @Serializable
+data class CategoryStoriesRoute(val parentCategoryId: Long) : NavKey
+
+@Serializable
 data class OtpRoute(
     val phoneNumber: String,
     val expiresInSeconds: Int,

@@ -29,6 +29,10 @@ constructor(
             AllCategoriesContract.Action.RetryClicked -> loadCategories()
             AllCategoriesContract.Action.BackClicked ->
                 emitSideEffect(AllCategoriesContract.Effect.NavigateBack)
+            is AllCategoriesContract.Action.CategoryClicked ->
+                emitSideEffect(
+                    AllCategoriesContract.Effect.NavigateToCategoryStories(action.categoryId),
+                )
         }
     }
 

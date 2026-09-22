@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.*
 import androidx.navigation3.ui.NavDisplay
 import ir.kidzyland.story.feature.categories.AllCategoriesScreenRoot
+import ir.kidzyland.story.feature.categories.stories.CategoryStoriesScreenRoot
 import ir.kidzyland.story.feature.home.HomeScreenRoot
 import ir.kidzyland.story.feature.info.InfoPageType
 import ir.kidzyland.story.feature.info.InfoScreenRoot
@@ -107,6 +108,15 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
             }
             entry<AllCategoriesRoute> {
                 AllCategoriesScreenRoot(
+                    onNavigateBack = { backStack.removeLastOrNull() },
+                    onNavigateToCategoryStories = { parentCategoryId ->
+                        backStack.add(CategoryStoriesRoute(parentCategoryId))
+                    },
+                )
+            }
+            entry<CategoryStoriesRoute> { route ->
+                CategoryStoriesScreenRoot(
+                    parentCategoryId = route.parentCategoryId,
                     onNavigateBack = { backStack.removeLastOrNull() },
                 )
             }

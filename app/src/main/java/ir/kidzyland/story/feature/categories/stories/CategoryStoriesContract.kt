@@ -1,0 +1,34 @@
+package ir.kidzyland.story.feature.categories.stories
+
+import ir.kidzyland.story.feature.categories.stories.model.CategoryFilterUiModel
+
+object CategoryStoriesContract {
+    data class State(
+        val parentCategoryId: Long? = null,
+        val categoryName: String = "",
+        val children: List<CategoryFilterUiModel> = emptyList(),
+        val selectedCategoryId: Long? = null,
+        val metadataLoadState: MetadataLoadState = MetadataLoadState.Idle,
+    )
+
+    enum class MetadataLoadState {
+        Idle,
+        Loading,
+        Success,
+        Error,
+    }
+
+    sealed interface Action {
+        data class Started(val parentCategoryId: Long) : Action
+
+        data class FilterSelected(val categoryId: Long) : Action
+
+        data object RetryClicked : Action
+
+        data object BackClicked : Action
+    }
+
+    sealed interface Effect {
+        data object NavigateBack : Effect
+    }
+}

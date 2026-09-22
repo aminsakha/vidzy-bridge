@@ -86,7 +86,7 @@ private fun AvatarPlaceholder(
                 .background(
                     brush =
                         Brush.verticalGradient(
-                            listOf(ParandeTheme.colors.surfaceDim, ParandeTheme.colors.brandPrimary),
+                            listOf(ParandeTheme.colors.surfaceDim, ParandeTheme.colors.surface),
                         ),
                     shape = CircleShape,
                 )

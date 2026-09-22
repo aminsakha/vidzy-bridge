@@ -1,0 +1,123 @@
+package ir.kidzyland.story.feature.categories.stories
+
+import androidx.lifecycle.viewModelScope
+import androidx.paging.*
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.mvi.MviViewModel
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
+import ir.kidzyland.domain.usecases.story.GetCategoryByIdUseCase
+import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
+import ir.kidzyland.story.feature.categories.stories.model.toPresentation
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class CategoryStoriesViewModel
+@Inject
+constructor(
+    private val getCategoryByIdUseCase: GetCategoryByIdUseCase,
+    private val getAllProductsOfCategoryUseCase: GetAllProductsOfCategoryUseCase,
+) : MviViewModel<
+        CategoryStoriesContract.State,
+        CategoryStoriesContract.Action,
+        CategoryStoriesContract.Effect,
+        >(initialUiState = CategoryStoriesContract.State()) {
+
+    private val storiesByCategory = mutableMapOf<Long, Flow<PagingData<CategoryStoryUiModel>>>()
+
+    override fun onAction(action: CategoryStoriesContract.Action) {
+        when (action) {
+            is CategoryStoriesContract.Action.Started -> start(action.parentCategoryId)
+            is CategoryStoriesContract.Action.FilterSelected -> selectFilter(action.categoryId)
+            CategoryStoriesContract.Action.RetryClicked -> retryCategoryMetadata()
+            CategoryStoriesContract.Action.BackClicked ->
+                emitSideEffect(CategoryStoriesContract.Effect.NavigateBack)
+        }
+    }
+
+    fun storiesFor(categoryId: Long): Flow<PagingData<CategoryStoryUiModel>> =
+        storiesByCategory.getOrPut(categoryId) {
+            flow {
+                emitAll(
+                    getAllProductsOfCategoryUseCase(
+                        categoryId = categoryId,
+                        pageSize = PAGE_SIZE,
+                    ),
+                )
+            }
+                .map { pagingData -> pagingData.map { story -> story.toPresentation() } }
+                .cachedIn(viewModelScope)
+        }
+
+    private fun start(parentCategoryId: Long) {
+        val currentState = uiState.value
+        if (
+            currentState.parentCategoryId == parentCategoryId &&
+            currentState.metadataLoadState != CategoryStoriesContract.MetadataLoadState.Idle
+        ) {
+            return
+        }
+
+        updateUiState {
+            copy(
+                parentCategoryId = parentCategoryId,
+                categoryName = "",
+                children = emptyList(),
+                selectedCategoryId = parentCategoryId,
+                metadataLoadState = CategoryStoriesContract.MetadataLoadState.Loading,
+            )
+        }
+        loadCategoryMetadata(parentCategoryId)
+    }
+
+    private fun retryCategoryMetadata() {
+        val currentState = uiState.value
+        if (currentState.metadataLoadState != CategoryStoriesContract.MetadataLoadState.Error) {
+            return
+        }
+        val parentCategoryId = currentState.parentCategoryId ?: return
+        updateUiState {
+            copy(metadataLoadState = CategoryStoriesContract.MetadataLoadState.Loading)
+        }
+        loadCategoryMetadata(parentCategoryId)
+    }
+
+    private fun loadCategoryMetadata(parentCategoryId: Long) {
+        if (parentCategoryId <= 0L) {
+            updateUiState {
+                copy(metadataLoadState = CategoryStoriesContract.MetadataLoadState.Error)
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            when (val result = getCategoryByIdUseCase(parentCategoryId)) {
+                is Result.Success ->
+                    updateUiState {
+                        copy(
+                            categoryName = result.data.name,
+                            children =
+                                result.data.children.map { child -> child.toPresentation() },
+                            metadataLoadState = CategoryStoriesContract.MetadataLoadState.Success,
+                        )
+                    }
+
+                is Result.Error ->
+                    updateUiState {
+                        copy(metadataLoadState = CategoryStoriesContract.MetadataLoadState.Error)
+                    }
+            }
+        }
+    }
+
+    private fun selectFilter(categoryId: Long) {
+        if (uiState.value.selectedCategoryId == categoryId) return
+        updateUiState { copy(selectedCategoryId = categoryId) }
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 15
+    }
+}

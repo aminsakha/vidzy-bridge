@@ -2,10 +2,7 @@ package ir.kidzyland.domain.repositories
 
 import androidx.paging.PagingData
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.story.Category
-import ir.kidzyland.domain.models.story.HLSItem
-import ir.kidzyland.domain.models.story.SearchedStoryState
-import ir.kidzyland.domain.models.story.Story
+import ir.kidzyland.domain.models.story.*
 import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
@@ -32,7 +29,12 @@ interface IStoryRepository {
 
     suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>>
 
-    suspend fun getAllProductsOfCategory(categoryId: Long, pageSize: Int): Flow<PagingData<Story>>
+    suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails>
+
+    suspend fun getAllProductsOfCategory(
+        categoryId: Long,
+        pageSize: Int,
+    ): Flow<PagingData<CategoryStory>>
 
     suspend fun rateStory(postId: Int, rate: Int): Result<Boolean>
 }

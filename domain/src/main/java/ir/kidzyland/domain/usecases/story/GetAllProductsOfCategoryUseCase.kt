@@ -7,6 +7,6 @@ class GetAllProductsOfCategoryUseCase
 @Inject
 constructor(private val iStoryRepository: IStoryRepository) {
 
-    suspend operator fun invoke(categoryId: Long, pageSize: Int = 50) =
+    suspend operator fun invoke(categoryId: Long, pageSize: Int = 15) =
         iStoryRepository.getAllProductsOfCategory(categoryId, pageSize)
 }
