@@ -1,8 +1,7 @@
 package ir.kidzyland.story.feature.categories
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +15,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
@@ -28,6 +28,7 @@ import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
+import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
@@ -37,6 +38,7 @@ import ir.kidzyland.story.feature.categories.model.CategoryUiModel
 @Composable
 fun AllCategoriesScreenRoot(
     onNavigateBack: () -> Unit,
+    onNavigateToCategoryStories: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AllCategoriesViewModel = hiltViewModel(),
 ) {
@@ -45,6 +47,8 @@ fun AllCategoriesScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             AllCategoriesContract.Effect.NavigateBack -> onNavigateBack()
+            is AllCategoriesContract.Effect.NavigateToCategoryStories ->
+                onNavigateToCategoryStories(effect.parentCategoryId)
         }
     }
 
@@ -75,7 +79,9 @@ private fun AllCategoriesScreen(
                     onActionOneClick = { onAction(AllCategoriesContract.Action.BackClicked) },
                     modifier =
                         Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
-                            .then(if (state.isLoading) Modifier.blur(3.dp) else Modifier),
+                            .condition(state.isLoading) {
+                                blur(3.dp)
+                            },
                 )
 
                 when {
@@ -86,7 +92,13 @@ private fun AllCategoriesScreen(
                             },
                         )
 
-                    !state.isLoading -> CategoriesGrid(categories = state.categories)
+                    !state.isLoading ->
+                        CategoriesGrid(
+                            categories = state.categories,
+                            onCategoryClick = { categoryId ->
+                                onAction(AllCategoriesContract.Action.CategoryClicked(categoryId))
+                            },
+                        )
                 }
 
                 if (state.isLoading) {
@@ -108,7 +120,10 @@ private fun AllCategoriesScreen(
 }
 
 @Composable
-private fun CategoriesGrid(categories: List<CategoryUiModel>) {
+private fun CategoriesGrid(
+    categories: List<CategoryUiModel>,
+    onCategoryClick: (Long) -> Unit,
+) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize().padding(top = 96.dp),
@@ -121,17 +136,29 @@ private fun CategoriesGrid(categories: List<CategoryUiModel>) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         items(items = categories, key = CategoryUiModel::id) { category ->
-            CategoryItem(category = category)
+            CategoryItem(
+                category = category,
+                onClick = { onCategoryClick(category.id) },
+            )
         }
     }
 }
 
 @Composable
-private fun CategoryItem(category: CategoryUiModel) {
+private fun CategoryItem(
+    category: CategoryUiModel,
+    onClick: () -> Unit,
+) {
     val shape = RoundedCornerShape(10.dp)
     val isInspection = LocalInspectionMode.current
 
-    Box(modifier = Modifier.fillMaxWidth().height(155.dp)) {
+    Box(
+        modifier =
+            Modifier.fillMaxWidth().height(155.dp).clickable(
+                role = Role.Button,
+                onClick = onClick,
+            ),
+    ) {
         Box(
             modifier =
                 Modifier.fillMaxSize()
@@ -165,7 +192,9 @@ private fun CategoryItem(category: CategoryUiModel) {
                         Box(
                             modifier =
                                 Modifier.fillMaxSize()
-                                    .then(if (!isInspection) Modifier.shimmer() else Modifier)
+                                    .condition(!isInspection) {
+                                        shimmer()
+                                    }
                                     .background(ParandeTheme.colors.primaryContainer),
                         )
 
@@ -191,7 +220,7 @@ private enum class CategoryImageState {
 }
 
 @Composable
-private fun CategoriesError(onRetryClick: () -> Unit) {
+internal fun CategoriesError(onRetryClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Box(
         modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = 104.dp, end = 24.dp),

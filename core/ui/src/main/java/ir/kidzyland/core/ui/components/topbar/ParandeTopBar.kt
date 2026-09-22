@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import coil3.compose.SubcomposeAsyncImage
@@ -92,13 +91,12 @@ fun ParandeTopBar(
                     title?.let {
                         BasicText(
                             text = it,
-                            modifier = Modifier.weight(1f, fill = false),
+                            modifier = Modifier.weight(1f, fill = false).basicMarquee(),
                             style =
                                 ParandeTheme.typography.titleSmall.copy(
                                     color = ParandeTheme.colors.onPrimaryContainer
                                 ),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }

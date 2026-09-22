@@ -4,13 +4,10 @@ import androidx.paging.PagingData
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.story.Category
-import ir.kidzyland.domain.models.story.HLSItem
-import ir.kidzyland.domain.models.story.SearchedStoryState
-import ir.kidzyland.domain.models.story.Story
+import ir.kidzyland.domain.models.story.*
 import ir.kidzyland.domain.repositories.IStoryRepository
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
 
 class StoryRepository
 @Inject
@@ -64,10 +61,14 @@ constructor(
         return remoteStoryDataSource.getAllStoryCategories()
     }
 
+    override suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails> {
+        return remoteStoryDataSource.getCategoryById(categoryId)
+    }
+
     override suspend fun getAllProductsOfCategory(
         categoryId: Long,
         pageSize: Int,
-    ): Flow<PagingData<Story>> {
+    ): Flow<PagingData<CategoryStory>> {
         return remoteStoryDataSource.getAllProductsOfCategory(categoryId, pageSize).flow
     }
 

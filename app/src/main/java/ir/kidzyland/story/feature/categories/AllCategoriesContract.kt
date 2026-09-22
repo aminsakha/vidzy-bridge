@@ -13,9 +13,13 @@ object AllCategoriesContract {
         data object RetryClicked : Action
 
         data object BackClicked : Action
+
+        data class CategoryClicked(val categoryId: Long) : Action
     }
 
     sealed interface Effect {
         data object NavigateBack : Effect
+
+        data class NavigateToCategoryStories(val parentCategoryId: Long) : Effect
     }
 }

@@ -48,6 +48,9 @@ dependencies {
     // Pagination
     implementation(libs.paging.runtime)
 
+    // Testing
+    testImplementation(libs.junit)
+
     // Upload
     implementation(libs.resumable.upload.java)
     implementation(libs.resumable.upload.android)
