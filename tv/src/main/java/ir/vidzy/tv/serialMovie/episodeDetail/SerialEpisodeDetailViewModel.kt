@@ -160,7 +160,7 @@ constructor(
                     setState {
                         copy(
                             detail = data.toFilmDetailModel(),
-                            banner = data.desktopCover,
+                            banner = if (data.desktopCover.isNullOrBlank()) data.thumbnail else data.desktopCover,
                             video = data.toPresentation(),
                         )
                     }

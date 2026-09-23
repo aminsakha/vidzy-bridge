@@ -72,7 +72,7 @@ fun SerialSeasonDetailScreenComponent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             HeaderBanner(
-                banner = state.serial?.desktopCover,
+                banner = state.seasonCover,
                 isBackPressVisible = true,
                 onBackPress = onBackPress,
                 onWhiteButtonClicked = {},

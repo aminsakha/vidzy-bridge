@@ -93,7 +93,7 @@ fun MoviesDetailScreenContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             HeaderBanner(
-                banner = state.video?.desktopCover,
+                banner = state.movieCover,
                 isBackPressVisible = true,
                 isShowFilmVisible = true,
                 isShowPreviewFilmVisible = false,
