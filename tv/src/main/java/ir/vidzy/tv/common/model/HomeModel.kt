@@ -22,6 +22,7 @@ data class HomeModel(
     val gifHash: String?,
     val ageRange: Int?,
     val description: String?,
+    val desktopCover: String?
 ) : Parcelable {
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film

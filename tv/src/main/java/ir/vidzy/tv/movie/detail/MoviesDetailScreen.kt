@@ -93,7 +93,7 @@ fun MoviesDetailScreenContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             HeaderBanner(
-                banner = state.video?.image,
+                banner = state.video?.desktopCover,
                 isBackPressVisible = true,
                 isShowFilmVisible = true,
                 isShowPreviewFilmVisible = false,
@@ -105,8 +105,8 @@ fun MoviesDetailScreenContent(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(vertical = 14.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 14.dp),
                 horizontalAlignment = AbsoluteAlignment.Right,
                 verticalArrangement = Arrangement.Top,
             ) {

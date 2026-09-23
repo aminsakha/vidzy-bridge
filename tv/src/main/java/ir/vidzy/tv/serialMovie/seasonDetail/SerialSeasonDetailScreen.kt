@@ -72,7 +72,7 @@ fun SerialSeasonDetailScreenComponent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             HeaderBanner(
-                banner = state.serial?.image,
+                banner = state.serial?.desktopCover,
                 isBackPressVisible = true,
                 onBackPress = onBackPress,
                 onWhiteButtonClicked = {},
@@ -84,8 +84,8 @@ fun SerialSeasonDetailScreenComponent(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(vertical = 14.dp)
-                            .verticalScroll(rememberScrollState()),
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = 14.dp),
                     horizontalAlignment = AbsoluteAlignment.Right,
                     verticalArrangement = Arrangement.Top,
                 ) {

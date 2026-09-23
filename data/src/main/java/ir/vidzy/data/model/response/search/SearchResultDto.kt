@@ -9,6 +9,7 @@ data class SearchResultDto(
     @SerializedName("cmsProductTypeUniqueId") val type: String,
     @SerializedName("name") val title: String,
     @SerializedName("imageHash") val thumbnailHash: String?,
+    @SerializedName("desktopCoverHash") val desktopCover: String?,
 )
 
 internal fun SearchResultDto.toDomain(): Video =
@@ -23,6 +24,7 @@ internal fun SearchResultDto.toDomain(): Video =
         videoHash = null,
         ageRange = null,
         duration = null,
+        desktopCover = desktopCover
     )
 
 private fun String.toProductType(): ProductType =
