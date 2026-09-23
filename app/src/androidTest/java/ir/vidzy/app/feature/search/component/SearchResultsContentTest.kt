@@ -66,4 +66,5 @@ private val searchResult =
         videoHash = null,
         ageRange = null,
         duration = null,
+        desktopCover = null
     )
