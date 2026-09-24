@@ -22,10 +22,10 @@ import ir.vidzy.tv.common.model.toPresentation
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import javax.inject.Inject
 
 @HiltViewModel
 class SerialSeasonDetailViewModel
@@ -51,6 +51,8 @@ constructor(
         val isNoData: Boolean = false,
     ) {
         val isLoading = seasonsState.isLoading || detailState.isLoading
+        val seasonCover =
+            if (serial?.desktopCover.isNullOrBlank()) serial?.image else serial.desktopCover
     }
 
     fun clearErrorState() {

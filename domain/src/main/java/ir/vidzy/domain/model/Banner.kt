@@ -7,4 +7,5 @@ data class Banner(
     val jsonAnimationHash: String?,
     val link: String?,
     val type: BannerType,
+    val desktopCover: String?
 )

@@ -9,4 +9,5 @@ data class Season(
     val price: Int,
     val thumbnail: String?,
     var episodes: List<Video>?,
+    val desktopCover: String?
 )

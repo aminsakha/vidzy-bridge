@@ -27,8 +27,7 @@ data class VideoItemDto(
     val enablingAds: Boolean?,
     val teaserVideoHash: String,
     val englishTitle: String,
-    val desktopCoverHash: String,
-    val mobileCoverHash: String,
+    val desktopCoverHash: String
 ) : ProductItemDto()
 
 internal fun VideoItemDto.toDomain(): Video {
@@ -50,5 +49,6 @@ internal fun VideoItemDto.toDomain(): Video {
         videoHash = videoHash,
         ageRange = ageRange,
         duration = duration,
+        desktopCover = desktopCoverHash
     )
 }

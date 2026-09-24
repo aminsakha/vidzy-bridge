@@ -10,12 +10,17 @@ data class BannerSliderModel(
 )
 
 fun VideoItemModel.toSliderModel(): BannerSliderModel =
-    BannerSliderModel(id = videoId, image = image, videoHash = videoHash, bannerLink = bannerLink)
+    BannerSliderModel(
+        id = videoId,
+        image = if (desktopCover.isNullOrBlank()) image else desktopCover,
+        videoHash = videoHash,
+        bannerLink = bannerLink
+    )
 
 fun Banner.toSliderModel(): BannerSliderModel =
     BannerSliderModel(
         id = -1,
-        image = imageHash,
+        image = if (desktopCover.isNullOrBlank()) imageHash else desktopCover,
         videoHash = gifHash ?: jsonAnimationHash,
         bannerLink = link,
     )

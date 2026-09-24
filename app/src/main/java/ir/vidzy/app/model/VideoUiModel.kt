@@ -71,6 +71,7 @@ fun VideoUiModel.toDomain(): Video =
         ageRange = ageRange,
         duration = duration,
         description = description,
+        desktopCover = null
     )
 
 internal fun Download.toVideoUiModel(): VideoUiModel {

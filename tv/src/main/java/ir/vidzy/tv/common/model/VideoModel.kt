@@ -18,6 +18,7 @@ data class VideoModel(
     val duration: Int?,
     var offlineUrl: String?,
     val description: String?,
+    val desktopCover: String?
 ) : Parcelable {
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film

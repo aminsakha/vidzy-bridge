@@ -2,6 +2,7 @@ package ir.vidzy.tv.common.component
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -33,6 +34,7 @@ import ir.vidzy.tv.common.util.LocalNavigation
 import ir.vidzy.tv.common.util.deeplink.handleDeepLink
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun HeaderBannersSlider(banners: List<BannerSliderModel>) {
@@ -45,7 +47,7 @@ fun HeaderBannersSlider(banners: List<BannerSliderModel>) {
     if (banners.size > 1) {
         LaunchedEffect(Unit) {
             while (true) {
-                delay(6000)
+                delay(6000.milliseconds)
                 val nextPage = (pagerState.currentPage + 1) % banners.size
                 pagerState.animateScrollToPage(nextPage)
             }
@@ -55,6 +57,7 @@ fun HeaderBannersSlider(banners: List<BannerSliderModel>) {
     Box(
         modifier =
             Modifier
+                .aspectRatio(3f)
                 .focusRequester(focusRequester)
                 .focusable()
                 .onKeyEvent { event ->
