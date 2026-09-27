@@ -1,11 +1,12 @@
 package ir.kidzyland.story.view.adapter
 
+import android.content.Context
 import android.os.Build
-import android.text.Editable
-import android.text.InputFilter
-import android.text.TextWatcher
+import android.text.*
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.annotation.RequiresApi
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
@@ -155,6 +156,18 @@ class ChallengeAnswersAdapter(
 
             textInputLayout.counterMaxLength = maxLength
             edtQuestion.filters = arrayOf(InputFilter.LengthFilter(maxLength))
+            edtQuestion.setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == EditorInfo.IME_ACTION_DONE) {
+                    edtQuestion.clearFocus()
+                    val inputMethodManager =
+                        edtQuestion.context.getSystemService(Context.INPUT_METHOD_SERVICE)
+                            as InputMethodManager
+                    inputMethodManager.hideSoftInputFromWindow(edtQuestion.windowToken, 0)
+                    true
+                } else {
+                    false
+                }
+            }
 
             if (questionImageIsNull) edtQuestion.minLines = 3
 

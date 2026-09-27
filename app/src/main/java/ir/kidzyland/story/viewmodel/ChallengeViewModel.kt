@@ -115,8 +115,8 @@ constructor(
     /** Navigation */
     private fun shouldCloseActivity() =
         currentState.value == ChallengeState.CHALLENGE_DETAIL ||
-            currentState.value == ChallengeState.CHALLENGE_SUMMERY ||
-            lastStates.isEmpty()
+                currentState.value == ChallengeState.CHALLENGE_SUMMERY ||
+                lastStates.isEmpty()
 
     fun isChallengeQuestionState() = currentState.value == ChallengeState.CHALLENGE_QUESTIONS
 
@@ -151,7 +151,8 @@ constructor(
 
             currentState.value = lastStates.last()
             lastStates.removeAt(lastStates.lastIndex)
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+        }
     }
 
     fun showChallengeDetail() {
@@ -339,6 +340,7 @@ constructor(
                         isChildLoginRequired.value = false
                         getChallengeQuestions()
                     }
+
                     data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value = true
                 }
             }
