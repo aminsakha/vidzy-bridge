@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Parandeh</string>
-    <string name="story_notification_channel_name">Story playback</string>
     <string name="foreground_is_downloading">Downloading story</string>
     <string name="foreground_download_downloaded_percent">Downloaded %1$d%%</string>
     <string name="download_complete">Download complete</string>
