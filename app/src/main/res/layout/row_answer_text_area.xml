@@ -23,6 +23,7 @@
             android:layout_height="match_parent"
             android:gravity="right"
             android:hint="@string/challenge_question_input_hilt_text"
+            android:imeOptions="actionDone"
             android:layoutDirection="rtl"
             android:maxLength="500"
             android:textAlignment="viewEnd"
