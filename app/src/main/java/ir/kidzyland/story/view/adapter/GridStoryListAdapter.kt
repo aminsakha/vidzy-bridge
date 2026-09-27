@@ -10,9 +10,7 @@ import ir.kidzyland.story.databinding.RowGridStoryBinding
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.view.adapter.basaAdapter.BaseDiffCallback
 import ir.kidzyland.story.view.adapter.basaAdapter.BasePagingAdapter
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.loadTopRoundedImage
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.*
 
 class GridStoryListAdapter(
     recyclerView: RecyclerView,
@@ -34,6 +32,7 @@ class GridStoryListAdapter(
         fun bind(story: StoryUiModel) {
             binding.story = story
             binding.executePendingBindings()
+            binding.txtTitle.isSelected = true
 
             binding.btnOpenStory.setImageResource(
                 if (story.isStoryDownloaded()) R.mipmap.ic_download_purple
