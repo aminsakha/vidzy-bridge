@@ -4,20 +4,20 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.ripple
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.*
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.*
 import ir.kidzyland.core.ui.R
@@ -39,10 +39,10 @@ enum class ParandeBottomNavItem(
 @Composable
 fun ParandeBottomNavBar(
     selectedItem: ParandeBottomNavItem,
-    onHomeClick: () -> Unit,
-    onProfileClick: () -> Unit,
-    onGardenClick: () -> Unit,
-    onMarketClick: () -> Unit,
+    onHomeClick: (() -> Unit)?,
+    onProfileClick: (() -> Unit)?,
+    onGardenClick: (() -> Unit)?,
+    onMarketClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(10.dp)
@@ -55,7 +55,7 @@ fun ParandeBottomNavBar(
     Box(
         modifier =
             modifier
-                .size(width = 312.dp, height = 48.dp),
+                .height(48.dp).fillMaxWidth(),
     ) {
         ParandeButtonContainer(
             modifier = Modifier.matchParentSize(),
@@ -65,13 +65,15 @@ fun ParandeBottomNavBar(
         )
 
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Row(
+            NavigationBar(
                 modifier =
                     Modifier
                         .matchParentSize()
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
+                        .padding(horizontal = 8.dp),
+                containerColor = Color.Transparent,
+                contentColor = ParandeTheme.colors.onBrandPrimary,
+                tonalElevation = 0.dp,
+                windowInsets = WindowInsets(0, 0, 0, 0),
             ) {
                 ParandeBottomNavBarItem(
                     item = ParandeBottomNavItem.Home,
@@ -99,10 +101,36 @@ fun ParandeBottomNavBar(
 }
 
 @Composable
-private fun ParandeBottomNavBarItem(
+private fun RowScope.ParandeBottomNavBarItem(
     item: ParandeBottomNavItem,
     selected: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
+) {
+    NavigationBarItem(
+        selected = selected,
+        onClick = onClick ?: {},
+        icon = {
+            ParandeBottomNavItemContent(
+                item = item,
+                selected = selected,
+            )
+        },
+        modifier = Modifier.semantics { contentDescription = item.label },
+        enabled = onClick != null,
+        colors =
+            NavigationBarItemDefaults.colors(
+                selectedIconColor = ParandeTheme.colors.brandPrimary,
+                unselectedIconColor = ParandeTheme.colors.brandPrimary,
+                disabledIconColor = ParandeTheme.colors.brandPrimary,
+                indicatorColor = Color.Transparent,
+            ),
+    )
+}
+
+@Composable
+private fun ParandeBottomNavItemContent(
+    item: ParandeBottomNavItem,
+    selected: Boolean,
 ) {
     val transition = updateTransition(targetState = selected, label = "BottomNavSelection")
     val height by
@@ -159,7 +187,6 @@ private fun ParandeBottomNavBarItem(
         ) { isSelected ->
             if (isSelected) 8.dp else 6.dp
         }
-    val interactionSource = remember { MutableInteractionSource() }
     val itemShape = RoundedCornerShape(cornerRadius)
 
     Row(
@@ -168,25 +195,6 @@ private fun ParandeBottomNavBarItem(
                 .height(height)
                 .clip(itemShape)
                 .background(containerColor)
-                .semantics(mergeDescendants = true) {
-                    contentDescription = item.label
-                }
-                .selectable(
-                    selected = selected,
-                    interactionSource = interactionSource,
-                    indication =
-                        ripple(
-                            bounded = true,
-                            color =
-                                if (selected) {
-                                    ParandeTheme.colors.onBrandPrimary.copy(alpha = 0.24f)
-                                } else {
-                                    ParandeTheme.colors.brandPrimary.copy(alpha = 0.16f)
-                                },
-                        ),
-                    role = Role.Tab,
-                    onClick = onClick,
-                )
                 .padding(horizontal = horizontalPadding, vertical = verticalPadding),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -273,8 +281,8 @@ private fun ParandeBottomNavBarPreview() {
                 selectedItem = selectedItem,
                 onHomeClick = { selectedItem = ParandeBottomNavItem.Home },
                 onProfileClick = { selectedItem = ParandeBottomNavItem.Profile },
-                onGardenClick = { selectedItem = ParandeBottomNavItem.Garden },
-                onMarketClick = { selectedItem = ParandeBottomNavItem.Market },
+                onGardenClick = null,
+                onMarketClick = null,
             )
         }
     }
