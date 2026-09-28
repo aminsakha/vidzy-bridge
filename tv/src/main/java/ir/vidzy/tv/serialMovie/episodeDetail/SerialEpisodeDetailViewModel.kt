@@ -33,12 +33,12 @@ import ir.vidzy.tv.common.model.toPresentation
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class SerialEpisodeDetailViewModel
@@ -160,7 +160,7 @@ constructor(
                     setState {
                         copy(
                             detail = data.toFilmDetailModel(),
-                            banner = data.thumbnail,
+                            banner = if (data.desktopCover.isNullOrBlank()) data.thumbnail else data.desktopCover,
                             video = data.toPresentation(),
                         )
                     }

@@ -47,5 +47,6 @@ internal fun PromotionDto.toDomain(): Banner? {
         link = link,
         jsonAnimationHash = jsonAnimationHash,
         type = promotionType,
+        desktopCover = null
     )
 }

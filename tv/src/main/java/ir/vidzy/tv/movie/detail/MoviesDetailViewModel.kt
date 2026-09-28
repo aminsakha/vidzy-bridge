@@ -39,7 +39,6 @@ import ir.vidzy.tv.common.model.toPresentation
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +48,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class MoviesDetailViewModel
@@ -102,6 +102,9 @@ constructor(
         val isExistInDownloadingList = videoDownloadState.isExistInDownloadingList()
 
         val isLoading = registerVideoState.isLoading || videoState.isLoading
+
+        val movieCover =
+            if (video?.desktopCover.isNullOrBlank()) video?.image else video.desktopCover
     }
 
     sealed interface Event {

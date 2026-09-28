@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -71,13 +71,13 @@ fun HeaderBanner(
         when {
             isLoading -> Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.45f)
+                .aspectRatio(3f)
                 .shimmer(shimmer)
 
             isClickableBanner ->
                 Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(0.45f)
+                    .aspectRatio(3f)
                     .focusable()
                     .tvFocusableScale(1.15f)
                     .onPreviewKeyEvent { event ->
@@ -95,7 +95,7 @@ fun HeaderBanner(
 
             else -> Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.45f)
+                .aspectRatio(3f)
         }
 
     Box(

@@ -5,7 +5,6 @@ import ir.vidzy.domain.model.Character
 import ir.vidzy.domain.model.HomeProduct
 import ir.vidzy.domain.model.HomeSection
 import ir.vidzy.domain.model.ProductInfo
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.RemoteConfigInfo
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Subscription
@@ -29,22 +28,7 @@ fun HomeProduct.toPresentation(): HomeModel {
         gifHash = gifHash,
         ageRange = ageRange,
         description = description,
-    )
-}
-
-fun HomeModel.toVideoModel(): VideoModel {
-    return VideoModel(
-        entityId = entityId,
-        postId = postId,
-        type = type,
-        title = title,
-        image = image,
-        videoHash = videoHash,
-        isFaved = isFaved,
-        ageRange = ageRange,
-        null,
-        offlineUrl = null,
-        description = null,
+        desktopCover = desktopCover
     )
 }
 
@@ -75,6 +59,7 @@ fun Video.toPresentation(): VideoModel {
         duration = duration,
         offlineUrl = "downloadLink",
         description = description,
+        desktopCover = desktopCover
     )
 }
 
@@ -90,23 +75,7 @@ fun VideoModel.toDomain(): Video {
         videoHash = videoHash,
         ageRange = ageRange,
         duration = duration,
-    )
-}
-
-internal fun Character.toHome(): HomeModel {
-    return HomeModel(
-        postId = 1,
-        entityId = 1,
-        type = ProductType.Character,
-        title = title,
-        image = image,
-        videoHash = null,
-        isFaved = false,
-        jsonAnimationHash = null,
-        link = null,
-        gifHash = null,
-        ageRange = 1,
-        description = null,
+        desktopCover = desktopCover
     )
 }
 

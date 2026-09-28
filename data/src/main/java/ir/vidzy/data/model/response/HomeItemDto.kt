@@ -46,5 +46,6 @@ internal fun HomeItemDto.toDomain(): HomeProduct {
         gifHash = gifHash,
         ageRange = ageRange,
         postId = postId,
+        desktopCover = null
     )
 }
