@@ -59,6 +59,7 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
 
     /** Search For stories */
     suspend fun getSearchedStories(pageSize: Int, name: String): Pager<Int, SearchedStoryState> {
+        val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
         return Pager(
             config =
                 PagingConfig(
@@ -67,7 +68,11 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
                     enablePlaceholders = false,
                 ),
             pagingSourceFactory = {
-                SearchedStoriesPagingSource(storyName = name, api = storyApiService)
+                SearchedStoriesPagingSource(
+                    storyName = name,
+                    imageBaseUrl = imageBaseUrl,
+                    api = storyApiService,
+                )
             },
         )
     }

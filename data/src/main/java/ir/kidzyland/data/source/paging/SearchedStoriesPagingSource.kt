@@ -16,8 +16,11 @@ import ir.kidzyland.domain.models.story.SearchedStoryState
  * Override `load` to call your API and convert the result using a transformation function. Override
  * `getRefreshKey` to provide the key for reloading data after invalidation.
  */
-class SearchedStoriesPagingSource(private val storyName: String, private val api: StoryApiService) :
-    PagingSource<Int, SearchedStoryState>() {
+class SearchedStoriesPagingSource(
+    private val storyName: String,
+    private val imageBaseUrl: String,
+    private val api: StoryApiService,
+) : PagingSource<Int, SearchedStoryState>() {
     override fun getRefreshKey(state: PagingState<Int, SearchedStoryState>): Int? =
         state.anchorPosition?.let { anchorPosition ->
             (anchorPosition - state.config.initialLoadSize / 2).coerceAtLeast(0)
@@ -36,7 +39,9 @@ class SearchedStoriesPagingSource(private val storyName: String, private val api
             return when (favoritesData) {
                 is NetworkResponse.Success -> {
                     val list =
-                        favoritesData.body.result?.map { it.toDomain(isSearched = false) }
+                        favoritesData.body.result?.map {
+                            it.toDomain(isSearched = false, imageBaseUrl = imageBaseUrl)
+                        }
                             ?: emptyList()
                     LoadResult.Page(data = list, prevKey = null, nextKey = null)
                 }
@@ -46,7 +51,9 @@ class SearchedStoriesPagingSource(private val storyName: String, private val api
         }
 
         return data.toLoadResult(offset = offset, pageSize = params.loadSize) { response ->
-            response.result?.map { it.toDomain(isSearched = true) } ?: emptyList()
+            response.result?.map {
+                it.toDomain(isSearched = true, imageBaseUrl = imageBaseUrl)
+            } ?: emptyList()
         }
     }
 }

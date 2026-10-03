@@ -99,6 +99,7 @@ typealias IsSearched = Boolean
 
 typealias SearchedStoryState = Pair<IsSearched, Story>
 
-fun StoryDTO.toDomain(isSearched: IsSearched): SearchedStoryState {
-    return isSearched to this.toDomain()
-}
+internal fun StoryDTO.toDomain(
+    isSearched: IsSearched,
+    imageBaseUrl: String,
+): SearchedStoryState = isSearched to toSuggestedStoryDomain(imageBaseUrl)

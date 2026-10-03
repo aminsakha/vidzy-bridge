@@ -30,7 +30,7 @@ enum class ParandeBottomNavItem(
     @param:DrawableRes internal val icon: Int,
     internal val label: String,
 ) {
-    Home(R.drawable.ic_parande_nav_home, "خانه"),
+    Search(R.drawable.ic_parande_search, "جستجو"),
     Profile(R.drawable.ic_parande_nav_profile, "پروفایل"),
     Garden(R.drawable.ic_parande_nav_garden, "باغچه"),
     Market(R.drawable.ic_parande_nav_market, "بازار"),
@@ -39,7 +39,7 @@ enum class ParandeBottomNavItem(
 @Composable
 fun ParandeBottomNavBar(
     selectedItem: ParandeBottomNavItem,
-    onHomeClick: (() -> Unit)?,
+    onSearchClick: (() -> Unit)?,
     onProfileClick: (() -> Unit)?,
     onGardenClick: (() -> Unit)?,
     onMarketClick: (() -> Unit)?,
@@ -76,9 +76,9 @@ fun ParandeBottomNavBar(
                 windowInsets = WindowInsets(0, 0, 0, 0),
             ) {
                 ParandeBottomNavBarItem(
-                    item = ParandeBottomNavItem.Home,
-                    selected = selectedItem == ParandeBottomNavItem.Home,
-                    onClick = onHomeClick,
+                    item = ParandeBottomNavItem.Search,
+                    selected = selectedItem == ParandeBottomNavItem.Search,
+                    onClick = onSearchClick,
                 )
                 ParandeBottomNavBarItem(
                     item = ParandeBottomNavItem.Profile,
@@ -275,11 +275,11 @@ private fun ParandeBottomNavBarPreview() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            var selectedItem by remember { mutableStateOf(ParandeBottomNavItem.Home) }
+            var selectedItem by remember { mutableStateOf(ParandeBottomNavItem.Search) }
 
             ParandeBottomNavBar(
                 selectedItem = selectedItem,
-                onHomeClick = { selectedItem = ParandeBottomNavItem.Home },
+                onSearchClick = { selectedItem = ParandeBottomNavItem.Search },
                 onProfileClick = { selectedItem = ParandeBottomNavItem.Profile },
                 onGardenClick = null,
                 onMarketClick = null,

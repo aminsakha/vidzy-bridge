@@ -20,6 +20,7 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
+import ir.kidzyland.story.feature.component.SuggestedStoryCard
 import ir.kidzyland.story.feature.player.component.*
 import ir.kidzyland.story.feature.player.model.SuggestedStoryUiModel
 
@@ -109,8 +110,10 @@ private fun PlayerScreen(
                                 items = state.suggestedStories,
                                 key = SuggestedStoryUiModel::entityId,
                             ) { story ->
-                                SuggestedStoryItem(
-                                    story = story,
+                                SuggestedStoryCard(
+                                    title = story.title,
+                                    episode = story.episode,
+                                    imageUrl = story.imageUrl,
                                     onClick = {
                                         onAction(PlayerContract.Action.StoryClicked(story.entityId))
                                     },

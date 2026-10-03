@@ -38,4 +38,15 @@
     <string name="player_suggested_stories_title">قصه‌های پیشنهادی</string>
     <string name="player_suggested_stories_error">قصه‌های پیشنهادی الان در دسترس نیستن.</string>
     <string name="player_suggested_stories_retry">دوباره تلاش کن</string>
+    <string name="search_hint">جستجوی قصه</string>
+    <string name="search_action">جستجو</string>
+    <string name="search_voice_action">جستجوی صوتی</string>
+    <string name="search_clear_action">پاک کردن جستجو</string>
+    <string name="search_voice_prompt">اسم قصه رو بگو</string>
+    <string name="search_voice_unavailable">جستجوی صوتی در این دستگاه در دسترس نیست.</string>
+    <string name="search_no_results">قصه ای پیدا نشد !</string>
+    <string name="search_suggested_stories">قصه های پیشنهادی</string>
+    <string name="search_error_title">متاسفانه جستجو انجام نشد!</string>
+    <string name="search_error_description">لطفا دوباره امتحان کن</string>
+    <string name="search_retry">امتحان دوباره</string>
 </resources>

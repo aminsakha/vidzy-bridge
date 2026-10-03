@@ -27,10 +27,11 @@ import ir.kidzyland.story.feature.login.phonenumber.PhoneNumberScreenRoot
 import ir.kidzyland.story.feature.login.selectchild.SelectChildScreenRoot
 import ir.kidzyland.story.feature.player.PlayerScreenRoot
 import ir.kidzyland.story.feature.profile.ProfileScreen
+import ir.kidzyland.story.feature.search.SearchScreenRoot
 
 @Composable
 fun ParandeNavigation(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(AllCategoriesRoute)
+    val backStack = rememberNavBackStack(SearchRoute)
     val forwardDirection =
         if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
     val navigateToHome: () -> Unit = {
@@ -47,7 +48,7 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
     val selectedBottomNavItem =
         when (backStack.lastOrNull()) {
             is PlayerRoute -> ParandeBottomNavItem.Profile
-            else -> ParandeBottomNavItem.Home
+            else -> ParandeBottomNavItem.Search
         }
 
     Scaffold(
@@ -64,10 +65,10 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
             ) {
                 ParandeBottomNavBar(
                     selectedItem = selectedBottomNavItem,
-                    onHomeClick = {
-                        if (backStack.lastOrNull() !is PhoneNumberRoute) {
+                    onSearchClick = {
+                        if (backStack.lastOrNull() !is SearchRoute) {
                             backStack.clear()
-                            backStack.add(PhoneNumberRoute)
+                            backStack.add(SearchRoute)
                         }
                     },
                     onProfileClick = {
@@ -105,6 +106,9 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                 }
                 entry<ProfileRoute> {
                     ProfileScreen()
+                }
+                entry<SearchRoute> {
+                    SearchScreenRoot(onStoryClick = {})
                 }
                 entry<PhoneNumberRoute> {
                     PhoneNumberScreenRoot(

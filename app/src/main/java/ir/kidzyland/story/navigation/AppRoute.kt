@@ -11,6 +11,9 @@ data object HomeRoute : NavKey
 data object ProfileRoute : NavKey
 
 @Serializable
+data object SearchRoute : NavKey
+
+@Serializable
 data object PhoneNumberRoute : NavKey
 
 @Serializable
