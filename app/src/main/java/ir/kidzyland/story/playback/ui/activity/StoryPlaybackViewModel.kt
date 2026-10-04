@@ -162,6 +162,7 @@ constructor(
                         }
 
                     if (isErrorHandled.not()) {
+                        sendStoryPlayFailedEvent(result.error.message.orEmpty())
                         handleError(result.error)
                     }
                 }
@@ -335,7 +336,7 @@ constructor(
         )
     }
 
-    private fun sendStoryPlayFailedEvent(errorMessage: String) {
+    fun sendStoryPlayFailedEvent(errorMessage: String) {
         sendEventUseCase(AppAnalyticsEvents.StoryPlayFailed(error = errorMessage))
     }
 }

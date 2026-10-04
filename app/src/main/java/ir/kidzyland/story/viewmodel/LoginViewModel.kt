@@ -12,26 +12,16 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.profile.UserType
-import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.auth.GetSavesMobileNumberUseCase
-import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
-import ir.kidzyland.domain.usecases.auth.RequestOTPForParentUseCase
-import ir.kidzyland.domain.usecases.auth.VerifyOtpForParentUseCase
-import ir.kidzyland.domain.usecases.base_info.GetAboutUsContentUseCase
-import ir.kidzyland.domain.usecases.base_info.GetPrivacyPolicyContentUseCase
-import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
+import ir.kidzyland.domain.usecases.auth.*
+import ir.kidzyland.domain.usecases.base_info.*
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
-import ir.kidzyland.story.view.utils.extension.onlyContainNumber
-import ir.kidzyland.story.view.utils.extension.toErrorEvent
-import ir.kidzyland.story.view.utils.extension.toEvent
+import ir.kidzyland.story.view.utils.extension.*
+import kotlinx.coroutines.*
 import javax.inject.Inject
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @HiltViewModel
 class LoginViewModel
@@ -266,7 +256,14 @@ constructor(
                             showSuccessLogin()
                         }
 
-                        else -> errorEvent.value = result.error.toEvent()
+                        else -> {
+                            sendLoginResultEvent(
+                                userType = UserType.PARENT,
+                                isSuccess = false,
+                                errorMessage = result.error.message.orEmpty(),
+                            )
+                            errorEvent.value = result.error.toEvent()
+                        }
                     }
                 }
             }
@@ -283,11 +280,11 @@ constructor(
         startLoading()
         viewModelScope.launch {
             startListeningForOtp.value = true
+            sendRequestOtpEvent()
             when (
                 val result = requestOTPForParent(mobileNumber = mobileNumber).also { stopLoading() }
             ) {
                 is Result.Success -> {
-                    sendRequestOtpEvent()
                     if (!isValidateOtpState()) {
                         showValidateOtp()
                     }
@@ -295,6 +292,11 @@ constructor(
                 }
 
                 is Result.Error -> {
+                    sendLoginResultEvent(
+                        userType = UserType.PARENT,
+                        isSuccess = false,
+                        errorMessage = result.error.message.orEmpty(),
+                    )
                     errorEvent.value = result.error.toEvent()
                 }
             }
@@ -320,6 +322,11 @@ constructor(
 
                 is Result.Error -> {
                     stopLoading()
+                    sendLoginResultEvent(
+                        userType = UserType.PARENT,
+                        isSuccess = false,
+                        errorMessage = result.error.message.orEmpty(),
+                    )
                     errorEvent.value = result.error.toEvent()
                 }
             }
