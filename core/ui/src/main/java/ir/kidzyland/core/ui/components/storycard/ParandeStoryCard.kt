@@ -209,6 +209,7 @@ private fun TitleBox(title: String, width: Dp, modifier: Modifier = Modifier) {
                     textAlign = TextAlign.Center,
                 ),
             maxLines = 1,
+            modifier = Modifier.basicMarquee(),
         )
     }
 }

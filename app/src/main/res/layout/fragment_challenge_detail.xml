@@ -76,6 +76,7 @@
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:background="@drawable/bg_challenge_conditions"
+            android:clipToOutline="true"
             android:padding="@dimen/margin_padding_more_tiny"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="245:163"
@@ -83,20 +84,33 @@
             app:layout_constraintTop_toBottomOf="@+id/bgConditionsView"
             app:layout_constraintWidth_percent="0.5">
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/imgBanner"
+            <ir.kidzyland.story.slider.ui.Slider
+                android:id="@+id/bannerSlider"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@drawable/bg_challenge_banner_image_mask"
-                android:clipToOutline="true"
-                android:scaleType="centerCrop" />
+                app:layOutType="square"
+                app:loopSlides="false" />
+
+            <LinearLayout
+                android:id="@+id/storyIndicatorContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="@dimen/default_margin"
+                android:layout_marginBottom="@dimen/default_margin"
+                android:background="@drawable/bg_challenge_slider_indicators"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:padding="@dimen/margin_padding_tiny"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
         </FrameLayout>
 
         <ir.kidzyland.story.view.widget.ImageButton
             android:id="@+id/btnOpenStory"
             style="@style/ImageButton.Small"
-            android:layout_marginStart="@dimen/margin_padding_normal"
+            android:layout_marginStart="@dimen/default_margin"
             android:layout_marginBottom="@dimen/margin_padding_small"
             app:ib_icon="@drawable/ic_play_story"
             app:layout_constraintBottom_toBottomOf="@id/bannerContainer"
