@@ -17,7 +17,7 @@ data class StoryDTO(
     val rate: RateDTO?,
     val userPostInfo: UserPostInfoDTO?,
     val customFields: CustomFieldsDTO?,
-    val imageGalleryIds: List<String>,
+    val imageGalleryIds: List<String>?,
     val imageGallery: List<ImageGalleryDto>?,
 )
 
@@ -67,8 +67,11 @@ internal fun StoryDTO.toDomain(): Story {
         translator = customFields?.translator?.value,
         illustrator = customFields?.illustrator?.value,
         soundDesigner = customFields?.soundDesigner?.value,
-        persianName = customFields?.persianName?.value,
-        previewImage = customFields?.previewImage?.value,
+        persianName = name.ifBlank { customFields?.persianName?.value },
+        previewImage = galleryImages?.firstOrNull()
+            ?: imageGalleryIds?.firstOrNull()
+            ?: customFields?.previewImage?.value
+            ?: customFields?.coverImage?.value,
         price = customFields?.price?.value,
         studio = customFields?.studio?.value,
         summaryFile = customFields?.summaryFile?.value,

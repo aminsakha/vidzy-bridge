@@ -12,13 +12,9 @@ interface IBaseInfoRepository {
 
     suspend fun getBanners(): Result<List<Banner>>
 
-    suspend fun reportCrash(
-        title: String,
-        stacktrace: String,
-        appVersion: String,
-        androidVersion: Int?,
-        deviceModel: String?,
-        deviceBrand: String?,
+    suspend fun reportClientMessage(
+        type: String,
+        metadata: Map<String, Any?>,
     ): Result<Unit>
 
     suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig>

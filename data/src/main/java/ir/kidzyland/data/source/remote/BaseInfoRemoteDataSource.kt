@@ -1,7 +1,9 @@
 package ir.kidzyland.data.source.remote
 
+import android.os.Build
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.BaseApiService
-import ir.kidzyland.data.models.body.CrashReportBody
+import ir.kidzyland.data.models.body.ClientMessageBody
 import ir.kidzyland.data.models.response.toDomain
 import ir.kidzyland.data.util.*
 import ir.kidzyland.domain.base.Error
@@ -52,23 +54,20 @@ class BaseInfoRemoteDataSource @Inject constructor(private val baseApiService: B
             )
     }
 
-    suspend fun reportCrash(
-        title: String,
-        stacktrace: String,
-        appVersion: String,
-        androidVersion: Int?,
-        deviceModel: String?,
-        deviceBrand: String?,
+    suspend fun reportClientMessage(
+        type: String,
+        metadata: Map<String, Any?>,
     ): Result<Unit> {
-        val crashReportBody =
-            CrashReportBody(
-                title = title,
-                body = stacktrace,
-                appVersion = appVersion,
-                androidVersion = androidVersion,
-                deviceModel = deviceModel,
-                deviceBrand = deviceBrand,
+        val clientMessageBody =
+            ClientMessageBody(
+                type = type,
+                client = "android",
+                appVersion = BuildConfig.VERSION_NAME,
+                androidVersion = Build.VERSION.SDK_INT,
+                deviceModel = Build.MODEL,
+                deviceBrand = Build.BRAND,
+                metadata = metadata,
             )
-        return baseApiService.reportCrash(crashReportBody).mapSuccessOrError()
+        return baseApiService.reportClientMessage(clientMessageBody).mapSuccessOrError()
     }
 }
