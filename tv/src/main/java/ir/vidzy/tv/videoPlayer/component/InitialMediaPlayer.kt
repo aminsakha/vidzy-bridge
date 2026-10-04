@@ -50,7 +50,18 @@ fun InitialMediaPlayer(
                     val dataSourceFactory =
                         DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
 
-                    val mediaItem = MediaItem.fromUri(link.toUri())
+                    val mediaId =
+                        if (state.isAdVideo) {
+                            "ad:${state.sourceKey}:${state.video?.entityId ?: 0L}"
+                        } else {
+                            "content:${state.sourceKey}:${state.video?.entityId ?: 0L}"
+                        }
+
+                    val mediaItem =
+                        MediaItem.Builder()
+                            .setUri(link.toUri())
+                            .setMediaId(mediaId)
+                            .build()
                     val mediaSource =
                         HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
 
@@ -90,9 +101,17 @@ fun InitialMediaPlayer(
                             .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
                             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
+                    val mediaId = "offline:${state.sourceKey}:${offlineVideo.videoId}"
+
+                    val mediaItem =
+                        MediaItem.Builder()
+                            .setUri(videoUrl)
+                            .setMediaId(mediaId)
+                            .build()
+
                     val mediaSource =
                         ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-                            .createMediaSource(MediaItem.fromUri(videoUrl))
+                            .createMediaSource(mediaItem)
 
                     exoPlayer.setMediaSource(mediaSource)
                     exoPlayer.prepare()

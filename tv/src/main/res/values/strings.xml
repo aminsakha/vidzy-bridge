@@ -158,7 +158,7 @@
     <string name="profile_buy_subscription_Button_text">خرید اشتراک</string>
     <string name="profile_favorite_list_title_text">علاقه مندی‌ها</string>
     <string name="profile_children_login_text">ورود با سایر فرزندان</string>
-    <string name="profile_age">%1$d ساله</string>
+    <string name="profile_age">%1$s ساله</string>
 
 
 </resources>
