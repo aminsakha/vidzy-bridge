@@ -19,9 +19,8 @@ sealed class AppAnalyticsEvents(
         LOGIN("login"),
         HOME("home_screen"),
         DOWNLOAD("download_screen"),
-        PROFILE("profile_screen"),
+        PROFILE("profile"),
         FAVORITE("favorite_screen"),
-        DETAIL("detail_screen"),
         SEARCH("search_screen"),
         DEEPLINK("deep_link"),
         NAVIGATION("navigation"),
@@ -30,7 +29,7 @@ sealed class AppAnalyticsEvents(
     /** Login And Switch Account */
     enum class LoginType(val raw: String) {
         MANUAL("manual"),
-        AUTO("auto_login"),
+        AUTO("auto"),
     }
 
     data class StartLogin(val loginType: LoginType) :
@@ -111,18 +110,21 @@ sealed class AppAnalyticsEvents(
 
     /** Common */
     enum class NavigationItem(val raw: String) {
-        PLAY_MUTE("play_mute"),
+        PLAY_MUTE("mute"),
         SEARCH("search"),
         CHALLENGE("challenge"),
         PROFILE("profile"),
-        NIGHT_MODE("night_mode"),
+        NIGHT_MODE("theme"),
     }
 
     data class BannerClick(val bannerInfo: String, val sourceScreen: SourceScreens) :
         AppAnalyticsEvents(
             firebaseKey = "banner_click",
             adTraceKey = "ltvj0e",
-            params = mapOf("name" to bannerInfo, "source" to sourceScreen.raw),
+            params = mapOf(
+                "name" to bannerInfo,
+                "source" to if (sourceScreen == SourceScreens.HOME) "homepage" else sourceScreen.raw,
+            ),
         )
 
     data class SearchQueryEnter(
@@ -139,16 +141,20 @@ sealed class AppAnalyticsEvents(
 
     data class CategorySelect(val categoryName: String, val sourceScreen: SourceScreens) :
         AppAnalyticsEvents(
-            firebaseKey = "category_select",
+            firebaseKey = "categoty_select",
             adTraceKey = "748enj",
             params = mapOf("name" to categoryName, "source" to sourceScreen.raw),
         )
 
-    data class StoryDetailsView(val contentTitle: String, val sourceScreen: String) :
+    data class StoryDetailsView(
+        val contentTitle: String,
+        val categoryName: String,
+        val sourceScreen: String,
+    ) :
         AppAnalyticsEvents(
             firebaseKey = "content_detail_view",
             adTraceKey = "gx16lc",
-            params = mapOf("name" to contentTitle, "source" to sourceScreen),
+            params = mapOf("name" to contentTitle, "category_name" to categoryName, "source" to sourceScreen),
         )
 
     data class NavigationItemClick(val navItemName: NavigationItem) :

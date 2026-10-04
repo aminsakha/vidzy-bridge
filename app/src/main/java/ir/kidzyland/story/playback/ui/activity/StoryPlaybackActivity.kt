@@ -416,6 +416,10 @@ class StoryPlaybackActivity : BaseActivity() {
     private fun addControllerListener() {
         controller?.addListener(
             object : Player.Listener {
+                override fun onPlayerError(error: PlaybackException) {
+                    viewModel.sendStoryPlayFailedEvent(error.message ?: error.errorCodeName)
+                }
+
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     /**
                      * Playback state. One of {@link #STATE_IDLE}, {@link #STATE_BUFFERING},

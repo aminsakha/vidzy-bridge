@@ -64,7 +64,8 @@ class FavouritesActivity : BaseActivity() {
                 GridFavListAdapter(
                         favouritesList,
                         onClick = { story ->
-                            StoryDetailsActivity.showStory(this@FavouritesActivity, story.entityId)
+                            StoryDetailsActivity.showStory(this@FavouritesActivity, story.entityId,
+                                sourceScreen = ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens.FAVORITE.raw)
                         },
                         onUnFavClick = { story -> clickOnRemoveFavouriteStory(story) },
                     )

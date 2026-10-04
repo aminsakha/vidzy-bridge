@@ -1,8 +1,6 @@
 package ir.kidzyland.story.model.challenge
 
-import ir.kidzyland.domain.models.challenge.ChallengeQuestion
-import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator
-import ir.kidzyland.domain.models.challenge.QuestionType
+import ir.kidzyland.domain.models.challenge.*
 
 data class ChallengeQuestionUiModel(
     val id: Long,
@@ -38,11 +36,11 @@ internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionUiModel =
 
 internal fun QuestionOptionUiModel.questionOptionToString(): String =
     when (this) {
-        QuestionOptionUiModel.ChackBox -> "chack_box"
-        QuestionOptionUiModel.File -> "file"
-        QuestionOptionUiModel.ImageChoice -> "image_choice"
+        QuestionOptionUiModel.ChackBox -> "multiple_choice"
+        QuestionOptionUiModel.File -> "file_upload"
+        QuestionOptionUiModel.ImageChoice -> "multiple_choice"
         QuestionOptionUiModel.None -> "none"
-        QuestionOptionUiModel.Radio -> "radio"
-        QuestionOptionUiModel.TextArea -> "text_area"
-        QuestionOptionUiModel.TextBox -> "text_box"
+        QuestionOptionUiModel.Radio -> "multiple_choice"
+        QuestionOptionUiModel.TextArea -> "text"
+        QuestionOptionUiModel.TextBox -> "text"
     }

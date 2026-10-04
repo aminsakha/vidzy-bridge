@@ -165,7 +165,7 @@ internal fun Download.toStoryModel(): StoryUiModel {
         text = null,
         isFaved = false,
         durationTime = null,
-        category = null,
+        category = metadata?.categoryName,
         episode = null,
         size = totalSize,
         downloadLink = request.uri.toString(),

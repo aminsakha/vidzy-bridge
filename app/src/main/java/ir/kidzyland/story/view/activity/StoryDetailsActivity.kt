@@ -21,22 +21,12 @@ import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.loadRoundedImageWithRetry
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.sharePost
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.stop
-import ir.kidzyland.story.view.utils.extension.toErrorEvent
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
+import kotlinx.coroutines.*
 import java.net.URLEncoder
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class StoryDetailsActivity : BaseActivity() {
@@ -49,17 +39,20 @@ class StoryDetailsActivity : BaseActivity() {
         private const val EXTRA_STORY = "extra_story"
         private const val EXTRA_STORY_ID = "extra_story_id"
         private const val EXTRA_STORY_SUBMITTED = "extra_story_submitted"
+        private const val EXTRA_ANALYTICS_SOURCE = "extra_analytics_source"
 
-        fun showStory(context: Context, story: StoryUiModel, submitted: Boolean? = false) {
+        fun showStory(context: Context, story: StoryUiModel, submitted: Boolean? = false, sourceScreen: String) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
+            intent.putExtra(EXTRA_ANALYTICS_SOURCE, sourceScreen)
             submitted?.let { intent.putExtra(EXTRA_STORY_SUBMITTED, submitted) }
             context.startActivity(intent)
         }
 
-        fun showStory(context: Context, entityId: Long, submitted: Boolean? = false) {
+        fun showStory(context: Context, entityId: Long, submitted: Boolean? = false, sourceScreen: String) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
+            intent.putExtra(EXTRA_ANALYTICS_SOURCE, sourceScreen)
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             submitted?.let { intent.putExtra(EXTRA_STORY_SUBMITTED, submitted) }
             context.startActivity(intent)
@@ -433,6 +426,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun handleIntent() {
         intent?.extras?.apply {
+            viewModel.analyticsSource = getString(EXTRA_ANALYTICS_SOURCE).orEmpty()
             if (containsKey(EXTRA_STORY)) {
                 intent.extras?.getParcelable<StoryUiModel>(EXTRA_STORY)?.let { story ->
                     viewModel.setStoryModel(story)

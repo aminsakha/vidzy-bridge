@@ -10,10 +10,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
-import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
-import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
-import ir.kidzyland.domain.usecases.favorite.SaveInFavoritesUseCase
-import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
+import ir.kidzyland.domain.usecases.favorite.*
 import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.story.StoryUiModel
@@ -22,8 +19,8 @@ import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.getEntityId
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class StoryDetailsViewModel
@@ -40,6 +37,7 @@ constructor(
 ) : BaseViewModel() {
 
     var submitted: Boolean = false
+    var analyticsSource: String = ""
     val story: MutableLiveData<StoryUiModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
@@ -303,7 +301,8 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.StoryDetailsView(
                 contentTitle = story.value?.persianName ?: story.value?.englishName ?: "",
-                sourceScreen = story.value?.category ?: "",
+                categoryName = story.value?.category.orEmpty(),
+                sourceScreen = analyticsSource,
             )
         )
     }
