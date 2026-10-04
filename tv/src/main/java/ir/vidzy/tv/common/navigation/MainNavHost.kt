@@ -11,6 +11,7 @@ import ir.vidzy.tv.appInfo.privacyPolicy.PrivacyPolicyScreen
 import ir.vidzy.tv.characterList.CharacterListScreen
 import ir.vidzy.tv.common.component.dialogs.NeedLoginDialog
 import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.crash.CrashScreen
 import ir.vidzy.tv.download.DownloadListScreen
 import ir.vidzy.tv.home.HomeScreen
 import ir.vidzy.tv.movie.detail.MoviesDetailScreen
@@ -111,6 +112,18 @@ fun MainNavHost() {
         composable(Screen.Privacy.route) { PrivacyPolicyScreen() }
 
         composable(Screen.Downloads.route) { DownloadListScreen() }
+
+        composable(
+            route = Screen.Crash.route,
+            arguments = listOf(
+                navArgument(Screen.CRASH_TITLE_ARG) { type = NavType.StringType },
+                navArgument(Screen.CRASH_STACK_TRACE_ARG) { type = NavType.StringType },
+            )
+        ) {
+            Screen.Crash.GetArgs(it) { title, stackTrace ->
+                CrashScreen(title, stackTrace)
+            }
+        }
 
         subscriptionNavGraph()
 

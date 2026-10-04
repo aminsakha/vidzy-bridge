@@ -1,7 +1,9 @@
 package ir.vidzy.tv.mainActivity
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.text.TextUtils
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -26,11 +28,13 @@ import ir.vidzy.tv.common.ext.getAvailableStore
 import ir.vidzy.tv.common.ext.onDataComposable
 import ir.vidzy.tv.common.ext.openAppPageInMarket
 import ir.vidzy.tv.common.navigation.MainNavHost
+import ir.vidzy.tv.common.navigation.Screen
 import ir.vidzy.tv.common.util.LocalNavigation
 import ir.vidzy.tv.common.util.LocalToast
 import ir.vidzy.tv.common.util.deeplink.HandleDeepLink
 import ir.vidzy.tv.mainActivity.component.UpdateDialog
 import javax.inject.Inject
+import kotlin.system.exitProcess
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -38,6 +42,18 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var toastDispatcher: ToastDispatcher
     private val mainViewModel: MainViewModel by viewModels()
+
+    companion object {
+        private const val CRASH_STACKTRACE_EXTRA = "crashStacktraceExtra"
+        private const val CRASH_TITLE_EXTRA = "crashTitleExtra"
+
+        fun createCrashIntent(context: Context, title: String, stacktrace: String): Intent {
+            val intent = Intent(context, MainActivity::class.java)
+            intent.putExtra(CRASH_TITLE_EXTRA, title)
+            intent.putExtra(CRASH_STACKTRACE_EXTRA, stacktrace)
+            return intent
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,8 +107,42 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                intent.extras?.apply {
+                    val title = getString(CRASH_TITLE_EXTRA)
+                    val stacktrace = getString(CRASH_STACKTRACE_EXTRA)
+                    if (!TextUtils.isEmpty(title) && !TextUtils.isEmpty(stacktrace)) {
+                        navController.navigate(Screen.Crash.withArg(title!!, stacktrace!!))
+                    }
+                }
             }
         }
+
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            try {
+                val intent =
+                    createCrashIntent(
+                        this@MainActivity,
+                        throwable.toString(),
+                        getStackTrace(throwable),
+                    )
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            exitProcess(0)
+        }
+    }
+
+    private fun getStackTrace(throwable: Throwable): String {
+        val stack = throwable.stackTrace
+        val report = StringBuffer()
+        for (item in stack) {
+            report.append(item.toString())
+            report.append("\r\n")
+        }
+        return report.toString()
     }
 
     override fun onNewIntent(intent: Intent) {
