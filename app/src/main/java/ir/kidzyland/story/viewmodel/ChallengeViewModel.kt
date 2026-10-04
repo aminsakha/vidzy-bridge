@@ -233,12 +233,12 @@ constructor(
     }
 
     private fun navigateBasedOnChallenge(challenge: ChallengeUiModel) {
+        sendChallengeDetailShowEvent()
         if (challenge.expired) {
             showChallengeSummery()
             sendChallengeWinnerShowEvent()
             stopLoading()
         } else {
-            sendChallengeDetailShowEvent()
             hasUserParticipatedInChallenge()
             checkChallengeEndTime()
         }
@@ -378,6 +378,9 @@ constructor(
                     val data = result.data.map { it.toPresentation() }
                     challengeQuestions.value = data
                     data.firstOrNull()?.let { singleChallengeQuestions.value = it }
+                    data.firstOrNull()?.let {
+                        sendChallengeStartEvent(it.type.questionOptionToString(), 1)
+                    }
 
                     if (singleChallengeQuestions.value?.type == QuestionOptionUiModel.File) {
                         clearLocalRecordingStateForNewAttempt()
@@ -425,11 +428,6 @@ constructor(
         if (isLoading()) return
         answerFile ?: return
         getSingleChallengeId() ?: return
-        sendChallengeStartEvent(
-            questionType = QuestionOptionUiModel.File.questionOptionToString(),
-            progressStep = 1,
-        )
-
         viewModelScope.launch {
             startLoading()
             uploadChallengeFileUseCase(answerFile!!).collect { result ->
@@ -438,12 +436,6 @@ constructor(
                         result.data.hash?.let { hash ->
                             answers[getSingleChallengeId()!!] = mutableListOf(hash)
                             submitAnswer()
-                            sendChallengeStartEvent(
-                                questionType =
-                                    singleChallengeQuestions.value?.type?.questionOptionToString()
-                                        ?: "file",
-                                progressStep = 1,
-                            )
                         }
                     }
 
@@ -479,6 +471,7 @@ constructor(
                 )
                     .toDomain()
 
+            sendChallengeAnswerSubmitEvent()
             when (val result = submitAnswerUseCase(answerData)) {
                 is Result.Success -> {
                     isSubmitAnswerSuccessful.value = true
@@ -486,7 +479,6 @@ constructor(
                     messageEvent.postValue(
                         MessageEvent(textRes = R.string.challenge_submit_answer_success_text)
                     )
-                    sendChallengeAnswerSubmitEvent()
                     backToTheLastState()
                 }
 
@@ -511,8 +503,8 @@ constructor(
             if (index >= questions.lastIndex) return@launch
 
             sendChallengeStartEvent(
-                questionType = currentQuestion.type.questionOptionToString(),
-                progressStep = index + 1,
+                questionType = questions[index + 1].type.questionOptionToString(),
+                progressStep = index + 2,
             )
 
             questionNum.value = index + 1
@@ -695,12 +687,14 @@ constructor(
                 isActive = challengeDetail.value?.expired?.not() ?: false,
                 isStart =
                     ((System.currentTimeMillis() >= (challengeDetail.value?.fromDateTime ?: 0L))),
-                entryPoint = AppAnalyticsEvents.SourceScreens.NAVIGATION,
+                entryPoint = if (isDeepLinkNavigation) AppAnalyticsEvents.SourceScreens.DEEPLINK
+                    else AppAnalyticsEvents.SourceScreens.NAVIGATION,
             )
         )
     }
 
     private fun sendChallengeStartEvent(questionType: String, progressStep: Int) {
+        if (questionType == "none") return
         sendEventUseCase(
             AppAnalyticsEvents.ChallengeStart(
                 challengeTitle = challengeDetail.value?.name ?: "",

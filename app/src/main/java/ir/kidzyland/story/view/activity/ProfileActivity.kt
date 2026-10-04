@@ -508,7 +508,8 @@ class ProfileActivity : BaseActivity() {
                     ProfileGridFavListAdapter(
                         arrayListOf(),
                         onClick = { story ->
-                            StoryDetailsActivity.showStory(this@ProfileActivity, story.entityId)
+                            StoryDetailsActivity.showStory(this@ProfileActivity, story.entityId,
+                                sourceScreen = ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens.PROFILE.raw)
                         },
                         totalSlots = rowItemCount,
                         onUnFavClick = {
@@ -665,6 +666,7 @@ class ProfileActivity : BaseActivity() {
                                         this@ProfileActivity,
                                         story,
                                         submitted = story.submitted,
+                                        sourceScreen = ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens.PROFILE.raw,
                                     )
                                 },
                                 onDeleteClicked = { story -> showDeleteConfirmationDialog(story) },

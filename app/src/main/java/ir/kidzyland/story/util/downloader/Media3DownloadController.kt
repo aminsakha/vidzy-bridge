@@ -4,12 +4,7 @@ import android.content.Context
 import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
-import androidx.media3.exoplayer.offline.DefaultDownloadIndex
-import androidx.media3.exoplayer.offline.Download
-import androidx.media3.exoplayer.offline.DownloadCursor
-import androidx.media3.exoplayer.offline.DownloadManager
-import androidx.media3.exoplayer.offline.DownloadRequest
-import androidx.media3.exoplayer.offline.DownloadService
+import androidx.media3.exoplayer.offline.*
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
@@ -20,23 +15,11 @@ import ir.kidzyland.domain.usecases.story.SendStoryDownloadedUseCase
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toStoryModel
 import ir.kidzyland.story.notification.NotificationManager
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private const val STOP_REASON_USER_PAUSED = 1
 private const val FORBIDDEN_CODE = 403
@@ -257,11 +240,12 @@ constructor(
             DownloadMetadata(
                 entityId = storyModel.entityId,
                 audioHash = audioHash,
-                title = storyModel.persianName,
+                title = storyModel.persianName ?: storyModel.englishName,
                 thumbnail = storyModel.previewImage ?: storyModel.coverImage,
                 submitted = storyModel.submitted,
                 rate = storyModel.rate,
                 rateCount = storyModel.rateCount,
+                categoryName = storyModel.category,
             )
 
         val request =

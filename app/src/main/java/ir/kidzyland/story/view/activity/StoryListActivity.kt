@@ -21,15 +21,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
 import ir.kidzyland.story.view.adapter.SubCategoryAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
-import ir.kidzyland.story.view.utils.extension.getParcelableCompat
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.loadCircleImage
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryListViewModel
@@ -172,6 +164,7 @@ class StoryListActivity : BaseActivity() {
                                 this@StoryListActivity,
                                 story.entityId,
                                 false,
+                                sourceScreen = ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens.NAVIGATION.raw,
                             )
                         },
                     )

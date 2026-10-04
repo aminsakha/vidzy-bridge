@@ -18,14 +18,11 @@ import androidx.paging.LoadState
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
-import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hideKeyboard
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SearchViewModel
 import kotlinx.coroutines.flow.collectLatest
@@ -138,6 +135,7 @@ class SearchActivity : BaseActivity() {
                             StoryDetailsActivity.showStory(
                                 context = this@SearchActivity,
                                 entityId = story.entityId,
+                                sourceScreen = AppAnalyticsEvents.SourceScreens.SEARCH.raw,
                             )
                         },
                     )
@@ -173,7 +171,7 @@ class SearchActivity : BaseActivity() {
 
     private fun searchForTheWord() {
         binding.edtSearchFor.text.toString().let { word ->
-            viewModel.sendSearchQueryEnterEvent(searchQuery = word, searchType = "voice")
+            viewModel.sendSearchQueryEnterEvent(searchQuery = word, searchType = "text")
             viewModel.searchTheWord(word)
         }
     }
