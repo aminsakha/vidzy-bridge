@@ -142,6 +142,14 @@ object PlayVideoContract {
 
         data object PlaybackEnded : Action
 
+        data class FirstFrameRendered(val sourceKey: Long) : Action
+
+        data class PlaybackProgressChanged(
+            val sourceKey: Long,
+            val positionMs: Long,
+            val durationMs: Long,
+        ) : Action
+
         data class PlaybackError(
             val kind: PlaybackErrorKind,
             val httpStatusCode: Int?,

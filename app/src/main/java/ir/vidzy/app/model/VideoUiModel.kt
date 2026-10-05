@@ -81,7 +81,8 @@ internal fun Download.toVideoUiModel(): VideoUiModel {
         image = metadata?.thumbnail,
         title = metadata?.title ?: "",
         videoHash = metadata?.videoHash ?: "",
-        type = ProductType.Film,
+        type = ProductType.entries.firstOrNull { it.name.equals(metadata?.contentType, ignoreCase = true) }
+            ?: ProductType.Film,
         postId = 0,
         isFaved = false,
         ageRange = 0,

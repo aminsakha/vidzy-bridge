@@ -1,10 +1,7 @@
 package ir.vidzy.app.view.activity
 
 import android.app.Activity
-import android.content.ComponentCallbacks2
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
+import android.content.*
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.text.Editable
@@ -241,7 +238,7 @@ class FilmsActivity : BaseActivity() {
                 override fun onClick(position: Int, carouselItem: CarouselItem) {
                     carouselItem.caption?.let {
                         viewModel.sendClickOnFilmBanner(it)
-                        handleDeepLink(link = it)
+                        handleDeepLink(link = it, source = SourceScreens.BANNER)
                     }
                 }
 

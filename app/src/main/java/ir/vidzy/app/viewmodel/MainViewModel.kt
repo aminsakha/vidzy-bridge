@@ -171,17 +171,33 @@ constructor(
         needToCheckAuthorizedChildren = true
     }
 
+    private var lastReportedPaymentUri: String? = null
+
     /** handle payment */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
-        if (
-            (!paid.isNullOrEmpty() && paid == "True") ||
-            isFree.toBoolean() ||
-            paidByWallet.toBoolean()
-        ) {
+        val isSuccess = (!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()
+        if (paymentUri != null && lastReportedPaymentUri != paymentUri.toString()) {
+            lastReportedPaymentUri = paymentUri.toString()
+            sendEventUseCase(
+                AppAnalyticsEvents.SubscriptionPurchaseResult(
+                    planName = paymentUri.getQueryParameter("name")
+                        ?: paymentUri.getQueryParameter("plan_id")
+                        ?: "Unknown",
+                    marketType = paymentUri.getQueryParameter("payment_method") ?: BuildConfig.FLAVOR,
+                    isSuccess = isSuccess,
+                    errorMessage =
+                        if (isSuccess) ""
+                        else paymentUri.getQueryParameter("error_type")
+                            ?: paymentUri.getQueryParameter("error")
+                            ?: "payment_failed",
+                )
+            )
+        }
+        if (isSuccess) {
             secondsLeft?.let { seconds -> saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L) }
             isPaymentSuccess.value = true
         } else {

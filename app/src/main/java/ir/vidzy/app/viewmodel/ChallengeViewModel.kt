@@ -59,6 +59,7 @@ constructor(
 
     var challengeId: Long? = null
         private set
+    var entryPoint = AppAnalyticsEvents.SourceScreens.NAVIGATION
 
     val challengeDetail: MutableLiveData<ChallengeUiModel> = MutableLiveData()
     val challengeQuestions: MutableLiveData<List<ChallengeQuestionUiModel>> = MutableLiveData()
@@ -263,6 +264,7 @@ constructor(
         getUserProfileUseCase()
             .onEach { result ->
                 if (result == null) {
+                    sendChallengeErrorEvent("not_logged_in")
                     handleError(Error.NotLoggedIn)
                     return@onEach
                 }
@@ -476,6 +478,7 @@ constructor(
 
         if (isMaxLengthValid && isMinLengthValid && isRegexValid) return true
 
+        sendChallengeErrorEvent("invalid_input")
         errorEvent.value = R.string.challenge_invalid_input_error.toErrorEvent()
         invalidTextQuestionId.value = null
         invalidTextQuestionId.value = question.id
@@ -515,7 +518,7 @@ constructor(
                 challengeTitle = challengeDetail.value?.name ?: "",
                 isActive = challengeDetail.value?.expired?.not() ?: false,
                 isStart = ((getCurrentTimeMillis >= (challengeDetail.value?.fromDateTime ?: 0L))),
-                entryPoint = AppAnalyticsEvents.SourceScreens.NAVIGATION,
+                entryPoint = entryPoint,
             )
         )
     }

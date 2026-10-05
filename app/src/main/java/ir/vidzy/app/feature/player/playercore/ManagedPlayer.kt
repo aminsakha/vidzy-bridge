@@ -109,7 +109,7 @@ internal fun rememberManagedPlayer(
         }
     }
 
-    PollAdvertisementProgress(
+    PollPlaybackProgress(
         player = player,
         isAd = isAd,
         onAction = onAction,

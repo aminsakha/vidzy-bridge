@@ -6,18 +6,13 @@ import android.os.Bundle
 import androidx.activity.addCallback
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityChallengeBinding
 import ir.vidzy.app.model.ChallengeUiModel
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.BaseFragment
-import ir.vidzy.app.view.fragment.ChallengeCardQuestionsFragment
-import ir.vidzy.app.view.fragment.ChallengeClassicQuestionsFragment
-import ir.vidzy.app.view.fragment.ChallengeDetailFragment
-import ir.vidzy.app.view.fragment.ChallengeSummeryFragment
+import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.viewmodel.ChallengeViewModel
 
 @AndroidEntryPoint
@@ -31,12 +26,18 @@ class ChallengeActivity : BaseActivity() {
 
         private const val CHALLENGE_ID_EXTRA = "challenge_id_extra"
         private const val CHALLENGE_MODEL_EXTRA = "challenge_model_extra"
+        private const val CHALLENGE_SOURCE_EXTRA = "challenge_source_extra"
 
-        fun showChallengeDetail(context: Context?, entityId: Long) {
+        fun showChallengeDetail(
+            context: Context?,
+            entityId: Long,
+            source: SourceScreens = SourceScreens.NAVIGATION,
+        ) {
             context?.let { ctx ->
                 val intent =
                     Intent(ctx, ChallengeActivity::class.java).apply {
                         putExtra(CHALLENGE_ID_EXTRA, entityId)
+                        putExtra(CHALLENGE_SOURCE_EXTRA, source.name)
                     }
                 ctx.startActivity(intent)
             }
@@ -67,6 +68,9 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun handleIntent() {
+        vm.entryPoint = intent.getStringExtra(CHALLENGE_SOURCE_EXTRA)
+            ?.let { name -> SourceScreens.entries.firstOrNull { it.name == name } }
+            ?: SourceScreens.NAVIGATION
         intent.extras?.let { ext ->
             when {
                 ext.containsKey(CHALLENGE_ID_EXTRA) ->
