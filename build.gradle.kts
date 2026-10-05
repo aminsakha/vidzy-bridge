@@ -56,3 +56,28 @@ gradle.projectsEvaluated {
             .configureEach { dependsOn(installGitHooks) }
     }
 }
+
+// Paste into the ROOT build.gradle.kts of an Android project that has run setup-ai-core.sh.
+// Pulls the latest ai-core commit into the .ai/core git submodule and relinks Skills into
+// every agent's discovery path (.claude/skills, .agents/skills, .agent/skills,
+// .opencode/skills). Safe to re-run any time — does not touch CLAUDE.md, AGENTS.md, or
+// .ai/project/ (see sync/update-core.sh for what it does and doesn't touch). Commit the
+// updated .ai/core submodule pointer afterwards.
+//
+// Usage: ./gradlew updateAiCore
+// To point at a non-default remote: git submodule set-url .ai/core <url>
+
+tasks.register<Exec>("updateAiCore") {
+    group = "ai-core"
+    description = "Pull the latest ai-core submodule commit and relink Skills for every agent"
+    workingDir = rootDir
+
+    val updateScript = file(".ai/core/sync/update-core.sh")
+    if (!updateScript.exists()) {
+        throw GradleException(
+            "$updateScript not found. Run setup-ai-core.sh once to bootstrap .ai/core/ first."
+        )
+    }
+    commandLine("bash", updateScript.absolutePath)
+
+}

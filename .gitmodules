@@ -1,0 +1,4 @@
+[submodule ".ai/core"]
+	path = .ai/core
+	url = http://gp.devpod.ir/pod/kidzyland/android-stack-infra/ai-core.git
+	branch = main
