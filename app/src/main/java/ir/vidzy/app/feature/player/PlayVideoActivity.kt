@@ -20,6 +20,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.cache.SimpleCache
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
@@ -101,7 +102,7 @@ class PlayVideoActivity : BaseActivity() {
                         )
                     },
                     onOpenAdLink = { link ->
-                        handleDeepLink(link = link)
+                        handleDeepLink(link = link, source = SourceScreens.BANNER)
                     },
                     onShowMessage = { message ->
                         if (message.isNotBlank()) {

@@ -458,6 +458,8 @@ class MovieDetailsViewModel @Inject constructor(
     }
 
     /** handle payment */
+    private var lastReportedPaymentUri: String? = null
+
     private fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
@@ -465,11 +467,25 @@ class MovieDetailsViewModel @Inject constructor(
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
         val entityId: String? = paymentUri?.getQueryParameter("entityId")
         updateUiState { copy(movieId = entityId?.toLong()) }
-        if (
-            (!paid.isNullOrEmpty() && paid == "True") ||
-            isFree.toBoolean() ||
-            paidByWallet.toBoolean()
-        ) {
+        val isSuccess = (!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()
+        if (paymentUri != null && lastReportedPaymentUri != paymentUri.toString()) {
+            lastReportedPaymentUri = paymentUri.toString()
+            sendEventUseCase(
+                AppAnalyticsEvents.SubscriptionPurchaseResult(
+                    planName = paymentUri.getQueryParameter("name")
+                        ?: paymentUri.getQueryParameter("plan_id")
+                        ?: "Unknown",
+                    marketType = paymentUri.getQueryParameter("payment_method") ?: BuildConfig.FLAVOR,
+                    isSuccess = isSuccess,
+                    errorMessage =
+                        if (isSuccess) ""
+                        else paymentUri.getQueryParameter("error_type")
+                            ?: paymentUri.getQueryParameter("error")
+                            ?: "payment_failed",
+                )
+            )
+        }
+        if (isSuccess) {
             secondsLeft?.let { saveSubscriptionTimeEndsUseCase(it.toInt() * 1000L) }
             uiState.value.movie?.let { getVideoData() }
             emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.subscription_plan_activated)))
@@ -506,7 +522,7 @@ class MovieDetailsViewModel @Inject constructor(
     }
 
     private fun sendSubscriptionViewEvent() {
-        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.DETAIL))
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.DOWNLOAD_GATE))
     }
 
     private fun sendRemoveFavoriteEvent(contentTitle: String, contentType: String) {

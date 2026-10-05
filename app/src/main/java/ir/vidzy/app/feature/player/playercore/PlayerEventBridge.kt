@@ -126,7 +126,7 @@ internal fun BindPlayerListeners(
 }
 
 @Composable
-internal fun PollAdvertisementProgress(
+internal fun PollPlaybackProgress(
     player: ExoPlayer,
     isAd: Boolean,
     onAction: (Action) -> Unit,
@@ -134,14 +134,19 @@ internal fun PollAdvertisementProgress(
     val currentOnAction by rememberUpdatedState(onAction)
 
     LaunchedEffect(player, isAd) {
-        if (!isAd) return@LaunchedEffect
         while (isActive) {
             if (player.isPlaying) {
-                currentOnAction(
-                    Action.AdvertisementProgressChanged(
-                        positionMs = player.currentPosition,
-                    ),
-                )
+                if (isAd) {
+                    currentOnAction(Action.AdvertisementProgressChanged(player.currentPosition))
+                } else {
+                    player.currentMediaItem?.mediaId?.toPlaybackIdentity()
+                        ?.takeIf { it.isPlaylistItem }
+                        ?.let { identity ->
+                            currentOnAction(
+                                Action.PlaybackProgressChanged(identity.sourceKey, player.currentPosition, player.duration)
+                            )
+                        }
+                }
             }
             delay(1_000L.milliseconds)
         }
@@ -158,11 +163,33 @@ private fun createPlayerListener(
     onAction: (Action) -> Unit,
 ): Player.Listener =
     object : Player.Listener {
+        override fun onRenderedFirstFrame() {
+            player.currentMediaItem?.mediaId?.toPlaybackIdentity()
+                ?.takeIf { it.isPlaylistItem }
+                ?.let { onAction(Action.FirstFrameRendered(it.sourceKey)) }
+        }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int,
+        ) {
+            val identity = oldPosition.mediaItem?.mediaId?.toPlaybackIdentity() ?: return
+            if (!identity.isPlaylistItem || oldPosition.mediaItemIndex !in 0 until player.currentTimeline.windowCount) return
+            val durationMs = player.currentTimeline.getWindow(oldPosition.mediaItemIndex, Timeline.Window()).durationMs
+            onAction(Action.PlaybackProgressChanged(identity.sourceKey, oldPosition.positionMs, durationMs))
+        }
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             when (playbackState) {
                 Player.STATE_BUFFERING -> onAction(Action.PlaybackBuffering)
                 Player.STATE_READY -> onAction(Action.PlaybackReady)
                 Player.STATE_ENDED -> {
+                    player.currentMediaItem?.mediaId?.toPlaybackIdentity()
+                        ?.takeIf { it.isPlaylistItem }
+                        ?.let { identity ->
+                            onAction(Action.PlaybackProgressChanged(identity.sourceKey, player.currentPosition, player.duration))
+                        }
                     flushActiveItemStats(
                         player = player,
                         playbackStatsListener = playbackStatsListener,

@@ -64,6 +64,8 @@ constructor(
     private var retryAfterSubscription = false
     private var pendingRetryPositionMs = 0L
     private var automaticHttpRetryUsed = false
+    private val startedPlaybackSourceKeys = mutableSetOf<Long>()
+    private val reportedPlaybackMilestones = mutableMapOf<Long, MutableSet<Int>>()
 
     override fun onAction(action: Action) {
         when (action) {
@@ -90,6 +92,13 @@ constructor(
             }
 
             Action.PlaybackEnded -> onPlaybackEnded()
+            is Action.FirstFrameRendered -> {
+                val video = uiState.value.playlist.firstOrNull { it.source.key == action.sourceKey }?.video
+                if (video != null && startedPlaybackSourceKeys.add(action.sourceKey)) {
+                    sendEventUseCase(AppAnalyticsEvents.VideoPlay(video.title, video.type.name.lowercase()))
+                }
+            }
+            is Action.PlaybackProgressChanged -> reportPlaybackProgress(action)
             is Action.PlaybackError -> onPlaybackError(action)
             is Action.AdvertisementProgressChanged -> updateAdvertisementProgress(action)
             is Action.PlaylistItemChanged -> onPlaylistItemChanged(action)
@@ -527,7 +536,10 @@ constructor(
         uiState.value.advertisement
             ?.actionLink
             ?.takeIf { it.isNotBlank() }
-            ?.let { emitSideEffect(Effect.OpenAdLink(it)) }
+            ?.let { link ->
+                sendEventUseCase(AppAnalyticsEvents.BannerClick(link, SourceScreens.PLAYER_END))
+                emitSideEffect(Effect.OpenAdLink(link))
+            }
     }
 
     private fun showQualityDialog() {
@@ -537,7 +549,7 @@ constructor(
     }
 
     private fun navigateToSubscription() {
-        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.PLAY_VIDEO))
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.WATCH_TIME_GATE))
         retryAfterSubscription = true
         updateUiState { copy(dialogState = null) }
         emitSideEffect(Effect.NavigateToSubscription)
@@ -599,6 +611,7 @@ constructor(
             }
 
             PlaybackErrorKind.Network -> {
+                sendVideoPlayFailEvent(action.message.orEmpty())
                 if (!uiState.value.isAd) pendingRetryPositionMs = action.positionMs
                 updateUiState { copy(pageState = PageState.Error, showRetry = true) }
                 emitSideEffect(
@@ -699,6 +712,34 @@ constructor(
 
     private fun sendVideoPlayFailEvent(errorMessage: String) {
         sendEventUseCase(AppAnalyticsEvents.VideoPlayError(error = errorMessage))
+    }
+
+    private fun reportPlaybackProgress(action: Action.PlaybackProgressChanged) {
+        val video = uiState.value.playlist.firstOrNull { it.source.key == action.sourceKey }?.video ?: return
+        if (
+            action.sourceKey !in startedPlaybackSourceKeys ||
+            action.durationMs <= 0 ||
+            action.positionMs < 0
+        ) {
+            return
+        }
+        val percent = action.positionMs.toDouble() / action.durationMs * 100
+        val reportedMilestones =
+            reportedPlaybackMilestones.getOrPut(action.sourceKey) { mutableSetOf() }
+        listOf(25, 50, 75, 80)
+            .filter { milestone ->
+                (if (milestone == 80) percent > 80 else percent >= milestone) &&
+                    reportedMilestones.add(milestone)
+            }
+            .forEach { progress ->
+                if (progress == 80) {
+                    sendEventUseCase(AppAnalyticsEvents.VideoComplete(video.title, video.type.name.lowercase()))
+                } else {
+                    sendEventUseCase(
+                        AppAnalyticsEvents.VideoPlay(video.title, video.type.name.lowercase(), "${progress}_percent")
+                    )
+                }
+            }
     }
 
     private fun registrationTargetForCurrentItem(): RegistrationTarget =
