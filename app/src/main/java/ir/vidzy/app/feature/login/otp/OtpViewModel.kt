@@ -176,7 +176,7 @@ constructor(
     }
 
     private fun autoLoginSingleAuthorizedChild(child: User) {
-        sendEventUseCase(AppAnalyticsEvents.StartLogin(AppAnalyticsEvents.LoginType.AUTO))
+        sendEventUseCase(AppAnalyticsEvents.StartLogin(AppAnalyticsEvents.LoginType.MANUAL))
         viewModelScope.launch {
             when (val result = loginAuthorizedChildUseCase(child.ssoId, deviceId)) {
                 is Result.Success -> {
