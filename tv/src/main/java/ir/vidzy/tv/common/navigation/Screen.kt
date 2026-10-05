@@ -229,23 +229,4 @@ sealed class Screen(val route: String) {
     data object AboutUs : Screen("about_us")
 
     data object Privacy : Screen("privacy")
-
-    data object Crash : Screen("crash/{$CRASH_TITLE_ARG}/{$CRASH_STACK_TRACE_ARG}") {
-        fun withArg(title: String, stackTrace: String) =
-            route
-                .replace("{$CRASH_TITLE_ARG}", title)
-                .replace("{$CRASH_STACK_TRACE_ARG}", stackTrace)
-
-        @Composable
-        fun GetArgs(
-            navBackStackEntry: NavBackStackEntry,
-            args: @Composable (title: String, stackTrace: String) -> Unit,
-        ) {
-            val title =
-                navBackStackEntry.arguments?.getString(CRASH_TITLE_ARG) ?: return
-            val stackTrace =
-                navBackStackEntry.arguments?.getString(CRASH_STACK_TRACE_ARG) ?: return
-            args(title, stackTrace)
-        }
-    }
 }

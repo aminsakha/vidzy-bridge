@@ -1,5 +1,6 @@
 package ir.vidzy.tv.crash
 
+import android.content.Intent
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,15 +30,14 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.common.ext.tvFocusableScale
-import ir.vidzy.tv.common.navigation.Screen
-import ir.vidzy.tv.common.util.LocalNavigation
 import ir.vidzy.tv.common.util.SingleEventEffect
+import ir.vidzy.tv.mainActivity.MainActivity
 
 @Composable
 fun CrashScreen(title: String, stackTrace: String) {
     val vm = hiltViewModel<CrashViewModel>()
     val activity = LocalActivity.current
-    val navigation = LocalNavigation.current
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         vm.setCrashData(title, stackTrace)
@@ -45,11 +46,9 @@ fun CrashScreen(title: String, stackTrace: String) {
     SingleEventEffect(vm.events) { event ->
         when (event) {
             CrashViewModel.Event.CloseApp -> activity?.finish()
-            CrashViewModel.Event.NavToSplash -> navigation.navigate(Screen.Splash.route) {
-                popUpTo(Screen.Splash.route) {
-                    inclusive = true
-                }
-            }
+            CrashViewModel.Event.NavToSplash -> activity?.startActivity(
+                Intent(context, MainActivity::class.java)
+            )
         }
     }
 

@@ -91,9 +91,7 @@ fun SideNavigationDrawer(content: @Composable () -> Unit) {
 
     val currentBackStackEntry by navigation.currentBackStackEntryAsState()
     val route = currentBackStackEntry?.destination?.route
-    val isSplashOrCrashScreen = route == null ||
-            route == Screen.Splash.route ||
-            route == Screen.Crash.route
+    val isSplashScreen = route == null || route == Screen.Splash.route
     val isVideoPlayerScreen = route?.startsWith(Screen.VideoPlayer.BASE_ROUTE) == true
 
     val items =
@@ -110,7 +108,7 @@ fun SideNavigationDrawer(content: @Composable () -> Unit) {
     NavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            if (!isSplashOrCrashScreen && !isVideoPlayerScreen)
+            if (!isSplashScreen && !isVideoPlayerScreen)
                 Box(
                     modifier =
                         Modifier
@@ -126,7 +124,7 @@ fun SideNavigationDrawer(content: @Composable () -> Unit) {
                                             )
                                     )
                             )
-                            .onPreviewKeyEvent() { event ->
+                            .onPreviewKeyEvent { event ->
                                 if (event.type == KeyEventType.KeyDown) {
 
                                     if (
