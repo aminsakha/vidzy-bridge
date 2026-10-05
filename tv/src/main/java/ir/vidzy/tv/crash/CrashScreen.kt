@@ -46,9 +46,15 @@ fun CrashScreen(title: String, stackTrace: String) {
     SingleEventEffect(vm.events) { event ->
         when (event) {
             CrashViewModel.Event.CloseApp -> activity?.finish()
-            CrashViewModel.Event.NavToSplash -> activity?.startActivity(
-                Intent(context, MainActivity::class.java)
-            )
+            CrashViewModel.Event.NavToSplash -> activity?.apply {
+                startActivity(
+                    Intent(context, MainActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                )
+                finish()
+            }
         }
     }
 
