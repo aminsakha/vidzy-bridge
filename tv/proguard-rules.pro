@@ -1,13 +1,9 @@
-# General optimization settings
--optimizationpasses 5
--dontusemixedcaseclassnames
--dontskipnonpubliclibraryclasses
--verbose
+# TV ProGuard Rules for Vidzy
+
+# Keep attributes
+-keepattributes Signature, InnerClasses, EnclosingMethod, RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations, AnnotationDefault
 -keepattributes SourceFile,LineNumberTable
--keepattributes *Annotation*
--keepattributes Signature
--keepattributes Exceptions
--keepattributes InnerClasses,EnclosingMethod
+-renamesourcefileattribute SourceFile
 
 # Essential Android classes
 -keep public class * extends android.app.Activity
@@ -17,33 +13,44 @@
 -keep public class * extends android.content.ContentProvider
 
 # Hilt & Dagger
--keep class dagger.hilt.android.internal.** { *; }
--keep class * implements dagger.hilt.internal.GeneratedComponent { *; }
+-keep class * extends androidx.lifecycle.ViewModel {
+    <init>(...);
+}
 -keepnames @dagger.hilt.android.lifecycle.HiltViewModel class * extends androidx.lifecycle.ViewModel
--keepclassmembers class * { @dagger.hilt.android.lifecycle.HiltViewModel <init>(...); }
+-keepclassmembers class * {
+    @javax.inject.Inject <init>(...);
+}
+-keep @dagger.hilt.android.AndroidEntryPoint class *
+-keep @dagger.hilt.EntryPoint class *
+-keep interface * extends dagger.hilt.internal.GeneratedComponent { *; }
+-keep class dagger.hilt.android.internal.** { *; }
 
-# Retrofit & Moshi
+# Retrofit & OkHttp
+-keep interface ir.vidzy.data.api.** { *; }
 -dontwarn retrofit2.**
 -keep class retrofit2.** { *; }
 -keep interface retrofit2.** { *; }
--keep class com.squareup.moshi.** { *; }
--keepnames class com.squareup.moshi.** { *; }
 -dontwarn okhttp3.**
 -keep class okhttp3.** { *; }
 -keep interface okhttp3.** { *; }
 -dontwarn okio.**
 
-# Room
+# Room Database
 -keep class * extends androidx.room.RoomDatabase { *; }
 -keep class * extends androidx.room.Dao { *; }
--keep class * { @androidx.room.Entity *; }
--keep class * { @androidx.room.TypeConverters *; }
+-keep @androidx.room.Entity class *
+-keep class **_Impl { *; }
 
-# Data models
--keepclasseswithmembers class ir.vidzy.tv.common.model.** { *; }
--keepclasseswithmembers class ir.vidzy.data.model.** { *; }
--keepclasseswithmembers class ir.vidzy.domain.base.** { *; }
--keepclasseswithmembers class ir.vidzy.domain.model.** { *; }
+# Data models & Gson
+-keep class ir.vidzy.core.data.** { *; }
+-keep class ir.vidzy.core.domain.** { *; }
+-keep class ir.vidzy.tv.common.model.** { *; }
+-keep class ir.vidzy.data.model.** { *; }
+-keep class ir.vidzy.domain.base.** { *; }
+-keep class ir.vidzy.domain.model.** { *; }
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 
 # Media3 (ExoPlayer)
 -keep class androidx.media3.** { *; }
@@ -54,13 +61,14 @@
 -keep class com.google.android.gms.** { *; }
 -dontwarn com.google.android.gms.**
 
-# Project specific libraries
+# Third-party SDKs
 -keep class ir.cafebazaar.poolakey.** { *; }
 -keep class com.github.alexzhirkevich.qrose.** { *; }
+-keep class io.github.alexzhirkevich.qrose.** { *; }
 -keep class com.airbnb.lottie.** { *; }
 -keep class com.facebook.shimmer.** { *; }
 
-# Keep Serializable and Parcelable (Essential for navigation and data passing)
+# Parcelable & Serializable
 -keepclassmembers class * implements java.io.Serializable {
     static final long serialVersionUID;
     private void writeObject(java.io.ObjectOutputStream);
@@ -69,10 +77,10 @@
     java.lang.Object readResolve();
 }
 -keep class * implements android.os.Parcelable {
-  public static final android.os.Parcelable$Creator *;
+    public static final android.os.Parcelable$Creator *;
 }
 
-# Prevent removal of native methods
+# Preserve native methods
 -keepclasseswithmembers class * {
     native <methods>;
 }

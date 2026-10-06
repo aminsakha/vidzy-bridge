@@ -7,8 +7,11 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import java.util.UUID
 
+@RunWith(RobolectricTestRunner::class)
 class PlaybackTelemetrySessionRegistryTest {
 
     private var sequence = 0
@@ -119,7 +122,7 @@ class PlaybackTelemetrySessionRegistryTest {
     @Test
     fun `client messages support only requested types`() {
         assertEquals(
-            listOf("app_crash", "playback_error", "playback_stats"),
+            listOf("app_crash", "tv_crash", "playback_error", "playback_stats"),
             ClientMessageType.entries.map(ClientMessageType::value),
         )
     }

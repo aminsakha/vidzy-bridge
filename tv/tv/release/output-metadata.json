@@ -1,0 +1,37 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.vidzy.app.tv",
+  "variantName": "tvRelease",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 20002,
+      "versionName": "VidzyTV_2.0.2",
+      "outputFile": "VidzyTV_2.0.2_20002.apk"
+    }
+  ],
+  "elementType": "File",
+  "baselineProfiles": [
+    {
+      "minApi": 28,
+      "maxApi": 30,
+      "baselineProfiles": [
+        "baselineProfiles/1/VidzyTV_2.0.2_20002.dm"
+      ]
+    },
+    {
+      "minApi": 31,
+      "maxApi": 2147483647,
+      "baselineProfiles": [
+        "baselineProfiles/0/VidzyTV_2.0.2_20002.dm"
+      ]
+    }
+  ],
+  "minSdkVersionForDexing": 23
+}

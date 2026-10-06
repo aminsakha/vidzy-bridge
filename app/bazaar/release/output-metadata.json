@@ -11,9 +11,9 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 50800,
-      "versionName": "Vidzy_5.8.0.bazaar.release",
-      "outputFile": "Vidzy_5.8.0.bazaar.release_50800.apk"
+      "versionCode": 50900,
+      "versionName": "Vidzy_5.9.0.bazaar.release",
+      "outputFile": "Vidzy_5.9.0.bazaar.release_50900.apk"
     }
   ],
   "elementType": "File",
@@ -22,14 +22,14 @@
       "minApi": 28,
       "maxApi": 30,
       "baselineProfiles": [
-        "baselineProfiles/1/Vidzy_5.8.0.bazaar.release_50800.dm"
+        "baselineProfiles/1/Vidzy_5.9.0.bazaar.release_50900.dm"
       ]
     },
     {
       "minApi": 31,
       "maxApi": 2147483647,
       "baselineProfiles": [
-        "baselineProfiles/0/Vidzy_5.8.0.bazaar.release_50800.dm"
+        "baselineProfiles/0/Vidzy_5.9.0.bazaar.release_50900.dm"
       ]
     }
   ],
