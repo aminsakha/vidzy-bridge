@@ -205,7 +205,14 @@ class MainActivity : BaseActivity() {
 
         // check for payment or deep link data
         intent?.data?.apply {
-            handleDeepLink(link = this.toString())
+            handleDeepLink(
+                link = this.toString(),
+                source = if (intent.hasExtra("google.message_id") || intent.hasExtra("analytics_notification")) {
+                    AppAnalyticsEvents.SourceScreens.NOTIFICATION
+                } else {
+                    AppAnalyticsEvents.SourceScreens.DEEPLINK
+                },
+            )
         }
     }
 
@@ -446,7 +453,7 @@ class MainActivity : BaseActivity() {
 
     private fun clickOnPromotionAction(link: String?) {
         if (!link.isNullOrEmpty()) {
-            handleDeepLink(link = link)
+            handleDeepLink(link = link, source = AppAnalyticsEvents.SourceScreens.BANNER)
         }
     }
 
@@ -485,7 +492,7 @@ class MainActivity : BaseActivity() {
 
     internal fun navigateFromHomeBanner(link: String) {
         if (link.isNotBlank()) {
-            handleDeepLink(link = link)
+            handleDeepLink(link = link, source = AppAnalyticsEvents.SourceScreens.BANNER)
         }
     }
 

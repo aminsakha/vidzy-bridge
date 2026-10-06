@@ -1,10 +1,8 @@
 package ir.vidzy.app.notification
 
 import android.Manifest
-import android.app.Notification
-import android.app.NotificationChannel
+import android.app.*
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -112,7 +110,9 @@ class NotificationManager @Inject constructor(private val navigator: Notificatio
         val intent =
             when (notificationUiModel.type) {
                 NotificationType.LINK ->
-                    Intent(Intent.ACTION_VIEW, Uri.parse(notificationUiModel.link))
+                    Intent(Intent.ACTION_VIEW, Uri.parse(notificationUiModel.link)).apply {
+                        putExtra("analytics_notification", true)
+                    }
                 NotificationType.DOWNLOAD ->
                     navigator.openDownloadPage(
                         context
