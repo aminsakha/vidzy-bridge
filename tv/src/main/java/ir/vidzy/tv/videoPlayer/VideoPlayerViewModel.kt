@@ -1,27 +1,51 @@
-@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+@file:OptIn(UnstableApi::class)
 
 package ir.vidzy.tv.videoPlayer
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
+import ir.vidzy.domain.usecase.general.ReportClientMessageUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.*
+import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
+import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
 import ir.vidzy.tv.common.component.toast.VidzyToastModel
-import ir.vidzy.tv.common.ext.*
+import ir.vidzy.tv.common.ext.createImageUrl
+import ir.vidzy.tv.common.ext.onData
+import ir.vidzy.tv.common.ext.onError
 import ir.vidzy.tv.common.model.VideoModel
 import ir.vidzy.tv.common.model.toPresentation
-import ir.vidzy.tv.common.viewModel.*
+import ir.vidzy.tv.common.viewModel.BaseViewModel
+import ir.vidzy.tv.common.viewModel.UiState
+import ir.vidzy.tv.common.viewModel.loadResult
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
-import kotlinx.coroutines.*
+import ir.vidzy.tv.videoPlayer.playercore.PlaybackClientMessageReporter
+import ir.vidzy.tv.videoPlayer.playercore.PlaybackIdentity
+import ir.vidzy.tv.videoPlayer.playercore.playbackIdentity
+import ir.vidzy.tv.videoPlayer.playercore.toPlaybackIdentity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -29,12 +53,14 @@ import javax.inject.Inject
 class VideoPlayerViewModel
 @Inject
 constructor(
+    @ApplicationContext private val context: Context,
     private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
     private val getVideoUseCase: GetVideoUseCase,
     private val getNextVideoUseCase: GetNextVideoUseCase,
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
+    private val reportClientMessageUseCase: ReportClientMessageUseCase,
     downloadCache: SimpleCache,
 ) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State(downloadCache)) {
 
@@ -64,6 +90,7 @@ constructor(
         val registerVideoState: UiState<Stream> = UiState.NotLoaded,
         val isPlay: Boolean = true,
         val controllerVisible: Boolean = true,
+        val sourceKey: Long = 0L,
     ) {
         val videoImage = video?.image.createImageUrl()
         val isLoading = !newVideoIsReady
@@ -85,9 +112,43 @@ constructor(
 
     fun initExo(hlsVideoPlayer: ExoPlayer) {
         clearWatchTimeStatsListener()
+        clearClientMessageListeners()
+
         watchTimeStatsListener = PlaybackStatsListener(false, null)
         watchTimeStatsPlayer = hlsVideoPlayer
         hlsVideoPlayer.addAnalyticsListener(watchTimeStatsListener!!)
+
+        val statsListener = PlaybackStatsListener(true) { eventTime, playbackStats ->
+            val identity =
+                eventTime.playbackIdentity()?.takeIf(PlaybackIdentity::isPlaylistItem)
+                    ?: return@PlaybackStatsListener
+            clientMessageReporter.reportStats(identity, playbackStats)
+        }
+        clientMessageStatsListener = statsListener
+        hlsVideoPlayer.addAnalyticsListener(statsListener)
+
+        val playerListener =
+            object : Player.Listener {
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    val identity = mediaItem?.mediaId?.toPlaybackIdentity() ?: return
+                    if (identity.isPlaylistItem) {
+                        clientMessageReporter.onMediaItemTransition(identity)
+                    }
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    clientMessageReporter.reportError(hlsVideoPlayer, error)
+                }
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_ENDED) {
+                        flushActiveItemClientMessageStats(hlsVideoPlayer)
+                    }
+                }
+            }
+        clientMessagePlayerListener = playerListener
+        hlsVideoPlayer.addListener(playerListener)
+
         setState { copy(hlsVideoPlayer = hlsVideoPlayer) }
     }
 
@@ -103,6 +164,20 @@ constructor(
     private var watchTimeStatsListener: PlaybackStatsListener? = null
     private var watchTimeStatsPlayer: ExoPlayer? = null
     private var finalWatchTimeSent = false
+
+    private var sourceSequence = 0L
+    private fun nextSourceKey(): Long = ++sourceSequence
+
+    private val clientMessageScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val clientMessageReporter by lazy {
+        PlaybackClientMessageReporter(context) { type, metadata ->
+            clientMessageScope.launch {
+                reportClientMessageUseCase(type, metadata)
+            }
+        }
+    }
+    private var clientMessageStatsListener: PlaybackStatsListener? = null
+    private var clientMessagePlayerListener: Player.Listener? = null
 
     enum class PlayerType {
         ONLINE,
@@ -133,7 +208,12 @@ constructor(
     fun setOfflineVideo(videoModel: DownloadVideoItemModel) {
         lastRegisterJob?.cancel()
         setState {
-            copy(offlineVideo = videoModel, videoTitleChanged = videoModel.title, hlsStream = null)
+            copy(
+                sourceKey = nextSourceKey(),
+                offlineVideo = videoModel,
+                videoTitleChanged = videoModel.title,
+                hlsStream = null,
+            )
         }
     }
 
@@ -197,25 +277,36 @@ constructor(
         lastRegisterJob =
             loadResult(
                 state = currentState.registerVideoState,
-                call = { registerVideoForStreamUseCase(entityId, "bazaar") },
+                call = { registerVideoForStreamUseCase(entityId, BuildConfig.FLAVOR) },
                 result = {
                     setState { copy(registerVideoState = it) }
                     it.onData { data ->
                         getHlsVideoPlayer()?.release()
+                        val nextKey = nextSourceKey()
                         setState { copy(publishMiddleSent = false, newVideoIsReady = true) }
                         isUsingIranianIp()
                         if (secondRegister) {
-                            setState { copy(hlsStream = data, isAdVideo = false) }
+                            setState {
+                                copy(
+                                    sourceKey = nextKey,
+                                    hlsStream = data,
+                                    isAdVideo = false
+                                )
+                            }
                         } else {
-
                             setState {
                                 copy(needRegisterAgain = false, needRegisterPremiumService = false)
                             }
 
                             data.advertisement?.let {
-                                setState { copy(isAdVideo = true, hlsStream = data) }
-                                //                            videoStream = result.data
-                            } ?: run { setState { copy(isAdVideo = false) } }
+                                setState {
+                                    copy(
+                                        sourceKey = nextKey,
+                                        isAdVideo = true,
+                                        hlsStream = data
+                                    )
+                                }
+                            } ?: run { setState { copy(sourceKey = nextKey, isAdVideo = false) } }
                             setState { copy(hlsStream = data) }
                         }
                     }
@@ -307,7 +398,7 @@ constructor(
                 watchDurationSeconds = watchDurationSeconds,
                 playbackPositionSeconds = playbackPositionSeconds,
                 totalDurationSeconds = totalDurationSeconds,
-                marketType = "bazaar",
+                marketType = BuildConfig.FLAVOR,
             )
         }
     }
@@ -320,7 +411,31 @@ constructor(
         watchTimeStatsPlayer = null
     }
 
+    private fun flushActiveItemClientMessageStats(player: ExoPlayer) {
+        val identity =
+            player.currentMediaItem
+                ?.mediaId
+                ?.toPlaybackIdentity()
+                ?.takeIf(PlaybackIdentity::isPlaylistItem)
+                ?: return
+        val statsListener = clientMessageStatsListener ?: return
+        val playbackStats = statsListener.playbackStats ?: return
+        clientMessageReporter.reportStats(identity, playbackStats)
+    }
+
+    private fun clearClientMessageListeners() {
+        val player = watchTimeStatsPlayer ?: currentState.hlsVideoPlayer
+        if (player != null) {
+            flushActiveItemClientMessageStats(player)
+            clientMessageStatsListener?.let { player.removeAnalyticsListener(it) }
+            clientMessagePlayerListener?.let { player.removeListener(it) }
+        }
+        clientMessageStatsListener = null
+        clientMessagePlayerListener = null
+    }
+
     fun releaseExo() {
+        clearClientMessageListeners()
         getHlsVideoPlayer()?.release()
     }
 
@@ -328,8 +443,7 @@ constructor(
         if (currentState.isAdVideo) {
             if (currentState.hlsStream != null) {
                 viewModelScope.launch {
-                    //                            delay(1500)
-                    setState { copy(isAdVideo = false) }
+                    setState { copy(sourceKey = nextSourceKey(), isAdVideo = false) }
                 }
 
                 setState { copy(hlsStream = currentState.hlsStream) }
@@ -360,11 +474,19 @@ constructor(
     }
 
     fun skipAds() {
-        setState { copy(isAdVideo = false, hlsStream = currentState.hlsStream) }
+        setState {
+            copy(
+                sourceKey = nextSourceKey(),
+                isAdVideo = false,
+                hlsStream = currentState.hlsStream
+            )
+        }
     }
 
     override fun onCleared() {
         super.onCleared()
+        clearClientMessageListeners()
+        clientMessageReporter.clear()
         sendFinalWatchTime()
         clearWatchTimeStatsListener()
         skippTimer?.cancel()

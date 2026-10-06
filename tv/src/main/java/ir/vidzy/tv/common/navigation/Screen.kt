@@ -27,6 +27,9 @@ sealed class Screen(val route: String) {
         const val LOGIN_PHONE_NUMBER_ARG = "LOGIN_PHONE_NUMBER_ARG"
 
         const val LOGIN_REQUEST_TIMER_ARG = "LOGIN_REQUEST_TIMER_ARG"
+
+        const val CRASH_TITLE_ARG = "CRASH_TITLE_ARG"
+        const val CRASH_STACK_TRACE_ARG = "CRASH_STACK_TRACE_ARG"
     }
 
     // General
