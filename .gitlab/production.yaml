@@ -12,6 +12,7 @@ stages:
   - upload_bazaar
 
 .prod_build_base:
+  extends: .release_gradle_env
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   before_script:
@@ -75,8 +76,6 @@ uploadDirectProd:
 buildTvProd:
   extends: .prod_build_base
   stage: build_tv
-  tags:
-    - ${PROD_TV_ANDROID_RUNNER_TAG}
   rules:
     - if: '$TARGET == "tv"'
   needs:
@@ -96,8 +95,6 @@ buildTvProd:
 uploadTvProd:
   extends: .prod_upload_base
   stage: upload_tv
-  tags:
-    - ${PROD_TV_ANDROID_RUNNER_TAG}
   rules:
     - if: '$TARGET == "tv"'
   needs:

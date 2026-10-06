@@ -20,6 +20,7 @@ cache:
 # ── Build base ────────────────────────────────────────────────────────────────
 
 .build_base:
+  extends: .debug_gradle_env
   stage: build
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
