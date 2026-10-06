@@ -6,6 +6,7 @@ stages:
   - upload
 
 .rc_build_base:
+  extends: .release_gradle_env
   stage: build
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
@@ -64,8 +65,6 @@ uploadDirectRC:
 # --- TV (Auto) ---
 buildTvRC:
   extends: .rc_build_base
-  tags:
-    - ${RC_TV_ANDROID_RUNNER_TAG}
   rules:
     - if: '$TARGET == "tv"'
   variables:
@@ -80,8 +79,6 @@ buildTvRC:
 
 uploadTvRC:
   extends: .rc_upload_base
-  tags:
-    - ${RC_TV_ANDROID_RUNNER_TAG}
   rules:
     - if: '$TARGET == "tv"'
   needs:

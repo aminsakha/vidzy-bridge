@@ -1,72 +1,37 @@
 variables:
-  # ── JVM / Gradle tuning ───────────────────────────────────────────────────
-  # Runner spec: 8 GB RAM, 4-core CPU.
-  # Budget: ~500 MB OS + ~200 MB GitLab runner agent = ~7.3 GB available.
-  # We allocate 4 GB to the Gradle JVM and leave the rest for the OS, the
-  # runner agent, and any parallel jobs that may share the runner.
-  #
-  # -Xms1g
-  #   Initial heap size. Pre-allocates 1 GB at JVM startup so the JVM does
-  #   not waste time growing the heap in small increments during the early,
-  #   busy phase of a Gradle build.
-  #
-  # -Xmx4g
-  #   Maximum heap size. Gradle, the Kotlin compiler, D8/R8, and all
-  #   annotation processors compete for this pool. 4 GB gives ample room on
-  #   an 8 GB runner while still leaving headroom for the OS and other
-  #   processes. Raise to 5g only if this runner is fully dedicated (no
-  #   concurrent jobs).
-  #
-  # -XX:MaxMetaspaceSize=768m
-  #   Caps the off-heap Metaspace (JVM class metadata). Kotlin + Android
-  #   toolchain loads thousands of classes; 768 MB prevents unbounded native
-  #   memory growth without triggering OutOfMemoryError on large projects.
-  #
-  # -XX:+UseG1GC
-  #   Enables the Garbage-First (G1) collector. Unlike SerialGC (old setting),
-  #   G1 is concurrent and parallel - it uses all 4 cores and avoids
-  #   stop-the-world pauses that SerialGC causes on a large heap. Default JVM
-  #   choice since Java 9 and the right pick for any multi-core build machine.
-  #
-  # -XX:SoftRefLRUPolicyMSPerMB=1
-  #   Controls how aggressively the JVM evicts soft-referenced objects
-  #   (Kotlin incremental caches, class loaders, etc.).
-  #   The default (1000 ms/MB) keeps them alive far too long on a large heap,
-  #   leading to a GC storm near the end of big builds. Setting it to 1
-  #   tells the JVM to release them as soon as memory pressure appears.
-  #
-  # -Dfile.encoding=UTF-8
-  #   Forces the JVM file-I/O encoding to UTF-8 regardless of the runner
-  #   system locale. Prevents garbled output or build failures when resource
-  #   files or error messages contain non-ASCII characters.
-  GRADLE_JVM_ARGS: >-
-    -Xms1g
-    -Xmx4g
-    -XX:MaxMetaspaceSize=768m
-    -XX:+UseG1GC
-    -XX:SoftRefLRUPolicyMSPerMB=1
-    -Dfile.encoding=UTF-8
-
-  # -Dorg.gradle.daemon=false
-  #   Disables the Gradle daemon. Useful locally but wasteful in CI where
-  #   each job starts from a fresh container anyway.
-  #
-  # -Dorg.gradle.parallel=true
-  #   Allows Gradle to execute independent subproject tasks in parallel.
-  #   Safe on a 4-core runner and cuts multi-module build times noticeably.
-  #
-  # -Dorg.gradle.workers.max=2
-  #   Caps the Gradle worker API thread pool at 2. Keeps memory-per-worker
-  #   predictable; raise to 3 only if the runner is fully dedicated.
-  GRADLE_OPTS: >-
-    -Dorg.gradle.daemon=false
-    -Dorg.gradle.parallel=true
-    -Dorg.gradle.workers.max=2
-    -Dorg.gradle.jvmargs=${GRADLE_JVM_ARGS}
-
   # Default to empty so online builds work without setting this explicitly.
   # Set to "--offline" in job variables for offline flavors (bazaar, myket).
   GRADLE_OFFLINE: ""
+
+# ── JVM / Gradle tuning ───────────────────────────────────────────────────────
+# Runner spec: 8 GB RAM, 4-core CPU. Build bases pick one of these via `extends`
+# (`!reference [..., script]` copies only the script, never the variables).
+#
+# jvmargs MUST stay quoted: gradlew word-splits GRADLE_OPTS, so an unquoted
+# value hands only the first flag to the daemon and it falls back to 25% of RAM.
+
+# Debug: parallel, 4 GB heap, Kotlin daemon allowed.
+.debug_gradle_env:
+  variables:
+    GRADLE_JVM_ARGS: "-Xms1g -Xmx4g -XX:MaxMetaspaceSize=768m -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8"
+    GRADLE_OPTS: >-
+      -Dorg.gradle.daemon=false
+      -Dorg.gradle.parallel=true
+      -Dorg.gradle.workers.max=2
+      -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
+
+# Release: R8 is the memory peak, so run serially and
+# compile Kotlin in-process (no second JVM competing for RAM). In-process Kotlin
+# + R8 + lint all load classes into this daemon: 512m metaspace OOMs in lint.
+.release_gradle_env:
+  variables:
+    GRADLE_JVM_ARGS: "-Xms1g -Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8"
+    GRADLE_OPTS: >-
+      -Dorg.gradle.daemon=false
+      -Dorg.gradle.parallel=false
+      -Dorg.gradle.workers.max=1
+      -Dkotlin.compiler.execution.strategy=in-process
+      -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
 
 # ── Reusable script fragments ─────────────────────────────────────────────────
 
@@ -153,7 +118,7 @@ variables:
     - APK_PATH="${MODULE}/build/outputs/apk/${BUILD_FLAVOR}/debug/${APK_FILENAME}"
     - if [ ! -f "$APK_PATH" ]; then echo "APK not found at $APK_PATH" && find ${MODULE}/build/outputs/apk/ -name "*.apk" && exit 1; fi
     - echo "Uploading $APK_PATH"
-    - 'HTTP_STATUS=$(curl --silent --show-error --max-time 120 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_DEBUG}" -H "Content-Type: multipart/form-data" -F "file=@${APK_PATH}")'
+    - 'HTTP_STATUS=$(curl --silent --show-error --max-time 360 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_DEBUG}" -H "Content-Type: multipart/form-data" -F "file=@${APK_PATH}")'
     - echo "HTTP status $HTTP_STATUS"
     - cat upload_response.json
     - if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then echo "Upload failed with HTTP $HTTP_STATUS" && exit 1; fi
@@ -168,7 +133,7 @@ variables:
     - if [ "$BUILD_TYPE" == "bundle" ]; then FILE_PATH="${MODULE}/build/outputs/bundle/${BUILD_FLAVOR}Release/${REL_FILENAME}"; else FILE_PATH="${MODULE}/build/outputs/apk/${BUILD_FLAVOR}/release/${REL_FILENAME}"; fi
     - if [ ! -f "$FILE_PATH" ]; then echo "File not found at $FILE_PATH" && exit 1; fi
     - echo "Uploading $FILE_PATH"
-    - 'HTTP_STATUS=$(curl --silent --show-error --max-time 120 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_RELEASE}" -H "Content-Type: multipart/form-data" -F "file=@${FILE_PATH}")'
+    - 'HTTP_STATUS=$(curl --silent --show-error --max-time 360 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_RELEASE}" -H "Content-Type: multipart/form-data" -F "file=@${FILE_PATH}")'
     - echo "HTTP status $HTTP_STATUS"
     - cat upload_response.json
     - if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then echo "Upload failed with HTTP $HTTP_STATUS" && exit 1; fi
