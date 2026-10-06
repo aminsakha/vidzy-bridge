@@ -11,7 +11,6 @@ import com.bumptech.glide.annotation.GlideModule
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.module.AppGlideModule
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.glide.RoundedCornersTransformations.CornerType
@@ -24,32 +23,6 @@ class VidzyGlideModule : AppGlideModule() {
     }
 }
 
-enum class ImageSize {
-    ACTUAL,
-    LARGE,
-    MEDIUM,
-    SMALL,
-}
-
-
-fun getImageSizeBaseOnDensity(context: Context): ImageSize {
-    val density: Float = context.resources.displayMetrics.density
-    return if (BuildConfig.FLAVOR == "podbox") {
-        ImageSize.ACTUAL
-    } else if (density == 0.75f) {
-        ImageSize.MEDIUM
-    } else if (density >= 1.0f && density < 1.5f) {
-        ImageSize.MEDIUM
-    } else if (density == 1.5f) {
-        ImageSize.MEDIUM
-    } else if (density > 1.5f && density <= 2.0f) {
-        ImageSize.MEDIUM
-    } else if (density > 2.0f && density <= 3.0f) {
-        ImageSize.LARGE
-    } else {
-        ImageSize.ACTUAL
-    }
-}
 
 fun createImageUrl(image: String?): String {
     return if (image?.contains("http") == true) image else RuntimeConfig.env.imageBaseUrl + image
@@ -86,7 +59,7 @@ fun ImageView.loadGif(hash: String?, cornerInPixel: Int) {
                 context,
                 cornerInPixel,
                 0,
-                RoundedCornersTransformations.CornerType.ALL,
+                CornerType.ALL,
             ),
         )
         .placeholder(R.drawable.ic_image_placeholder)
@@ -102,7 +75,7 @@ fun ImageView.loadGif(hash: String?, cornerInPixel: Int) {
 fun ImageView.loadImageWithRoundedCorners(
     hash: String?,
     cornerInPixel: Int,
-    cornerType: CornerType = RoundedCornersTransformations.CornerType.ALL,
+    cornerType: CornerType = CornerType.ALL,
 ) {
     Glide.with(context)
         .load(createImageUrl(hash))
@@ -145,7 +118,7 @@ fun ImageView.loadAdjustable(hash: String?, cornerInPixel: Int = 0) {
                 context,
                 cornerInPixel,
                 0,
-                RoundedCornersTransformations.CornerType.ALL,
+                CornerType.ALL,
             ),
         )
         .into(this)

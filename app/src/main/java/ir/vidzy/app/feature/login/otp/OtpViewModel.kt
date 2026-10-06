@@ -132,7 +132,10 @@ constructor(
                     resolveLoginAfterParentOtpVerified()
                 }
 
-                is Result.Error -> showError(result.error)
+                is Result.Error -> {
+                    sendLoginResultEvent(UserType.PARENT, false, result.error.message.orEmpty())
+                    showError(result.error)
+                }
             }
         }
     }
@@ -148,7 +151,10 @@ constructor(
                         finishLoginSuccessfully()
                     }
 
-                    else -> showError(result.error)
+                    else -> {
+                        sendLoginResultEvent(UserType.PARENT, false, result.error.message.orEmpty())
+                        showError(result.error)
+                    }
                 }
             }
         }
@@ -170,6 +176,7 @@ constructor(
     }
 
     private fun autoLoginSingleAuthorizedChild(child: User) {
+        sendEventUseCase(AppAnalyticsEvents.StartLogin(AppAnalyticsEvents.LoginType.MANUAL))
         viewModelScope.launch {
             when (val result = loginAuthorizedChildUseCase(child.ssoId, deviceId)) {
                 is Result.Success -> {

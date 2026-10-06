@@ -25,6 +25,7 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
+import ir.vidzy.domain.usecase.general.ReportClientMessageUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.video.*
 import kotlinx.coroutines.*
@@ -38,10 +39,10 @@ constructor(
     private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
     private val getVideoUseCase: GetVideoUseCase,
     private val getNextVideoUseCase: GetNextVideoUseCase,
-    private val createPlayEventUseCase: CreatePlayEventUseCase,
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
+    private val reportClientMessageUseCase: ReportClientMessageUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<State, Action, Effect>(State()) {
 
@@ -58,10 +59,13 @@ constructor(
     private var registerJob: Job? = null
     private var sourceSequence = 0L
     private val watchTimeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val clientMessageScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var hasMoreContent = true
     private var retryAfterSubscription = false
     private var pendingRetryPositionMs = 0L
     private var automaticHttpRetryUsed = false
+    private val startedPlaybackSourceKeys = mutableSetOf<Long>()
+    private val reportedPlaybackMilestones = mutableMapOf<Long, MutableSet<Int>>()
 
     override fun onAction(action: Action) {
         when (action) {
@@ -88,12 +92,20 @@ constructor(
             }
 
             Action.PlaybackEnded -> onPlaybackEnded()
+            is Action.FirstFrameRendered -> {
+                val video = uiState.value.playlist.firstOrNull { it.source.key == action.sourceKey }?.video
+                if (video != null && startedPlaybackSourceKeys.add(action.sourceKey)) {
+                    sendEventUseCase(AppAnalyticsEvents.VideoPlay(video.title, video.type.name.lowercase()))
+                }
+            }
+            is Action.PlaybackProgressChanged -> reportPlaybackProgress(action)
             is Action.PlaybackError -> onPlaybackError(action)
             is Action.AdvertisementProgressChanged -> updateAdvertisementProgress(action)
             is Action.PlaylistItemChanged -> onPlaylistItemChanged(action)
             is Action.TracksChanged -> updateUiState { copy(qualityOptions = action.qualities) }
             is Action.TrackSelected -> selectTrack(action.option)
             is Action.WatchTimeFinalized -> saveWatchTime(action)
+            is Action.ReportClientMessage -> reportClientMessage(action)
         }
     }
 
@@ -352,13 +364,9 @@ constructor(
                 }
             }
 
-        val completedTarget = pendingRegistrationTarget
         setCurrentVideo(video)
         pendingVideo = null
         pendingRegistrationTarget = RegistrationTarget.ReplaceCurrent
-        if (completedTarget != RegistrationTarget.ReplaceCurrent) {
-            sendVideoStartPlayEvent(entityId = source.entityId, video = video)
-        }
 
         updateUiState {
             copy(
@@ -528,7 +536,10 @@ constructor(
         uiState.value.advertisement
             ?.actionLink
             ?.takeIf { it.isNotBlank() }
-            ?.let { emitSideEffect(Effect.OpenAdLink(it)) }
+            ?.let { link ->
+                sendEventUseCase(AppAnalyticsEvents.BannerClick(link, SourceScreens.PLAYER_END))
+                emitSideEffect(Effect.OpenAdLink(link))
+            }
     }
 
     private fun showQualityDialog() {
@@ -538,7 +549,7 @@ constructor(
     }
 
     private fun navigateToSubscription() {
-        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.PLAY_VIDEO))
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.WATCH_TIME_GATE))
         retryAfterSubscription = true
         updateUiState { copy(dialogState = null) }
         emitSideEffect(Effect.NavigateToSubscription)
@@ -600,6 +611,7 @@ constructor(
             }
 
             PlaybackErrorKind.Network -> {
+                sendVideoPlayFailEvent(action.message.orEmpty())
                 if (!uiState.value.isAd) pendingRetryPositionMs = action.positionMs
                 updateUiState { copy(pageState = PageState.Error, showRetry = true) }
                 emitSideEffect(
@@ -622,9 +634,6 @@ constructor(
         currentEntityId = entry.source.entityId
         pendingVideo = null
         pendingRegistrationTarget = RegistrationTarget.ReplaceCurrent
-        if (action.shouldCreatePlayEvent) {
-            sendVideoStartPlayEvent(entityId = entry.source.entityId, video = entry.video)
-        }
         updateUiState {
             copy(
                 playbackSource = entry.source,
@@ -670,15 +679,23 @@ constructor(
     }
 
     private fun saveWatchTime(action: Action.WatchTimeFinalized) {
-        val seconds = action.totalPlayTimeMs / 1000
-        if (seconds <= 0) return
+        val watchDurationSeconds = action.watchDurationMs / 1000
+        if (watchDurationSeconds <= 0) return
 
         watchTimeScope.launch {
             saveWatchTimeUseCase(
                 entityId = action.entityId,
-                watchTime = seconds,
+                watchDurationSeconds = watchDurationSeconds,
+                playbackPositionSeconds = action.playbackPositionMs.coerceAtLeast(0) / 1000,
+                totalDurationSeconds = action.totalDurationMs.coerceAtLeast(0) / 1000,
                 marketType = BuildConfig.FLAVOR,
             )
+        }
+    }
+
+    private fun reportClientMessage(action: Action.ReportClientMessage) {
+        clientMessageScope.launch {
+            reportClientMessageUseCase(action.type, action.metadata)
         }
     }
 
@@ -693,14 +710,36 @@ constructor(
         emitSideEffect(Effect.ShowMessage(message))
     }
 
-    private fun sendVideoStartPlayEvent(entityId: Long, video: VideoUiModel?) {
-        viewModelScope.launch {
-            createPlayEventUseCase(entityId = entityId, postId = video?.postId ?: 0)
-        }
-    }
-
     private fun sendVideoPlayFailEvent(errorMessage: String) {
         sendEventUseCase(AppAnalyticsEvents.VideoPlayError(error = errorMessage))
+    }
+
+    private fun reportPlaybackProgress(action: Action.PlaybackProgressChanged) {
+        val video = uiState.value.playlist.firstOrNull { it.source.key == action.sourceKey }?.video ?: return
+        if (
+            action.sourceKey !in startedPlaybackSourceKeys ||
+            action.durationMs <= 0 ||
+            action.positionMs < 0
+        ) {
+            return
+        }
+        val percent = action.positionMs.toDouble() / action.durationMs * 100
+        val reportedMilestones =
+            reportedPlaybackMilestones.getOrPut(action.sourceKey) { mutableSetOf() }
+        listOf(25, 50, 75, 80)
+            .filter { milestone ->
+                (if (milestone == 80) percent > 80 else percent >= milestone) &&
+                    reportedMilestones.add(milestone)
+            }
+            .forEach { progress ->
+                if (progress == 80) {
+                    sendEventUseCase(AppAnalyticsEvents.VideoComplete(video.title, video.type.name.lowercase()))
+                } else {
+                    sendEventUseCase(
+                        AppAnalyticsEvents.VideoPlay(video.title, video.type.name.lowercase(), "${progress}_percent")
+                    )
+                }
+            }
     }
 
     private fun registrationTargetForCurrentItem(): RegistrationTarget =

@@ -4,37 +4,20 @@ import android.content.Context
 import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
-import androidx.media3.exoplayer.offline.DefaultDownloadIndex
-import androidx.media3.exoplayer.offline.Download
-import androidx.media3.exoplayer.offline.DownloadCursor
-import androidx.media3.exoplayer.offline.DownloadManager
-import androidx.media3.exoplayer.offline.DownloadRequest
-import androidx.media3.exoplayer.offline.DownloadService
+import androidx.media3.exoplayer.offline.*
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
+import ir.vidzy.domain.usecase.download.PublishDownloadEventUseCase
 import ir.vidzy.downloader.notification.DownloadNotificationManager
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private const val STOP_REASON_USER_PAUSED = 1
 private const val FORBIDDEN_CODE = 403
@@ -50,6 +33,7 @@ constructor(
     private val downloadManager: DownloadManager,
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadUseCase: DownloadRequestUseCase,
+    private val publishDownloadEventUseCase: PublishDownloadEventUseCase,
     private val notificationManager: DownloadNotificationManager,
     private val sendEventUseCase: ISendEventUseCase,
 ) : DownloadController, DownloadManager.Listener {
@@ -181,10 +165,11 @@ constructor(
         when (download.state) {
             Download.STATE_COMPLETED -> {
                 errorRetryCounter.remove(download.request.id)
-                sendDownloadCompletedEvent(
-                    DownloadMetadata.fromRequestData(download.request.data)?.title ?: "",
-                    ProductType.Film.name.lowercase(),
-                )
+                download.request.id.toLongOrNull()?.let { entityId ->
+                    scope.launch { publishDownloadEventUseCase(entityId) }
+                }
+                val metadata = download.getMetadata()
+                sendDownloadCompletedEvent(metadata?.title.orEmpty(), metadata?.contentType.orEmpty())
                 notificationHelper.notifyCompletion(download)
             }
 
@@ -264,6 +249,7 @@ constructor(
                 videoHash = videoHash,
                 title = videoModel.name,
                 thumbnail = videoModel.thumbnail,
+                contentType = videoModel.type.name.lowercase(),
             )
 
         val request =

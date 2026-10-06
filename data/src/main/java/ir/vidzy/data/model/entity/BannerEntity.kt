@@ -1,7 +1,14 @@
 package ir.vidzy.data.model.entity
 
-import androidx.room.*
-import ir.vidzy.domain.model.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import ir.vidzy.domain.model.Banner
+import ir.vidzy.domain.model.BannerType
+import ir.vidzy.domain.model.ChallengeBanner
+import ir.vidzy.domain.model.HomeProduct
+import ir.vidzy.domain.model.ProductType
 
 @Entity(
     tableName = "BannerEntity",
@@ -71,6 +78,7 @@ internal fun BannerEntity.toPromotionBanner(): Banner? {
         jsonAnimationHash = jsonAnimation?.takeIf { it.isNotBlank() },
         link = link?.takeIf { it.isNotBlank() },
         type = bannerType,
+        desktopCover = desktopImage
     )
 }
 
@@ -83,6 +91,7 @@ internal fun BannerEntity.toFilmBanner(): Banner? {
         jsonAnimationHash = jsonAnimation?.takeIf { it.isNotBlank() },
         link = link?.takeIf { it.isNotBlank() },
         type = BannerType.IMAGE,
+        desktopCover = desktopImage
     )
 }
 
@@ -101,5 +110,6 @@ internal fun BannerEntity.toHomeBannerProduct(): HomeProduct? {
         link = link?.takeIf { it.isNotBlank() },
         gifHash = null,
         ageRange = null,
+        desktopCover = desktopImage
     )
 }

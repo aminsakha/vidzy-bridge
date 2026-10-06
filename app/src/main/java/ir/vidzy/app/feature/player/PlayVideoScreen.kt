@@ -1,5 +1,6 @@
 package ir.vidzy.app.feature.player
 
+import android.graphics.Rect
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -13,13 +14,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.ui.compose.ContentFrame
@@ -39,6 +41,7 @@ import ir.vidzy.app.feature.player.playercore.applyQualitySelection
 import ir.vidzy.app.feature.player.playercore.rememberManagedPlayer
 import ir.vidzy.app.util.extension.createImageUrl
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(UnstableApi::class)
@@ -46,6 +49,8 @@ import kotlin.time.Duration.Companion.milliseconds
 fun PlayVideoScreenRoot(
     viewModel: PlayVideoViewModel,
     downloadCache: SimpleCache,
+    isPictureInPictureUiHidden: Boolean,
+    onPictureInPictureParamsChanged: (Boolean, Rect, VideoSize) -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToSubscription: () -> Unit,
     onOpenAdLink: (String) -> Unit,
@@ -54,6 +59,7 @@ fun PlayVideoScreenRoot(
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
+
     val player =
         rememberManagedPlayer(
             activeSource = state.playbackSource,
@@ -64,6 +70,44 @@ fun PlayVideoScreenRoot(
             onAction = onAction,
         )
     val currentPlayer by rememberUpdatedState(player)
+    var isPlaying by remember(player) { mutableStateOf(player.isPlaying) }
+    var videoSize by remember(player) { mutableStateOf(player.videoSize) }
+    var playerBounds by remember { mutableStateOf<Rect?>(null) }
+
+    DisposableEffect(player) {
+        val listener =
+            object : Player.Listener {
+                override fun onIsPlayingChanged(value: Boolean) {
+                    isPlaying = value
+                }
+
+                override fun onVideoSizeChanged(value: VideoSize) {
+                    videoSize = value
+                }
+            }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener) }
+    }
+
+    LaunchedEffect(isPlaying, videoSize, playerBounds) {
+        playerBounds?.let { bounds ->
+            onPictureInPictureParamsChanged(isPlaying, bounds, videoSize)
+        }
+    }
+
+    val playerModifier =
+        Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { coordinates ->
+                val bounds = coordinates.boundsInWindow()
+                playerBounds =
+                    Rect(
+                        bounds.left.roundToInt(),
+                        bounds.top.roundToInt(),
+                        bounds.right.roundToInt(),
+                        bounds.bottom.roundToInt(),
+                    )
+            }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
@@ -90,6 +134,8 @@ fun PlayVideoScreenRoot(
     PlayVideoScreen(
         state = state,
         player = player,
+        modifier = playerModifier,
+        isPictureInPictureUiHidden = isPictureInPictureUiHidden,
         onAction = onAction,
     )
 }
@@ -99,6 +145,8 @@ fun PlayVideoScreenRoot(
 private fun PlayVideoScreen(
     state: State,
     player: Player?,
+    modifier: Modifier,
+    isPictureInPictureUiHidden: Boolean,
     onAction: (Action) -> Unit,
 ) {
     val internetState =
@@ -131,7 +179,7 @@ private fun PlayVideoScreen(
                 if (player != null) {
                     ContentFrame(
                         player = player,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = modifier,
                         surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
                         contentScale = ContentScale.Fit,
                         keepContentOnReset = true,
@@ -150,62 +198,65 @@ private fun PlayVideoScreen(
                 }
             },
         ) {
-            PlayerBottomControls(
-                player = player,
-                state = state,
-                onAction = onAction,
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
-        }
-
-        PlayerTopBar(
-            title = state.videoTitle,
-            internetState = internetState,
-            visible = state.controlsVisible || state.isAd,
-            onBackClick = { onAction(Action.BackClicked) },
-        )
-
-        state.advertisement?.let { advertisement ->
-            AdvertisementControls(
-                advertisement = advertisement,
-                onSkipClick = { onAction(Action.SkipAdClicked) },
-                onActionClick = { onAction(Action.AdActionClicked) },
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 12.dp, vertical = 76.dp),
-            )
-        }
-
-        if (state.showRetry) {
-            IconButton(
-                modifier = Modifier.align(Alignment.Center),
-                onClick = { onAction(Action.RetryClicked) },
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = stringResource(R.string.retry),
-                    tint = Color.White,
+            if (!isPictureInPictureUiHidden) {
+                PlayerBottomControls(
+                    player = player,
+                    state = state,
+                    onAction = onAction,
+                    modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
         }
 
-        if (state.isLoading) {
-            VidzyLoadingIndicator(
-                modifier = Modifier.align(Alignment.Center),
-                isLoading = true,
-                contained = true,
+        if (!isPictureInPictureUiHidden) {
+            PlayerTopBar(
+                title = state.videoTitle,
+                internetState = internetState,
+                visible = state.controlsVisible || state.isAd,
+                onBackClick = { onAction(Action.BackClicked) },
+            )
+
+            state.advertisement?.let { advertisement ->
+                AdvertisementControls(
+                    advertisement = advertisement,
+                    onSkipClick = { onAction(Action.SkipAdClicked) },
+                    onActionClick = { onAction(Action.AdActionClicked) },
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp, vertical = 76.dp),
+                )
+            }
+
+            if (state.showRetry) {
+                IconButton(
+                    modifier = Modifier.align(Alignment.Center),
+                    onClick = { onAction(Action.RetryClicked) },
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = stringResource(R.string.retry),
+                        tint = Color.White,
+                    )
+                }
+            }
+
+            if (state.isLoading) {
+                VidzyLoadingIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                    isLoading = true,
+                    contained = true,
+                )
+            }
+
+            PlayerDialogs(
+                dialogState = state.dialogState,
+                qualityOptions = state.qualityOptions,
+                onDismiss = { onAction(Action.DialogDismissed) },
+                onBuySubscription = { onAction(Action.PremiumBuyClicked) },
+                onTrackSelected = { option -> onAction(Action.TrackSelected(option)) },
             )
         }
-
-        PlayerDialogs(
-            dialogState = state.dialogState,
-            qualityOptions = state.qualityOptions,
-            onDismiss = { onAction(Action.DialogDismissed) },
-            onBuySubscription = { onAction(Action.PremiumBuyClicked) },
-            onTrackSelected = { option -> onAction(Action.TrackSelected(option)) },
-        )
-
     }
 }
 
@@ -237,6 +288,8 @@ private fun PlayVideoScreenPreview() {
                     canRequestNext = true,
                 ),
             player = null,
+            modifier = Modifier.fillMaxSize(),
+            isPictureInPictureUiHidden = false,
             onAction = {},
         )
     }

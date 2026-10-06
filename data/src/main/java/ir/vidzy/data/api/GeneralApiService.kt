@@ -1,7 +1,7 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.body.CrashReportBody
+import ir.vidzy.data.model.body.ClientMessageBody
 import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.*
@@ -17,10 +17,12 @@ interface GeneralApiService {
     @GET("api/content/getBanners")
     suspend fun getBanners(): GenericResponse<BannerItemDto>
 
-    /** Send crash report data to the server */
+    /** Send client telemetry to the server */
     @NeedAuthentication
-    @POST("api/content/crashReport/save/v3")
-    suspend fun reportCrash(@Body crashReportBody: CrashReportBody): GenericResponse<Unit>
+    @POST("api/client-message")
+    suspend fun reportClientMessage(
+        @Body clientMessageBody: ClientMessageBody,
+    ): GenericResponse<Unit>
 
     /** get user ip */
     @GET("")

@@ -124,8 +124,8 @@ fun SerialEpisodeDetailScreenComponent(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(vertical = 14.dp)
-                            .verticalScroll(rememberScrollState()),
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = 14.dp),
                     horizontalAlignment = AbsoluteAlignment.Right,
                     verticalArrangement = Arrangement.Top,
                 ) {

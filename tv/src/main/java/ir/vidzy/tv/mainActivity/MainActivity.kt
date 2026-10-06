@@ -29,8 +29,10 @@ import ir.vidzy.tv.common.navigation.MainNavHost
 import ir.vidzy.tv.common.util.LocalNavigation
 import ir.vidzy.tv.common.util.LocalToast
 import ir.vidzy.tv.common.util.deeplink.HandleDeepLink
+import ir.vidzy.tv.crash.CrashActivity
 import ir.vidzy.tv.mainActivity.component.UpdateDialog
 import javax.inject.Inject
+import kotlin.system.exitProcess
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -93,6 +95,33 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            try {
+                val intent =
+                    CrashActivity.createIntent(
+                        this@MainActivity,
+                        throwable.toString(),
+                        getStackTrace(throwable),
+                    )
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            exitProcess(0)
+        }
+    }
+
+    private fun getStackTrace(throwable: Throwable): String {
+        val stack = throwable.stackTrace
+        val report = StringBuffer()
+        for (item in stack) {
+            report.append(item.toString())
+            report.append("\r\n")
+        }
+        return report.toString()
     }
 
     override fun onNewIntent(intent: Intent) {

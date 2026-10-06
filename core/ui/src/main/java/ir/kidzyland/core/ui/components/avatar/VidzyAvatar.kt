@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,16 +38,23 @@ fun VidzyAvatar(
     @DrawableRes imageRes: Int? = null,
     @DrawableRes placeholderRes: Int = R.drawable.ic_placeholder_avatar_core_version,
     contentDescription: String? = null,
+    borderWidth: Dp = 2.dp,
+    containerBrush: Brush? = null,
 ) {
     val imageModel = imageUrl ?: imageRes ?: placeholderRes
+    val backgroundBrush = containerBrush ?: SolidColor(VidzyTheme.colors.surfaceCard)
 
     Box(
         modifier =
             modifier
                 .size(size.containerSize)
                 .clip(CircleShape)
-                .background(VidzyTheme.colors.surfaceCard)
-                .border(width = 2.dp, color = VidzyTheme.colors.borderDivider, shape = CircleShape),
+                .background(backgroundBrush)
+                .border(
+                    width = borderWidth,
+                    color = VidzyTheme.colors.borderDivider,
+                    shape = CircleShape,
+                ),
         contentAlignment = Alignment.Center,
     ) {
         SubcomposeAsyncImage(

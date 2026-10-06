@@ -1,8 +1,7 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.RemoteConfigInfo
+import ir.vidzy.domain.model.*
 import java.util.Date
 
 interface IGeneralRepository {
@@ -19,13 +18,9 @@ interface IGeneralRepository {
 
     fun readMusicState(): Boolean
 
-    suspend fun reportCrash(
-        title: String,
-        stacktrace: String,
-        appVersion: String,
-        androidVersion: Int?,
-        deviceModel: String?,
-        deviceBrand: String?,
+    suspend fun reportClientMessage(
+        type: ClientMessageType,
+        metadata: Map<String, Any?>,
     ): Result<Unit>
 
     suspend fun isUsingIranianIp(): Result<Boolean>

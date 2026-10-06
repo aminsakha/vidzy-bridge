@@ -14,6 +14,7 @@
     <string name="privacy_page_title">حریم خصوصی</string>
     <string name="splash_version" formatted="false">Version : %s</string>
     <string name="ok">باشه</string>
+    <string name="exception_catch_detail">خطایی در برنامه رخ داده، سعی می کنیم زود برطرفش کنیم. می‌خوای ویدزی را دوباره اجرا کنی؟ </string>
 
     <!--dialog-->
     <string name="download_dialog_title">ای بابا، انگار اینترنت قطع شد!!</string>
@@ -157,7 +158,8 @@
     <string name="profile_buy_subscription_Button_text">خرید اشتراک</string>
     <string name="profile_favorite_list_title_text">علاقه مندی‌ها</string>
     <string name="profile_children_login_text">ورود با سایر فرزندان</string>
-    <string name="profile_age">%1$d ساله</string>
+    <string name="profile_age">%1$s ساله</string>
+    <string name="title_activity_crash">CrashActivity</string>
 
 
 </resources>

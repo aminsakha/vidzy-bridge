@@ -1,17 +1,11 @@
 package ir.vidzy.data.datasource.remote
 
 import ir.vidzy.data.api.VideoApiService
-import ir.vidzy.data.extension.calculateOffsetFromPageNum
-import ir.vidzy.data.extension.mapEntitiesOrError
-import ir.vidzy.data.extension.mapEntityOrError
-import ir.vidzy.data.extension.mapSuccessOrError
+import ir.vidzy.data.extension.*
 import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.HomeSection
-import ir.vidzy.domain.model.ProductInfo
-import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.model.*
 import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -51,10 +45,6 @@ class VideoRemoteDataSource @Inject constructor(private val videoApiService: Vid
                 mapOne = { it.toDomain() },
                 nullError = Error.Unknown,
             )
-
-    suspend fun createPlayedEvent(entityId: Long, postId: Long) {
-        videoApiService.createPlayEvent(entityId, postId)
-    }
 
     /** Get the home page's data (banners and videos) */
     suspend fun getHomePageData(page: Int): Result<List<HomeSection>> =
@@ -122,11 +112,19 @@ class VideoRemoteDataSource @Inject constructor(private val videoApiService: Vid
 
     suspend fun saveWatchTime(
         entityId: Long,
-        watchTime: Long,
+        watchDurationSeconds: Long,
+        playbackPositionSeconds: Long,
+        totalDurationSeconds: Long,
         marketType: String,
     ): Result<Boolean> =
         videoApiService
-            .saveWatchTime(entityId, watchTime, marketType)
+            .saveWatchTime(
+                entityId = entityId,
+                watchDurationSeconds = watchDurationSeconds,
+                playbackPositionSeconds = playbackPositionSeconds,
+                totalDurationSeconds = totalDurationSeconds,
+                marketType = marketType,
+            )
             .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
 
     /** activity info */

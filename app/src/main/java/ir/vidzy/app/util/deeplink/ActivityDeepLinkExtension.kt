@@ -12,7 +12,7 @@ import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.view.activity.*
 
 /** deep link */
-fun Activity.handleDeepLink(link: String) {
+fun Activity.handleDeepLink(link: String, source: SourceScreens = SourceScreens.DEEPLINK) {
     when (val destination = parseDeepLinkDestination(link).also {  Log.d("deeep","$it") }) {
         DeepLinkDestination.OpenHome -> {
             MainActivity.showHomePage(this)
@@ -59,7 +59,7 @@ fun Activity.handleDeepLink(link: String) {
         }
 
         is DeepLinkDestination.OpenChallenge -> {
-            ChallengeActivity.showChallengeDetail(this, entityId = destination.entityId)
+            ChallengeActivity.showChallengeDetail(this, entityId = destination.entityId, source = source)
         }
 
         DeepLinkDestination.OpenChallengeList -> {

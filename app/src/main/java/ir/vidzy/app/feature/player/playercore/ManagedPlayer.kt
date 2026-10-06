@@ -1,5 +1,6 @@
 package ir.vidzy.app.feature.player.playercore
 
+import android.os.Build
 import androidx.annotation.OptIn
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -41,14 +42,23 @@ internal fun rememberManagedPlayer(
 
     DisposableEffect(lifecycleOwner, player) {
         var resumeAfterBackground = false
+        val useStartStopLifecycle = Build.VERSION.SDK_INT > Build.VERSION_CODES.M
         val observer =
             LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_PAUSE -> {
+                    Lifecycle.Event.ON_PAUSE -> if (!useStartStopLifecycle) {
                         resumeAfterBackground = player.isPlaying
                         player.pause()
                     }
-                    Lifecycle.Event.ON_RESUME -> {
+                    Lifecycle.Event.ON_RESUME -> if (!useStartStopLifecycle) {
+                        if (resumeAfterBackground) player.play()
+                        resumeAfterBackground = false
+                    }
+                    Lifecycle.Event.ON_STOP -> if (useStartStopLifecycle) {
+                        resumeAfterBackground = player.isPlaying
+                        player.pause()
+                    }
+                    Lifecycle.Event.ON_START -> if (useStartStopLifecycle) {
                         if (resumeAfterBackground) player.play()
                         resumeAfterBackground = false
                     }
@@ -99,7 +109,7 @@ internal fun rememberManagedPlayer(
         }
     }
 
-    PollAdvertisementProgress(
+    PollPlaybackProgress(
         player = player,
         isAd = isAd,
         onAction = onAction,

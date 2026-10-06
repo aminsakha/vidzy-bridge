@@ -4,9 +4,11 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowCollectionVideoBinding
 import ir.vidzy.app.model.VideoUiModel
-import ir.vidzy.app.util.extension.GlideApp
+import ir.vidzy.app.util.extension.loadAdjustable
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class CollectionListAdapter(
@@ -35,19 +37,22 @@ class CollectionListAdapter(
 
     override fun onViewRecycled(holder: SearchVideoViewHolder) {
         super.onViewRecycled(holder)
-        if (::binding.isInitialized) GlideApp.with(context).clear(binding.videoPicture)
+        if (::binding.isInitialized) Glide.with(context).clear(binding.videoPicture)
     }
 
     inner class SearchVideoViewHolder(private val binding: RowCollectionVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(serial: VideoUiModel) {
-            binding.collection = serial
-            binding.executePendingBindings()
             binding.pictureHolder.layoutParams.width = itemWidth
             binding.pictureHolder.layoutParams.height = ((itemWidth * 4F) / 5F).toInt()
             binding.pictureHolder.setVidzyClickListener { onClick(serial) }
             binding.root.setVidzyClickListener { onClick(serial) }
+            binding.videoPicture.loadAdjustable(
+                serial.image,
+                context.resources.getDimension(R.dimen.home_video_row_image_corner_radius).toInt()
+            )
+            binding.txtTitle.text = serial.title
         }
     }
 }

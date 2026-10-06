@@ -2,6 +2,7 @@ package ir.vidzy.app.feature.player
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.domain.model.ClientMessageType
 
 object PlayVideoContract {
 
@@ -141,6 +142,14 @@ object PlayVideoContract {
 
         data object PlaybackEnded : Action
 
+        data class FirstFrameRendered(val sourceKey: Long) : Action
+
+        data class PlaybackProgressChanged(
+            val sourceKey: Long,
+            val positionMs: Long,
+            val durationMs: Long,
+        ) : Action
+
         data class PlaybackError(
             val kind: PlaybackErrorKind,
             val httpStatusCode: Int?,
@@ -154,16 +163,20 @@ object PlayVideoContract {
 
         data class TracksChanged(val qualities: List<TrackOption>) : Action
 
-        data class PlaylistItemChanged(
-            val sourceKey: Long,
-            val shouldCreatePlayEvent: Boolean,
-        ) : Action
+        data class PlaylistItemChanged(val sourceKey: Long) : Action
 
         data class TrackSelected(val option: TrackOption) : Action
 
         data class WatchTimeFinalized(
             val entityId: Long,
-            val totalPlayTimeMs: Long,
+            val watchDurationMs: Long,
+            val playbackPositionMs: Long,
+            val totalDurationMs: Long,
+        ) : Action
+
+        data class ReportClientMessage(
+            val type: ClientMessageType,
+            val metadata: Map<String, Any?>,
         ) : Action
     }
 

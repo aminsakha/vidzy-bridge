@@ -13,4 +13,5 @@ data class HomeProduct(
     val link: String?,
     val gifHash: String?,
     val ageRange: Int?,
+    val desktopCover: String?
 )

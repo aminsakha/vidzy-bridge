@@ -1,15 +1,25 @@
 package ir.vidzy.app.feature.profile
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -25,9 +35,17 @@ import ir.vidzy.app.feature.profile.ProfileContract.Effect
 import ir.vidzy.app.feature.profile.ProfileContract.PageState
 import ir.vidzy.app.feature.profile.ProfileContract.State
 import ir.vidzy.app.feature.profile.ProfileContract.SubscriptionState
-import ir.vidzy.app.feature.profile.component.*
+import ir.vidzy.app.feature.profile.component.FavouritesSection
+import ir.vidzy.app.feature.profile.component.MustLoginContent
+import ir.vidzy.app.feature.profile.component.ProfileDialogs
+import ir.vidzy.app.feature.profile.component.ProfileTopActions
+import ir.vidzy.app.feature.profile.component.SubscriptionSection
+import ir.vidzy.app.feature.profile.component.UserInfoSection
 import ir.vidzy.app.model.UserUiModel
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.model.UserType
+import ir.vidzy.domain.model.Video
+import ir.vidzy.app.R as AppR
 
 @Composable
 fun ProfileScreenRoot(
@@ -89,8 +107,9 @@ private fun ProfileScreen(
                 Modifier
                     .size(528.dp)
                     .align(Alignment.BottomCenter)
-                    .offset(y = 264.dp)
                     .blur(60.dp)
+                    .offset(y = 264.dp)
+
                     .background(
                         color = VidzyTheme.colors.backgroundBrand,
                         shape = CircleShape,
@@ -176,7 +195,11 @@ private fun LoggedInContent(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp)
-                .padding(top = 16.dp, bottom = 96.dp),
+                .padding(
+                    top = 16.dp,
+                    bottom =
+                        dimensionResource(AppR.dimen.main_bottom_navigation_content_padding),
+                ),
     ) {
         ProfileTopActions(
             isMusicMuted = isMusicMuted,
@@ -249,6 +272,7 @@ private fun ProfileScreenPreview() {
                                 videoHash = null,
                                 ageRange = null,
                                 duration = null,
+                                desktopCover = null
                             )
                         ),
                 ),

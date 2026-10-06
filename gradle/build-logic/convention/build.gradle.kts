@@ -50,5 +50,9 @@ gradlePlugin {
             id = "ir.vidzy.gradle.jvm.library"
             implementationClass = "ir.vidzy.gradle.plugins.LibraryJvmPlugin"
         }
+        register("androidHilt") {
+            id = "ir.vidzy.gradle.android.hilt"
+            implementationClass = "ir.vidzy.gradle.plugins.HiltPlugin"
+        }
     }
 }

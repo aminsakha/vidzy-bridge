@@ -71,23 +71,8 @@ fun VideoUiModel.toDomain(): Video =
         ageRange = ageRange,
         duration = duration,
         description = description,
+        desktopCover = null
     )
-
-fun HomeUiModel.toVideoModel(): VideoUiModel {
-    return VideoUiModel(
-        entityId = entityId,
-        postId = postId,
-        type = type,
-        title = title,
-        image = image,
-        videoHash = videoHash,
-        isFaved = isFaved,
-        ageRange,
-        null,
-        description = null,
-        download = null,
-    )
-}
 
 internal fun Download.toVideoUiModel(): VideoUiModel {
     val metadata = DownloadMetadata.fromRequestData(this.request.data)
@@ -96,7 +81,8 @@ internal fun Download.toVideoUiModel(): VideoUiModel {
         image = metadata?.thumbnail,
         title = metadata?.title ?: "",
         videoHash = metadata?.videoHash ?: "",
-        type = ProductType.Film,
+        type = ProductType.entries.firstOrNull { it.name.equals(metadata?.contentType, ignoreCase = true) }
+            ?: ProductType.Film,
         postId = 0,
         isFaved = false,
         ageRange = 0,

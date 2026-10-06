@@ -1,82 +1,104 @@
 plugins {
     id("ir.vidzy.gradle.android.tv")
-    id("ir.vidzy.gradle.android.application.compose")
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.compose.compiler)
 }
 
+// apk, aab name
+base.archivesName.set("${android.defaultConfig.versionName}_${android.defaultConfig.versionCode}")
+
 dependencies {
+    implementation(platform(libs.androidx.compose.bom))
+    // Project Modules
     implementation(project(":core:ui"))
     implementation(project(":domain"))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.ui.tooling.preview)
+    debugImplementation(libs.androidx.ui.tooling)
     runtimeOnly(project(":data"))
     implementation(project(":downloader"))
 
+    // AndroidX Core & UI
     implementation(libs.core.ktx)
     implementation(libs.app.compat)
+    implementation(libs.material)
+
+    // Jetpack Compose
     implementation(libs.androidx.compose.tv.foundation)
     implementation(libs.androidx.material3.tv)
     implementation(libs.androidx.material3.android)
     implementation(libs.androidx.compose.animation.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.ui.test.junit4)
-    debugImplementation(libs.androidx.ui.test.manifest)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.navigation.compose)
 
-    // DI
+    // Dependency Injection (Hilt)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     ksp(libs.hilt.androidx.compiler)
 
-    // Async
+    // Coroutines & Concurrency
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
-
-    // Image Loading
-    implementation(libs.coil)
-    implementation(libs.coil.net)
-
-    // Permissions
-    implementation(libs.dexter)
-
-    // Slider
-    implementation(libs.dotsindicator)
-
-    // Navigation
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.hilt.navigation.compose)
-    implementation(libs.gson)
-
-    implementation(libs.material)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-
-    // Async
     implementation(libs.kotlinx.collections.immutable)
 
-    //  Lottie
-    implementation(libs.lottie.compose)
+    // Networking & Serialization
+    implementation(libs.gson)
 
-    // Shimmer
-    implementation(libs.compose.shimmer)
-
-    // Paging
-    implementation(libs.paging.compose)
-
-    // Media 3
+    // Media & Imaging
+    implementation(libs.coil)
+    implementation(libs.coil.net)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.exoplayer.hls)
-
-    //  Qr code
-    implementation(libs.qrose)
-    implementation(libs.qrose.oned)
 
     // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
-
     implementation(libs.play.services.auth)
-    //  implementation(libs.playservice.ads)
+
+    // UI Widgets & Animations
+    implementation(libs.lottie.compose)
+    implementation(libs.compose.shimmer)
+    implementation(libs.dotsindicator)
+    implementation(libs.paging.compose)
+
+    // Utilities
+    implementation(libs.dexter)
+    implementation(libs.qrose)
+    implementation(libs.qrose.oned)
+
+    // Testing
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.ui.test.junit4)
+    debugImplementation(libs.androidx.ui.test.manifest)
+}
+android {
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildFeatures {
+        compose = true
+    }
+}
+
+// Custom APK naming
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val versionName = output.versionName.orNull ?: variant.name
+            val versionCode = output.versionCode.orNull ?: 0
+            output.outputFileName.set("${versionName}_${versionCode}.apk")
+        }
+    }
 }

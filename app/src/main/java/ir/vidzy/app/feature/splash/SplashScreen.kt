@@ -10,9 +10,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.*
 import ir.kidzyland.core.ui.components.dialog.VidzyCommonDialog
+import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.BuildConfig
@@ -20,37 +23,35 @@ import ir.vidzy.app.R
 import ir.vidzy.app.feature.splash.SplashContract.Action
 import ir.vidzy.app.feature.splash.SplashContract.Effect
 import ir.vidzy.app.feature.splash.SplashContract.State
-import kotlinx.coroutines.*
 
 @Composable
 fun SplashScreenRoot(
-    viewModel: SplashViewModel,
+    viewModel: SplashViewModel = hiltViewModel(),
     onPlaySplashSound: () -> Unit,
     onStopSplashSound: () -> Unit,
     onNavigateToMain: () -> Unit,
     onFinish: () -> Unit,
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
 
-    LaunchedEffect(viewModel) {
-        coroutineScope {
-            launch(start = CoroutineStart.UNDISPATCHED) {
-                viewModel.sideEffect.collect { effect ->
-                    when (effect) {
-                        Effect.PlaySplashSound -> onPlaySplashSound()
-                        Effect.StopSplashSound -> onStopSplashSound()
-                        Effect.NavigateToMain -> onNavigateToMain()
-                        Effect.Finish -> onFinish()
-                    }
-                }
-            }
-
-            onAction(Action.ScreenStarted)
+    CollectSideEffect(
+        sideEffect = viewModel.sideEffect,
+        minActiveState = Lifecycle.State.CREATED,
+    ) { effect ->
+        when (effect) {
+            Effect.PlaySplashSound -> onPlaySplashSound()
+            Effect.StopSplashSound -> onStopSplashSound()
+            Effect.NavigateToMain -> onNavigateToMain()
+            Effect.Finish -> onFinish()
         }
     }
 
-    SplashScreen(state = uiState, onAction = onAction)
+    LaunchedEffect(viewModel) {
+        onAction(Action.ScreenStarted)
+    }
+
+    SplashScreen(state = state, onAction = onAction)
 }
 
 @Composable

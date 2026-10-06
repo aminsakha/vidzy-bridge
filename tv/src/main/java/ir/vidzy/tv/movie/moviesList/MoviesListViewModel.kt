@@ -18,14 +18,14 @@ import ir.vidzy.tv.common.model.toPresentation
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
-import java.util.Calendar
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.util.Calendar
+import javax.inject.Inject
 
 @HiltViewModel
 class MoviesListViewModel
@@ -59,7 +59,8 @@ constructor(
                 it.onData { data ->
                     if (data.isNotEmpty()) {
                         setState {
-                            copy(banner = data.map { it -> it.toSliderModel() }.toImmutableList())
+                            copy(banner = data.map { data -> data.toSliderModel() }
+                                .toImmutableList())
                         }
                     }
                 }

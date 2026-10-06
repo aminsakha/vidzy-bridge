@@ -124,7 +124,7 @@ fun SideNavigationDrawer(content: @Composable () -> Unit) {
                                             )
                                     )
                             )
-                            .onPreviewKeyEvent() { event ->
+                            .onPreviewKeyEvent { event ->
                                 if (event.type == KeyEventType.KeyDown) {
 
                                     if (

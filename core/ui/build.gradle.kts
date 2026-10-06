@@ -1,37 +1,41 @@
 plugins {
     id("ir.vidzy.gradle.android.library.compose")
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "ir.kidzyland.core.ui"
 
     buildFeatures { buildConfig = true }
-
-    defaultConfig { consumerProguardFiles("consumer-rules.pro") }
 }
 
 dependencies {
-    implementation(libs.coil)
-    implementation(libs.compose.shimmer)
+    // AndroidX & Lifecycle
     implementation(libs.lifecycle.runtime)
 
-    // hilt
-    implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
-    kapt(libs.hilt.androidx.compiler)
+    // Jetpack Compose
+    implementation(libs.compose.shimmer)
 
-    // coroutine
+    // Dependency Injection (Hilt)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    ksp(libs.hilt.androidx.compiler)
+
+    // Coroutines & Concurrency
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
 
-    // analytics
+    // Media & Imaging
+    implementation(libs.coil)
+
+    // Firebase & Analytics
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
     implementation(libs.install.referrer)
     implementation(libs.adtrace)
 
-    // date and time
+    // Utilities
     implementation(libs.persian.date)
 }

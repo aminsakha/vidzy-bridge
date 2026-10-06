@@ -58,7 +58,8 @@ fun Download.toDownloadVideoItemModel(): DownloadVideoItemModel {
         image = metadata?.thumbnail,
         title = metadata?.title ?: "",
         videoHash = metadata?.videoHash ?: "",
-        type = ProductType.Film,
+        type = ProductType.entries.firstOrNull { it.name.equals(metadata?.contentType, ignoreCase = true) }
+            ?: ProductType.Film,
         downloadLink = request.uri.toString(),
         downloadState = state,
         downloadedBytes = bytesDownloaded,

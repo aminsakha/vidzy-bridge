@@ -17,6 +17,7 @@ data class VideoItemModel(
     val type: ProductType?,
     var videoHash: String?,
     val bannerLink: String? = null,
+    val desktopCover: String?
 )
 
 fun HomeProduct.toVideoItemModel(): VideoItemModel =
@@ -27,6 +28,7 @@ fun HomeProduct.toVideoItemModel(): VideoItemModel =
         videoHash = videoHash,
         type = type,
         bannerLink = link,
+        desktopCover = desktopCover
     )
 
 fun VideoModel.toVideoItemModel(): VideoItemModel =
@@ -36,6 +38,7 @@ fun VideoModel.toVideoItemModel(): VideoItemModel =
         title = title,
         videoHash = videoHash,
         type = type,
+        desktopCover = desktopCover
     )
 
 fun Video.toVideoItemModel(): VideoItemModel =
@@ -45,6 +48,7 @@ fun Video.toVideoItemModel(): VideoItemModel =
         title = name,
         videoHash = videoHash,
         type = type,
+        desktopCover = desktopCover
     )
 
 internal fun Character.toVideoItemModel(): VideoItemModel =
@@ -54,6 +58,7 @@ internal fun Character.toVideoItemModel(): VideoItemModel =
         title = title,
         videoHash = null,
         type = ProductType.Character,
+        desktopCover = null
     )
 
 internal fun Season.toVideoItemModel(): VideoItemModel =
@@ -63,6 +68,7 @@ internal fun Season.toVideoItemModel(): VideoItemModel =
         title = name,
         videoHash = null,
         type = type,
+        desktopCover = desktopCover
     )
 
 internal fun Download.toVideoItemModel(): VideoItemModel {
@@ -73,5 +79,6 @@ internal fun Download.toVideoItemModel(): VideoItemModel {
         title = metadata?.title ?: "",
         videoHash = metadata?.videoHash ?: "",
         type = ProductType.Film,
+        desktopCover = null
     )
 }

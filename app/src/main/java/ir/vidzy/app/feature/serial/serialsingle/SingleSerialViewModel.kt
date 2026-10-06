@@ -121,31 +121,34 @@ class SingleSerialViewModel @Inject constructor(
         val serialId = uiState.value.serialId ?: return
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (val result = getVideoUseCase(serialId)) {
-                is Result.Success -> {
-                    val data = result.data.toPresentation()
-                    if (data.videoHash.isNullOrEmpty()) emitSideEffect(
-                        SingleSerialContract.Effect.ShowError(
-                            UiText.StringResource(R.string.single_activity_need_subscription)
+            try {
+                when (val result = getVideoUseCase(serialId)) {
+                    is Result.Success -> {
+                        val data = result.data.toPresentation()
+                        if (data.videoHash.isNullOrEmpty()) emitSideEffect(
+                            SingleSerialContract.Effect.ShowError(
+                                UiText.StringResource(R.string.single_activity_need_subscription)
+                            )
                         )
-                    )
-                    updateUiState {
-                        copy(
-                            isFave = data.isFaved, serial = data
+                        updateUiState {
+                            copy(
+                                isFave = data.isFaved, serial = data
+                            )
+                        }
+                        sendVideoDetailViewEvent(
+                            contentTitle = data.title,
+                            contentType = data.type.name.lowercase(),
+                            source = uiState.value.eventSourceScreen
                         )
+                        getFavFromDb()
                     }
-                    sendVideoDetailViewEvent(
-                        contentTitle = data.title,
-                        contentType = data.type.name.lowercase(),
-                        source = uiState.value.eventSourceScreen
-                    )
-                    getFavFromDb()
+
+                    is Result.Error -> handleError(result.error)
+
                 }
-
-                is Result.Error -> handleError(result.error)
-
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
@@ -153,18 +156,21 @@ class SingleSerialViewModel @Inject constructor(
         val seasonId = uiState.value.seasonId ?: return
         viewModelScope.launch {
             updateUiState { copy(isSerialEpisodeLoading = true) }
-            when (val result = getEpisodesOfSeasonUseCase(seasonId)) {
-                is Result.Success ->
-                    updateUiState {
-                        copy(
-                            seriaEpisodeList = result.data.map { it.toPresentation() }
-                                .toImmutableList(),
-                        )
-                    }
+            try {
+                when (val result = getEpisodesOfSeasonUseCase(seasonId)) {
+                    is Result.Success ->
+                        updateUiState {
+                            copy(
+                                seriaEpisodeList = result.data.map { it.toPresentation() }
+                                    .toImmutableList(),
+                            )
+                        }
 
-                is Result.Error -> handleError(result.error)
+                    is Result.Error -> handleError(result.error)
+                }
+            } finally {
+                updateUiState { copy(isSerialEpisodeLoading = false) }
             }
-            updateUiState { copy(isSerialEpisodeLoading = false) }
         }
     }
 
@@ -172,12 +178,15 @@ class SingleSerialViewModel @Inject constructor(
         val serialId = uiState.value.serialId ?: return
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (val result = getUserProductInfoUseCase(serialId)) {
-                is Result.Success -> updateUiState { copy(serialInfo = result.data.toPresentation()) }
+            try {
+                when (val result = getUserProductInfoUseCase(serialId)) {
+                    is Result.Success -> updateUiState { copy(serialInfo = result.data.toPresentation()) }
 
-                else -> {}
+                    else -> {}
+                }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
@@ -204,73 +213,82 @@ class SingleSerialViewModel @Inject constructor(
         val serial = uiState.value.serial ?: return
         viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (val result = addToFavoritesUseCase(serial.entityId, serial.postId)) {
-                is Result.Success -> {
-                    sendFavoriteAddedEvent(serial.title, serial.type.name.lowercase())
-                    emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
-                    updateUiState { copy(isFave = true) }
-                }
+            try {
+                when (val result = addToFavoritesUseCase(serial.entityId, serial.postId)) {
+                    is Result.Success -> {
+                        sendFavoriteAddedEvent(serial.title, serial.type.name.lowercase())
+                        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
+                        updateUiState { copy(isFave = true) }
+                    }
 
-                is Result.Error -> handleError(result.error)
+                    is Result.Error -> handleError(result.error)
+                }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
     private fun removeFromFavourites() {
         val serial = uiState.value.serial ?: return
-        updateUiState { copy(isLoading = true) }
         viewModelScope.launch {
-            when (val result = removeFromFavoritesUseCase(serial.entityId, serial.postId)) {
-                is Result.Success -> {
-                    sendRemoveFavoriteEvent(serial.title, serial.type.name.lowercase())
-                    emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
-                    updateUiState { copy(isFave = false) }
-                }
+            updateUiState { copy(isLoading = true) }
+            try {
+                when (val result = removeFromFavoritesUseCase(serial.entityId, serial.postId)) {
+                    is Result.Success -> {
+                        sendRemoveFavoriteEvent(serial.title, serial.type.name.lowercase())
+                        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
+                        updateUiState { copy(isFave = false) }
+                    }
 
-                is Result.Error -> handleError(result.error)
+                    is Result.Error -> handleError(result.error)
+                }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
     /** play */
     private fun userCanWatch() {
-        val serial = uiState.value.serial ?: return
-        if (uiState.value.isDownloadedVideo) {
-            emitSideEffect(SingleSerialContract.Effect.NavigateToOfflinePlayer(serial))
-            return
-        }
-
         registerVideoJob = viewModelScope.launch {
             updateUiState { copy(isLoading = true) }
-            when (val result = userCanWatchUseCase(serial.entityId, BuildConfig.FLAVOR)) {
-                is Result.Success -> {
-                    if (result.data) {
-                        emitSideEffect(SingleSerialContract.Effect.NavigateToOnlinePlayer(serial.entityId))
-                        return@launch
-                    }
-                    emitSideEffect(SingleSerialContract.Effect.ShowError(UiText.StringResource(R.string.single_activity_need_subscription)))
+            try {
+                val serial = uiState.value.serial ?: return@launch
+                if (uiState.value.isDownloadedVideo) {
+                    emitSideEffect(SingleSerialContract.Effect.NavigateToOfflinePlayer(serial))
+                    return@launch
                 }
 
-                is Result.Error -> {
-                    emitSideEffect(SingleSerialContract.Effect.ShowError(result.error.toUiText()))
-                    when (result.error) {
-                        Error.AccessDenied -> emitSideEffect(
-                            SingleSerialContract.Effect.ShowError(
-                                UiText.StringResource(
-                                    R.string.single_activity_need_subscription
+                when (val result = userCanWatchUseCase(serial.entityId, BuildConfig.FLAVOR)) {
+                    is Result.Success -> {
+                        if (result.data) {
+                            emitSideEffect(SingleSerialContract.Effect.NavigateToOnlinePlayer(serial.entityId))
+                            return@launch
+                        }
+                        emitSideEffect(SingleSerialContract.Effect.ShowError(UiText.StringResource(R.string.single_activity_need_subscription)))
+                    }
+
+                    is Result.Error -> {
+                        emitSideEffect(SingleSerialContract.Effect.ShowError(result.error.toUiText()))
+                        when (result.error) {
+                            Error.AccessDenied -> emitSideEffect(
+                                SingleSerialContract.Effect.ShowError(
+                                    UiText.StringResource(
+                                        R.string.single_activity_need_subscription
+                                    )
                                 )
                             )
-                        )
 
-                        Error.NotLoggedIn -> updateUiState { copy(showLoginDialog = true) }
+                            Error.NotLoggedIn -> updateUiState { copy(showLoginDialog = true) }
 
-                        else -> updateUiState { copy(needTryAgainToWatch = true) }
+                            else -> updateUiState { copy(needTryAgainToWatch = true) }
+                        }
                     }
                 }
+            } finally {
+                updateUiState { copy(isLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
@@ -373,6 +391,8 @@ class SingleSerialViewModel @Inject constructor(
     }
 
     /** handle payment */
+    private var lastReportedPaymentUri: String? = null
+
     private fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
@@ -380,7 +400,25 @@ class SingleSerialViewModel @Inject constructor(
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
         val entityId: String? = paymentUri?.getQueryParameter("entityId")
         updateUiState { copy(serialId = entityId?.toLong()) }
-        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
+        val isSuccess = (!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()
+        if (paymentUri != null && lastReportedPaymentUri != paymentUri.toString()) {
+            lastReportedPaymentUri = paymentUri.toString()
+            sendEventUseCase(
+                AppAnalyticsEvents.SubscriptionPurchaseResult(
+                    planName = paymentUri.getQueryParameter("name")
+                        ?: paymentUri.getQueryParameter("plan_id")
+                        ?: "Unknown",
+                    marketType = paymentUri.getQueryParameter("payment_method") ?: BuildConfig.FLAVOR,
+                    isSuccess = isSuccess,
+                    errorMessage =
+                        if (isSuccess) ""
+                        else paymentUri.getQueryParameter("error_type")
+                            ?: paymentUri.getQueryParameter("error")
+                            ?: "payment_failed",
+                )
+            )
+        }
+        if (isSuccess) {
             secondsLeft?.let { saveSubscriptionTimeEndsUseCase(it.toInt() * 1000L) }
             uiState.value.serial?.let { getVideoData() }
             emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.subscription_plan_activated)))
@@ -417,7 +455,7 @@ class SingleSerialViewModel @Inject constructor(
     }
 
     private fun sendSubscriptionViewEvent() {
-        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.DETAIL))
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.DOWNLOAD_GATE))
     }
 
     private fun sendRemoveFavoriteEvent(contentTitle: String, contentType: String) {

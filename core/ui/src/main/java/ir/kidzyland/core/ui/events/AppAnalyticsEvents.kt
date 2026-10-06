@@ -15,27 +15,40 @@ sealed class AppAnalyticsEvents(
         const val DOWNLOAD_PREFIX = "download_"
         const val FAVORITE_PREFIX = "favorite_"
         const val CHALLENGE_PREFIX = "challenge_"
+
+        private fun analyticsContentType(raw: String): String =
+            when (raw.lowercase()) {
+                "film" -> "movie"
+                "serial", "season", "serie" -> "series"
+                else -> raw.lowercase()
+            }
     }
 
     enum class SourceScreens(val raw: String) {
         LOGIN("login"),
-        HOME("home_screen"),
-        DOWNLOAD("download_screen"),
-        PROFILE("profile_screen"),
-        FAVORITE("favorite_screen"),
-        DETAIL("detail_screen"),
-        PLAY_VIDEO("play_video_screen"),
-        SERIAL_LIST("serial_list_screen"),
-        FILM_LIST("film_list_screen"),
-        EPISODE_LIST("episode_list_screen"),
-        DEEPLINK("deeplink"),
+        HOME("home"),
+        DOWNLOAD("download"),
+        PROFILE("profile"),
+        FAVORITE("favorite"),
+        DETAIL("detail"),
+        PLAY_VIDEO("player"),
+        SERIAL_LIST("series"),
+        FILM_LIST("movie"),
+        EPISODE_LIST("episode"),
+        DEEPLINK("deep_link"),
         NAVIGATION("navigation"),
+        SEARCH("search"),
+        BANNER("banner"),
+        NOTIFICATION("notification"),
+        PLAYER_END("player_end"),
+        DOWNLOAD_GATE("download gate"),
+        WATCH_TIME_GATE("watch time gate"),
     }
 
     /** Login And Switch Account */
     enum class LoginType(val raw: String) {
         MANUAL("manual"),
-        AUTO("auto_login"),
+        AUTO("auto"),
     }
 
     data class StartLogin(val loginType: LoginType, val entryPoint: String = "vidzy") :
@@ -127,6 +140,26 @@ sealed class AppAnalyticsEvents(
         )
 
     /** Player */
+    data class VideoPlay(
+        val contentTitle: String,
+        val contentType: String,
+        val videoProgress: String? = null,
+    ) :
+        AppAnalyticsEvents(
+            firebaseKey = "${VIDEO_PREFIX}play",
+            adTraceKey = "nu12ge",
+            params =
+                mapOf("name" to contentTitle, "type" to analyticsContentType(contentType)) +
+                    (videoProgress?.let { mapOf("video_progress" to it) } ?: emptyMap()),
+        )
+
+    data class VideoComplete(val contentTitle: String, val contentType: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${VIDEO_PREFIX}complete",
+            adTraceKey = "tl8k6r",
+            params = mapOf("name" to contentTitle, "type" to analyticsContentType(contentType)),
+        )
+
     data class VideoPlayError(val error: String) :
         AppAnalyticsEvents(
             firebaseKey = "${VIDEO_PREFIX}error",
@@ -137,6 +170,7 @@ sealed class AppAnalyticsEvents(
     /** Common */
     enum class NavigationItem(val raw: String) {
         HOME("home"),
+        SEARCH("search"),
         CHALLENGE("challenge"),
         DOWNLOADS("downloads"),
         PROFILE("profile"),
@@ -146,7 +180,10 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "banner_click",
             adTraceKey = "o9nwo6",
-            params = mapOf("name" to bannerInfo, "source" to sourceScreen.raw),
+            params = mapOf(
+                "name" to bannerInfo,
+                "source" to if (sourceScreen == SourceScreens.HOME) "homepage" else sourceScreen.raw,
+            ),
         )
 
     data class SearchQueryEnter(
@@ -172,7 +209,7 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "${CONTENT_PREFIX}season_view",
             adTraceKey = "88e5wd",
-            params = mapOf("name" to contentTitle, "type" to "serial", "source" to sourceScreen.raw),
+            params = mapOf("name" to contentTitle, "type" to "series", "source" to sourceScreen.raw),
         )
 
     data class VideoDetailView(
@@ -184,7 +221,7 @@ sealed class AppAnalyticsEvents(
             firebaseKey = "${CONTENT_PREFIX}detail_view",
             adTraceKey = "z2yj8x",
             params =
-                mapOf("name" to contentTitle, "type" to contentType, "source" to sourceScreen.raw),
+                mapOf("name" to contentTitle, "type" to analyticsContentType(contentType), "source" to sourceScreen.raw),
         )
 
     data class NavigationItemClick(val navItemName: NavigationItem) :
@@ -199,14 +236,14 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "${DOWNLOAD_PREFIX}start",
             adTraceKey = "ap91sr",
-            params = mapOf("name" to contentTitle, "type" to contentType),
+            params = mapOf("name" to contentTitle, "type" to analyticsContentType(contentType)),
         )
 
     data class DownloadComplete(val contentTitle: String, val contentType: String) :
         AppAnalyticsEvents(
             firebaseKey = "${DOWNLOAD_PREFIX}complete",
             adTraceKey = "wdxbf0",
-            params = mapOf("name" to contentTitle, "type" to contentType),
+            params = mapOf("name" to contentTitle, "type" to analyticsContentType(contentType)),
         )
 
     data class DownloadError(val errorMessage: String) :
@@ -220,7 +257,7 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "${DOWNLOAD_PREFIX}remove",
             adTraceKey = "uxft8r",
-            params = mapOf("name" to contentTitle, "type" to contentType),
+            params = mapOf("name" to contentTitle, "type" to analyticsContentType(contentType)),
         )
 
     /** Favorite */
@@ -228,14 +265,14 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "${FAVORITE_PREFIX}add",
             adTraceKey = "ko8d0h",
-            params = mapOf("name" to contentTitle, "type" to contentType),
+            params = mapOf("name" to contentTitle, "type" to analyticsContentType(contentType)),
         )
 
     data class FavoriteRemove(val contentTitle: String, val contentType: String) :
         AppAnalyticsEvents(
             firebaseKey = "${FAVORITE_PREFIX}remove",
             adTraceKey = "60l9wr",
-            params = mapOf("name" to contentTitle, "type" to contentType),
+            params = mapOf("name" to contentTitle, "type" to analyticsContentType(contentType)),
         )
 
     /** Challenge */

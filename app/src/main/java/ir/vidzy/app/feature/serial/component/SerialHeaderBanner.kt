@@ -1,16 +1,7 @@
 package ir.vidzy.app.feature.serial.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -26,10 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import ir.kidzyland.core.ui.components.button.VidzyButton
-import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
-import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
-import ir.kidzyland.core.ui.components.button.VidzyIconButton
+import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
@@ -44,14 +32,20 @@ fun SerialHeaderBanner(
     onBackClick: () -> Unit,
     onPlayClick: () -> Unit = {}
 ) {
+    val model =
+        image
+            .takeIf { it.isNotBlank() }
+            ?.let(::createImageUrl)
+            ?: R.drawable.ic_image_placeholder
     Box(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
     ) {
 
+
         AsyncImage(
-            model = createImageUrl(image),
+            model = model,
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop

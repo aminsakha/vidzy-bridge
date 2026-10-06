@@ -10,36 +10,19 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents.NavigationItem
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.PromotionUiModel
-import ir.vidzy.app.model.RemoteConfigInfoUiModel
-import ir.vidzy.app.model.SubscriptionUiModel
-import ir.vidzy.app.model.UserUiModel
-import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.model.toPromotionModel
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
-import ir.vidzy.domain.usecase.general.CheckPromotionUseCase
-import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
-import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
-import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
-import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
-import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
-import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUseCase
-import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.subscription.SetZypodSubscriptionDialogSkippedUseCase
-import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import ir.vidzy.domain.usecase.general.*
+import ir.vidzy.domain.usecase.profile.*
+import ir.vidzy.domain.usecase.subscription.*
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -91,11 +74,11 @@ constructor(
 
     val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
-    var selectedPlane: SubscriptionUiModel? = null
 
   enum class MainPageState {
     PROFILE,
     HOME,
+    SEARCH,
     DOWNLOAD,
     CHALLENGE,
   }
@@ -188,39 +171,33 @@ constructor(
         needToCheckAuthorizedChildren = true
     }
 
+    private var lastReportedPaymentUri: String? = null
+
     /** handle payment */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
-        val productName = paymentUri?.getQueryParameter("name")
-        val price = paymentUri?.getQueryParameter("price")
-        val trackingId = paymentUri?.getQueryParameter("trackingId")
-
-        selectedPlane =
-            SubscriptionUiModel(
-                name = productName ?: "",
-                price = price?.toInt() ?: 0,
-                voucher = trackingId,
-                id = 0,
-                periodType = SubscriptionDuration.DAILY,
-                periodCount = 0,
-                taxRate = 0f,
-                seconds = 0L,
-                cafeBazarProductId = "",
-                myketProductId = "",
-                productId = 0L,
-                imageHash = null,
-                beforeDiscountPrice = 0,
-                discountPrice = 0,
+        val isSuccess = (!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()
+        if (paymentUri != null && lastReportedPaymentUri != paymentUri.toString()) {
+            lastReportedPaymentUri = paymentUri.toString()
+            sendEventUseCase(
+                AppAnalyticsEvents.SubscriptionPurchaseResult(
+                    planName = paymentUri.getQueryParameter("name")
+                        ?: paymentUri.getQueryParameter("plan_id")
+                        ?: "Unknown",
+                    marketType = paymentUri.getQueryParameter("payment_method") ?: BuildConfig.FLAVOR,
+                    isSuccess = isSuccess,
+                    errorMessage =
+                        if (isSuccess) ""
+                        else paymentUri.getQueryParameter("error_type")
+                            ?: paymentUri.getQueryParameter("error")
+                            ?: "payment_failed",
+                )
             )
-
-        if (
-            (!paid.isNullOrEmpty() && paid == "True") ||
-            isFree.toBoolean() ||
-            paidByWallet.toBoolean()
-        ) {
+        }
+        if (isSuccess) {
             secondsLeft?.let { seconds -> saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L) }
             isPaymentSuccess.value = true
         } else {
