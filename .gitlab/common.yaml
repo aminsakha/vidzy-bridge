@@ -20,11 +20,12 @@ variables:
       -Dorg.gradle.workers.max=2
       -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
 
-# Release: R8 is the memory peak, so give the daemon 5 GB, run serially and
-# compile Kotlin in-process (no second JVM competing for RAM).
+# Release: R8 is the memory peak, so run serially and
+# compile Kotlin in-process (no second JVM competing for RAM). In-process Kotlin
+# + R8 + lint all load classes into this daemon: 512m metaspace OOMs in lint.
 .release_gradle_env:
   variables:
-    GRADLE_JVM_ARGS: "-Xms1g -Xmx5g -XX:MaxMetaspaceSize=512m -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8"
+    GRADLE_JVM_ARGS: "-Xms1g -Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8"
     GRADLE_OPTS: >-
       -Dorg.gradle.daemon=false
       -Dorg.gradle.parallel=false
