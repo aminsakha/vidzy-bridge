@@ -1,11 +1,29 @@
 {
   "project_info": {
-    "project_number": "22059968523",
-    "firebase_url": "https://vidzy-9549a-default-rtdb.firebaseio.com",
-    "project_id": "vidzy-9549a",
-    "storage_bucket": "vidzy-9549a.firebasestorage.app"
+    "project_number": "461575510916",
+    "project_id": "city-833b0",
+    "storage_bucket": "city-833b0.firebasestorage.app"
   },
   "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:461575510916:android:2181bed97b52299cf91bd1",
+        "android_client_info": {
+          "package_name": "ir.kidzyland.story"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBIZgATzsr3ra3kNKi3qaVmqS6xBilEbgA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
     {
       "client_info": {
         "mobilesdk_app_id": "1:461575510916:android:1b866639e5eef148f91bd1",
