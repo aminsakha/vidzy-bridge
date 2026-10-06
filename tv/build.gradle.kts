@@ -70,9 +70,7 @@ dependencies {
     implementation(libs.paging.compose)
 
     // Utilities
-    implementation(libs.dexter)
     implementation(libs.qrose)
-    implementation(libs.qrose.oned)
 
     // Testing
     testImplementation(libs.junit)
