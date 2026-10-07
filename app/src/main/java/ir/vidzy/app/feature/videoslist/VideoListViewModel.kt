@@ -105,12 +105,12 @@ class VideoListViewModel @Inject constructor(
                 )
             ) {
                 is Result.Success -> {
-                    if (uiState.value.isSeasonType) updateUiState { copy(hasMoreVideos = false) }
-
                     updateUiState {
                         copy(
-                            videoList = result.data.map { it.toPresentation() }.toImmutableList(),
-                            pageNumber = uiState.value.pageNumber + 1
+                            videoList = (videoList + result.data.map { it.toPresentation() }).toImmutableList(),
+                            hasMoreVideos = !isSeasonType && result.data.isNotEmpty(),
+                            isEmptyList = videoList.isEmpty() && result.data.isEmpty(),
+                            pageNumber = pageNumber + 1
                         )
                     }
                 }

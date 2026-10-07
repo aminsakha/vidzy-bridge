@@ -1,11 +1,17 @@
 package ir.vidzy.data.datasource.remote
 
 import ir.vidzy.data.api.VideoApiService
-import ir.vidzy.data.extension.*
+import ir.vidzy.data.extension.calculateOffsetFromPageNum
+import ir.vidzy.data.extension.mapEntitiesOrError
+import ir.vidzy.data.extension.mapEntityOrError
+import ir.vidzy.data.extension.mapSuccessOrError
 import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.HomeSection
+import ir.vidzy.domain.model.ProductInfo
+import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.model.Video
 import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,7 +31,8 @@ class VideoRemoteDataSource @Inject constructor(private val videoApiService: Vid
             )
             .mapEntitiesOrError(
                 getList = { it.result },
-                mapItem = { it.toDomain() }
+                mapItem = { it.toDomain() },
+                allowEmpty = page > 1,
             )
 
     suspend fun getVideo(videoId: Long): Result<Video> =
@@ -108,6 +115,7 @@ class VideoRemoteDataSource @Inject constructor(private val videoApiService: Vid
                 getList = { it.result },
                 mapItem = { it.toDomain() },
                 emptyError = Error.NotFound,
+                allowEmpty = page > 1,
             )
 
     suspend fun saveWatchTime(
@@ -168,7 +176,8 @@ class VideoRemoteDataSource @Inject constructor(private val videoApiService: Vid
             .getTagDataList(calculateOffsetFromPageNum(page, pageSize), pageSize, tags)
             .mapEntitiesOrError(
                 getList = { it.result },
-                mapItem = { it.toDomain() }
+                mapItem = { it.toDomain() },
+                allowEmpty = page > 1,
             )
 
     suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> =
