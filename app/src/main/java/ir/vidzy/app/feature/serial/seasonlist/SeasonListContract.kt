@@ -10,6 +10,7 @@ import kotlinx.collections.immutable.persistentListOf
 object SeasonListContract {
     data class State(
         val isLoading: Boolean = false,
+        val isActivityInfoLoading: Boolean = false,
         val isEpisodeLoading: Boolean = false,
         val serialId: Long? = null,
         val seasonsList: ImmutableList<SeasonUiModel> = persistentListOf(),

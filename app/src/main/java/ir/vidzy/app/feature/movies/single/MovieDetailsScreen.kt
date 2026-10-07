@@ -182,6 +182,7 @@ private fun MovieDetailsScreen(
                         .padding(top = 16.dp)
                         .padding(horizontal = 16.dp),
                     serialInfo = state.movieInfo,
+                    isLoading = state.isActivityInfoLoading,
                     onLikeClick = {
                         onAction(MovieDetailsContract.Action.OnLikeOrRemoveClicked)
                     },

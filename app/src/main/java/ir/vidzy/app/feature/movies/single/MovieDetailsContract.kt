@@ -11,6 +11,7 @@ import kotlinx.collections.immutable.persistentListOf
 object MovieDetailsContract {
     data class State(
         val isLoading: Boolean = false,
+        val isActivityInfoLoading: Boolean = false,
         val isDownloadRequestLoading: Boolean = false,
         val isSuggestedMoviesLoading: Boolean = false,
         val movie: VideoUiModel? = null,

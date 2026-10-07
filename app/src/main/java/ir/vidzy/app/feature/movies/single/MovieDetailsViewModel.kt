@@ -200,7 +200,7 @@ class MovieDetailsViewModel @Inject constructor(
     private fun getActivityInfo() {
         val movieId = uiState.value.movieId ?: return
         viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
+            updateUiState { copy(isActivityInfoLoading = true) }
             try {
                 when (val result = getUserProductInfoUseCase(movieId)) {
                     is Result.Success ->
@@ -209,7 +209,7 @@ class MovieDetailsViewModel @Inject constructor(
                     else -> {}
                 }
             } finally {
-                updateUiState { copy(isLoading = false) }
+                updateUiState { copy(isActivityInfoLoading = false) }
             }
         }
     }
