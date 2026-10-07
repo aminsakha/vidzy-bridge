@@ -18,6 +18,10 @@ import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.LikeProductToggleActionUseCase
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -33,6 +37,10 @@ class SeasonListViewModel @Inject constructor(
 ) : MviViewModel<SeasonListContract.State, SeasonListContract.Action, SeasonListContract.Effect>(
     SeasonListContract.State()
 ) {
+
+    // Reactions can finish after this screen is closed, independently of UI and playback jobs.
+    private val reactionScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override fun onAction(action: SeasonListContract.Action) {
         when (action) {
             is SeasonListContract.Action.OnLaunch -> onLaunch(action.serialId)
@@ -135,49 +143,35 @@ class SeasonListViewModel @Inject constructor(
     /** Like or dislike */
     private fun likeOrRemoveProduct() {
         val serialInfo = uiState.value.serialInfo ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
-            when (
-                val result =
-                    likeProductToggleActionUseCase(
-                        postId = serialInfo.postId,
-                        isLiked = serialInfo.liked,
-                    )
-            ) {
-                is Result.Success -> {
-                    val updatedSerialInfo =
-                        if (serialInfo.liked) serialInfo.removeLike()
-                        else serialInfo.like()
-                    updateUiState { copy(serialInfo = updatedSerialInfo) }
-                }
-
-                is Result.Error -> handleError(result.error)
+        val updatedInfo = if (serialInfo.liked) serialInfo.removeLike() else serialInfo.like()
+        updateUiState { copy(serialInfo = updatedInfo) }
+        reactionScope.launch {
+            try {
+                likeProductToggleActionUseCase(
+                    postId = serialInfo.postId,
+                    isLiked = serialInfo.liked,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
     private fun dislikeOrRemoveProduct() {
         val serialInfo = uiState.value.serialInfo ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
-            when (
-                val result =
-                    dislikeProductToggleActionUseCase(
-                        postId = serialInfo.postId,
-                        isDisliked = serialInfo.disliked,
-                    )
-            ) {
-                is Result.Success -> {
-                    val updatedSerialInfo =
-                        if (serialInfo.disliked) serialInfo.removeDisLike()
-                        else serialInfo.disLike()
-                    updateUiState { copy(serialInfo = updatedSerialInfo) }
-                }
-
-                is Result.Error -> handleError(result.error)
+        val updatedInfo = if (serialInfo.disliked) serialInfo.removeDisLike() else serialInfo.disLike()
+        updateUiState { copy(serialInfo = updatedInfo) }
+        reactionScope.launch {
+            try {
+                dislikeProductToggleActionUseCase(
+                    postId = serialInfo.postId,
+                    isDisliked = serialInfo.disliked,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
