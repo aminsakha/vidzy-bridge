@@ -1,7 +1,9 @@
 package ir.vidzy.app.feature.movies.single
 
 import android.net.Uri
+import androidx.annotation.OptIn
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.util.UnstableApi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
@@ -24,8 +26,7 @@ import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.video.*
 import ir.vidzy.downloader.domain.usecase.*
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import javax.inject.Inject
 
 @HiltViewModel
@@ -49,6 +50,9 @@ class MovieDetailsViewModel @Inject constructor(
 ) : MviViewModel<MovieDetailsContract.State, MovieDetailsContract.Action, MovieDetailsContract.Effect>(
     MovieDetailsContract.State()
 ) {
+
+    // Reactions can finish after this screen is closed, independently of UI and playback jobs.
+    private val reactionScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var registerVideoJob: Job? = null
 
@@ -196,54 +200,34 @@ class MovieDetailsViewModel @Inject constructor(
     /** Like or dislike */
     private fun likeOrRemoveProduct() {
         val movieInfo = uiState.value.movieInfo ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
+        val updatedInfo = if (movieInfo.liked) movieInfo.removeLike() else movieInfo.like()
+        updateUiState { copy(movieInfo = updatedInfo) }
+        reactionScope.launch {
             try {
-                when (
-                    val result =
-                        likeProductToggleActionUseCase(
-                            postId = movieInfo.postId,
-                            isLiked = movieInfo.liked,
-                        )
-                ) {
-                    is Result.Success -> {
-                        val updatedSerialInfo =
-                            if (movieInfo.liked) movieInfo.removeLike()
-                            else movieInfo.like()
-                        updateUiState { copy(movieInfo = updatedSerialInfo) }
-                    }
-
-                    is Result.Error -> handleError(result.error)
-                }
-            } finally {
-                updateUiState { copy(isLoading = false) }
+                likeProductToggleActionUseCase(
+                    postId = movieInfo.postId,
+                    isLiked = movieInfo.liked,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }
 
     private fun dislikeOrRemoveProduct() {
         val movieInfo = uiState.value.movieInfo ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
+        val updatedInfo = if (movieInfo.disliked) movieInfo.removeDisLike() else movieInfo.disLike()
+        updateUiState { copy(movieInfo = updatedInfo) }
+        reactionScope.launch {
             try {
-                when (
-                    val result =
-                        dislikeProductToggleActionUseCase(
-                            postId = movieInfo.postId,
-                            isDisliked = movieInfo.disliked,
-                        )
-                ) {
-                    is Result.Success -> {
-                        val updatedSerialInfo =
-                            if (movieInfo.disliked) movieInfo.removeDisLike()
-                            else movieInfo.disLike()
-                        updateUiState { copy(movieInfo = updatedSerialInfo) }
-                    }
-
-                    is Result.Error -> handleError(result.error)
-                }
-            } finally {
-                updateUiState { copy(isLoading = false) }
+                dislikeProductToggleActionUseCase(
+                    postId = movieInfo.postId,
+                    isDisliked = movieInfo.disliked,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }
@@ -258,53 +242,36 @@ class MovieDetailsViewModel @Inject constructor(
     }
 
     private fun switchFavStatus() {
-        if (uiState.value.isLoading) {
-            emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.please_wait)))
-            return
-        }
-
-        if (uiState.value.isFave)
-            removeFromFavourites()
-        else
-            addToFavourites()
+        if (uiState.value.isFave) removeFromFavourites()
+        else addToFavourites()
     }
 
     private fun addToFavourites() {
         val movie = uiState.value.movie ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
+        updateUiState { copy(isFave = true) }
+        sendFavoriteAddedEvent(movie.title, movie.type.name.lowercase())
+        emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
+        reactionScope.launch {
             try {
-                when (val result = addToFavoritesUseCase(movie.entityId, movie.postId)) {
-                    is Result.Success -> {
-                        sendFavoriteAddedEvent(movie.title, movie.type.name.lowercase())
-                        emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
-                        updateUiState { copy(isFave = true) }
-                    }
-
-                    is Result.Error -> handleError(result.error)
-                }
-            } finally {
-                updateUiState { copy(isLoading = false) }
+                addToFavoritesUseCase(movie.entityId, movie.postId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }
 
     private fun removeFromFavourites() {
         val movie = uiState.value.movie ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
+        updateUiState { copy(isFave = false) }
+        sendRemoveFavoriteEvent(movie.title, movie.type.name.lowercase())
+        emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
+        reactionScope.launch {
             try {
-                when (val result = removeFromFavoritesUseCase(movie.entityId, movie.postId)) {
-                    is Result.Success -> {
-                        sendRemoveFavoriteEvent(movie.title, movie.type.name.lowercase())
-                        emitSideEffect(MovieDetailsContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
-                        updateUiState { copy(isFave = false) }
-                    }
-
-                    is Result.Error -> handleError(result.error)
-                }
-            } finally {
-                updateUiState { copy(isLoading = false) }
+                removeFromFavoritesUseCase(movie.entityId, movie.postId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }
@@ -378,6 +345,7 @@ class MovieDetailsViewModel @Inject constructor(
         }
     }
 
+    @OptIn(UnstableApi::class)
     private fun observeDownloads() {
         val movie = uiState.value.movie ?: return
         viewModelScope.launch {

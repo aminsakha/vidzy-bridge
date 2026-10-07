@@ -25,8 +25,7 @@ import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.video.*
 import ir.vidzy.downloader.domain.usecase.*
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import javax.inject.Inject
 
 @HiltViewModel
@@ -48,6 +47,8 @@ class SingleSerialViewModel @Inject constructor(
 ) : MviViewModel<SingleSerialContract.State, SingleSerialContract.Action, SingleSerialContract.Effect>(
     SingleSerialContract.State()
 ) {
+
+    private val reactionScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var registerVideoJob: Job? = null
 
@@ -200,51 +201,36 @@ class SingleSerialViewModel @Inject constructor(
     }
 
     private fun switchFavStatus() {
-        if (uiState.value.isLoading) {
-            emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.please_wait)))
-            return
-        }
-
         if (uiState.value.isFave) removeFromFavourites()
         else addToFavourites()
     }
 
     private fun addToFavourites() {
         val serial = uiState.value.serial ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
+        updateUiState { copy(isFave = true) }
+        sendFavoriteAddedEvent(serial.title, serial.type.name.lowercase())
+        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
+        reactionScope.launch {
             try {
-                when (val result = addToFavoritesUseCase(serial.entityId, serial.postId)) {
-                    is Result.Success -> {
-                        sendFavoriteAddedEvent(serial.title, serial.type.name.lowercase())
-                        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
-                        updateUiState { copy(isFave = true) }
-                    }
-
-                    is Result.Error -> handleError(result.error)
-                }
-            } finally {
-                updateUiState { copy(isLoading = false) }
+                addToFavoritesUseCase(serial.entityId, serial.postId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }
 
     private fun removeFromFavourites() {
         val serial = uiState.value.serial ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
+        updateUiState { copy(isFave = false) }
+        sendRemoveFavoriteEvent(serial.title, serial.type.name.lowercase())
+        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
+        reactionScope.launch {
             try {
-                when (val result = removeFromFavoritesUseCase(serial.entityId, serial.postId)) {
-                    is Result.Success -> {
-                        sendRemoveFavoriteEvent(serial.title, serial.type.name.lowercase())
-                        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
-                        updateUiState { copy(isFave = false) }
-                    }
-
-                    is Result.Error -> handleError(result.error)
-                }
-            } finally {
-                updateUiState { copy(isLoading = false) }
+                removeFromFavoritesUseCase(serial.entityId, serial.postId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }

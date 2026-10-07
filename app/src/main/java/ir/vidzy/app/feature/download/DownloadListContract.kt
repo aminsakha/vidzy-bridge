@@ -11,6 +11,7 @@ object DownloadListContract {
     data class State(
         val videosList: ImmutableList<DownloadVideoItemModel> = persistentListOf(),
         val downloadingVideo: DownloadVideoItemModel? = null,
+        val videoToRemove: DownloadVideoItemModel? = null,
         val showRemoveDialog: Boolean = false
     ) {
         val isEmptyList = videosList.isEmpty()
