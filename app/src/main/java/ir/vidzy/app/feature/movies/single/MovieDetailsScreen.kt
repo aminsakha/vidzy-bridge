@@ -2,11 +2,23 @@ package ir.vidzy.app.feature.movies.single
 
 import android.content.Intent
 import androidx.annotation.OptIn
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -18,7 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
-import ir.kidzyland.core.ui.components.dialog.*
+import ir.kidzyland.core.ui.components.dialog.LoginDialog
+import ir.kidzyland.core.ui.components.dialog.VidzyCommonDialog
+import ir.kidzyland.core.ui.components.dialog.VidzyDialogSize
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.extensions.conditional
@@ -28,7 +42,13 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.login.LoginActivity
-import ir.vidzy.app.feature.movies.single.component.*
+import ir.vidzy.app.feature.movies.single.component.MovieActionBar
+import ir.vidzy.app.feature.movies.single.component.MoviesDescription
+import ir.vidzy.app.feature.movies.single.component.MoviesHeaderBanner
+import ir.vidzy.app.feature.movies.single.component.MoviesListItem
+import ir.vidzy.app.feature.movies.single.component.MoviesListItemLoadingShimmer
+import ir.vidzy.app.feature.movies.single.component.SuggestedTitle
+import ir.vidzy.app.feature.movies.single.component.VideoReactionButtons
 import ir.vidzy.app.feature.player.PlayVideoActivity
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
@@ -132,7 +152,7 @@ private fun MovieDetailsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .conditional(state.isLoading) { blur(8.dp) }) {
+                .conditional(state.isLoading || state.isDownloadRequestLoading) { blur(8.dp) }) {
             MoviesHeaderBanner(
                 image = state.movie?.image.orEmpty(),
                 showPlayButton = true,
@@ -234,7 +254,7 @@ private fun MovieDetailsScreen(
             }
         }
 
-        if (state.isLoading) {
+        if (state.isLoading || state.isDownloadRequestLoading) {
             VidzyLoadingOverlay()
         }
 

@@ -11,6 +11,8 @@ class SaveWatchTimeUseCase @Inject constructor(private val repository: IVideoRep
         playbackPositionSeconds: Long,
         totalDurationSeconds: Long,
         marketType: String,
+        accumulateOnError: Boolean = false,
+        includePendingWatchTime: Boolean = false,
     ): Result<Boolean> {
         return repository.saveWatchTime(
             entityId,
@@ -18,6 +20,8 @@ class SaveWatchTimeUseCase @Inject constructor(private val repository: IVideoRep
             playbackPositionSeconds,
             totalDurationSeconds,
             marketType,
+            accumulateOnError,
+            includePendingWatchTime,
         )
     }
 }

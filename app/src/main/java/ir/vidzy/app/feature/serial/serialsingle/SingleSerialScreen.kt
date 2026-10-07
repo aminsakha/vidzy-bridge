@@ -5,10 +5,21 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -19,7 +30,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.kidzyland.core.ui.components.dialog.*
+import ir.kidzyland.core.ui.components.dialog.LoginDialog
+import ir.kidzyland.core.ui.components.dialog.VidzyCommonDialog
+import ir.kidzyland.core.ui.components.dialog.VidzyDialogSize
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.extensions.conditional
@@ -30,7 +43,10 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.login.LoginActivity
 import ir.vidzy.app.feature.player.PlayVideoActivity
-import ir.vidzy.app.feature.serial.component.*
+import ir.vidzy.app.feature.serial.component.SerialHeaderBanner
+import ir.vidzy.app.feature.serial.component.VideoDescription
+import ir.vidzy.app.feature.serial.component.VideoListItem
+import ir.vidzy.app.feature.serial.component.VideoListItemLoadingShimmer
 import ir.vidzy.app.feature.serial.serialsingle.component.SerialActionBar
 import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.view.activity.MainActivity
@@ -139,7 +155,7 @@ private fun SingleSerialScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .conditional(state.isLoading) { blur(8.dp) }
+                .conditional(state.isLoading || state.isDownloadRequestLoading) { blur(8.dp) }
         ) {
 
             SerialHeaderBanner(
@@ -243,7 +259,7 @@ private fun SingleSerialScreen(
             }
         }
 
-        if (state.isLoading) {
+        if (state.isLoading || state.isDownloadRequestLoading) {
             VidzyLoadingOverlay()
         }
 
