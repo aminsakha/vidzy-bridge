@@ -27,15 +27,8 @@ import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.general.ReportClientMessageUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
-import ir.vidzy.domain.usecase.video.GetVideoUseCase
-import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
-import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import ir.vidzy.domain.usecase.video.*
+import kotlinx.coroutines.*
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -689,9 +682,6 @@ constructor(
         val watchDurationSeconds = action.watchDurationMs / 1000
         if (watchDurationSeconds <= 0) return
 
-        val includePendingWatchTime = uiState.value.playlist.any {
-            it.source.entityId == action.entityId && it.source is PlaybackSource.Online
-        }
         watchTimeScope.launch {
             saveWatchTimeUseCase(
                 entityId = action.entityId,
@@ -699,8 +689,6 @@ constructor(
                 playbackPositionSeconds = action.playbackPositionMs.coerceAtLeast(0) / 1000,
                 totalDurationSeconds = action.totalDurationMs.coerceAtLeast(0) / 1000,
                 marketType = BuildConfig.FLAVOR,
-                accumulateOnError = true,
-                includePendingWatchTime = includePendingWatchTime,
             )
         }
     }
