@@ -1,6 +1,10 @@
 package ir.vidzy.app.feature.serial.seasonlist.component
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -14,10 +18,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.valentinilk.shimmer.shimmer
+import ir.kidzyland.core.ui.extensions.animateToggleScale
+import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
@@ -29,65 +38,88 @@ fun VideoReactionButtons(
     serialInfo: ActivityInfoUiModel?,
     onLikeClick: () -> Unit,
     onDislikeClick: () -> Unit,
+    isLoading: Boolean = false,
 ) {
-    serialInfo?.let { data ->
-        Row(
-            modifier = modifier,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            /** like action */
+    Crossfade(
+        modifier = modifier,
+        targetState = if (serialInfo != null) true else if (isLoading) false else null,
+        animationSpec = tween(durationMillis = 180),
+        label = "VideoReactionsAvailability",
+    ) { available ->
+        if (available == null) return@Crossfade
+        val data = serialInfo
+        Box {
             Row(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .border(
-                        width = 1.dp, color = VidzyTheme.colors.borderDefault,
-                        shape = RoundedCornerShape(6.dp)
-                    )
-                    .clickable { onLikeClick() }
-                    .padding(vertical = 4.dp)
-                    .padding(horizontal = 8.dp),
+                    .alpha(if (available) 1f else 0f)
+                    .conditional(!available) { clearAndSetSemantics {} },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    painter = painterResource(likeSrc(data.liked)),
-                    contentDescription = null
-                )
+                /** like action */
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .border(
+                            width = 1.dp, color = VidzyTheme.colors.borderDefault,
+                            shape = RoundedCornerShape(6.dp)
+                        )
+                        .clickable(enabled = available) { onLikeClick() }
+                        .padding(vertical = 4.dp)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(likeSrc(data?.liked == true)),
+                        modifier = Modifier.animateToggleScale(data?.liked == true),
+                        contentDescription = null
+                    )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Text(
+                        text = (data?.numOfLikes ?: 0).toString(),
+                        style = VidzyTheme.typography.labelMedium,
+                        color = VidzyTheme.colors.textOnPrimary
+                    )
+                }
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                Text(
-                    text = data.numOfLikes.toString(),
-                    style = VidzyTheme.typography.labelMedium,
-                    color = VidzyTheme.colors.textOnPrimary
-                )
+                /** dislike action */
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .border(
+                            width = 1.dp, color = VidzyTheme.colors.borderDefault,
+                            shape = RoundedCornerShape(6.dp)
+                        )
+                        .clickable(enabled = available) { onDislikeClick() }
+                        .padding(vertical = 4.dp)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(dislikeSrc(data?.disliked == true)),
+                        modifier = Modifier.animateToggleScale(data?.disliked == true),
+                        contentDescription = null
+                    )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Text(
+                        text = (data?.numOfDisLikes ?: 0).toString(),
+                        style = VidzyTheme.typography.labelMedium,
+                        color = VidzyTheme.colors.textOnPrimary
+                    )
+                }
             }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            /** dislike action */
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .border(
-                        width = 1.dp, color = VidzyTheme.colors.borderDefault,
-                        shape = RoundedCornerShape(6.dp)
-                    )
-                    .clickable { onDislikeClick() }
-                    .padding(vertical = 4.dp)
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(dislikeSrc(data.disliked)),
-                    contentDescription = null
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text(
-                    text = data.numOfDisLikes.toString(),
-                    style = VidzyTheme.typography.labelMedium,
-                    color = VidzyTheme.colors.textOnPrimary
+            if (!available) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(RoundedCornerShape(6.dp))
+                        .shimmer()
+                        .background(VidzyTheme.colors.surfaceCardContainer),
                 )
             }
         }

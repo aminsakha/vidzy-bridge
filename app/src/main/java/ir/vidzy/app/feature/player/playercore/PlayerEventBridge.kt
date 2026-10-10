@@ -4,13 +4,26 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.annotation.OptIn
-import androidx.compose.runtime.*
-import androidx.media3.common.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.Timeline
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.analytics.*
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.analytics.PlaybackStats
+import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import ir.vidzy.app.feature.player.PlayVideoContract.Action
 import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackErrorKind
 import ir.vidzy.domain.model.ClientMessageType
@@ -100,8 +113,6 @@ internal fun BindPlayerListeners(
             createPlayerListener(
                 context = context,
                 player = player,
-                playbackStatsListener = playbackStatsListener,
-                watchTimeReporter = watchTimeReporter,
                 clientMessageReporter = clientMessageReporter,
                 onAction = { currentOnAction(it) },
             )
@@ -157,8 +168,6 @@ internal fun PollPlaybackProgress(
 private fun createPlayerListener(
     context: Context,
     player: ExoPlayer,
-    playbackStatsListener: PlaybackStatsListener,
-    watchTimeReporter: WatchTimeReporter,
     clientMessageReporter: PlaybackClientMessageReporter,
     onAction: (Action) -> Unit,
 ): Player.Listener =
@@ -190,12 +199,7 @@ private fun createPlayerListener(
                         ?.let { identity ->
                             onAction(Action.PlaybackProgressChanged(identity.sourceKey, player.currentPosition, player.duration))
                         }
-                    flushActiveItemStats(
-                        player = player,
-                        playbackStatsListener = playbackStatsListener,
-                        watchTimeReporter = watchTimeReporter,
-                        clientMessageReporter = clientMessageReporter,
-                    )
+                    // Final-session callbacks or disposal report these cumulative stats once.
                     onAction(Action.PlaybackEnded)
                 }
                 Player.STATE_IDLE -> Unit

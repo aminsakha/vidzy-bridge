@@ -33,6 +33,7 @@ constructor(private val searchApiService: SearchApiService) {
                 getList = { it.result },
                 mapItem = { it.toDomain() },
                 emptyError = Error.NotFound,
+                allowEmpty = page > 1,
             )
 
     private fun SearchType.toApiProductType(): String? =

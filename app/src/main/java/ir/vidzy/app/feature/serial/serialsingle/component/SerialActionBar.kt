@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.extensions.animateToggleScale
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
@@ -97,6 +98,7 @@ private fun ActionButton(
             contentDescription = null,
             tint = VidzyTheme.colors.onPrimary,
             modifier = Modifier
+                .animateToggleScale(isSelected)
                 .size(32.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(

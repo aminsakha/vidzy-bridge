@@ -10,18 +10,9 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.download.model.DownloadStateUiModel
-import ir.vidzy.app.feature.download.model.DownloadVideoItemModel
-import ir.vidzy.app.feature.download.model.toDownloadUiModel
-import ir.vidzy.app.feature.download.model.toDownloadVideoItemModel
-import ir.vidzy.app.feature.download.model.toVideoUiModel
+import ir.vidzy.app.feature.download.model.*
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.downloader.domain.usecase.DownloadUpdatesUseCase
-import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
-import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
-import ir.vidzy.downloader.domain.usecase.RefreshDownloadsUseCase
-import ir.vidzy.downloader.domain.usecase.RemoveDownloadUseCase
-import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.*
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -46,7 +37,7 @@ class DownloadsListViewModel @Inject constructor(
             is DownloadListContract.Action.PauseDownloadVideo -> pauseDownload(action.video)
             is DownloadListContract.Action.ResumeDownloadVideo -> resumeDownload(action.video)
             is DownloadListContract.Action.OpenDownloadedVideo -> handleClickOnStart(action.video)
-            is DownloadListContract.Action.HideRemoveDialog -> updateUiState { copy(showRemoveDialog = false) }
+            is DownloadListContract.Action.HideRemoveDialog -> updateUiState { copy(showRemoveDialog = false, videoToRemove = null) }
             is DownloadListContract.Action.ShowRemoveDialog -> clickOnRemoveDownloadVideo(action.video)
         }
     }
@@ -61,7 +52,7 @@ class DownloadsListViewModel @Inject constructor(
 
     private fun removeDownloadVideo(video: DownloadVideoItemModel?) {
         video?.let {
-            updateUiState { copy(showRemoveDialog = false) }
+            updateUiState { copy(showRemoveDialog = false, videoToRemove = null) }
             sendDownloadRemovedEvent(
                 it.title,
                 it.type?.name?.lowercase() ?: ProductType.Film.name.lowercase()
@@ -144,7 +135,7 @@ class DownloadsListViewModel @Inject constructor(
             emitSideEffect(DownloadListContract.Effect.ShowMessage(UiText.StringResource(R.string.activity_download_remove_impossible)))
             return
         }
-        updateUiState { copy(showRemoveDialog = true) }
+        updateUiState { copy(showRemoveDialog = true, videoToRemove = video) }
     }
 
     /** event */
