@@ -6,9 +6,11 @@ import ir.vidzy.data.datasource.paging.*
 import ir.vidzy.data.datasource.remote.VideoRemoteDataSource
 import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.IVideoRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
@@ -111,14 +113,46 @@ constructor(
         playbackPositionSeconds: Long,
         totalDurationSeconds: Long,
         marketType: String,
-    ): Result<Boolean> =
-        videoRemoteDataSource.saveWatchTime(
-            entityId,
-            watchDurationSeconds,
-            playbackPositionSeconds,
-            totalDurationSeconds,
-            marketType,
-        )
+    ): Result<Boolean> {
+        val pendingSeconds = synchronized(preferences) {
+            if (!pendingWatchTimeInFlight) {
+                preferences.offlineWatchTimeSeconds.coerceAtLeast(0).also {
+                    if (it > 0) pendingWatchTimeInFlight = true
+                }
+            } else {
+                0
+            }
+        }
+        try {
+            val result = try {
+                videoRemoteDataSource.saveWatchTime(
+                    entityId,
+                    watchDurationSeconds + pendingSeconds,
+                    playbackPositionSeconds,
+                    totalDurationSeconds,
+                    marketType,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Result.Error(Error.Unknown)
+            }
+            synchronized(preferences) {
+                if (result is Result.Success && result.data && pendingSeconds > 0) {
+                    preferences.offlineWatchTimeSeconds =
+                        (preferences.offlineWatchTimeSeconds - pendingSeconds).coerceAtLeast(0)
+                } else if (watchDurationSeconds > 0 && result is Result.Error) {
+                    // Pending seconds are already stored; add only this request's new watch time.
+                    preferences.offlineWatchTimeSeconds += watchDurationSeconds.toInt()
+                }
+            }
+            return result
+        } finally {
+            if (pendingSeconds > 0) {
+                synchronized(preferences) { pendingWatchTimeInFlight = false }
+            }
+        }
+    }
 
     override suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> =
         videoRemoteDataSource.getUserActivityInfo(entityId)
@@ -158,4 +192,9 @@ constructor(
                 },
             )
             .flow
+
+    private companion object {
+        // Only one normal request may include the persisted pending seconds at a time.
+        var pendingWatchTimeInFlight = false
+    }
 }

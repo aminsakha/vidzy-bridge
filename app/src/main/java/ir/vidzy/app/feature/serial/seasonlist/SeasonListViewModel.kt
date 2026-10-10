@@ -114,7 +114,7 @@ class SeasonListViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = getVideoUseCase(uiState.value.serialId!!)) {
                 is Result.Success -> {
-                    updateUiState { copy(serial = result.data.toPresentation()) }
+                    updateUiState { copy(serial = result.data.toPresentation(), isLoading = false) }
                     sendContentSeasonViewEvent(uiState.value.serial?.title ?: "")
                     getActivityInfo()
                 }
@@ -130,13 +130,17 @@ class SeasonListViewModel @Inject constructor(
     private fun getActivityInfo() {
         val serial = uiState.value.serial ?: return
         viewModelScope.launch {
-            when (val result = getUserProductInfoUseCase(serial.entityId)) {
-                is Result.Success ->
-                    updateUiState { copy(serialInfo = result.data.toPresentation()) }
+            updateUiState { copy(isActivityInfoLoading = true) }
+            try {
+                when (val result = getUserProductInfoUseCase(serial.entityId)) {
+                    is Result.Success ->
+                        updateUiState { copy(serialInfo = result.data.toPresentation()) }
 
-                else -> {}
+                    else -> {}
+                }
+            } finally {
+                updateUiState { copy(isActivityInfoLoading = false) }
             }
-            updateUiState { copy(isLoading = false) }
         }
     }
 
