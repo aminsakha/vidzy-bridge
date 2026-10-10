@@ -191,22 +191,29 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                 entry<CategoryStoriesRoute> { route ->
                     CategoryStoriesScreenRoot(
                         parentCategoryId = route.parentCategoryId,
-                        onNavigateBack = { backStack.removeLastOrNull() },
-                        onNavigateToPlayer = { storyId -> backStack.add(PlayerRoute(storyId)) },
+                        onNavigateBack = {
+                            if (backStack.lastOrNull() == route) backStack.removeLastOrNull()
+                        },
+                        onNavigateToPlayer = { storyId ->
+                            if (backStack.lastOrNull() == route) backStack.add(PlayerRoute(storyId))
+                        },
                     )
                 }
                 entry<PlayerRoute> { route ->
                     PlayerScreenRoot(
                         storyId = route.storyId,
                         onNavigateToStory = { storyId ->
-                            backStack.removeLastOrNull()
-                            backStack.add(PlayerRoute(storyId))
+                            if (backStack.lastOrNull() == route && storyId != route.storyId) {
+                                backStack.add(PlayerRoute(storyId))
+                            }
                         },
                         onNavigateBack = {
-                            if (backStack.size > 1) backStack.removeLastOrNull()
-                            else {
-                                backStack.clear()
-                                backStack.add(SearchRoute)
+                            if (backStack.lastOrNull() == route) {
+                                if (backStack.size > 1) backStack.removeLastOrNull()
+                                else {
+                                    backStack.clear()
+                                    backStack.add(SearchRoute)
+                                }
                             }
                         },
                     )

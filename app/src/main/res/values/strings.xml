@@ -52,4 +52,20 @@
     <string name="player_back">بازگشت</string>
     <string name="player_fullscreen">تمام‌صفحه</string>
     <string name="player_gallery_error">تصاویر قصه الان در دسترس نیستن.</string>
+    <string name="player_rating">%1$.1f (%2$d نفر)</string>
+    <string name="player_show_more">بیشتر</string>
+    <string name="player_show_less">کمتر</string>
+    <string name="player_play">پخش قصه</string>
+    <string name="player_pause">توقف پخش</string>
+    <string name="player_seek">زمان پخش</string>
+    <string name="player_rewind">۱۰ ثانیه به عقب</string>
+    <string name="player_forward">۱۰ ثانیه به جلو</string>
+    <string name="player_favorite">افزودن به قصه‌های مورد علاقه</string>
+    <string name="player_unfavorite">حذف از قصه‌های مورد علاقه</string>
+    <string name="player_download">دانلود قصه</string>
+    <string name="player_share">اشتراک‌گذاری قصه</string>
+    <string name="share_menu_title">ارسال به ...</string>
+    <string name="story_share_description">سلام. من دارم یه قصه گوش میدم که خیلی باحاله. اسمش اینه: %s. تو هم برنامه پرنده رو نصب کن و این قصه و کلی قصه‌ی باحال دیگه رو گوش کن.</string>
+    <string name="story_details_add_to_favourites">رفت تو لیست قصه‌هایی که دوست داری</string>
+    <string name="story_details_remove_from_favourites">از لیست قصه‌هایی که دوست داری حذف شد.</string>
 </resources>

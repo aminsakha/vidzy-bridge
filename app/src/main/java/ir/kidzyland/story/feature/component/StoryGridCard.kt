@@ -1,27 +1,41 @@
 package ir.kidzyland.story.feature.component
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import coil3.compose.*
+import coil3.compose.AsyncImagePainter
+import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
+import ir.kidzyland.core.ui.components.rating.ParandeRatingStar
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
-import ir.kidzyland.story.R
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -161,23 +175,13 @@ private fun StoryRating(
                     ),
                 maxLines = 1,
             )
-            Image(
-                painter = painterResource(starResource(rate)),
-                contentDescription = null,
+            ParandeRatingStar(
+                rating = rate,
                 modifier = Modifier.size(16.dp),
             )
         }
     }
 }
-
-@DrawableRes
-private fun starResource(rate: Float): Int =
-    when {
-        rate >= 4.5f -> R.drawable.ic_category_story_star_100
-        rate >= 3.5f -> R.drawable.ic_category_story_star_70
-        rate >= 3f -> R.drawable.ic_category_story_star_50
-        else -> R.drawable.ic_category_story_star_20
-    }
 
 private fun formatRate(rate: Float): String {
     val normalizedRate = rate.coerceIn(0f, 5f)

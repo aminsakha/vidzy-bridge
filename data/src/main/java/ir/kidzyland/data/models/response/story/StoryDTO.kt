@@ -59,7 +59,7 @@ internal fun StoryDTO.toDomain(): Story {
         displayMode = customFields?.displayMode?.value,
         englishName = customFields?.englishName?.value,
         narrators = customFields?.narrators?.value,
-        aboutStory = customFields?.aboutStory?.value,
+        aboutStory = customFields?.aboutStory?.value?.takeIf(String::isNotBlank) ?: description,
         author = customFields?.author?.value,
         editor = customFields?.author?.value,
         translator = customFields?.translator?.value,

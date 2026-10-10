@@ -2,8 +2,15 @@ package ir.kidzyland.story.feature.categories.stories
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -12,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
@@ -23,7 +31,11 @@ import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.categories.component.CategoriesError
-import ir.kidzyland.story.feature.categories.stories.component.*
+import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesGrid
+import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesLoading
+import ir.kidzyland.story.feature.categories.stories.component.ScreenContentState
+import ir.kidzyland.story.feature.categories.stories.component.previewStories
+import ir.kidzyland.story.feature.categories.stories.component.resolveScreenContentState
 import ir.kidzyland.story.feature.categories.stories.model.CategoryFilterUiModel
 import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
 import kotlinx.coroutines.flow.flowOf
@@ -45,7 +57,7 @@ fun CategoryStoriesScreenRoot(
         viewModel.onAction(CategoryStoriesContract.Action.Started(parentCategoryId))
     }
 
-    CollectSideEffect(viewModel.sideEffect) { effect ->
+    CollectSideEffect(viewModel.sideEffect, minActiveState = Lifecycle.State.RESUMED) { effect ->
         when (effect) {
             CategoryStoriesContract.Effect.NavigateBack -> onNavigateBack()
             is CategoryStoriesContract.Effect.NavigateToPlayer ->

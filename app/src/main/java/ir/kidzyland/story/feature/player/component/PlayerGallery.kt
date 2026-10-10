@@ -51,16 +51,17 @@ internal fun PlayerGallery(
 ) {
     val pagerState = rememberPagerState { state.slides.size }
     val dragged by pagerState.interactionSource.collectIsDraggedAsState()
-    val boundaries = remember(state.slides, state.galleryDurationMs) {
-        state.slides.playbackBoundaries(state.galleryDurationMs)
+    val boundaries = remember(state.slides, state.durationMs) {
+        state.slides.playbackBoundaries(state.durationMs)
     }
-    LaunchedEffect(boundaries, state.galleryPositionMs, state.galleryDurationMs, state.gallerySnapToPage) {
-        val positionMs = state.galleryPositionMs ?: return@LaunchedEffect
-        if (state.slides.isEmpty() || state.galleryDurationMs <= 0L) return@LaunchedEffect
+    val playbackPage = if (state.slides.isNotEmpty() && state.durationMs > 0L) {
+        boundaries.galleryPageAt(state.positionMs).coerceIn(0, state.slides.lastIndex)
+    } else null
+    // Progress ticks must not cancel/restart a running pager animation.
+    LaunchedEffect(playbackPage, state.gallerySnapToPage, if (state.gallerySnapToPage) state.positionMs else null) {
+        val page = playbackPage ?: return@LaunchedEffect
         if (dragged && !state.gallerySnapToPage) return@LaunchedEffect
-        val page = boundaries.galleryPageAt(positionMs).coerceIn(0, state.slides.lastIndex)
-        if (state.gallerySnapToPage) pagerState.scrollToPage(page)
-        else if (pagerState.currentPage != page || pagerState.currentPageOffsetFraction != 0f) {
+        if (pagerState.currentPage != page || pagerState.currentPageOffsetFraction != 0f) {
             pagerState.animateScrollToPage(page)
         }
     }
@@ -76,7 +77,7 @@ internal fun PlayerGallery(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
                 ) { page ->
-                    PlayerGalleryImage(imageUrl = state.slides[page].imageUrl, title = state.title)
+                    PlayerGalleryImage(imageUrl = state.slides[page].imageUrl, title = state.details?.title.orEmpty())
                 }
             }
         }

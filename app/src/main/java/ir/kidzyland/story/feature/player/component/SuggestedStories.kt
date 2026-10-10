@@ -4,18 +4,16 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,7 +26,6 @@ import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.component.SuggestedStoryCard
 import ir.kidzyland.story.feature.player.PlayerContract
-import ir.kidzyland.story.feature.player.model.SuggestedStoryUiModel
 
 @Composable
 internal fun SuggestedStories(
@@ -49,22 +46,22 @@ internal fun SuggestedStories(
         )
         Crossfade(
             targetState = when {
-                state.isLoading -> SuggestedStoriesContentState.Loading
+                state.isSuggestedStoriesLoading -> SuggestedStoriesContentState.Loading
                 state.errorMessage != null -> SuggestedStoriesContentState.Error
                 else -> SuggestedStoriesContentState.Content
             },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
             label = "PlayerSuggestedStoriesState",
         ) { contentState ->
             when (contentState) {
                 SuggestedStoriesContentState.Loading -> Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     ParandeLoadingIndicator(modifier = Modifier.size(48.dp), showContainer = true)
                 }
                 SuggestedStoriesContentState.Error -> Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -82,19 +79,20 @@ internal fun SuggestedStories(
                         size = ParandeButtonSize.Small,
                     )
                 }
-                SuggestedStoriesContentState.Content -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                SuggestedStoriesContentState.Content -> Column(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
-                    items(state.suggestedStories, key = SuggestedStoryUiModel::entityId) { story ->
-                        SuggestedStoryCard(
-                            title = story.title,
-                            episode = story.episode,
-                            imageUrl = story.imageUrl,
-                            compactMetadata = true,
-                            onClick = { onAction(PlayerContract.Action.StoryClicked(story.entityId)) },
-                        )
+                    state.suggestedStories.forEach { story ->
+                        key(story.entityId) {
+                            SuggestedStoryCard(
+                                title = story.title,
+                                episode = story.episode,
+                                imageUrl = story.imageUrl,
+                                compactMetadata = true,
+                                onClick = { onAction(PlayerContract.Action.StoryClicked(story.entityId)) },
+                            )
+                        }
                     }
                 }
             }

@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:fillColor="#00000000"
+      android:fillType="evenOdd"
+      android:pathData="M17,17.234C16.969,16.307 16.198,15.578 15.27,15.599C14.343,15.619 13.605,16.383 13.615,17.31C13.626,18.238 14.381,18.984 15.308,18.984C16.259,18.968 17.016,18.184 17,17.234Z"
+      android:strokeWidth="1.5"
+      android:strokeColor="#46B0EE"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"/>
+  <path
+      android:fillColor="#00000000"
+      android:fillType="evenOdd"
+      android:pathData="M11.077,11.984C11.101,13.41 9.964,14.585 8.538,14.609C7.113,14.585 5.977,13.41 6,11.984C5.977,10.559 7.113,9.384 8.538,9.359C9.964,9.383 11.101,10.558 11.077,11.984Z"
+      android:strokeWidth="1.5"
+      android:strokeColor="#46B0EE"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"/>
+  <path
+      android:fillColor="#00000000"
+      android:fillType="evenOdd"
+      android:pathData="M16.154,6.734C16.169,7.349 15.85,7.923 15.32,8.235C14.79,8.546 14.133,8.546 13.603,8.235C13.073,7.923 12.754,7.349 12.769,6.734C12.754,6.12 13.073,5.545 13.603,5.234C14.133,4.922 14.79,4.922 15.32,5.234C15.85,5.545 16.169,6.12 16.154,6.734Z"
+      android:strokeWidth="1.5"
+      android:strokeColor="#46B0EE"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"/>
+  <path
+      android:fillColor="#46B0EE"
+      android:pathData="M13.604,16.688C13.942,16.927 14.41,16.848 14.65,16.51C14.889,16.172 14.81,15.704 14.472,15.464L14.038,16.076L13.604,16.688ZM10.972,12.983C10.634,12.744 10.166,12.823 9.926,13.161C9.687,13.499 9.766,13.967 10.104,14.207L10.538,13.595L10.972,12.983ZM13.701,8.443C14.003,8.16 14.019,7.685 13.736,7.383C13.453,7.08 12.978,7.065 12.675,7.348L13.188,7.895L13.701,8.443ZM10.03,9.825C9.727,10.108 9.711,10.582 9.995,10.885C10.278,11.187 10.752,11.203 11.055,10.92L10.542,10.372L10.03,9.825ZM14.038,16.076L14.472,15.464L10.972,12.983L10.538,13.595L10.104,14.207L13.604,16.688L14.038,16.076ZM13.188,7.895L12.675,7.348L10.03,9.825L10.542,10.372L11.055,10.92L13.701,8.443L13.188,7.895Z"/>
+</vector>

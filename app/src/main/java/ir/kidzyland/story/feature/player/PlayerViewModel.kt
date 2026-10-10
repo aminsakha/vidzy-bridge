@@ -5,15 +5,31 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
+import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
+import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
+import ir.kidzyland.domain.usecases.favorite.SaveInFavoritesUseCase
+import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
+import ir.kidzyland.domain.usecases.story.GetHLSUrlUsecase
 import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
+import ir.kidzyland.story.R
+import ir.kidzyland.story.di.ApplicationScope
+import ir.kidzyland.story.feature.player.model.toDetailsPresentation
 import ir.kidzyland.story.feature.player.model.toPresentation
 import ir.kidzyland.story.feature.player.model.toSlides
 import ir.kidzyland.story.mapper.toUiText
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.URI
 
 @HiltViewModel(assistedFactory = PlayerViewModel.Factory::class)
 class PlayerViewModel
@@ -22,29 +38,92 @@ constructor(
     @Assisted private val storyId: Long,
     private val getSuggestedStoriesUsecase: GetSuggestedStoriesUsecase,
     private val getStoryUsecase: GetStoryUsecase,
+    private val getHLSUrlUsecase: GetHLSUrlUsecase,
+    private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
+    private val favoritePostUseCase: FavoritePostUseCase,
+    private val unFavoritePostUseCase: UnFavoritePostUseCase,
+    private val saveInFavoritesUseCase: SaveInFavoritesUseCase,
+    private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
+    @ApplicationScope private val applicationScope: CoroutineScope,
 ) : MviViewModel<PlayerContract.State, PlayerContract.Action, PlayerContract.Effect>(
-        initialUiState = PlayerContract.State(),
-    ) {
+    initialUiState = PlayerContract.State(),
+) {
+    private var registerJob: Job? = null
+    private var favoriteJob: Job? = null
+    private var playAfterRegistration = false
+    private var hlsUrl: String? = null
+
     init {
         loadStory()
         loadSuggestedStories()
+        if (isUserLoggedInUseCase()) registerHls()
     }
 
     override fun onAction(action: PlayerContract.Action) {
         when (action) {
             PlayerContract.Action.RetryClicked ->
                 if (!uiState.value.isGalleryLoading) loadStory()
+
             PlayerContract.Action.SuggestedStoriesRetryClicked ->
-                if (!uiState.value.isLoading) loadSuggestedStories()
-            is PlayerContract.Action.StoryClicked ->
+                if (!uiState.value.isSuggestedStoriesLoading) loadSuggestedStories()
+
+            is PlayerContract.Action.StoryClicked -> if (action.storyId != storyId) {
+                playAfterRegistration = false
                 emitSideEffect(PlayerContract.Effect.NavigateToStory(action.storyId))
-            PlayerContract.Action.BackClicked ->
+            }
+
+            PlayerContract.Action.BackClicked -> {
+                playAfterRegistration = false
                 emitSideEffect(PlayerContract.Effect.NavigateBack)
-            is PlayerContract.Action.PlaybackPositionChanged -> updateUiState {
+            }
+
+            is PlayerContract.Action.PlayClicked -> play(action.isCurrentStory)
+            is PlayerContract.Action.SeekChanged -> if (uiState.value.canSeek) {
+                emitSideEffect(
+                    PlayerContract.Effect.SeekTo(
+                        action.positionMs.coerceIn(
+                            0L,
+                            uiState.value.durationMs
+                        )
+                    )
+                )
+            }
+
+            is PlayerContract.Action.SeekByClicked -> if (uiState.value.canSeek) {
+                emitSideEffect(PlayerContract.Effect.SeekBy(action.offsetMs))
+            }
+
+            PlayerContract.Action.FavoriteClicked -> toggleFavorite()
+            PlayerContract.Action.ShareClicked -> uiState.value.details?.let { details ->
+                emitSideEffect(
+                    PlayerContract.Effect.ShareStory(
+                        storyId,
+                        UiText.StringResource(R.string.story_share_description, details.title),
+                    )
+                )
+            }
+
+            PlayerContract.Action.DescriptionToggleClicked -> updateUiState {
+                copy(isDescriptionExpanded = !isDescriptionExpanded)
+            }
+
+            is PlayerContract.Action.ControllerConnectionChanged -> updateUiState {
+                copy(isControllerConnected = action.connected)
+            }
+
+            is PlayerContract.Action.PlaybackFailed -> {
+                updateUiState { copy(playWhenReady = false, isBuffering = false) }
+                emitSideEffect(PlayerContract.Effect.ShowMessage(action.message))
+            }
+
+            is PlayerContract.Action.PlaybackChanged -> updateUiState {
                 copy(
-                    galleryPositionMs = action.positionMs,
-                    galleryDurationMs = action.durationMs,
+                    positionMs = action.positionMs,
+                    durationMs = action.durationMs,
                     gallerySnapToPage = action.snapToPage,
+                    playWhenReady = action.playWhenReady,
+                    isBuffering = action.isBuffering,
+                    canSeek = action.canSeek,
                 )
             }
         }
@@ -59,14 +138,112 @@ constructor(
                     updateUiState {
                         copy(
                             slides = slides,
-                            title = result.data.persianName.orEmpty(),
+                            details = result.data.toDetailsPresentation(),
                             isGalleryLoading = false,
-                            galleryErrorMessage = if (slides.isEmpty()) Error.EmptyResult.toUiText() else null,
+                            galleryErrorMessage = null,
                         )
                     }
                 }
+
                 is Result.Error -> updateUiState {
                     copy(isGalleryLoading = false, galleryErrorMessage = result.error.toUiText())
+                }
+            }
+        }
+    }
+
+    private fun play(isCurrentStory: Boolean) {
+        val url = hlsUrl
+        if (isCurrentStory && uiState.value.playWhenReady) {
+            emitSideEffect(PlayerContract.Effect.Pause)
+        } else if (!isCurrentStory && url == null) {
+            registerHls(playOnSuccess = true)
+        } else {
+            startPlayback(url)
+        }
+    }
+
+    private fun startPlayback(url: String?) {
+        if (uiState.value.details == null) return
+        emitSideEffect(PlayerContract.Effect.Play(url))
+    }
+
+    private fun registerHls(playOnSuccess: Boolean = false) {
+        if (!isUserLoggedInUseCase()) {
+            if (playOnSuccess) emitSideEffect(PlayerContract.Effect.ShowMessage(Error.NotLoggedIn.toUiText()))
+            return
+        }
+        playAfterRegistration = playAfterRegistration || playOnSuccess
+        if (registerJob?.isActive == true) return
+        updateUiState { copy(isRegistering = true) }
+        registerJob = viewModelScope.launch {
+            val result = try {
+                getHLSUrlUsecase(storyId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                Result.Error(Error.Unknown)
+            }
+            val url = (result as? Result.Success)?.data?.m3U8Link?.takeIf { value ->
+                runCatching {
+                    URI(value).let {
+                        (it.scheme.equals("https", ignoreCase = true) || it.scheme.equals(
+                            "http",
+                            ignoreCase = true
+                        )) &&
+                                !it.host.isNullOrBlank()
+                    }
+                }
+                    .getOrDefault(false)
+            }
+            hlsUrl = url
+            updateUiState { copy(isRegistering = false) }
+            val shouldPlay = playAfterRegistration
+            playAfterRegistration = false
+            if (url != null) {
+                if (shouldPlay) startPlayback(url)
+            } else if (shouldPlay) {
+                val error = (result as? Result.Error)?.error ?: Error.Unknown
+                emitSideEffect(PlayerContract.Effect.ShowMessage(error.toUiText()))
+            }
+        }
+    }
+
+    private fun toggleFavorite() {
+        val details = uiState.value.details ?: return
+        if (favoriteJob?.isActive == true) return
+        favoriteJob = applicationScope.launch {
+            val result = try {
+                val response = if (details.isFavorite) unFavoritePostUseCase(details.favoritePostId)
+                else favoritePostUseCase(details.favoritePostId)
+                if (response is Result.Success) {
+                    if (details.isFavorite) deleteFavoriteUseCase(details.favoritePostId)
+                    else saveInFavoritesUseCase(details.favoritePostId)
+                }
+                response
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                Result.Error(Error.Unknown)
+            }
+            withContext(Dispatchers.Main.immediate) {
+                when (result) {
+                    is Result.Success -> {
+                        updateUiState { copy(details = this.details?.copy(isFavorite = !details.isFavorite)) }
+                        emitSideEffect(
+                            PlayerContract.Effect.ShowMessage(
+                                UiText.StringResource(
+                                    if (details.isFavorite) R.string.story_details_remove_from_favourites
+                                    else R.string.story_details_add_to_favourites
+                                ),
+                                isError = details.isFavorite,
+                            )
+                        )
+                    }
+
+                    is Result.Error -> {
+                        emitSideEffect(PlayerContract.Effect.ShowMessage(result.error.toUiText()))
+                    }
                 }
             }
         }
@@ -75,7 +252,7 @@ constructor(
     private fun loadSuggestedStories() {
         updateUiState {
             copy(
-                isLoading = true,
+                isSuggestedStoriesLoading = true,
                 errorMessage = null,
             )
         }
@@ -88,7 +265,7 @@ constructor(
                                 result.data
                                     .take(MAX_SUGGESTED_STORIES)
                                     .map { story -> story.toPresentation() },
-                            isLoading = false,
+                            isSuggestedStoriesLoading = false,
                         )
                     }
 
@@ -96,7 +273,7 @@ constructor(
                     updateUiState {
                         copy(
                             suggestedStories = emptyList(),
-                            isLoading = false,
+                            isSuggestedStoriesLoading = false,
                             errorMessage = result.error.toUiText(),
                         )
                     }
