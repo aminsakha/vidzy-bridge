@@ -1,8 +1,19 @@
 package ir.kidzyland.story.feature.info
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -15,13 +26,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
+import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.info.component.INFO_ILLUSTRATION_ASPECT_RATIO
-import ir.kidzyland.story.feature.info.component.InfoBody
+import ir.kidzyland.story.feature.info.component.InfoContent
 
 @Composable
 fun InfoScreenRoot(
@@ -70,45 +83,65 @@ private fun InfoScreen(
             contentAlignment = Alignment.TopCenter,
         ) {
             BoxWithConstraints(
-                modifier = Modifier.fillMaxHeight().fillMaxWidth().widthIn(max = 360.dp),
+                modifier = Modifier.fillMaxHeight().fillMaxWidth().widthIn(max = 360.dp)
             ) {
                 val illustrationHeight = maxWidth / INFO_ILLUSTRATION_ASPECT_RATIO
 
-                if (pageType == InfoPageType.PrivacyPolicy) {
-                    SubcomposeAsyncImage(
-                        model = R.drawable.info_privacy_bottom_illustration,
-                        contentDescription = null,
-                        modifier =
-                            Modifier.align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .aspectRatio(INFO_ILLUSTRATION_ASPECT_RATIO),
-                        contentScale = ContentScale.FillWidth,
-                    )
+                Crossfade(
+                    targetState = state.isLoading to (state.errorMessage != null),
+                    modifier = Modifier.fillMaxSize(),
+                    label = "InfoContentState",
+                ) { (isLoading, hasError) ->
+                    when {
+                        isLoading ->
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                ParandeLoadingIndicator()
+                            }
+                        hasError ->
+                            ParandeFullScreenError(
+                                onRetryClick = { onAction(InfoContract.Action.RetryClicked) },
+                                description =
+                                    state.errorMessage
+                                        ?: UiText.StringResource(
+                                            ir.kidzyland.core.ui.R.string
+                                                .full_screen_error_description
+                                        ),
+                            )
+                        else ->
+                            Box(Modifier.fillMaxSize()) {
+                                if (pageType == InfoPageType.PrivacyPolicy) {
+                                    SubcomposeAsyncImage(
+                                        model = R.drawable.info_privacy_bottom_illustration,
+                                        contentDescription = null,
+                                        modifier =
+                                            Modifier.align(Alignment.BottomCenter)
+                                                .fillMaxWidth()
+                                                .aspectRatio(INFO_ILLUSTRATION_ASPECT_RATIO),
+                                        contentScale = ContentScale.FillWidth,
+                                    )
+                                }
+                                InfoContent(
+                                    content = state.content,
+                                    modifier =
+                                        Modifier.fillMaxSize()
+                                            .padding(
+                                                top = 96.dp,
+                                                start = 24.dp,
+                                                end = 24.dp,
+                                                bottom =
+                                                    if (pageType == InfoPageType.PrivacyPolicy)
+                                                        illustrationHeight
+                                                    else 24.dp,
+                                            ),
+                                )
+                            }
+                    }
                 }
-
                 ParandeTopBar(
                     title = title,
                     actionOneIcon = R.drawable.ic_login_back,
                     onActionOneClick = { onAction(InfoContract.Action.BackClicked) },
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
-                )
-
-                InfoBody(
-                    state = state,
-                    onRetryClick = { onAction(InfoContract.Action.RetryClicked) },
-                    modifier =
-                        Modifier.fillMaxSize()
-                            .padding(
-                                top = 96.dp,
-                                start = 24.dp,
-                                end = 24.dp,
-                                bottom =
-                                    if (pageType == InfoPageType.PrivacyPolicy) {
-                                        illustrationHeight
-                                    } else {
-                                        24.dp
-                                    },
-                            ),
                 )
             }
         }

@@ -3,7 +3,6 @@ package ir.kidzyland.story.feature.categories.stories
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -24,13 +23,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categories.component.CategoriesError
 import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesGrid
 import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesLoading
 import ir.kidzyland.story.feature.categories.stories.component.ScreenContentState
@@ -91,63 +90,53 @@ private fun CategoryStoriesScreen(
     modifier: Modifier = Modifier,
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Column(modifier
-            .fillMaxSize()
-            .background(ParandeTheme.colors.surfaceBackground)) {
-            ParandeTopBar(
-                title =
-                    state.categoryName.ifBlank {
-                        stringResource(R.string.categories_title)
+        Box(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground)) {
+            Crossfade(
+                targetState = screenContentState,
+                modifier = Modifier.fillMaxSize(),
+                label = "CategoryStoriesContentState",
+            ) { contentState ->
+                Box(
+                    Modifier.fillMaxSize().condition(contentState != ScreenContentState.Error) {
+                        padding(top = 96.dp)
                     },
-                actionOneIcon = R.drawable.ic_login_back,
-                onActionOneClick = {
-                    onAction(CategoryStoriesContract.Action.BackClicked)
-                },
-                modifier =
-                    Modifier
-                        .padding(horizontal = 24.dp, vertical = 24.dp)
-                        .condition(screenContentState == ScreenContentState.Loading) {
-                            blur(3.dp)
-                        },
-            )
-
-            Box(
-            ) {
-                Crossfade(
-                    targetState = screenContentState,
-                    label = "CategoryStoriesContentState",
-                ) { contentState ->
+                ) {
                     when (contentState) {
                         ScreenContentState.Loading -> CategoryStoriesLoading()
-                        ScreenContentState.Error ->
-                            CategoriesError(
-                                onRetryClick = {
-                                    onAction(CategoryStoriesContract.Action.RetryClicked)
-                                    onPagingRetry()
-                                },
-                            )
-
-                        ScreenContentState.Content ->
-                            CategoryStoriesGrid(
-                                parentCategoryId = state.parentCategoryId,
-                                children = state.children,
-                                selectedCategoryId = state.selectedCategoryId,
-                                stories = stories,
-                                onFilterSelected = { categoryId ->
-                                    onAction(
-                                        CategoryStoriesContract.Action.FilterSelected(categoryId),
-                                    )
-                                },
-                                onPagingRetry = onPagingRetry,
-                                onStoryClick = { storyId ->
-                                    onAction(CategoryStoriesContract.Action.StoryClicked(storyId))
-                                },
-                            )
+                        ScreenContentState.Error -> ParandeFullScreenError(
+                            onRetryClick = {
+                                onAction(CategoryStoriesContract.Action.RetryClicked)
+                                onPagingRetry()
+                            },
+                        )
+                        ScreenContentState.Content -> CategoryStoriesGrid(
+                            parentCategoryId = state.parentCategoryId,
+                            children = state.children,
+                            selectedCategoryId = state.selectedCategoryId,
+                            stories = stories,
+                            onFilterSelected = { categoryId ->
+                                onAction(CategoryStoriesContract.Action.FilterSelected(categoryId))
+                            },
+                            onPagingRetry = onPagingRetry,
+                            onStoryClick = { storyId ->
+                                onAction(CategoryStoriesContract.Action.StoryClicked(storyId))
+                            },
+                        )
                     }
                 }
             }
+            ParandeTopBar(
+                title = state.categoryName.ifBlank { stringResource(R.string.categories_title) },
+                actionOneIcon = R.drawable.ic_login_back,
+                onActionOneClick = { onAction(CategoryStoriesContract.Action.BackClicked) },
+                modifier =
+                    Modifier.padding(horizontal = 24.dp, vertical = 24.dp).condition(
+                        screenContentState == ScreenContentState.Loading
+                    ) {
+                        blur(3.dp)
+                    },
+            )
         }
-
     }
 }
 

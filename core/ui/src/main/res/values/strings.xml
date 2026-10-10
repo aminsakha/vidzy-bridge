@@ -1,0 +1,5 @@
+<resources>
+    <string name="full_screen_error_message">متاسفانه یه مشکل کوچولو پیش اومده</string>
+    <string name="full_screen_error_description">لطفا چند دقیقه بعد دوباره امتحان کن</string>
+    <string name="full_screen_error_retry">امتحان دوباره</string>
+</resources>

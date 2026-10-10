@@ -1,12 +1,14 @@
 package ir.kidzyland.story.feature.player
 
 import android.os.Bundle
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -26,13 +28,15 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
+import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
+import ir.kidzyland.core.ui.components.topbar.ParandeTopBarStyle
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categories.component.CategoriesError
 import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesLoading
 import ir.kidzyland.story.feature.player.component.PlayerDetailsCard
 import ir.kidzyland.story.feature.player.component.PlayerGallery
@@ -137,30 +141,53 @@ private fun PlayerScreen(
         modifier = modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
         contentAlignment = Alignment.TopCenter,
     ) {
-        when {
-            state.isGalleryLoading -> CategoryStoriesLoading()
-            state.galleryErrorMessage != null -> CategoriesError(
-                onRetryClick = { onAction(PlayerContract.Action.RetryClicked) },
-            )
-            else -> Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                PlayerGallery(
-                    state = state,
-                    onBackClick = { onAction(PlayerContract.Action.BackClicked) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                PlayerDetailsCard(
-                    state = state,
-                    onAction = onAction,
-                    modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = 24.dp, end = 24.dp),
-                )
-                SuggestedStories(
-                    state = state,
-                    onAction = onAction,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+        Crossfade(
+            targetState = state.isGalleryLoading to (state.galleryErrorMessage != null),
+            modifier = Modifier.fillMaxSize(),
+            label = "PlayerContentState",
+        ) { (isLoading, hasError) ->
+            when {
+                isLoading -> CategoryStoriesLoading()
+                hasError ->
+                    Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                        ParandeFullScreenError(
+                            onRetryClick = { onAction(PlayerContract.Action.RetryClicked) },
+                            description =
+                                state.galleryErrorMessage
+                                    ?: UiText.StringResource(
+                                        ir.kidzyland.core.ui.R.string.full_screen_error_description
+                                    ),
+                        )
+                        ParandeTopBar(
+                            style = ParandeTopBarStyle.Clear,
+                            actionOneIcon = R.drawable.ic_login_back,
+                            onActionOneClick = { onAction(PlayerContract.Action.BackClicked) },
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+                        )
+                    }
+                else ->
+                    Column(
+                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        PlayerGallery(
+                            state = state,
+                            onBackClick = { onAction(PlayerContract.Action.BackClicked) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        PlayerDetailsCard(
+                            state = state,
+                            onAction = onAction,
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .padding(start = 24.dp, top = 24.dp, end = 24.dp),
+                        )
+                        SuggestedStories(
+                            state = state,
+                            onAction = onAction,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
             }
         }
     }

@@ -8,8 +8,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -23,14 +29,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.search.component.*
-import ir.kidzyland.story.feature.search.model.*
+import ir.kidzyland.story.feature.search.component.SearchContentState
+import ir.kidzyland.story.feature.search.component.SearchEmpty
+import ir.kidzyland.story.feature.search.component.SearchInput
+import ir.kidzyland.story.feature.search.component.SearchLoading
+import ir.kidzyland.story.feature.search.component.SearchResults
+import ir.kidzyland.story.feature.search.component.resolveSearchContentState
+import ir.kidzyland.story.feature.search.model.SearchStoryUiModel
+import ir.kidzyland.story.feature.search.model.previewSearchResults
+import ir.kidzyland.story.feature.search.model.previewSuggestedStories
 import kotlinx.coroutines.flow.flowOf
 
 @Composable
@@ -149,7 +163,7 @@ private fun SearchScreen(
                             onStoryClick = onStoryClick,
                         )
 
-                    SearchContentState.Error -> SearchError(onRetryClick = onPagingRetry)
+                    SearchContentState.Error -> ParandeFullScreenError(onRetryClick = onPagingRetry)
                 }
             }
 

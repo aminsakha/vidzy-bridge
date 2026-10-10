@@ -1,12 +1,31 @@
 package ir.kidzyland.story.feature.search.component
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.*
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,11 +39,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import ir.kidzyland.core.ui.components.button.*
+import ir.kidzyland.core.ui.components.button.ParandeButton
+import ir.kidzyland.core.ui.components.button.ParandeButtonColor
+import ir.kidzyland.core.ui.components.button.ParandeButtonSize
+import ir.kidzyland.core.ui.components.button.ParandeIconButton
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
@@ -193,7 +214,7 @@ internal fun SearchResults(
                             onClick = onRetryClick,
                             modifier = Modifier.width(163.dp),
                             size = ParandeButtonSize.Medium,
-                            leadingIcon = R.drawable.ic_retry,
+                            leadingIcon = CoreUiR.drawable.ic_parande_retry,
                         )
                     }
                 }
@@ -283,55 +304,6 @@ private fun SearchSuggestionsTitle() {
             color = ParandeTheme.colors.textOnSurface,
             maxLines = 1,
         )
-    }
-}
-
-@Composable
-internal fun SearchError(onRetryClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    Box(
-        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = 104.dp, end = 24.dp),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(199.dp)
-                    .background(ParandeTheme.colors.borderDefault, shape),
-        )
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(198.dp)
-                    .clip(shape)
-                    .background(ParandeTheme.colors.surface)
-                    .border(1.dp, ParandeTheme.colors.borderDefault, shape)
-                    .padding(vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.search_error_title),
-                style = ParandeTheme.typography.labelSmall,
-                color = ParandeTheme.colors.textBrand,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(18.dp))
-            Text(
-                text = stringResource(R.string.search_error_description),
-                style = ParandeTheme.typography.labelSmall,
-                color = ParandeTheme.colors.textBrand,
-                textAlign = TextAlign.Center,
-            )
-            ParandeButton(
-                text = stringResource(R.string.search_retry),
-                onClick = onRetryClick,
-                modifier = Modifier.padding(top = 32.dp).width(163.dp),
-                size = ParandeButtonSize.Medium,
-                leadingIcon = R.drawable.ic_retry,
-            )
-        }
     }
 }
 

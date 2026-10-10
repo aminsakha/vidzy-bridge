@@ -1,27 +1,43 @@
 package ir.kidzyland.story.feature.categories.component
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.*
+import coil3.compose.AsyncImagePainter
+import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
-import ir.kidzyland.core.ui.components.button.ParandeButton
-import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
@@ -148,54 +164,6 @@ private fun CategoryImageFallbackPreview() {
             ) {
                 CategoryImageFallback(name = "محبوب‌ترین‌ها")
             }
-        }
-    }
-}
-
-@Composable
-internal fun CategoriesError(onRetryClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    Box(
-        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = 104.dp, end = 24.dp),
-    ) {
-        Box(
-            modifier =
-                Modifier.fillMaxWidth().height(199.dp)
-                    .background(ParandeTheme.colors.borderDefault, shape),
-        )
-        Column(
-            modifier =
-                Modifier.fillMaxWidth().height(198.dp).clip(shape)
-                    .background(ParandeTheme.colors.surface)
-                    .border(1.dp, ParandeTheme.colors.borderDefault, shape)
-                    .padding(vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.categories_error_title),
-                    style = ParandeTheme.typography.labelSmall,
-                    color = ParandeTheme.colors.textBrand,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = stringResource(R.string.categories_error_description),
-                    style = ParandeTheme.typography.labelSmall,
-                    color = ParandeTheme.colors.textBrand,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            ParandeButton(
-                text = stringResource(R.string.categories_retry),
-                onClick = onRetryClick,
-                modifier = Modifier.padding(top = 32.dp).width(163.dp),
-                size = ParandeButtonSize.Medium,
-                leadingIcon = R.drawable.ic_retry,
-            )
         }
     }
 }
