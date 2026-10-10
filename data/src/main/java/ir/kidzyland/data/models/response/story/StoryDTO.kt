@@ -17,33 +17,31 @@ data class StoryDTO(
     val rate: RateDTO?,
     val userPostInfo: UserPostInfoDTO?,
     val customFields: CustomFieldsDTO?,
-    val imageGalleryIds: List<String>,
+    val imageGalleryIds: List<String>?,
     val imageGallery: List<ImageGalleryDto>?,
 )
 
 internal fun StoryDTO.toDomain(): Story {
-    val galleryImages =
+    val galleryItems =
         imageGallery
             ?.takeIf { it.isNotEmpty() }
             ?.let { items ->
-                val hasValidOrder = items.any { it.order != null }
-                val sortedItems =
-                    if (hasValidOrder) {
-                        items.sortedBy { it.order ?: Int.MAX_VALUE }
-                    } else {
-                        items
-                    }
-                sortedItems.mapNotNull { it.imageHash }.takeIf { hashes -> hashes.isNotEmpty() }
+                val hasValidOrder = items.all { it.order != null && it.order >= 0 } &&
+                    items.map { it.order }.distinct().size == items.size
+                if (hasValidOrder) items.sortedBy { it.order } else items
             }
+            ?.filter { !it.imageHash.isNullOrBlank() }
+            ?.takeIf { it.isNotEmpty() }
+
+    val galleryImages = galleryItems?.map { requireNotNull(it.imageHash) }
 
     val galleryTimes =
-        imageGallery
-            ?.sortedBy { it.order ?: Int.MAX_VALUE }
-            ?.mapNotNull { item ->
-                val displayTime = item.displayTime ?: return@mapNotNull null
-                if (displayTime > 0) displayTime else null
+        galleryItems
+            ?.takeIf { items ->
+                items.size == imageGallery.size &&
+                    items.all { it.displayTime != null && it.displayTime > 0 }
             }
-            ?.takeIf { it.isNotEmpty() }
+            ?.map { requireNotNull(it.displayTime) }
 
     return Story(
         id = id?.toLong() ?: 0,
@@ -81,6 +79,15 @@ internal fun StoryDTO.toDomain(): Story {
         submitted = false,
         rate = rate?.rate ?: 0F,
         rateCount = rate?.rateCount ?: 0,
+    )
+}
+
+internal fun StoryDTO.toDomain(imageBaseUrl: String): Story {
+    val story = toDomain()
+    return story.copy(
+        imagesGalleryModels = story.imagesGalleryModels?.mapNotNull { it.toImageUrl(imageBaseUrl) },
+        coverImage = customFields?.coverImage?.value.toImageUrl(imageBaseUrl),
+        previewImage = customFields?.previewImage?.value.toImageUrl(imageBaseUrl),
     )
 }
 

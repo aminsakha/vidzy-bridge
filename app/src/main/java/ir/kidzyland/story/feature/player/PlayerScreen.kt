@@ -1,53 +1,55 @@
 package ir.kidzyland.story.feature.player
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
+import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.component.SuggestedStoryCard
-import ir.kidzyland.story.feature.player.component.*
+import ir.kidzyland.story.feature.categories.component.CategoriesError
+import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesLoading
+import ir.kidzyland.story.feature.player.component.ObserveGalleryPlayback
+import ir.kidzyland.story.feature.player.component.PlayerGallery
+import ir.kidzyland.story.feature.player.component.SuggestedStories
+import ir.kidzyland.story.feature.player.model.PlayerSlideUiModel
 import ir.kidzyland.story.feature.player.model.SuggestedStoryUiModel
 
 @Composable
 fun PlayerScreenRoot(
     storyId: Long,
+    onNavigateBack: () -> Unit,
     onNavigateToStory: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PlayerViewModel = hiltViewModel(),
+    viewModel: PlayerViewModel = hiltViewModel<PlayerViewModel, PlayerViewModel.Factory>(
+        creationCallback = { factory -> factory.create(storyId) },
+    ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(storyId) {
-        viewModel.onAction(PlayerContract.Action.Started(storyId))
-    }
-
+    ObserveGalleryPlayback(
+        storyId = storyId,
+        slides = state.slides,
+        onPositionChanged = { positionMs, durationMs, snapToPage ->
+            viewModel.onAction(PlayerContract.Action.PlaybackPositionChanged(positionMs, durationMs, snapToPage))
+        },
+    )
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
+            PlayerContract.Effect.NavigateBack -> onNavigateBack()
             is PlayerContract.Effect.NavigateToStory -> onNavigateToStory(effect.storyId)
         }
     }
-
-    PlayerScreen(
-        state = state,
-        onAction = viewModel::onAction,
-        modifier = modifier,
-    )
+    PlayerScreen(state = state, onAction = viewModel::onAction, modifier = modifier)
 }
 
 @Composable
@@ -60,90 +62,70 @@ private fun PlayerScreen(
         modifier = modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 360.dp)
-                    .padding(horizontal = 24.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.player_suggested_stories_title),
-                modifier = Modifier.fillMaxWidth(),
-                style = ParandeTheme.typography.titleMedium,
-                color = ParandeTheme.colors.textOnSurface,
-                textAlign = TextAlign.Right,
+        when {
+            state.isGalleryLoading -> CategoryStoriesLoading()
+            state.galleryErrorMessage != null -> CategoriesError(
+                onRetryClick = { onAction(PlayerContract.Action.RetryClicked) },
             )
-
-            Crossfade(
-                targetState = playerContentState(state),
+            else -> Column(
                 modifier = Modifier.fillMaxSize(),
-                label = "PlayerSuggestedStoriesState",
-            ) { contentState ->
-                when (contentState) {
-                    PlayerContentState.Loading ->
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            ParandeLoadingIndicator(
-                                modifier = Modifier.size(48.dp),
-                                showContainer = true,
-                            )
-                        }
-
-                    PlayerContentState.Error ->
-                        SuggestedStoriesError(
-                            message =
-                                state.errorMessage?.asString()
-                                    ?: stringResource(R.string.player_suggested_stories_error),
-                            onRetryClick = {
-                                onAction(PlayerContract.Action.RetryClicked)
-                            },
-                        )
-
-                    PlayerContentState.Content ->
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                            contentPadding = PaddingValues(bottom = 24.dp),
-                        ) {
-                            items(
-                                items = state.suggestedStories,
-                                key = SuggestedStoryUiModel::entityId,
-                            ) { story ->
-                                SuggestedStoryCard(
-                                    title = story.title,
-                                    episode = story.episode,
-                                    imageUrl = story.imageUrl,
-                                    onClick = {
-                                        onAction(PlayerContract.Action.StoryClicked(story.entityId))
-                                    },
-                                )
-                            }
-                        }
-                }
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PlayerGallery(
+                    state = state,
+                    onBackClick = { onAction(PlayerContract.Action.BackClicked) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                SuggestedStories(
+                    state = state,
+                    onAction = onAction,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
             }
         }
     }
 }
 
-@Preview(name = "قصه‌های پیشنهادی", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(name = "بارگذاری تصاویر قصه", showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
-private fun PlayerScreenPreview() {
+private fun PlayerLoadingPreview() {
+    ProvideParandeTheme {
+        PlayerScreen(state = PlayerContract.State(), onAction = {})
+    }
+}
+
+@Preview(name = "تصاویر و قصه‌های پیشنهادی", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(name = "قصه‌های پیشنهادی در گوشی عریض", showBackground = true, widthDp = 448, heightDp = 920)
+@Composable
+private fun PlayerContentPreview() {
     ProvideParandeTheme {
         PlayerScreen(
-            state =
-                PlayerContract.State(
-                    storyId = 1L,
-                    suggestedStories =
-                        List(5) { index ->
-                            SuggestedStoryUiModel(
-                                entityId = index.toLong(),
-                                title = "قصه مردی که لب نداشت",
-                                episode = "قسمت ۱۲",
-                                imageUrl = null,
-                            )
-                        },
-                ),
+            state = PlayerContract.State(
+                isGalleryLoading = false,
+                slides = listOf(PlayerSlideUiModel(imageUrl = "", durationSeconds = null)),
+                suggestedStories = List(5) { index ->
+                    SuggestedStoryUiModel(
+                        entityId = index.toLong(),
+                        title = "قصه مردی که لب نداشت",
+                        episode = "قسمت ۱۲",
+                        imageUrl = null,
+                    )
+                },
+            ),
+            onAction = {},
+        )
+    }
+}
+
+@Preview(name = "خطای تصاویر قصه", showBackground = true, widthDp = 360, heightDp = 760)
+@Composable
+private fun PlayerErrorPreview() {
+    ProvideParandeTheme {
+        PlayerScreen(
+            state = PlayerContract.State(
+                isGalleryLoading = false,
+                galleryErrorMessage = UiText.StringResource(R.string.player_gallery_error),
+            ),
             onAction = {},
         )
     }

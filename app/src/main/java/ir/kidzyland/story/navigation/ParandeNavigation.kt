@@ -1,10 +1,21 @@
 package ir.kidzyland.story.navigation
 
-import androidx.compose.animation.*
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -12,7 +23,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.*
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavBar
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
@@ -47,13 +60,18 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
     val navigateToPrivacyPolicy: () -> Unit = { backStack.add(PrivacyPolicyRoute) }
     val selectedBottomNavItem =
         when (backStack.lastOrNull()) {
-            is PlayerRoute -> ParandeBottomNavItem.Profile
+            is AllCategoriesRoute, is CategoryStoriesRoute, is PlayerRoute -> ParandeBottomNavItem.Profile
             else -> ParandeBottomNavItem.Search
         }
 
     Scaffold(
         modifier = modifier,
         containerColor = ParandeTheme.colors.surfaceBackground,
+        contentWindowInsets = if (backStack.lastOrNull() is PlayerRoute) {
+            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Bottom)
+        } else {
+            ScaffoldDefaults.contentWindowInsets
+        },
         bottomBar = {
             Box(
                 modifier =
@@ -72,9 +90,9 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                         }
                     },
                     onProfileClick = {
-                        if (backStack.lastOrNull() !is PlayerRoute) {
+                        if (backStack.lastOrNull() !is AllCategoriesRoute) {
                             backStack.clear()
-                            backStack.add(PlayerRoute(TEMPORARY_PLAYER_STORY_ID))
+                            backStack.add(AllCategoriesRoute)
                         }
                     },
                     onGardenClick = null,
@@ -158,7 +176,13 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                 }
                 entry<AllCategoriesRoute> {
                     AllCategoriesScreenRoot(
-                        onNavigateBack = { backStack.removeLastOrNull() },
+                        onNavigateBack = {
+                            if (backStack.size > 1) backStack.removeLastOrNull()
+                            else {
+                                backStack.clear()
+                                backStack.add(SearchRoute)
+                            }
+                        },
                         onNavigateToCategoryStories = { parentCategoryId ->
                             backStack.add(CategoryStoriesRoute(parentCategoryId))
                         },
@@ -178,6 +202,13 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                             backStack.removeLastOrNull()
                             backStack.add(PlayerRoute(storyId))
                         },
+                        onNavigateBack = {
+                            if (backStack.size > 1) backStack.removeLastOrNull()
+                            else {
+                                backStack.clear()
+                                backStack.add(SearchRoute)
+                            }
+                        },
                     )
                 }
             },
@@ -196,4 +227,3 @@ private fun horizontalSlideTransition(direction: Int) =
         )
 
 private const val NAV_TRANSITION_DURATION_MILLIS = 300
-private const val TEMPORARY_PLAYER_STORY_ID = 0L

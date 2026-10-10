@@ -3,7 +3,9 @@ package ir.kidzyland.story.playback.ui.service
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.annotation.OptIn
-import androidx.media3.common.*
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.cache.CacheDataSource
@@ -19,9 +21,14 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.story.SendStoryListenProgressUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.MainActivity
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -30,8 +37,8 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class StoryPlaybackService : MediaSessionService() {
 
-    private companion object {
-        const val STORY_ID_EXTRA = "STORY_ID_EXTRA"
+    companion object {
+        internal const val STORY_ID_EXTRA = "STORY_ID_EXTRA"
     }
 
     @Inject lateinit var downloadCache: SimpleCache

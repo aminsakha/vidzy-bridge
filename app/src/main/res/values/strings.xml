@@ -49,4 +49,7 @@
     <string name="search_error_title">متاسفانه جستجو انجام نشد!</string>
     <string name="search_error_description">لطفا دوباره امتحان کن</string>
     <string name="search_retry">امتحان دوباره</string>
+    <string name="player_back">بازگشت</string>
+    <string name="player_fullscreen">تمام‌صفحه</string>
+    <string name="player_gallery_error">تصاویر قصه الان در دسترس نیستن.</string>
 </resources>

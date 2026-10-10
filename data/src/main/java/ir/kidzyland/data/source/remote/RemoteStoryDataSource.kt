@@ -4,16 +4,24 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
-import ir.kidzyland.data.models.response.story.*
+import ir.kidzyland.data.models.response.story.CategoryStoryDto
+import ir.kidzyland.data.models.response.story.toDomain
+import ir.kidzyland.data.models.response.story.toSuggestedStoryDomain
 import ir.kidzyland.data.models.response.toDomain
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.data.source.paging.OffsetPagingSource
 import ir.kidzyland.data.source.paging.SearchedStoriesPagingSource
-import ir.kidzyland.data.util.*
+import ir.kidzyland.data.util.mapEntitiesAllowEmpty
+import ir.kidzyland.data.util.mapEntitiesOrError
+import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.story.*
+import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.models.story.CategoryDetails
+import ir.kidzyland.domain.models.story.CategoryStory
+import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.models.story.SearchedStoryState
+import ir.kidzyland.domain.models.story.Story
 import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,7 +38,7 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
                     val storyItem = it.singleResult
                     storyItem?.customFields?.audioFile?.let { storyItem }
                 },
-                mapOne = { it.toDomain() },
+                mapOne = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
             )
     }
 
