@@ -12,9 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.*
 import com.valentinilk.shimmer.shimmer
@@ -22,6 +24,7 @@ import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.categories.model.CategoryUiModel
 
@@ -95,12 +98,55 @@ private fun CategoryItem(
                         SubcomposeAsyncImageContent(modifier = Modifier.fillMaxSize())
 
                     CategoryImageState.Error ->
-                        Box(
-                            modifier =
-                                Modifier.fillMaxSize()
-                                    .background(ParandeTheme.colors.primaryContainer),
-                        )
+                        CategoryImageFallback(name = category.name)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryImageFallback(name: String) {
+    Box(
+        modifier = Modifier.fillMaxSize()
+            .background(ParandeTheme.colors.surfaceBackground)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier.widthIn(max = 121.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Image(
+                painter = painterResource(R.drawable.category_image_fallback),
+                contentDescription = null,
+                modifier = Modifier.fillMaxWidth().aspectRatio(121f / 106f),
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.BottomCenter,
+            )
+            Text(
+                text = name,
+                modifier = Modifier.fillMaxWidth().basicMarquee(),
+                style = ParandeTheme.typography.overlineMedium,
+                color = ParandeTheme.colors.textOnSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Preview(name = "کارت دسته‌بندی بدون تصویر", widthDp = 156, heightDp = 155)
+@Composable
+private fun CategoryImageFallbackPreview() {
+    ProvideParandeTheme {
+        val shape = RoundedCornerShape(10.dp)
+        Box(Modifier.fillMaxSize().background(ParandeTheme.colors.borderDefault, shape)) {
+            Box(
+                Modifier.fillMaxSize().padding(bottom = 1.dp).clip(shape)
+                    .border(1.dp, ParandeTheme.colors.borderDefault, shape),
+            ) {
+                CategoryImageFallback(name = "محبوب‌ترین‌ها")
             }
         }
     }
