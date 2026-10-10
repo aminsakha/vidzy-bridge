@@ -9,6 +9,7 @@ import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.models.story.SearchedStoryState
 import ir.kidzyland.domain.models.story.Story
+import ir.kidzyland.domain.models.story.StoryCharacter
 import ir.kidzyland.domain.repositories.IStoryRepository
 import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
 import ir.kidzyland.domain.usecases.story.GetCategoryByIdUseCase
@@ -197,6 +198,8 @@ class CategoryStoriesViewModelTest {
         ): Result<List<Category>> = unsupported()
 
         override suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> = unsupported()
+
+        override suspend fun getCharacters(): Result<List<StoryCharacter>> = unsupported()
 
         private fun <T> unsupported(): T = throw UnsupportedOperationException()
     }

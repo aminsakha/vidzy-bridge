@@ -3,9 +3,17 @@ package ir.kidzyland.data.api
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.response.CategoryByIdResponseDto
 import ir.kidzyland.data.models.response.CategoryDto
-import ir.kidzyland.data.models.response.adapter.*
-import ir.kidzyland.data.models.response.story.*
-import retrofit2.http.*
+import ir.kidzyland.data.models.response.CharactersResponseDto
+import ir.kidzyland.data.models.response.adapter.GenericResponse
+import ir.kidzyland.data.models.response.adapter.NetworkResponse
+import ir.kidzyland.data.models.response.adapter.ResponseError
+import ir.kidzyland.data.models.response.story.CategoryStoryDto
+import ir.kidzyland.data.models.response.story.HlsDTO
+import ir.kidzyland.data.models.response.story.RateDTO
+import ir.kidzyland.data.models.response.story.StoryDTO
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface StoryApiService {
 
@@ -49,6 +57,9 @@ interface StoryApiService {
 
     @GET("api/product/all-story-categories")
     suspend fun getAllStoryCategories(): GenericResponse<CategoryDto>
+
+    @GET("api/content/characters")
+    suspend fun getCharacters(): NetworkResponse<CharactersResponseDto, ResponseError>
 
     @GET("api/product/category-by-id")
     suspend fun getCategoryById(

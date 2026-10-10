@@ -22,6 +22,7 @@ import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.models.story.SearchedStoryState
 import ir.kidzyland.domain.models.story.Story
+import ir.kidzyland.domain.models.story.StoryCharacter
 import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -93,6 +94,30 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
                 getList = { it.result },
                 mapItem = { it.toDomain(imageBaseUrl) },
             )
+    }
+
+    suspend fun getCharacters(): Result<List<StoryCharacter>> {
+        val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
+        return when (val response = storyApiService.getCharacters()) {
+            is NetworkResponse.Success -> {
+                if (response.body.hasError) {
+                    Result.Error(Error.ServerError(response.body.message))
+                } else {
+                    val characters = response.body.result.orEmpty().map { it.toDomain(imageBaseUrl) }
+                    if (characters.any { it == null }) Result.Error(Error.Unknown)
+                    else Result.Success(characters.filterNotNull())
+                }
+            }
+            NetworkResponse.SuccessWithOutBody -> Result.Error(Error.EmptyResult)
+            is NetworkResponse.ApiError -> when (response.code) {
+                HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+                HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+                else -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
+            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+            is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
+        }
     }
 
     suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails> =

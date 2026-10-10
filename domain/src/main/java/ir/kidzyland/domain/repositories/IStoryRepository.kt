@@ -2,7 +2,13 @@ package ir.kidzyland.domain.repositories
 
 import androidx.paging.PagingData
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.story.*
+import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.models.story.CategoryDetails
+import ir.kidzyland.domain.models.story.CategoryStory
+import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.SearchedStoryState
+import ir.kidzyland.domain.models.story.Story
+import ir.kidzyland.domain.models.story.StoryCharacter
 import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
@@ -28,6 +34,8 @@ interface IStoryRepository {
     suspend fun sendDownloaded(entityId: Long): Result<Boolean>
 
     suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>>
+
+    suspend fun getCharacters(): Result<List<StoryCharacter>>
 
     suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails>
 

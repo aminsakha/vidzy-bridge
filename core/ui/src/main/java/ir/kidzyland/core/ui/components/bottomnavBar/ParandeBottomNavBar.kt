@@ -1,14 +1,43 @@
 package ir.kidzyland.core.ui.components.bottomnavBar
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,10 +48,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.R
-import ir.kidzyland.core.ui.components.button.*
+import ir.kidzyland.core.ui.components.button.ParandeButtonColor
+import ir.kidzyland.core.ui.components.button.ParandeButtonContainer
 import ir.kidzyland.core.ui.components.button.ParandeButtonDefaults.colors
+import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
@@ -30,6 +63,7 @@ enum class ParandeBottomNavItem(
     @param:DrawableRes internal val icon: Int,
     internal val label: String,
 ) {
+    Home(R.drawable.ic_parande_nav_home, "خانه"),
     Search(R.drawable.ic_parande_search, "جستجو"),
     Profile(R.drawable.ic_parande_nav_profile, "پروفایل"),
     Garden(R.drawable.ic_parande_nav_garden, "باغچه"),
@@ -44,6 +78,7 @@ fun ParandeBottomNavBar(
     onGardenClick: (() -> Unit)?,
     onMarketClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    firstItem: ParandeBottomNavItem = ParandeBottomNavItem.Search,
 ) {
     val shape = RoundedCornerShape(10.dp)
     val containerColors = colors(
@@ -76,8 +111,8 @@ fun ParandeBottomNavBar(
                 windowInsets = WindowInsets(0, 0, 0, 0),
             ) {
                 ParandeBottomNavBarItem(
-                    item = ParandeBottomNavItem.Search,
-                    selected = selectedItem == ParandeBottomNavItem.Search,
+                    item = firstItem,
+                    selected = selectedItem == firstItem,
                     onClick = onSearchClick,
                 )
                 ParandeBottomNavBarItem(

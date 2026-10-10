@@ -4,7 +4,13 @@ import androidx.paging.PagingData
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.story.*
+import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.models.story.CategoryDetails
+import ir.kidzyland.domain.models.story.CategoryStory
+import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.SearchedStoryState
+import ir.kidzyland.domain.models.story.Story
+import ir.kidzyland.domain.models.story.StoryCharacter
 import ir.kidzyland.domain.repositories.IStoryRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -60,6 +66,9 @@ constructor(
     ): Result<List<Category>> {
         return remoteStoryDataSource.getAllStoryCategories()
     }
+
+    override suspend fun getCharacters(): Result<List<StoryCharacter>> =
+        remoteStoryDataSource.getCharacters()
 
     override suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails> {
         return remoteStoryDataSource.getCategoryById(categoryId)

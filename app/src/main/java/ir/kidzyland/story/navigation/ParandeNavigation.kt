@@ -6,8 +6,10 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -44,7 +46,7 @@ import ir.kidzyland.story.feature.search.SearchScreenRoot
 
 @Composable
 fun ParandeNavigation(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(SearchRoute)
+    val backStack = rememberNavBackStack(HomeRoute)
     val forwardDirection =
         if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
     val navigateToHome: () -> Unit = {
@@ -58,11 +60,15 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
     }
     val navigateToAboutUs: () -> Unit = { backStack.add(AboutUsRoute) }
     val navigateToPrivacyPolicy: () -> Unit = { backStack.add(PrivacyPolicyRoute) }
-    val selectedBottomNavItem =
-        when (backStack.lastOrNull()) {
-            is AllCategoriesRoute, is CategoryStoriesRoute, is PlayerRoute -> ParandeBottomNavItem.Profile
-            else -> ParandeBottomNavItem.Search
+    val selectHomeTab: () -> Unit = {
+        if (backStack.lastOrNull() !is HomeRoute) navigateToHome()
+    }
+    val selectProfileTab: () -> Unit = {
+        if (backStack.lastOrNull() !is ProfileRoute) {
+            backStack.clear()
+            backStack.add(ProfileRoute)
         }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -72,38 +78,10 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
         } else {
             ScaffoldDefaults.contentWindowInsets
         },
-        bottomBar = {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.navigationBars)
-                        .padding(horizontal = 24.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                ParandeBottomNavBar(
-                    selectedItem = selectedBottomNavItem,
-                    onSearchClick = {
-                        if (backStack.lastOrNull() !is SearchRoute) {
-                            backStack.clear()
-                            backStack.add(SearchRoute)
-                        }
-                    },
-                    onProfileClick = {
-                        if (backStack.lastOrNull() !is AllCategoriesRoute) {
-                            backStack.clear()
-                            backStack.add(AllCategoriesRoute)
-                        }
-                    },
-                    onGardenClick = null,
-                    onMarketClick = null,
-                )
-            }
-        },
     ) { contentPadding ->
         NavDisplay(
             backStack = backStack,
-            modifier = Modifier.fillMaxSize().padding(contentPadding),
+            modifier = Modifier.fillMaxSize().padding(contentPadding).consumeWindowInsets(contentPadding),
             onBack = {
                 if (backStack.lastOrNull() is SelectChildRoute) {
                     navigateToPhoneNumber()
@@ -120,10 +98,35 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
             predictivePopTransitionSpec = { horizontalSlideTransition(-forwardDirection) },
             entryProvider = entryProvider {
                 entry<HomeRoute> {
-                    HomeScreenRoot()
+                    ParandeTabScaffold(
+                        selectedItem = ParandeBottomNavItem.Home,
+                        onHomeClick = selectHomeTab,
+                        onProfileClick = selectProfileTab,
+                    ) { tabPadding ->
+                        HomeScreenRoot(
+                            onNavigateToAllCategories = {
+                                if (backStack.lastOrNull() is HomeRoute) backStack.add(AllCategoriesRoute)
+                            },
+                            onNavigateToCategoryStories = { categoryId ->
+                                if (backStack.lastOrNull() is HomeRoute) backStack.add(CategoryStoriesRoute(categoryId))
+                            },
+                            onNavigateToSearch = {
+                                if (backStack.lastOrNull() is HomeRoute) backStack.add(SearchRoute)
+                            },
+                            modifier = Modifier.padding(tabPadding).consumeWindowInsets(tabPadding),
+                        )
+                    }
                 }
                 entry<ProfileRoute> {
-                    ProfileScreen()
+                    ParandeTabScaffold(
+                        selectedItem = ParandeBottomNavItem.Profile,
+                        onHomeClick = selectHomeTab,
+                        onProfileClick = selectProfileTab,
+                    ) { tabPadding ->
+                        Box(Modifier.padding(tabPadding).consumeWindowInsets(tabPadding)) {
+                            ProfileScreen()
+                        }
+                    }
                 }
                 entry<SearchRoute> {
                     SearchScreenRoot(onStoryClick = {})
@@ -177,14 +180,15 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                 entry<AllCategoriesRoute> {
                     AllCategoriesScreenRoot(
                         onNavigateBack = {
-                            if (backStack.size > 1) backStack.removeLastOrNull()
-                            else {
-                                backStack.clear()
-                                backStack.add(SearchRoute)
+                            if (backStack.lastOrNull() is AllCategoriesRoute) {
+                                if (backStack.size > 1) backStack.removeLastOrNull()
+                                else navigateToHome()
                             }
                         },
                         onNavigateToCategoryStories = { parentCategoryId ->
-                            backStack.add(CategoryStoriesRoute(parentCategoryId))
+                            if (backStack.lastOrNull() is AllCategoriesRoute) {
+                                backStack.add(CategoryStoriesRoute(parentCategoryId))
+                            }
                         },
                     )
                 }
@@ -212,7 +216,7 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                                 if (backStack.size > 1) backStack.removeLastOrNull()
                                 else {
                                     backStack.clear()
-                                    backStack.add(SearchRoute)
+                                    backStack.add(HomeRoute)
                                 }
                             }
                         },
@@ -221,6 +225,36 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
             },
         )
     }
+}
+
+@Composable
+private fun ParandeTabScaffold(
+    selectedItem: ParandeBottomNavItem,
+    onHomeClick: () -> Unit,
+    onProfileClick: () -> Unit,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    Scaffold(
+        containerColor = ParandeTheme.colors.surfaceBackground,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            Box(
+                Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                ParandeBottomNavBar(
+                    firstItem = ParandeBottomNavItem.Home,
+                    selectedItem = selectedItem,
+                    onSearchClick = onHomeClick,
+                    onProfileClick = onProfileClick,
+                    onGardenClick = null,
+                    onMarketClick = null,
+                )
+            }
+        },
+        content = content,
+    )
 }
 
 private fun horizontalSlideTransition(direction: Int) =

@@ -30,6 +30,9 @@
     <string name="info_about_title">درباره پرنده</string>
     <string name="info_privacy_title">حریم خصوصی</string>
     <string name="categories_title">دسته‌بندی‌ها</string>
+    <string name="home_categories_more">نمایش همه دسته‌بندی‌ها</string>
+    <string name="home_feature_stories">قصه‌ها</string>
+    <string name="home_feature_characters">شخصیت‌ها</string>
     <string name="categories_retry">امتحان دوباره</string>
     <string name="category_stories_all">همه</string>
     <string name="player_suggested_stories_title">قصه‌های پیشنهادی</string>
