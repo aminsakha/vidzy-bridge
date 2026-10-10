@@ -239,11 +239,12 @@ constructor(
             DownloadMetadata(
                 entityId = story.entityId,
                 audioHash = audioHash,
-                title = story.persianName,
+                title = story.persianName ?: storyModel.englishName,
                 thumbnail = story.previewImage ?: story.coverImage,
                 submitted = story.submitted,
                 rate = story.rate,
                 rateCount = story.rateCount,
+                categoryName = storyModel.category,
             )
 
         val request =
