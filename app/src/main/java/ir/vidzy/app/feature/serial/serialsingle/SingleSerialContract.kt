@@ -12,6 +12,7 @@ object SingleSerialContract {
 
     data class State(
         val isLoading: Boolean = false,
+        val isDownloadRequestLoading: Boolean = false,
         val isSerialEpisodeLoading: Boolean = false,
         val serialId: Long? = null,
         val serial: VideoUiModel? = null,

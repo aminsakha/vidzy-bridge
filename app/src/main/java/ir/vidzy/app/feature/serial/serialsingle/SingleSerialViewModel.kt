@@ -14,18 +14,31 @@ import ir.vidzy.app.feature.download.model.DownloadStateUiModel
 import ir.vidzy.app.feature.download.model.toDownloadUiModel
 import ir.vidzy.app.feature.serial.serialsingle.SingleSerialContract.Effect.ShareSerial
 import ir.vidzy.app.mapper.toUiText
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.toDomain
+import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.toVideoUiModel
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.favorite.*
+import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.IsFavUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
 import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.*
-import ir.vidzy.downloader.domain.usecase.*
+import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.UserCanWatchUseCase
+import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
+import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -48,6 +61,8 @@ class SingleSerialViewModel @Inject constructor(
 ) : MviViewModel<SingleSerialContract.State, SingleSerialContract.Action, SingleSerialContract.Effect>(
     SingleSerialContract.State()
 ) {
+
+    private val reactionScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var registerVideoJob: Job? = null
 
@@ -200,51 +215,36 @@ class SingleSerialViewModel @Inject constructor(
     }
 
     private fun switchFavStatus() {
-        if (uiState.value.isLoading) {
-            emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.please_wait)))
-            return
-        }
-
         if (uiState.value.isFave) removeFromFavourites()
         else addToFavourites()
     }
 
     private fun addToFavourites() {
         val serial = uiState.value.serial ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
+        updateUiState { copy(isFave = true) }
+        sendFavoriteAddedEvent(serial.title, serial.type.name.lowercase())
+        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
+        reactionScope.launch {
             try {
-                when (val result = addToFavoritesUseCase(serial.entityId, serial.postId)) {
-                    is Result.Success -> {
-                        sendFavoriteAddedEvent(serial.title, serial.type.name.lowercase())
-                        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_added_to_favourite)))
-                        updateUiState { copy(isFave = true) }
-                    }
-
-                    is Result.Error -> handleError(result.error)
-                }
-            } finally {
-                updateUiState { copy(isLoading = false) }
+                addToFavoritesUseCase(serial.entityId, serial.postId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }
 
     private fun removeFromFavourites() {
         val serial = uiState.value.serial ?: return
-        viewModelScope.launch {
-            updateUiState { copy(isLoading = true) }
+        updateUiState { copy(isFave = false) }
+        sendRemoveFavoriteEvent(serial.title, serial.type.name.lowercase())
+        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
+        reactionScope.launch {
             try {
-                when (val result = removeFromFavoritesUseCase(serial.entityId, serial.postId)) {
-                    is Result.Success -> {
-                        sendRemoveFavoriteEvent(serial.title, serial.type.name.lowercase())
-                        emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.video_remove_from_favourite)))
-                        updateUiState { copy(isFave = false) }
-                    }
-
-                    is Result.Error -> handleError(result.error)
-                }
-            } finally {
-                updateUiState { copy(isLoading = false) }
+                removeFromFavoritesUseCase(serial.entityId, serial.postId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }
@@ -296,20 +296,26 @@ class SingleSerialViewModel @Inject constructor(
     private fun getDownloadDetail() {
         val serial = uiState.value.serial ?: return
         viewModelScope.launch {
-            when (val result = downloadRequestUseCase(serial.entityId, BuildConfig.FLAVOR)) {
-                is Result.Success -> {
-                    if (result.data) {
-                        updateUiState { copy(needDownloadConformation = true) }
+            if (uiState.value.isDownloadRequestLoading) return@launch
+            updateUiState { copy(isDownloadRequestLoading = true) }
+            try {
+                when (val result = downloadRequestUseCase(serial.entityId, BuildConfig.FLAVOR)) {
+                    is Result.Success -> {
+                        if (result.data) {
+                            updateUiState { copy(needDownloadConformation = true) }
+                        }
+                    }
+
+                    is Result.Error -> {
+                        when (result.error) {
+                            Error.AccessDenied -> updateUiState { copy(needDownloadPremiumService = true) }
+
+                            else -> handleError(result.error)
+                        }
                     }
                 }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        Error.AccessDenied -> updateUiState { copy(needDownloadPremiumService = true) }
-
-                        else -> handleError(result.error)
-                    }
-                }
+            } finally {
+                updateUiState { copy(isDownloadRequestLoading = false) }
             }
         }
     }
@@ -339,16 +345,18 @@ class SingleSerialViewModel @Inject constructor(
     }
 
     private suspend fun startDownload() {
+        if (uiState.value.isDownloadRequestLoading) return
         val serial = uiState.value.serial ?: return
-        updateUiState {
-            copy(videoDownloadState = SingleSerialContract.VideoDownloadState.IsDownloading)
-        }
-        emitSideEffect(
-            SingleSerialContract.Effect.ShowMessage(
-                UiText.StringResource(R.string.single_download_is_started)
-            )
-        )
+        updateUiState { copy(isDownloadRequestLoading = true) }
         try {
+            updateUiState {
+                copy(videoDownloadState = SingleSerialContract.VideoDownloadState.IsDownloading)
+            }
+            emitSideEffect(
+                SingleSerialContract.Effect.ShowMessage(
+                    UiText.StringResource(R.string.single_download_is_started)
+                )
+            )
             val handshakeSuccess = startDownloadUseCase(
                 videoModel = serial.toDomain(),
                 downloadUrl = RuntimeConfig.env.videoBaseUrl + serial.videoHash,
@@ -356,8 +364,11 @@ class SingleSerialViewModel @Inject constructor(
             )
             if (!handshakeSuccess) return
             emitSideEffect(SingleSerialContract.Effect.NavigateToDownload)
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
         } finally {
+            updateUiState { copy(isDownloadRequestLoading = false) }
         }
     }
 
@@ -372,6 +383,7 @@ class SingleSerialViewModel @Inject constructor(
     }
 
     private fun handleClickOnDownloadButton() {
+        if (uiState.value.isDownloadRequestLoading) return
         if (uiState.value.isDownloadedVideo) {
             emitSideEffect(SingleSerialContract.Effect.ShowMessage(UiText.StringResource(R.string.activity_single_already_download)))
             return

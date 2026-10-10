@@ -31,6 +31,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         // app
         private const val PREF_WATCH_TIME_FILM = "Pref_watch_time_film"
+        private const val PREF_OFFLINE_WATCH_TIME_SECONDS = "Pref_offline_watch_time_seconds"
 
         // Rate
         private const val PREF_REMEMBER_ME_DATE_RATE = "Pref_remember_me_date_rate"
@@ -126,6 +127,10 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     var allowedWatchTimeFilm: String?
         get() = sharedPreferences.getString(PREF_WATCH_TIME_FILM, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_WATCH_TIME_FILM, value) }
+
+    var offlineWatchTimeSeconds: Int
+        get() = sharedPreferences.getInt(PREF_OFFLINE_WATCH_TIME_SECONDS, 0)
+        set(value) = sharedPreferences.edit { it.putInt(PREF_OFFLINE_WATCH_TIME_SECONDS, value) }
 
     /** Background Music */
     var backgroundMusicState: Boolean

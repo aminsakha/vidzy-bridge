@@ -27,11 +27,12 @@ fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<DTO, ResponseErrorDto>.mapEntities
     getList: (DTO) -> List<ITEM>?,
     mapItem: (ITEM) -> DOMAIN,
     emptyError: Error = Error.EmptyResult,
+    allowEmpty: Boolean = false,
 ): Result<List<DOMAIN>> =
     when (this) {
         is NetworkResponse.Success -> {
             val items = getList(body)
-            if (items.isNullOrEmpty()) Result.Error(emptyError)
+            if (items == null || (items.isEmpty() && !allowEmpty)) Result.Error(emptyError)
             else Result.Success(items.map(mapItem))
         }
 

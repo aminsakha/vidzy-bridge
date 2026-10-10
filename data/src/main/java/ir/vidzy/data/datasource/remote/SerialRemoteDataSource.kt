@@ -21,6 +21,7 @@ class SerialRemoteDataSource @Inject constructor(private val serialApiService: S
                 getList = { it.result },
                 mapItem = { it.toDomain() },
                 emptyError = Error.Unknown,
+                allowEmpty = page > 1,
             )
 
     suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> =

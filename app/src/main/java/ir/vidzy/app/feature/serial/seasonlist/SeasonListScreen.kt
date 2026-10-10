@@ -125,6 +125,7 @@ private fun SeasonListScreen(
                     VideoReactionButtons(
                         modifier = Modifier.padding(top = 16.dp),
                         serialInfo = state.serialInfo,
+                        isLoading = state.isActivityInfoLoading,
                         onLikeClick = {
                             onAction(SeasonListContract.Action.OnLikeOrRemoveClicked)
                         },
