@@ -11,6 +11,9 @@ data object HomeRoute : NavKey
 data object ProfileRoute : NavKey
 
 @Serializable
+data object SearchRoute : NavKey
+
+@Serializable
 data object PhoneNumberRoute : NavKey
 
 @Serializable
@@ -24,6 +27,9 @@ data object AllCategoriesRoute : NavKey
 
 @Serializable
 data class CategoryStoriesRoute(val parentCategoryId: Long) : NavKey
+
+@Serializable
+data class PlayerRoute(val storyId: Long) : NavKey
 
 @Serializable
 data class OtpRoute(

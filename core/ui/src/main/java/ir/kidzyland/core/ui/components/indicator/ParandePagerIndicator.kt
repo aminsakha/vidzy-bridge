@@ -1,14 +1,27 @@
 package ir.kidzyland.core.ui.components.indicator
 
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import mx.platacard.pagerindicator.PagerIndicatorOrientation
@@ -25,10 +38,12 @@ fun ParandePagerIndicator(
     currentPageFraction: Float,
     modifier: Modifier = Modifier,
     style: ParandePagerIndicatorStyle = ParandePagerIndicatorStyle.WithContainer,
+    dotSpacing: Dp = 2.dp,
 ) {
     if (pageCount <= 0) return
 
     val lastPage = pageCount - 1
+    val withContainer = style == ParandePagerIndicatorStyle.WithContainer
     val indicatorPageFraction =
         rememberUpdatedState(
             newValue = currentPageFraction.coerceIn(0f, lastPage.toFloat()),
@@ -37,17 +52,15 @@ fun ParandePagerIndicator(
     Box(
         modifier =
             modifier
-                .size(width = 48.dp, height = 14.dp)
-                .then(
-                    if (style == ParandePagerIndicatorStyle.WithContainer) {
-                        Modifier.background(
+                .condition(withContainer, ifFalse = { size(width = 48.dp, height = 14.dp) }) {
+                    widthIn(min = 48.dp)
+                        .height(14.dp)
+                        .background(
                             color = ParandeTheme.colors.surfaceCard,
-                            shape = RoundedCornerShape(7.dp),
+                            shape = RoundedCornerShape(5.dp),
                         )
-                    } else {
-                        Modifier
-                    },
-                ),
+                        .padding(4.dp)
+                },
         contentAlignment = Alignment.Center,
     ) {
         PagerWormIndicator(
@@ -57,7 +70,7 @@ fun ParandePagerIndicator(
             dotColor = ParandeTheme.colors.tertiary,
             activeDotSize = 6.dp,
             minDotSize = 6.dp,
-            space = 2.dp,
+            space = dotSpacing,
             dotCount = pageCount,
             orientation = PagerIndicatorOrientation.Horizontal,
         )

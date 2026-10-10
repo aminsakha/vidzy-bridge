@@ -3,17 +3,30 @@ package ir.kidzyland.story.feature.categories.stories
 import androidx.paging.PagingData
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.story.*
+import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.models.story.CategoryDetails
+import ir.kidzyland.domain.models.story.CategoryStory
+import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.SearchedStoryState
+import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.repositories.IStoryRepository
 import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
 import ir.kidzyland.domain.usecases.story.GetCategoryByIdUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.test.*
-import org.junit.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Before
+import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CategoryStoriesViewModelTest {
@@ -71,6 +84,20 @@ class CategoryStoriesViewModelTest {
             assertEquals(
                 listOf(PARENT_ID to 15, CHILD_ID to 15),
                 repository.pagingRequests,
+            )
+        }
+
+    @Test
+    fun storyClickNavigatesWithSelectedStoryEntityId() =
+        runTest(dispatcher) {
+            val viewModel = FakeStoryRepository().createViewModel()
+            val storyEntityId = 78301L
+
+            viewModel.onAction(CategoryStoriesContract.Action.StoryClicked(storyEntityId))
+
+            assertEquals(
+                CategoryStoriesContract.Effect.NavigateToPlayer(storyEntityId),
+                viewModel.sideEffect.first(),
             )
         }
 

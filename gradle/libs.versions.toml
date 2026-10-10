@@ -41,7 +41,7 @@ yoyo = "2.4"
 # Compose
 composeBom = "2026.07.01"
 activityCompose = "1.13.0"
-navigation3 = "1.2.0-rc01"
+navigation3 = "1.2.0"
 composeShimmer = "1.3.3"
 composePagerIndicator = "0.0.9"
 
@@ -155,7 +155,6 @@ lifecycle-combine-livedata = { module = "com.github.Zhuinden:livedata-combinetup
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
-coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava", version.ref = "coroutines" }
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinxImmutable" }
 
 # Database
@@ -171,10 +170,7 @@ paging-compose = { module = "androidx.paging:paging-compose", version.ref = "pag
 # Media
 media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
 media3-exoplayer-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "media3" }
-media3-exoplayer-dash = { module = "androidx.media3:media3-exoplayer-dash", version.ref = "media3" }
 media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
-media3-common-ktx = { module = "androidx.media3:media3-common-ktx", version.ref = "media3" }
-media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 
 # Image Loading
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
@@ -197,16 +193,6 @@ androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTes
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 compose-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
-
-[bundles]
-media3 = [
-    "media3-exoplayer",
-    "media3-exoplayer-hls",
-    "media3-exoplayer-dash",
-    "media3-session",
-    "media3-common-ktx",
-    "media3-ui"
-]
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

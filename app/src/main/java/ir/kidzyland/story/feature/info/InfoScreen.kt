@@ -1,17 +1,13 @@
 package ir.kidzyland.story.feature.info
 
-import androidx.compose.foundation.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.*
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -19,14 +15,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import ir.kidzyland.core.ui.common.UiText
-import ir.kidzyland.core.ui.components.button.ParandeButton
-import ir.kidzyland.core.ui.components.button.ParandeButtonSize
-import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
+import ir.kidzyland.story.feature.info.component.INFO_ILLUSTRATION_ASPECT_RATIO
+import ir.kidzyland.story.feature.info.component.InfoBody
 
 @Composable
 fun InfoScreenRoot(
@@ -120,66 +115,6 @@ private fun InfoScreen(
     }
 }
 
-@Composable
-private fun InfoBody(
-    state: InfoContract.State,
-    onRetryClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        when {
-            state.isLoading -> ParandeLoadingIndicator()
-            state.errorMessage != null -> {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(
-                        text = state.errorMessage.asString(),
-                        style = ParandeTheme.typography.bodyMedium,
-                        color = ParandeTheme.colors.textOnSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                    ParandeButton(
-                        text = stringResource(R.string.info_retry),
-                        onClick = onRetryClick,
-                        size = ParandeButtonSize.Small,
-                    )
-                }
-            }
-
-            else -> InfoContent(content = state.content)
-        }
-    }
-}
-
-@Composable
-private fun InfoContent(content: String) {
-    val textColor = ParandeTheme.colors.textOnSurface
-    val annotatedContent =
-        remember(content, textColor) {
-            AnnotatedString.fromHtml(
-                htmlString = content,
-                linkStyles =
-                    TextLinkStyles(
-                        style =
-                            SpanStyle(
-                                color = textColor,
-                                textDecoration = TextDecoration.Underline,
-                            )
-                    ),
-            )
-        }
-
-    Text(
-        text = annotatedContent,
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        style = ParandeTheme.typography.bodyMedium,
-        color = textColor,
-        textAlign = TextAlign.Right,
-    )
-}
-
 @Preview(name = "درباره پرنده", showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
 private fun AboutUsPreview() {
@@ -241,5 +176,3 @@ private fun InfoLoadingPreview() {
         )
     }
 }
-
-private const val INFO_ILLUSTRATION_ASPECT_RATIO = 360f / 257f

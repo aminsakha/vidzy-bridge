@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.components.toast.ParandeToastHost
@@ -21,9 +20,7 @@ class MainActivity : ComponentActivity() {
             ProvideParandeTheme {
                 ParandeToastHost {
                     ParandeNavigation(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .safeDrawingPadding(),
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }

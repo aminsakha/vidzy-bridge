@@ -32,7 +32,6 @@ class Media3DownloadController
 constructor(
     @param:ApplicationContext private val context: Context,
     private val downloadManager: DownloadManager,
-    private val downloadIndex: DefaultDownloadIndex,
     private val downloadUseCase: DownloadUseCase,
     private val sendStoryDownloadedUseCase: SendStoryDownloadedUseCase,
     private val notificationManager: NotificationManager,
@@ -133,7 +132,7 @@ constructor(
     override suspend fun getDownload(entityId: Long): Download? =
         withContext(Dispatchers.IO) {
             try {
-                downloadIndex.getDownload(entityId.toString())
+                downloadManager.downloadIndex.getDownload(entityId.toString())
             } catch (_: Exception) {
                 null
             }
@@ -239,12 +238,12 @@ constructor(
             DownloadMetadata(
                 entityId = story.entityId,
                 audioHash = audioHash,
-                title = story.persianName ?: storyModel.englishName,
+                title = story.persianName ?: story.englishName,
                 thumbnail = story.previewImage ?: story.coverImage,
                 submitted = story.submitted,
                 rate = story.rate,
                 rateCount = story.rateCount,
-                categoryName = storyModel.category,
+                categoryName = story.category,
             )
 
         val request =
@@ -265,7 +264,7 @@ constructor(
             val results = mutableListOf<Download>()
             var cursor: DownloadCursor? = null
             try {
-                cursor = downloadIndex.getDownloads()
+                cursor = downloadManager.downloadIndex.getDownloads()
                 while (cursor.moveToNext()) {
                     results.add(cursor.download)
                 }

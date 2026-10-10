@@ -26,9 +26,13 @@ object CategoryStoriesContract {
         data object RetryClicked : Action
 
         data object BackClicked : Action
+
+        data class StoryClicked(val storyId: Long) : Action
     }
 
     sealed interface Effect {
         data object NavigateBack : Effect
+
+        data class NavigateToPlayer(val storyId: Long) : Effect
     }
 }

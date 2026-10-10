@@ -1,14 +1,12 @@
-@file:OptIn(UnstableApi::class)
+@file:Suppress("UnstableApiUsage")
 
 package ir.kidzyland.story.di
 
 import android.content.Context
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
-import androidx.media3.datasource.HttpDataSource
+import androidx.media3.datasource.*
 import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
-import androidx.media3.exoplayer.offline.DefaultDownloadIndex
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.scheduler.Requirements
 import androidx.media3.exoplayer.scheduler.Requirements.DEVICE_STORAGE_NOT_LOW
@@ -17,8 +15,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
-import ir.kidzyland.story.playback.data.Media3AuthHttpDataSourceFactory
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.Media3DownloadController
 import java.io.File
@@ -27,7 +25,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object Media3DownloadModule {
+object Media3Module {
 
     @Provides
     @Singleton
@@ -46,32 +44,35 @@ object Media3DownloadModule {
 
     @Provides
     @Singleton
-    fun provideDownloadIndex(databaseProvider: StandaloneDatabaseProvider): DefaultDownloadIndex =
-        DefaultDownloadIndex(databaseProvider)
-
-    @Provides
-    @Singleton
-    fun provideHttpDataSourceFactory(getTokenUseCase: GetTokenUseCase): HttpDataSource.Factory {
-        return Media3AuthHttpDataSourceFactory { getTokenUseCase() ?: "" }
+    fun provideMediaDataSourceFactory(getTokenUseCase: GetTokenUseCase): DataSource.Factory {
+        val httpDataSourceFactory = DefaultHttpDataSource.Factory()
+        return ResolvingDataSource.Factory(httpDataSourceFactory) { dataSpec ->
+            dataSpec.withAdditionalHeaders(
+                mapOf(
+                    "Authorization" to "Bearer ${getTokenUseCase().orEmpty()}",
+                    "App-Version" to BuildConfig.VERSION_NAME,
+                    "Origin" to "Android App",
+                    "Accept-Language" to "fa",
+                )
+            )
+        }
     }
 
-    @UnstableApi
     @Provides
     @Singleton
     fun provideDownloadManager(
         @ApplicationContext context: Context,
         databaseProvider: StandaloneDatabaseProvider,
         cache: SimpleCache,
-        httpDataSourceFactory: HttpDataSource.Factory,
+        mediaDataSourceFactory: DataSource.Factory,
     ): DownloadManager {
-        val downloadExecutor = Executor(Runnable::run)
         val downloadManager =
             DownloadManager(
                 context,
                 databaseProvider,
                 cache,
-                httpDataSourceFactory,
-                downloadExecutor,
+                mediaDataSourceFactory,
+                Executor(Runnable::run),
             )
 
         downloadManager.setRequirements(
@@ -79,7 +80,6 @@ object Media3DownloadModule {
         )
         downloadManager.setMaxParallelDownloads(1)
         downloadManager.setMinRetryCount(3)
-
         return downloadManager
     }
 

@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Parandeh</string>
-    <string name="story_notification_channel_name">Story playback</string>
     <string name="foreground_is_downloading">Downloading story</string>
     <string name="foreground_download_downloaded_percent">Downloaded %1$d%%</string>
     <string name="download_complete">Download complete</string>
@@ -36,4 +35,37 @@
     <string name="categories_error_description">لطفا بعد از چند دقیقه دوباره امتحان کن</string>
     <string name="categories_retry">امتحان دوباره</string>
     <string name="category_stories_all">همه</string>
+    <string name="player_suggested_stories_title">قصه‌های پیشنهادی</string>
+    <string name="player_suggested_stories_error">قصه‌های پیشنهادی الان در دسترس نیستن.</string>
+    <string name="player_suggested_stories_retry">دوباره تلاش کن</string>
+    <string name="search_hint">جستجوی قصه</string>
+    <string name="search_action">جستجو</string>
+    <string name="search_voice_action">جستجوی صوتی</string>
+    <string name="search_clear_action">پاک کردن جستجو</string>
+    <string name="search_voice_prompt">اسم قصه رو بگو</string>
+    <string name="search_voice_unavailable">جستجوی صوتی در این دستگاه در دسترس نیست.</string>
+    <string name="search_no_results">قصه ای پیدا نشد !</string>
+    <string name="search_suggested_stories">قصه های پیشنهادی</string>
+    <string name="search_error_title">متاسفانه جستجو انجام نشد!</string>
+    <string name="search_error_description">لطفا دوباره امتحان کن</string>
+    <string name="search_retry">امتحان دوباره</string>
+    <string name="player_back">بازگشت</string>
+    <string name="player_fullscreen">تمام‌صفحه</string>
+    <string name="player_gallery_error">تصاویر قصه الان در دسترس نیستن.</string>
+    <string name="player_rating">%1$.1f (%2$d نفر)</string>
+    <string name="player_show_more">بیشتر</string>
+    <string name="player_show_less">کمتر</string>
+    <string name="player_play">پخش قصه</string>
+    <string name="player_pause">توقف پخش</string>
+    <string name="player_seek">زمان پخش</string>
+    <string name="player_rewind">۱۰ ثانیه به عقب</string>
+    <string name="player_forward">۱۰ ثانیه به جلو</string>
+    <string name="player_favorite">افزودن به قصه‌های مورد علاقه</string>
+    <string name="player_unfavorite">حذف از قصه‌های مورد علاقه</string>
+    <string name="player_download">دانلود قصه</string>
+    <string name="player_share">اشتراک‌گذاری قصه</string>
+    <string name="share_menu_title">ارسال به ...</string>
+    <string name="story_share_description">سلام. من دارم یه قصه گوش میدم که خیلی باحاله. اسمش اینه: %s. تو هم برنامه پرنده رو نصب کن و این قصه و کلی قصه‌ی باحال دیگه رو گوش کن.</string>
+    <string name="story_details_add_to_favourites">رفت تو لیست قصه‌هایی که دوست داری</string>
+    <string name="story_details_remove_from_favourites">از لیست قصه‌هایی که دوست داری حذف شد.</string>
 </resources>
