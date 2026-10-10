@@ -133,3 +133,5 @@
 -keep class com.github.alexzhirkevich.qrose.** { *; }
 -keep class io.github.alexzhirkevich.qrose.** { *; }
 -keep class saman.zamani.persiandate.** { *; }
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
