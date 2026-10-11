@@ -8,9 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,11 +20,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -38,13 +44,14 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
             state.charactersError != null -> HomeSectionState.Error
             else -> HomeSectionState.Content
         },
-        modifier = Modifier.fillMaxWidth().height(98.dp),
+        modifier = Modifier.fillMaxWidth(),
         label = "HomeCharacters",
     ) { sectionState ->
         when (sectionState) {
             HomeSectionState.Loading -> LazyRow(
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.Bottom,
             ) {
                 items(7, key = { it }) { HomeCharacterCard(isLoading = true) }
             }
@@ -56,6 +63,7 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
             HomeSectionState.Content -> LazyRow(
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.Bottom,
             ) {
                 items(state.characters, key = CharacterUiModel::id) { character ->
                     HomeCharacterCard(character)
@@ -68,41 +76,51 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
 @Composable
 private fun HomeCharacterCard(character: CharacterUiModel? = null, isLoading: Boolean = false) {
     val shape = RoundedCornerShape(10.dp)
-    Box(
-        Modifier.size(109.dp, 98.dp).background(ParandeTheme.colors.borderDefault, shape),
-    ) {
+    var isImageLoading by remember(character?.imageUrl) {
+        mutableStateOf(character?.imageUrl != null)
+    }
+    Box(Modifier.width(109.dp).heightIn(min = 122.dp)) {
         Box(
-            Modifier.fillMaxSize().padding(bottom = 1.dp).clip(shape)
+            Modifier.align(Alignment.BottomCenter).size(109.dp, 98.dp)
+                .background(ParandeTheme.colors.borderDefault, shape)
+                .padding(bottom = 1.dp).clip(shape)
                 .background(ParandeTheme.colors.surfaceDisable)
                 .border(1.dp, ParandeTheme.colors.borderDefault, shape),
-            contentAlignment = Alignment.Center,
+        ) {
+            if (isLoading || isImageLoading) HomeCardShimmer()
+        }
+        Column(
+            Modifier.align(Alignment.BottomCenter).padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (isLoading) {
-                HomeCardShimmer()
+                Spacer(Modifier.size(70.dp, 80.dp))
             } else {
-                Column(
-                    Modifier.width(69.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    SubcomposeAsyncImage(
-                        model = character?.imageUrl,
-                        contentDescription = null,
-                        modifier = Modifier.size(42.dp, 48.dp),
-                        contentScale = ContentScale.Fit,
-                        loading = { HomeCardShimmer() },
-                        error = { Box(Modifier.fillMaxSize()) },
-                    )
-                    Text(
-                        character?.name.orEmpty(),
-                        modifier = Modifier.fillMaxWidth().basicMarquee(),
-                        style = ParandeTheme.typography.overlineMedium,
-                        color = ParandeTheme.colors.textOnSurface,
-                        maxLines = 1,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                SubcomposeAsyncImage(
+                    model = character?.imageUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.BottomCenter,
+                    onLoading = { isImageLoading = true },
+                    onSuccess = { isImageLoading = false },
+                    onError = { isImageLoading = false },
+                    loading = {
+                        Spacer(Modifier.size(70.dp, 80.dp))
+                    },
+                    error = { Box(Modifier.size(70.dp, 80.dp)) },
+                )
             }
+            Text(
+                character?.name.orEmpty(),
+                modifier = Modifier.fillMaxWidth().basicMarquee(),
+                style = ParandeTheme.typography.overlineMedium,
+                color = ParandeTheme.colors.textOnSurface,
+                maxLines = 1,
+                minLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

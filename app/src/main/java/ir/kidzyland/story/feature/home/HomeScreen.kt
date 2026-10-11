@@ -1,10 +1,15 @@
 package ir.kidzyland.story.feature.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -52,20 +57,27 @@ private fun HomeScreen(
     onAction: (HomeContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground)
-            .verticalScroll(rememberScrollState()),
+    BoxWithConstraints(
+        modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
     ) {
-        HomeHeader(onSearchClick = { onAction(HomeContract.Action.SearchClicked) })
-        Spacer(Modifier.height(24.dp))
-        HomeCategories(state, onAction)
-        Spacer(Modifier.height(24.dp))
-        HomeCharacters(state, onAction)
-        Spacer(Modifier.height(24.dp))
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column {
+                HomeHeader(onSearchClick = { onAction(HomeContract.Action.SearchClicked) })
+                Spacer(Modifier.height(24.dp))
+                HomeCategories(state, onAction)
+                Spacer(Modifier.height(24.dp))
+            }
+            HomeCharacters(state, onAction)
+        }
     }
 }
 
 @Preview(name = "خانه ـ بارگذاری", widthDp = 360, heightDp = 680, locale = "fa")
+@Preview(name = "خانه ـ صفحه بلند", widthDp = 412, heightDp = 900, locale = "fa")
 @Composable
 private fun HomeScreenPreview() {
     ProvideParandeTheme {

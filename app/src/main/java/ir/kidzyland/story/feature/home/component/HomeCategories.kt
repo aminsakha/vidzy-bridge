@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +25,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
@@ -33,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
@@ -59,7 +63,7 @@ internal fun HomeCategories(state: HomeContract.State, onAction: (HomeContract.A
             .clip(shape)
             .background(ParandeTheme.colors.primaryContainer)
             .border(1.dp, ParandeTheme.colors.borderVariant, shape)
-            .padding(vertical = 16.dp),
+            .padding(vertical = 17.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(Modifier
@@ -103,7 +107,9 @@ internal fun HomeCategories(state: HomeContract.State, onAction: (HomeContract.A
         ) { sectionState ->
             when (sectionState) {
                 HomeSectionState.Loading -> LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(7, key = { it }) { HomeCategoryCard(isLoading = true) }
+                    items(7, key = { it }) { index ->
+                        HomeCategoryCard(isLoading = true, hasShadow = index == 0)
+                    }
                 }
 
                 HomeSectionState.Error -> HomeSectionError {
@@ -111,9 +117,10 @@ internal fun HomeCategories(state: HomeContract.State, onAction: (HomeContract.A
                 }
 
                 HomeSectionState.Content -> LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(state.categories, key = CategoryUiModel::id) { category ->
+                    itemsIndexed(state.categories, key = { _, category -> category.id }) { index, category ->
                         HomeCategoryCard(
                             category,
+                            hasShadow = index == 0,
                             onClick = { onAction(HomeContract.Action.CategoryClicked(category.id)) })
                     }
                 }
@@ -126,6 +133,7 @@ internal fun HomeCategories(state: HomeContract.State, onAction: (HomeContract.A
 private fun HomeCategoryCard(
     category: CategoryUiModel? = null,
     isLoading: Boolean = false,
+    hasShadow: Boolean = false,
     onClick: () -> Unit = {}
 ) {
     val shape = RoundedCornerShape(10.dp)
@@ -136,6 +144,17 @@ private fun HomeCategoryCard(
             Box(
                 Modifier
                     .fillMaxSize()
+                    .condition(hasShadow) {
+                        dropShadow(
+                            shape = shape,
+                            shadow = Shadow(
+                                radius = 4.dp,
+                                spread = 0.dp,
+                                color = Color.Black.copy(alpha = 0.25f),
+                                offset = DpOffset(0.dp, 4.dp),
+                            ),
+                        )
+                    }
                     .clickable(enabled = category != null, role = Role.Button, onClick = onClick)
                     .background(ParandeTheme.colors.borderDefault, shape),
             ) {
