@@ -27,6 +27,10 @@ class HomeViewModel @Inject constructor(
 
     override fun onAction(action: HomeContract.Action) {
         when (action) {
+            HomeContract.Action.RetryClicked -> {
+                loadCategories()
+                loadCharacters()
+            }
             HomeContract.Action.CategoriesRetryClicked -> loadCategories()
             HomeContract.Action.CharactersRetryClicked -> loadCharacters()
             HomeContract.Action.CategoriesMoreClicked ->

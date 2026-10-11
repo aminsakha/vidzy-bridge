@@ -9,11 +9,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import ir.kidzyland.core.ui.components.error.ParandeSectionError
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.feature.home.HomeContract
 import ir.kidzyland.story.feature.home.model.CharacterUiModel
@@ -55,11 +56,10 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
             ) {
                 items(7, key = { it }) { HomeCharacterCard(isLoading = true) }
             }
-            HomeSectionState.Error -> Box(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
-                HomeSectionError(message = state.charactersError) {
-                    onAction(HomeContract.Action.CharactersRetryClicked)
-                }
-            }
+            HomeSectionState.Error -> ParandeSectionError(
+                onRetryClick = { onAction(HomeContract.Action.CharactersRetryClicked) },
+                modifier = Modifier.padding(horizontal = 24.dp),
+            )
             HomeSectionState.Content -> LazyRow(
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -100,6 +100,13 @@ private fun HomeCharacterCard(character: CharacterUiModel? = null, isLoading: Bo
                 SubcomposeAsyncImage(
                     model = character?.imageUrl,
                     contentDescription = null,
+                    // Keep the reference size while bounding overflow within the padded card width.
+                    modifier = Modifier.sizeIn(
+                        minWidth = 70.dp,
+                        minHeight = 80.dp,
+                        maxWidth = 93.dp,
+                        maxHeight = 104.dp,
+                    ),
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.BottomCenter,
                     onLoading = { isImageLoading = true },

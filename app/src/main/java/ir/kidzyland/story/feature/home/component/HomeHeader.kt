@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,13 +43,13 @@ internal fun HomeHeader(onSearchClick: () -> Unit) {
         Image(
             painterResource(R.drawable.home_feature_characters),
             stringResource(R.string.home_feature_characters),
-            Modifier.weight(1f).height(116.dp).clickable(role = Role.Button, onClick = {}),
+            Modifier.weight(1f).height(116.dp).width(168.dp).clickable(role = Role.Button, onClick = {}),
             contentScale = ContentScale.Fit,
         )
         Image(
             painterResource(R.drawable.home_feature_stories),
             stringResource(R.string.home_feature_stories),
-            Modifier.weight(1f).height(111.dp).clickable(role = Role.Button, onClick = {}),
+            Modifier.weight(1f).height(111.dp).width(168.dp).clickable(role = Role.Button, onClick = {}),
             contentScale = ContentScale.Fit,
         )
     }

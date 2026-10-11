@@ -2,9 +2,8 @@ package ir.kidzyland.core.ui.components.bottomnavBar
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
@@ -41,6 +40,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -150,7 +153,7 @@ private fun RowScope.ParandeBottomNavBarItem(
                 selected = selected,
             )
         },
-        modifier = Modifier.semantics { contentDescription = item.label },
+        modifier = Modifier.clip(RoundedCornerShape(8.dp)).semantics { contentDescription = item.label },
         enabled = onClick != null,
         colors =
             NavigationBarItemDefaults.colors(
@@ -168,76 +171,50 @@ private fun ParandeBottomNavItemContent(
     selected: Boolean,
 ) {
     val transition = updateTransition(targetState = selected, label = "BottomNavSelection")
-    val height by
-        transition.animateDp(
+    val selectionProgress by
+        transition.animateFloat(
             transitionSpec = {
                 spring(
                     dampingRatio = Spring.DampingRatioLowBouncy,
                     stiffness = Spring.StiffnessMedium,
                 )
             },
-            label = "BottomNavItemHeight",
+            label = "BottomNavItemSelection",
         ) { isSelected ->
-            if (isSelected) 40.dp else 32.dp
+            if (isSelected) 1f else 0f
         }
-    val horizontalPadding by
-        transition.animateDp(
-            transitionSpec = {
-                spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                )
-            },
-            label = "BottomNavItemHorizontalPadding",
-        ) { isSelected ->
-            if (isSelected) 8.dp else 0.dp
-        }
-    val verticalPadding by
-        transition.animateDp(
-            transitionSpec = {
-                spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                )
-            },
-            label = "BottomNavItemVerticalPadding",
-        ) { isSelected ->
-            if (isSelected) 4.dp else 0.dp
-        }
-    val containerColor by
-        transition.animateColor(
+    val containerAlpha by
+        transition.animateFloat(
             transitionSpec = { tween(durationMillis = 150) },
-            label = "BottomNavItemContainerColor",
+            label = "BottomNavItemContainerAlpha",
         ) { isSelected ->
-            if (isSelected) {
-                ParandeTheme.colors.brandPrimary
-            } else {
-                ParandeTheme.colors.brandPrimary.copy(alpha = 0f)
-            }
+            if (isSelected) 1f else 0f
         }
-    val cornerRadius by
-        transition.animateDp(
-            transitionSpec = { tween(durationMillis = 150) },
-            label = "BottomNavItemCornerRadius",
-        ) { isSelected ->
-            if (isSelected) 8.dp else 6.dp
-        }
-    val itemShape = RoundedCornerShape(cornerRadius)
+    val containerColor = ParandeTheme.colors.brandPrimary
 
     Row(
         modifier =
             Modifier
-                .height(height)
-                .clip(itemShape)
-                .background(containerColor)
-                .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+                .height(40.dp)
+                .drawBehind {
+                    val progress = selectionProgress
+                    val height = (32 + 8 * progress).dp.toPx()
+                    val horizontalInset = 8.dp.toPx() * (1 - progress)
+                    drawRoundRect(
+                        color = containerColor.copy(alpha = containerAlpha),
+                        topLeft = Offset(horizontalInset, (size.height - height) / 2),
+                        size = Size((size.width - 2 * horizontalInset).coerceAtLeast(0f), height),
+                        cornerRadius = CornerRadius((6 + 2 * progress).dp.toPx()),
+                    )
+                }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ParandeBottomNavIcon(item = item)
 
-        AnimatedVisibility(
-            visible = selected,
+        transition.AnimatedVisibility(
+            visible = { it },
             enter =
                 expandHorizontally(
                     animationSpec =

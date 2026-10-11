@@ -15,6 +15,7 @@ object HomeContract {
     )
 
     sealed interface Action {
+        data object RetryClicked : Action
         data object CategoriesRetryClicked : Action
         data object CharactersRetryClicked : Action
         data object CategoriesMoreClicked : Action

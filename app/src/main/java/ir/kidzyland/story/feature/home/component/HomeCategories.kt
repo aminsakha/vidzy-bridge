@@ -35,18 +35,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
-import ir.kidzyland.core.ui.common.UiText
-import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
+import ir.kidzyland.core.ui.components.error.ParandeSectionError
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
@@ -55,11 +53,27 @@ import ir.kidzyland.story.feature.home.HomeContract
 
 @Composable
 internal fun HomeCategories(state: HomeContract.State, onAction: (HomeContract.Action) -> Unit) {
+    Crossfade(
+        targetState = !state.isCategoriesLoading && state.hasCategoriesError,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+        label = "HomeCategoriesError",
+    ) { hasError ->
+        if (hasError) {
+            ParandeSectionError(
+                onRetryClick = { onAction(HomeContract.Action.CategoriesRetryClicked) },
+            )
+        } else {
+            HomeCategoriesCard(state, onAction)
+        }
+    }
+}
+
+@Composable
+private fun HomeCategoriesCard(state: HomeContract.State, onAction: (HomeContract.Action) -> Unit) {
     val shape = RoundedCornerShape(10.dp)
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
             .clip(shape)
             .background(ParandeTheme.colors.primaryContainer)
             .border(1.dp, ParandeTheme.colors.borderVariant, shape)
@@ -95,28 +109,20 @@ internal fun HomeCategories(state: HomeContract.State, onAction: (HomeContract.A
             )
         }
         Crossfade(
-            targetState = when {
-                state.isCategoriesLoading -> HomeSectionState.Loading
-                state.hasCategoriesError -> HomeSectionState.Error
-                else -> HomeSectionState.Content
-            },
+            targetState = state.isCategoriesLoading,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(137.dp),
             label = "HomeCategories",
-        ) { sectionState ->
-            when (sectionState) {
-                HomeSectionState.Loading -> LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ) { isLoading ->
+            if (isLoading) {
+                LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(7, key = { it }) { index ->
                         HomeCategoryCard(isLoading = true, hasShadow = index == 0)
                     }
                 }
-
-                HomeSectionState.Error -> HomeSectionError {
-                    onAction(HomeContract.Action.CategoriesRetryClicked)
-                }
-
-                HomeSectionState.Content -> LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            } else {
+                LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(state.categories, key = { _, category -> category.id }) { index, category ->
                         HomeCategoryCard(
                             category,
@@ -208,27 +214,6 @@ internal fun HomeCardShimmer() {
         .fillMaxSize()
         .condition(!isInspection) { shimmer() }
         .background(ParandeTheme.colors.surfaceDisable))
-}
-
-@Composable
-internal fun HomeSectionError(message: UiText? = null, onRetry: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            message?.asString() ?: stringResource(R.string.error_server_unknown),
-            style = ParandeTheme.typography.bodyMedium,
-            color = ParandeTheme.colors.textOnSurface,
-            textAlign = TextAlign.Center,
-        )
-        ParandeButton(
-            stringResource(R.string.categories_retry),
-            onRetry,
-            size = ParandeButtonSize.Small
-        )
-    }
 }
 
 internal enum class HomeSectionState { Loading, Content, Error }
