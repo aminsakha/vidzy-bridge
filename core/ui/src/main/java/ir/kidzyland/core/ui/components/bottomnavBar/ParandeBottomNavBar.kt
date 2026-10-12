@@ -31,7 +31,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,14 +43,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.R
 import ir.kidzyland.core.ui.components.button.ParandeButtonColor
@@ -100,36 +97,34 @@ fun ParandeBottomNavBar(
             hasBorder = true,
         )
 
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Row(
-                modifier =
-                    Modifier
-                        .matchParentSize()
-                        .padding(horizontal = 8.dp)
-                        .selectableGroup(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ParandeBottomNavBarItem(
-                    item = ParandeBottomNavItem.Home,
-                    selected = selectedItem == ParandeBottomNavItem.Home,
-                    onClick = onHomeClick,
-                )
-                ParandeBottomNavBarItem(
-                    item = ParandeBottomNavItem.Profile,
-                    selected = selectedItem == ParandeBottomNavItem.Profile,
-                    onClick = onProfileClick,
-                )
-                ParandeBottomNavBarItem(
-                    item = ParandeBottomNavItem.Garden,
-                    selected = selectedItem == ParandeBottomNavItem.Garden,
-                    onClick = onGardenClick,
-                )
-                ParandeBottomNavBarItem(
-                    item = ParandeBottomNavItem.Market,
-                    selected = selectedItem == ParandeBottomNavItem.Market,
-                    onClick = onMarketClick,
-                )
-            }
+        Row(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .padding(horizontal = 8.dp)
+                    .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ParandeBottomNavBarItem(
+                item = ParandeBottomNavItem.Home,
+                selected = selectedItem == ParandeBottomNavItem.Home,
+                onClick = onHomeClick,
+            )
+            ParandeBottomNavBarItem(
+                item = ParandeBottomNavItem.Profile,
+                selected = selectedItem == ParandeBottomNavItem.Profile,
+                onClick = onProfileClick,
+            )
+            ParandeBottomNavBarItem(
+                item = ParandeBottomNavItem.Garden,
+                selected = selectedItem == ParandeBottomNavItem.Garden,
+                onClick = onGardenClick,
+            )
+            ParandeBottomNavBarItem(
+                item = ParandeBottomNavItem.Market,
+                selected = selectedItem == ParandeBottomNavItem.Market,
+                onClick = onMarketClick,
+            )
         }
     }
 }

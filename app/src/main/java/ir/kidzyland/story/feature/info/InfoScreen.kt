@@ -11,17 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -78,73 +75,71 @@ private fun InfoScreen(
             }
         )
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Box(
-            modifier = modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
-            contentAlignment = Alignment.TopCenter,
+    Box(
+        modifier = modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxHeight().fillMaxWidth().widthIn(max = 360.dp)
         ) {
-            BoxWithConstraints(
-                modifier = Modifier.fillMaxHeight().fillMaxWidth().widthIn(max = 360.dp)
-            ) {
-                val illustrationHeight = maxWidth / INFO_ILLUSTRATION_ASPECT_RATIO
+            val illustrationHeight = maxWidth / INFO_ILLUSTRATION_ASPECT_RATIO
 
-                Crossfade(
-                    targetState = state.isLoading to (state.errorMessage != null),
-                    modifier = Modifier.fillMaxSize(),
-                    label = "InfoContentState",
-                ) { (isLoading, hasError) ->
-                    when {
-                        isLoading ->
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                ParandeLoadingIndicator()
-                            }
-                        hasError ->
-                            ParandeFullScreenError(
-                                onRetryClick = { onAction(InfoContract.Action.RetryClicked) },
-                                description =
-                                    state.errorMessage
-                                        ?: UiText.StringResource(
-                                            ir.kidzyland.core.ui.R.string
-                                                .full_screen_error_description
-                                        ),
-                            )
-                        else ->
-                            Box(Modifier.fillMaxSize()) {
-                                if (pageType == InfoPageType.PrivacyPolicy) {
-                                    SubcomposeAsyncImage(
-                                        model = R.drawable.info_privacy_bottom_illustration,
-                                        contentDescription = null,
-                                        modifier =
-                                            Modifier.align(Alignment.BottomCenter)
-                                                .fillMaxWidth()
-                                                .aspectRatio(INFO_ILLUSTRATION_ASPECT_RATIO),
-                                        contentScale = ContentScale.FillWidth,
-                                    )
-                                }
-                                InfoContent(
-                                    content = state.content,
+            Crossfade(
+                targetState = state.isLoading to (state.errorMessage != null),
+                modifier = Modifier.fillMaxSize(),
+                label = "InfoContentState",
+            ) { (isLoading, hasError) ->
+                when {
+                    isLoading ->
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            ParandeLoadingIndicator()
+                        }
+                    hasError ->
+                        ParandeFullScreenError(
+                            onRetryClick = { onAction(InfoContract.Action.RetryClicked) },
+                            description =
+                                state.errorMessage
+                                    ?: UiText.StringResource(
+                                        ir.kidzyland.core.ui.R.string
+                                            .full_screen_error_description
+                                    ),
+                        )
+                    else ->
+                        Box(Modifier.fillMaxSize()) {
+                            if (pageType == InfoPageType.PrivacyPolicy) {
+                                SubcomposeAsyncImage(
+                                    model = R.drawable.info_privacy_bottom_illustration,
+                                    contentDescription = null,
                                     modifier =
-                                        Modifier.fillMaxSize()
-                                            .padding(
-                                                top = 96.dp,
-                                                start = 24.dp,
-                                                end = 24.dp,
-                                                bottom =
-                                                    if (pageType == InfoPageType.PrivacyPolicy)
-                                                        illustrationHeight
-                                                    else 24.dp,
-                                            ),
+                                        Modifier.align(Alignment.BottomCenter)
+                                            .fillMaxWidth()
+                                            .aspectRatio(INFO_ILLUSTRATION_ASPECT_RATIO),
+                                    contentScale = ContentScale.FillWidth,
                                 )
                             }
-                    }
+                            InfoContent(
+                                content = state.content,
+                                modifier =
+                                    Modifier.fillMaxSize()
+                                        .padding(
+                                            top = 96.dp,
+                                            start = 24.dp,
+                                            end = 24.dp,
+                                            bottom =
+                                                if (pageType == InfoPageType.PrivacyPolicy)
+                                                    illustrationHeight
+                                                else 24.dp,
+                                        ),
+                            )
+                        }
                 }
-                ParandeTopBar(
-                    title = title,
-                    actionOneIcon = R.drawable.ic_login_back,
-                    onActionOneClick = { onAction(InfoContract.Action.BackClicked) },
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
-                )
             }
+            ParandeTopBar(
+                title = title,
+                actionOneIcon = R.drawable.ic_login_back,
+                onActionOneClick = { onAction(InfoContract.Action.BackClicked) },
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+            )
         }
     }
 }
