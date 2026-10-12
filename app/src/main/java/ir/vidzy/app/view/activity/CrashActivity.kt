@@ -34,7 +34,8 @@ class CrashActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_crash)
 
-        intent.extras?.apply {
+        // Report once; recreation (e.g. rotation) must not resend the crash.
+        if (savedInstanceState == null) intent.extras?.apply {
             val title = getString(CRASH_TITLE_EXTRA)
             val stacktrace = getString(CRASH_STACKTRACE_EXTRA)
 
