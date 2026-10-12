@@ -7,15 +7,20 @@ internal fun resolveSearchContentState(
     hasActiveSearch: Boolean,
     refreshLoadState: LoadState,
     itemCount: Int,
-    firstItemIsSearchResult: Boolean?,
+    suggestionsLoadState: SearchContract.SuggestionsLoadState,
 ): SearchContentState =
     when {
         query.trim().length < MIN_QUERY_LENGTH -> SearchContentState.Default
         !hasActiveSearch -> SearchContentState.Pending
         refreshLoadState is LoadState.Loading -> SearchContentState.Loading
         refreshLoadState is LoadState.Error -> SearchContentState.Error
-        firstItemIsSearchResult == false -> SearchContentState.Empty
         itemCount > 0 -> SearchContentState.Content
+        refreshLoadState is LoadState.NotLoading -> when (suggestionsLoadState) {
+            SearchContract.SuggestionsLoadState.NotRequested,
+            SearchContract.SuggestionsLoadState.Loading -> SearchContentState.Loading
+            SearchContract.SuggestionsLoadState.Success,
+            SearchContract.SuggestionsLoadState.Error -> SearchContentState.Empty
+        }
         else -> SearchContentState.Pending
     }
 

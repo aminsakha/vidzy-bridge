@@ -68,6 +68,7 @@ class HomeViewModel @Inject constructor(
                     copy(
                         categories = result.data.take(7).map { it.toPresentation() },
                         isCategoriesLoading = false,
+                        hasCategoriesError = false,
                     )
                 }
                 is Result.Error -> updateUiState {

@@ -31,8 +31,21 @@ internal class SearchPreviewProvider : PreviewParameterProvider<SearchPreviewSce
         SearchPreviewScenario(
             name = "جستجو - بدون نتیجه",
             contentState = SearchContentState.Empty,
-            state = SearchContract.State(query = "قصه ناشناخته", hasActiveSearch = true),
-            stories = previewSuggestedStories,
+            state = SearchContract.State(
+                query = "قصه ناشناخته",
+                hasActiveSearch = true,
+                suggestions = previewSuggestedStories,
+                suggestionsLoadState = SearchContract.SuggestionsLoadState.Success,
+            ),
+        ),
+        SearchPreviewScenario(
+            name = "جستجو - بدون پیشنهاد",
+            contentState = SearchContentState.Empty,
+            state = SearchContract.State(
+                query = "قصه ناشناخته",
+                hasActiveSearch = true,
+                suggestionsLoadState = SearchContract.SuggestionsLoadState.Success,
+            ),
         ),
         SearchPreviewScenario(
             name = "جستجو - خطا",

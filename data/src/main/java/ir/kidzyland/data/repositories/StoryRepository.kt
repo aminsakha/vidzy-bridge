@@ -8,7 +8,6 @@ import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.domain.models.story.CategoryDetails
 import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.models.story.HLSItem
-import ir.kidzyland.domain.models.story.SearchedStoryState
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.models.story.StoryCharacter
 import ir.kidzyland.domain.repositories.IStoryRepository
@@ -25,9 +24,12 @@ constructor(
     override suspend fun getSearchedStories(
         pageSize: Int,
         storyName: String,
-    ): Flow<PagingData<SearchedStoryState>> {
+    ): Flow<PagingData<Story>> {
         return remoteStoryDataSource.getSearchedStories(pageSize = pageSize, storyName).flow
     }
+
+    override suspend fun getMostFavoriteStories(): Result<List<Story>> =
+        remoteStoryDataSource.getMostFavoriteStories()
 
     override suspend fun getSingleStory(entityId: Long): Result<Story> {
         return remoteStoryDataSource.getStory(entityId)
@@ -62,7 +64,7 @@ constructor(
     }
 
     override suspend fun getAllStoryCategories(
-        limitedCategories: List<String>?
+        limitedCategories: List<String>?,
     ): Result<List<Category>> {
         return remoteStoryDataSource.getAllStoryCategories()
     }

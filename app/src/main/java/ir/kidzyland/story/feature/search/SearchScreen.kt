@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -24,6 +25,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -49,7 +51,9 @@ fun SearchScreenRoot(
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val stories = viewModel.stories.collectAsLazyPagingItems()
+    val pagingRequest by viewModel.stories.collectAsStateWithLifecycle()
+    val (requestId, storiesFlow) = pagingRequest
+    val stories = storiesFlow.collectAsLazyPagingItems()
     val toastHost = LocalParandeToastHost.current
     val voicePrompt = stringResource(R.string.search_voice_prompt)
     val voiceSearchLauncher =
@@ -78,12 +82,21 @@ fun SearchScreenRoot(
     val contentState =
         resolveSearchContentState(
             query = state.query,
-            hasActiveSearch = state.hasActiveSearch,
+            hasActiveSearch = state.hasActiveSearch && requestId > 0,
             refreshLoadState = stories.loadState.refresh,
             itemCount = stories.itemCount,
-            firstItemIsSearchResult =
-                if (stories.itemCount > 0) stories.peek(0)?.isSearchResult else null,
+            suggestionsLoadState = state.suggestionsLoadState,
         )
+
+    LaunchedEffect(requestId, stories.loadState, stories.itemCount, state.hasActiveSearch) {
+        if (
+            requestId > 0 && state.hasActiveSearch &&
+            stories.loadState.refresh is LoadState.NotLoading &&
+            stories.loadState.append.endOfPaginationReached && stories.itemCount == 0
+        ) {
+            viewModel.onAction(SearchContract.Action.EmptySearchCompleted(requestId))
+        }
+    }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
@@ -152,7 +165,7 @@ private fun SearchScreen(
 
                 SearchContentState.Empty ->
                     SearchEmpty(
-                        stories = stories,
+                        stories = state.suggestions,
                         onStoryClick = onStoryClick,
                     )
 

@@ -154,7 +154,13 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                         )
                     }
                     entry<SearchRoute> {
-                        SearchScreenRoot(onStoryClick = {})
+                        SearchScreenRoot(
+                            onStoryClick = { storyId ->
+                                if (backStack.lastOrNull() is SearchRoute) {
+                                    backStack.add(PlayerRoute(storyId))
+                                }
+                            },
+                        )
                     }
                     entry<PhoneNumberRoute> {
                         PhoneNumberScreenRoot(

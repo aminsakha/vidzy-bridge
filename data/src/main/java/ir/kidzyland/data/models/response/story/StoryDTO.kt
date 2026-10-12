@@ -104,12 +104,3 @@ private fun String?.toImageUrl(imageBaseUrl: String): String? =
     takeUnless { it.isNullOrBlank() }?.let { path ->
         if (path.startsWith("http://") || path.startsWith("https://")) path else imageBaseUrl + path
     }
-
-typealias IsSearched = Boolean
-
-typealias SearchedStoryState = Pair<IsSearched, Story>
-
-internal fun StoryDTO.toDomain(
-    isSearched: IsSearched,
-    imageBaseUrl: String,
-): SearchedStoryState = isSearched to toSuggestedStoryDomain(imageBaseUrl)

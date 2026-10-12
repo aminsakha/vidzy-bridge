@@ -1,98 +1,91 @@
 package ir.kidzyland.story.feature.search
 
 import androidx.lifecycle.viewModelScope
-import androidx.paging.*
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.story.GetMostFavoriteStoriesUseCase
 import ir.kidzyland.domain.usecases.story.GetSearchedStoriesUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.search.model.SearchStoryUiModel
 import ir.kidzyland.story.feature.search.model.toPresentation
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SearchViewModel
 @Inject
 constructor(
     private val getSearchedStoriesUseCase: GetSearchedStoriesUseCase,
+    private val getMostFavoriteStoriesUseCase: GetMostFavoriteStoriesUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<SearchContract.State, SearchContract.Action, SearchContract.Effect>(
         initialUiState = SearchContract.State(),
     ) {
     private val searchRequests = MutableStateFlow("" to SearchContract.InputType.Text)
 
-    val stories: Flow<PagingData<SearchStoryUiModel>> =
-        searchRequests
-            .map { (query, inputType) -> query.trim() to inputType }
-            .distinctUntilChanged()
-            .debounce(SEARCH_DEBOUNCE_MILLIS.milliseconds)
-            .onEach { (query, inputType) ->
-                if (query.length >= MIN_QUERY_LENGTH) {
-                    updateUiState {
-                        if (this.query.trim() == query && this.inputType == inputType) {
-                            copy(hasActiveSearch = true)
-                        } else {
-                            this
-                        }
-                    }
-                    sendEventUseCase(
-                        AppAnalyticsEvents.SearchQueryEnter(
-                            searchQuery = query,
-                            searchType =
-                                when (inputType) {
-                                    SearchContract.InputType.Text -> SEARCH_TYPE_TEXT
-                                    SearchContract.InputType.Voice -> SEARCH_TYPE_VOICE
-                                },
-                            sourceScreen = AppAnalyticsEvents.SourceScreens.SEARCH,
-                        )
+    private var currentRequestId = 0L
+    private var suggestionsJob: Job? = null
+    // Bind refresh callbacks to their paging request, never to a newer text-field value.
+    private val pagingRequests = MutableStateFlow(
+        0L to flowOf(PagingData.empty<SearchStoryUiModel>()),
+    )
+    val stories = pagingRequests.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            searchRequests.collectLatest { (rawQuery, inputType) ->
+                val requestId = ++currentRequestId
+                pagingRequests.value = 0L to flowOf(PagingData.empty())
+                val query = rawQuery.trim()
+                if (query.length < MIN_QUERY_LENGTH) return@collectLatest
+                delay(SEARCH_DEBOUNCE_MILLIS)
+                sendEventUseCase(
+                    AppAnalyticsEvents.SearchQueryEnter(
+                        searchQuery = query,
+                        searchType = when (inputType) {
+                            SearchContract.InputType.Text -> SEARCH_TYPE_TEXT
+                            SearchContract.InputType.Voice -> SEARCH_TYPE_VOICE
+                        },
+                        sourceScreen = AppAnalyticsEvents.SourceScreens.SEARCH,
                     )
+                )
+                coroutineScope {
+                    val pages = getSearchedStoriesUseCase(pageSize = PAGE_SIZE, storyName = query)
+                        .map { pagingData -> pagingData.map { it.toPresentation() } }
+                        .cachedIn(this)
+                    pagingRequests.value = requestId to pages
+                    updateUiState { copy(hasActiveSearch = true) }
+                    // Keep this query's Paging cache alive until the next input cancels it.
+                    awaitCancellation()
                 }
             }
-            .flatMapLatest { (query, _) ->
-                if (query.length < MIN_QUERY_LENGTH) {
-                    flowOf(PagingData.empty())
-                } else {
-                    getSearchedStoriesUseCase(
-                        pageSize = PAGE_SIZE,
-                        storyName = query,
-                    ).map { pagingData ->
-                        pagingData.map { story -> story.toPresentation() }
-                    }
-                }
-            }
-            .cachedIn(viewModelScope)
+        }
+    }
 
     override fun onAction(action: SearchContract.Action) {
         when (action) {
-            is SearchContract.Action.QueryChanged -> {
-                updateUiState {
-                    copy(
-                        query = action.query,
-                        inputType = SearchContract.InputType.Text,
-                        hasActiveSearch = false,
-                    )
-                }
-                searchRequests.value = action.query to SearchContract.InputType.Text
-            }
+            is SearchContract.Action.QueryChanged ->
+                changeQuery(action.query, SearchContract.InputType.Text)
 
-            is SearchContract.Action.VoiceQueryReceived -> {
-                updateUiState {
-                    copy(
-                        query = action.query,
-                        inputType = SearchContract.InputType.Voice,
-                        hasActiveSearch = false,
-                    )
-                }
-                searchRequests.value = action.query to SearchContract.InputType.Voice
-            }
+            is SearchContract.Action.VoiceQueryReceived ->
+                changeQuery(action.query, SearchContract.InputType.Voice)
 
             SearchContract.Action.VoiceSearchUnavailable -> {
                 emitSideEffect(
@@ -102,15 +95,51 @@ constructor(
                 )
             }
 
-            SearchContract.Action.ClearClicked -> {
-                updateUiState {
+            SearchContract.Action.ClearClicked -> changeQuery("", SearchContract.InputType.Text)
+            is SearchContract.Action.EmptySearchCompleted -> {
+                if (uiState.value.suggestionsLoadState == SearchContract.SuggestionsLoadState.NotRequested) {
+                    loadSuggestions(action.requestId)
+                }
+            }
+        }
+    }
+
+    private fun changeQuery(query: String, inputType: SearchContract.InputType) {
+        if (query == uiState.value.query && inputType == uiState.value.inputType) return
+        suggestionsJob?.cancel()
+        updateUiState {
+            copy(
+                query = query,
+                inputType = inputType,
+                hasActiveSearch = false,
+                suggestions = emptyList(),
+                suggestionsLoadState = SearchContract.SuggestionsLoadState.NotRequested,
+            )
+        }
+        searchRequests.value = query to inputType
+    }
+
+    private fun loadSuggestions(requestId: Long) {
+        if (
+            requestId != currentRequestId ||
+            !uiState.value.hasActiveSearch ||
+            suggestionsJob?.isActive == true
+        ) return
+        updateUiState { copy(suggestionsLoadState = SearchContract.SuggestionsLoadState.Loading) }
+        suggestionsJob = viewModelScope.launch {
+            val result = getMostFavoriteStoriesUseCase()
+            ensureActive()
+            if (requestId != currentRequestId || !uiState.value.hasActiveSearch) return@launch
+            when (result) {
+                is Result.Success -> updateUiState {
                     copy(
-                        query = "",
-                        inputType = SearchContract.InputType.Text,
-                        hasActiveSearch = false,
+                        suggestions = result.data.map { it.toPresentation() },
+                        suggestionsLoadState = SearchContract.SuggestionsLoadState.Success,
                     )
                 }
-                searchRequests.value = "" to SearchContract.InputType.Text
+                is Result.Error -> updateUiState {
+                    copy(suggestionsLoadState = SearchContract.SuggestionsLoadState.Error)
+                }
             }
         }
     }

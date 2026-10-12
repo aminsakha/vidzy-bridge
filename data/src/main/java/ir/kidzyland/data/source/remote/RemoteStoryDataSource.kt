@@ -20,7 +20,6 @@ import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.domain.models.story.CategoryDetails
 import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.models.story.HLSItem
-import ir.kidzyland.domain.models.story.SearchedStoryState
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.models.story.StoryCharacter
 import java.net.HttpURLConnection
@@ -29,6 +28,10 @@ import javax.inject.Singleton
 
 @Singleton
 class RemoteStoryDataSource @Inject constructor(private val storyApiService: StoryApiService) {
+
+    private var cachedMostFavoriteStories: List<Story>? = null
+    private var cachedCategories: List<Category>? = null
+    private var cachedCharacters: List<StoryCharacter>? = null
 
     suspend fun getStory(entityId: Long): Result<Story> {
 
@@ -67,7 +70,7 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
     }
 
     /** Search For stories */
-    suspend fun getSearchedStories(pageSize: Int, name: String): Pager<Int, SearchedStoryState> {
+    suspend fun getSearchedStories(pageSize: Int, name: String): Pager<Int, Story> {
         val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
         return Pager(
             config =
@@ -87,16 +90,33 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
     }
 
     suspend fun getAllStoryCategories(): Result<List<Category>> {
+        cachedCategories?.let { return Result.Success(it) }
         val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
         return storyApiService
             .getAllStoryCategories()
-            .mapEntitiesOrError(
+            .mapEntitiesAllowEmpty(
                 getList = { it.result },
                 mapItem = { it.toDomain(imageBaseUrl) },
             )
+            .also { result ->
+                if (result is Result.Success) cachedCategories = result.data
+            }
+    }
+
+    suspend fun getMostFavoriteStories(): Result<List<Story>> {
+        cachedMostFavoriteStories?.let { return Result.Success(it) }
+        val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
+        val response = storyApiService.mostFavoritesStories(offset = 0, size = 5)
+        return response.mapEntitiesAllowEmpty(
+            getList = { it.result },
+            mapItem = { it.toSuggestedStoryDomain(imageBaseUrl) },
+        ).also { result ->
+            if (result is Result.Success) cachedMostFavoriteStories = result.data
+        }
     }
 
     suspend fun getCharacters(): Result<List<StoryCharacter>> {
+        cachedCharacters?.let { return Result.Success(it) }
         val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
         return when (val response = storyApiService.getCharacters()) {
             is NetworkResponse.Success -> {
@@ -117,6 +137,8 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             is NetworkResponse.UnknownError -> Result.Error(Error.Unknown)
+        }.also { result ->
+            if (result is Result.Success) cachedCharacters = result.data
         }
     }
 

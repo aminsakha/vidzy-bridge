@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +25,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.paging.compose.LazyPagingItems
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.player.component.SuggestedStoryCard
@@ -33,7 +33,7 @@ import ir.kidzyland.story.feature.search.model.SearchStoryUiModel
 @Composable
 internal fun SearchEmpty(
     modifier: Modifier= Modifier,
-    stories: LazyPagingItems<SearchStoryUiModel>,
+    stories: List<SearchStoryUiModel>,
     onStoryClick: (Long) -> Unit,
 ) {
     LazyColumn(
@@ -61,32 +61,32 @@ internal fun SearchEmpty(
             }
         }
 
-        item(key = "search-empty-spacing") {
-            Spacer(modifier = Modifier.height(59.dp))
+        if (stories.isNotEmpty()) {
+            item(key = "search-empty-spacing") {
+                Spacer(modifier = Modifier.height(59.dp))
+            }
+
+            item(key = "search-suggestions-title") {
+                SearchSuggestionsTitle()
+            }
+
+            item(key = "search-suggestions-spacing") {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
 
-        item(key = "search-suggestions-title") {
-            SearchSuggestionsTitle()
-        }
-
-        item(key = "search-suggestions-spacing") {
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        items(
-            count = minOf(stories.itemCount, SUGGESTED_STORIES_LIMIT),
-            key = { index -> "suggested-${stories.peek(index)?.entityId}-$index" },
-        ) { index ->
-            stories[index]?.let { story ->
-                Column {
-                    SuggestedStoryCard(
-                        title = story.title,
-                        episode = story.episode,
-                        imageUrl = story.imageUrl,
-                        onClick = { onStoryClick(story.entityId) },
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
+        itemsIndexed(
+            items = stories,
+            key = { index, story -> "suggested-${story.entityId}-$index" },
+        ) { _, story ->
+            Column {
+                SuggestedStoryCard(
+                    title = story.title,
+                    episode = story.episode,
+                    imageUrl = story.imageUrl,
+                    onClick = { onStoryClick(story.entityId) },
+                )
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
@@ -112,5 +112,3 @@ private fun SearchSuggestionsTitle() {
         )
     }
 }
-
-private const val SUGGESTED_STORIES_LIMIT = 4

@@ -48,7 +48,7 @@ constructor(
                         copy(
                             categories = categories,
                             isLoading = false,
-                            hasError = categories.isEmpty(),
+                            hasError = false,
                         )
                     }
                 }
