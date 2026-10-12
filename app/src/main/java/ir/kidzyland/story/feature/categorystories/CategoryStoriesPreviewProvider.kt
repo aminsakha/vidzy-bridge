@@ -19,7 +19,7 @@ internal class CategoryStoriesPreviewProvider : PreviewParameterProvider<Categor
             state = CategoryStoriesContract.State(
                 parentCategoryId = 1L,
                 categoryName = "گویش‌ها",
-                children = listOf(
+                categoryFilters = listOf(
                     CategoryFilterUiModel(2L, "گویش فلان"),
                     CategoryFilterUiModel(3L, "گویش فلان"),
                 ),

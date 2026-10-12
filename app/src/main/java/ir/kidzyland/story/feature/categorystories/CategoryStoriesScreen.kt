@@ -104,7 +104,7 @@ private fun CategoryStoriesScreen(
                     )
                     ScreenContentState.Content -> CategoryStoriesGrid(
                         parentCategoryId = state.parentCategoryId,
-                        children = state.children,
+                        categoryFilters = state.categoryFilters,
                         selectedCategoryId = state.selectedCategoryId,
                         stories = stories,
                         onFilterSelected = { categoryId ->

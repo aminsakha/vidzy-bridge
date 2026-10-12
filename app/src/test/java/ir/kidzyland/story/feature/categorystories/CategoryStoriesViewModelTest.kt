@@ -57,7 +57,7 @@ class CategoryStoriesViewModelTest {
             )
             assertEquals("گویش‌ها", viewModel.uiState.value.categoryName)
             assertEquals(PARENT_ID, viewModel.uiState.value.selectedCategoryId)
-            assertEquals(listOf(CHILD_ID), viewModel.uiState.value.children.map { it.id })
+            assertEquals(listOf(CHILD_ID), viewModel.uiState.value.categoryFilters.map { it.id })
             assertEquals(emptyList<Pair<Long, Int>>(), repository.pagingRequests)
         }
 
@@ -148,7 +148,7 @@ class CategoryStoriesViewModelTest {
             return Result.Success(
                 CategoryDetails(
                     name = "گویش‌ها",
-                    children = listOf(CategoryDetails.Child(CHILD_ID, "گویش فلان")),
+                    categoryFilters = listOf(CategoryDetails.CategoryFilter(CHILD_ID, "گویش فلان")),
                 ),
             )
         }

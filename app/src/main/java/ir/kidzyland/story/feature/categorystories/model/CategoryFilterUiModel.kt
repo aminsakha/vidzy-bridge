@@ -7,7 +7,7 @@ data class CategoryFilterUiModel(
     val name: String,
 )
 
-internal fun CategoryDetails.Child.toPresentation() =
+internal fun CategoryDetails.CategoryFilter.toPresentation() =
     CategoryFilterUiModel(
         id = id,
         name = name,

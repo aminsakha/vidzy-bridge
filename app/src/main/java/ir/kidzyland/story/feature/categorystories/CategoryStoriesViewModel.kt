@@ -73,7 +73,7 @@ constructor(
             copy(
                 parentCategoryId = parentCategoryId,
                 categoryName = "",
-                children = emptyList(),
+                categoryFilters = emptyList(),
                 selectedCategoryId = parentCategoryId,
                 metadataLoadState = CategoryStoriesContract.MetadataLoadState.Loading,
             )
@@ -107,8 +107,8 @@ constructor(
                     updateUiState {
                         copy(
                             categoryName = result.data.name,
-                            children =
-                                result.data.children.map { child -> child.toPresentation() },
+                            categoryFilters =
+                                result.data.categoryFilters.map { filter -> filter.toPresentation() },
                             metadataLoadState = CategoryStoriesContract.MetadataLoadState.Success,
                         )
                     }

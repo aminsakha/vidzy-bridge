@@ -6,7 +6,7 @@ object CategoryStoriesContract {
     data class State(
         val parentCategoryId: Long? = null,
         val categoryName: String = "",
-        val children: List<CategoryFilterUiModel> = emptyList(),
+        val categoryFilters: List<CategoryFilterUiModel> = emptyList(),
         val selectedCategoryId: Long? = null,
         val metadataLoadState: MetadataLoadState = MetadataLoadState.Idle,
     )

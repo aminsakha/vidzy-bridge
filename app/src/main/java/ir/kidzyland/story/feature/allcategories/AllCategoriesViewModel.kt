@@ -18,7 +18,7 @@ constructor(
         AllCategoriesContract.State,
         AllCategoriesContract.Action,
         AllCategoriesContract.Effect,
-    >(initialUiState = AllCategoriesContract.State()) {
+        >(initialUiState = AllCategoriesContract.State()) {
 
     init {
         loadCategories()
@@ -29,6 +29,7 @@ constructor(
             AllCategoriesContract.Action.RetryClicked -> loadCategories()
             AllCategoriesContract.Action.BackClicked ->
                 emitSideEffect(AllCategoriesContract.Effect.NavigateBack)
+
             is AllCategoriesContract.Action.CategoryClicked ->
                 emitSideEffect(
                     AllCategoriesContract.Effect.NavigateToCategoryStories(action.categoryId),

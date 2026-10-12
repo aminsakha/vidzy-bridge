@@ -22,9 +22,9 @@ internal fun CategoryByIdResponseDto.toDomain(): CategoryDetails? {
     val category = singleResult ?: return null
     return CategoryDetails(
         name = category.name.orEmpty(),
-        children =
+        categoryFilters =
             category.children.orEmpty().map { child ->
-                CategoryDetails.Child(id = child.id, name = child.name.orEmpty())
+                CategoryDetails.CategoryFilter(id = child.id, name = child.name.orEmpty())
             },
     )
 }

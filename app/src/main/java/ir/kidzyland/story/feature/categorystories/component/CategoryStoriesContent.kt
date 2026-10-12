@@ -50,7 +50,7 @@ internal fun CategoryStoriesLoading() {
 @Composable
 internal fun CategoryStoriesGrid(
     parentCategoryId: Long?,
-    children: List<CategoryFilterUiModel>,
+    categoryFilters: List<CategoryFilterUiModel>,
     selectedCategoryId: Long?,
     stories: LazyPagingItems<CategoryStoryUiModel>,
     onFilterSelected: (Long) -> Unit,
@@ -63,21 +63,20 @@ internal fun CategoryStoriesGrid(
         contentPadding =
             PaddingValues(
                 start = 24.dp,
-                //   top = 66.dp,
                 end = 24.dp,
                 bottom = 24.dp,
             ),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (parentCategoryId != null && children.isNotEmpty()) {
+        if (parentCategoryId != null && categoryFilters.isNotEmpty()) {
             item(
                 key = "category-filters",
                 span = { GridItemSpan(maxLineSpan) },
             ) {
                 CategoryFilters(
                     parentCategoryId = parentCategoryId,
-                    children = children,
+                    categoryFilters = categoryFilters,
                     selectedCategoryId = selectedCategoryId,
                     onFilterSelected = onFilterSelected,
                     modifier = Modifier.fillMaxWidth(),
@@ -147,7 +146,7 @@ internal fun CategoryStoriesGrid(
 @Composable
 private fun CategoryFilters(
     parentCategoryId: Long,
-    children: List<CategoryFilterUiModel>,
+    categoryFilters: List<CategoryFilterUiModel>,
     selectedCategoryId: Long?,
     onFilterSelected: (Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -158,7 +157,7 @@ private fun CategoryFilters(
                 id = parentCategoryId,
                 name = stringResource(R.string.category_stories_all),
             ),
-        ) + children
+        ) + categoryFilters
 
     FlowRow(
         modifier = modifier.padding(bottom = 16.dp),
