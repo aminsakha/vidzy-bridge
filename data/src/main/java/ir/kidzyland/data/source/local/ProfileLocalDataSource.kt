@@ -1,15 +1,14 @@
 package ir.kidzyland.data.source.local
 
-import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.models.entity.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.models.profile.User
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class ProfileLocalDataSource
@@ -17,7 +16,6 @@ class ProfileLocalDataSource
 constructor(
     private val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
-    private val favDAO: FavDAO,
 ) {
 
     fun getUserProfile(): Flow<User?> = userDAO.getUser().map { it?.toDomain(true) }
@@ -40,7 +38,6 @@ constructor(
 
     suspend fun afterLogOutWorks() {
         userDAO.removeTable()
-        favDAO.removeAll()
         storyPreferences.clearAll()
     }
 

@@ -64,8 +64,6 @@
     <string name="player_share">اشتراک‌گذاری قصه</string>
     <string name="share_menu_title">ارسال به ...</string>
     <string name="story_share_description">سلام. من دارم یه قصه گوش میدم که خیلی باحاله. اسمش اینه: %s. تو هم برنامه پرنده رو نصب کن و این قصه و کلی قصه‌ی باحال دیگه رو گوش کن.</string>
-    <string name="story_details_add_to_favourites">رفت تو لیست قصه‌هایی که دوست داری</string>
-    <string name="story_details_remove_from_favourites">از لیست قصه‌هایی که دوست داری حذف شد.</string>
     <string name="profile_guest_title">خوش اومدی، دوست مهمان!</string>
     <string name="profile_guest_description">برای ذخیره قصه‌های مورد علاقه و ادامه ماجراجویی‌ها، وارد حساب کاربری‌ات شو یا ثبت‌نام کن.</string>
     <string name="profile_guest_login">ورود یا ثبت‌نام</string>

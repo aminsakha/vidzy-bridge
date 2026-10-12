@@ -5,19 +5,15 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
-import ir.kidzyland.data.models.entity.FavEntity
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.util.ImageGalleryConvertor
 
-@Database(entities = [UserEntity::class, FavEntity::class], version = 12, exportSchema = false)
+@Database(entities = [UserEntity::class], version = 13, exportSchema = false)
 @TypeConverters(ImageGalleryConvertor::class)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun userDAO(): UserDAO
-
-    abstract fun favDAO(): FavDAO
 
     companion object {
         val MIGRATION_1_2: Migration =
@@ -167,6 +163,13 @@ abstract class AppDatabase : RoomDatabase() {
             object : Migration(11, 12) {
                 override fun migrate(database: SupportSQLiteDatabase) {
                     database.execSQL("DROP TABLE IF EXISTS DownloadStoryEntity")
+                }
+            }
+
+        val MIGRATION_12_13 =
+            object : Migration(12, 13) {
+                override fun migrate(database: SupportSQLiteDatabase) {
+                    database.execSQL("DROP TABLE IF EXISTS FavEntity")
                 }
             }
     }

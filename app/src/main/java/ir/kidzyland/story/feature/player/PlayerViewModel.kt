@@ -10,9 +10,7 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
-import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
 import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
-import ir.kidzyland.domain.usecases.favorite.SaveInFavoritesUseCase
 import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
 import ir.kidzyland.domain.usecases.story.GetHLSUrlUsecase
 import ir.kidzyland.domain.usecases.story.GetStoryUsecase
@@ -42,14 +40,13 @@ constructor(
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val favoritePostUseCase: FavoritePostUseCase,
     private val unFavoritePostUseCase: UnFavoritePostUseCase,
-    private val saveInFavoritesUseCase: SaveInFavoritesUseCase,
-    private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) : MviViewModel<PlayerContract.State, PlayerContract.Action, PlayerContract.Effect>(
     initialUiState = PlayerContract.State(),
 ) {
     private var registerJob: Job? = null
     private var favoriteJob: Job? = null
+    private var confirmedFavorite = false
     private var playAfterRegistration = false
     private var hlsUrl: String? = null
 
@@ -99,9 +96,11 @@ constructor(
                 playAfterRegistration = false
                 emitSideEffect(PlayerContract.Effect.NavigateToLogin)
             }
+
             PlayerContract.Action.LoginDialogDismissed -> updateUiState {
                 copy(showLoginRequiredDialog = false)
             }
+
             PlayerContract.Action.ShareClicked -> uiState.value.details?.let { details ->
                 emitSideEffect(
                     PlayerContract.Effect.ShareStory(
@@ -143,6 +142,7 @@ constructor(
             when (val result = getStoryUsecase(storyId)) {
                 is Result.Success -> {
                     val slides = result.data.toSlides()
+                    confirmedFavorite = result.data.isFaved
                     updateUiState {
                         copy(
                             slides = slides,
@@ -227,16 +227,13 @@ constructor(
             updateUiState { copy(showLoginRequiredDialog = true) }
             return
         }
-        if (favoriteJob?.isActive == true) return
+        val isFavorite = !details.isFavorite
+        favoriteJob?.cancel()
+        updateUiState { copy(details = this.details?.copy(isFavorite = isFavorite)) }
         favoriteJob = applicationScope.launch {
             val result = try {
-                val response = if (details.isFavorite) unFavoritePostUseCase(details.favoritePostId)
-                else favoritePostUseCase(details.favoritePostId)
-                if (response is Result.Success) {
-                    if (details.isFavorite) deleteFavoriteUseCase(details.favoritePostId)
-                    else saveInFavoritesUseCase(details.favoritePostId)
-                }
-                response
+                if (isFavorite) favoritePostUseCase(details.favoritePostId)
+                else unFavoritePostUseCase(details.favoritePostId)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -244,20 +241,10 @@ constructor(
             }
             withContext(Dispatchers.Main.immediate) {
                 when (result) {
-                    is Result.Success -> {
-                        updateUiState { copy(details = this.details?.copy(isFavorite = !details.isFavorite)) }
-                        emitSideEffect(
-                            PlayerContract.Effect.ShowMessage(
-                                UiText.StringResource(
-                                    if (details.isFavorite) R.string.story_details_remove_from_favourites
-                                    else R.string.story_details_add_to_favourites
-                                ),
-                                isError = details.isFavorite,
-                            )
-                        )
-                    }
+                    is Result.Success -> confirmedFavorite = isFavorite
 
                     is Result.Error -> {
+                        updateUiState { copy(details = this.details?.copy(isFavorite = confirmedFavorite)) }
                         if (result.error == Error.NotLoggedIn) {
                             updateUiState { copy(showLoginRequiredDialog = true) }
                         } else {

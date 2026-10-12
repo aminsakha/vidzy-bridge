@@ -14,10 +14,4 @@ interface IFavouriteRepository {
     suspend fun unFavPost(postId: Long): Result<Unit>
 
     suspend fun getAllFavouritesStories(pageSize: Int): Flow<PagingData<Story>>
-
-    suspend fun insertFav(postId: Long)
-
-    suspend fun deleteFav(postId: Long)
-
-    suspend fun deleteAllFav()
 }
