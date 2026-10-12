@@ -33,7 +33,6 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
-    implementation(libs.install.referrer)
     implementation(libs.adtrace)
 
     // Utilities

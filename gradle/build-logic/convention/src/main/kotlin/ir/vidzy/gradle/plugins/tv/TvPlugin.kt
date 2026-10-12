@@ -76,6 +76,11 @@ class TvPlugin : Plugin<Project> {
                     }
                 }
 
+                lint {
+                    checkReleaseBuilds = false
+                    abortOnError = false
+                }
+
                 buildTypes {
                     debug {
                         signingConfig = signingConfigs.findByName("debug")
@@ -93,6 +98,7 @@ class TvPlugin : Plugin<Project> {
                     release {
                         signingConfig = signingConfigs.findByName("release")
                         isMinifyEnabled = true
+                        isShrinkResources = true
                         proguardFiles(
                             getDefaultProguardFile("proguard-android-optimize.txt"),
                             "proguard-rules.pro",

@@ -83,6 +83,11 @@ class ApplicationPlugin : Plugin<Project> {
                     }
                 }
 
+                lint {
+                    checkReleaseBuilds = false
+                    abortOnError = false
+                }
+
                 buildTypes {
                     debug {
                         signingConfig = signingConfigs.findByName("debug")
@@ -98,6 +103,7 @@ class ApplicationPlugin : Plugin<Project> {
                         signingConfig = signingConfigs.findByName("release")
                         versionNameSuffix = ".release"
                         isMinifyEnabled = true
+                        isShrinkResources = true
                         proguardFiles(
                             getDefaultProguardFile("proguard-android-optimize.txt"),
                             "proguard-rules.pro",

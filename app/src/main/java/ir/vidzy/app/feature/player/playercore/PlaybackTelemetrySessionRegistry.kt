@@ -21,7 +21,7 @@ internal class PlaybackTelemetrySessionRegistry(
 
     fun finalizeStats(identity: PlaybackIdentity): Session? {
         if (!identity.isPlaylistItem) return null
-        val session = sessionFor(identity) ?: return null
+        val session = sessionsBySourceKey[identity.sourceKey] ?: sessionFor(identity) ?: return null
         if (session.statsReported) return null
         session.statsReported = true
         return session

@@ -24,10 +24,7 @@ dependencies {
     implementation(libs.app.compat)
     implementation(libs.material)
     implementation(libs.constraint.layout)
-    implementation(libs.cardview)
     implementation(libs.recyclerview)
-    implementation(libs.swiperefreshlayout)
-    implementation(libs.viewpager2)
 
     // Jetpack Compose
     implementation(platform(libs.androidx.compose.bom))
@@ -41,12 +38,14 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.ui.tooling)
     implementation(libs.androidx.ui.test.manifest)
+    implementation(libs.compose.pager.indicator)
 
     // Lifecycle & Paging
     implementation(libs.lifecycle.runtime)
     ksp(libs.lifecycle.compiler)
     implementation(libs.lifecycle.combine.livedata)
     implementation(libs.paging.runtime)
+    implementation(libs.paging.compose)
 
     // Dependency Injection (Hilt)
     implementation(libs.hilt.android)
@@ -91,50 +90,21 @@ dependencies {
     implementation(libs.lottie.compose)
     implementation(libs.slider)
     implementation(libs.skeleton)
-    implementation(libs.shimmer)
     implementation(libs.compose.shimmer)
     implementation(libs.yoyo.animation) { artifact { type = "aar" } }
     implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 
     // Utilities
     implementation(libs.persian.date)
-    implementation(libs.qr.generator)
 
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.junit)
-
-
-
     testImplementation(libs.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
-
-    implementation(libs.paging.runtime)
-    implementation(libs.paging.compose)
-    implementation(libs.coil)
-    implementation(libs.coil.net)
-    implementation(libs.compose.shimmer)
-    implementation(libs.compose.pager.indicator)
-    implementation(libs.yoyo.animation) { artifact { type = "aar" } }
-    implementation(libs.yoyo.easing) { artifact { type = "aar" } }
-
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
-    implementation(libs.material.icons.extended)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.hilt.navigation.compose)
-    implementation(libs.kotlinx.collections.immutable)
-    implementation(libs.retrofit.moshi.converter)
-    implementation(libs.androidx.ui.tooling)
-    implementation(libs.androidx.ui.test.manifest)
 }
-
 
 // Custom APK naming
 androidComponents {
