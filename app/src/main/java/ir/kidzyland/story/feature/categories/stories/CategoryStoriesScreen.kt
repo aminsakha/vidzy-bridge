@@ -30,8 +30,6 @@ import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesGrid
 import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesLoading
-import ir.kidzyland.story.feature.categories.stories.component.ScreenContentState
-import ir.kidzyland.story.feature.categories.stories.component.resolveScreenContentState
 import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
 import kotlinx.coroutines.flow.flowOf
 

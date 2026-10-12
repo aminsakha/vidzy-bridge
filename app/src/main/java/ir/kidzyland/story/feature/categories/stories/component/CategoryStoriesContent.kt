@@ -28,7 +28,6 @@ import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categories.stories.CategoryStoriesContract
 import ir.kidzyland.story.feature.categories.stories.model.CategoryFilterUiModel
 import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
 
@@ -185,33 +184,3 @@ private fun CategoryFilters(
         }
     }
 }
-
-internal fun resolveScreenContentState(
-    metadataLoadState: CategoryStoriesContract.MetadataLoadState,
-    refreshLoadState: LoadState,
-): ScreenContentState =
-    when {
-        metadataLoadState == CategoryStoriesContract.MetadataLoadState.Error ->
-            ScreenContentState.Error
-
-        refreshLoadState is LoadState.Error -> ScreenContentState.Error
-        metadataLoadState != CategoryStoriesContract.MetadataLoadState.Success ->
-            ScreenContentState.Loading
-
-        refreshLoadState is LoadState.Loading -> ScreenContentState.Loading
-        else -> ScreenContentState.Content
-    }
-
-internal enum class ScreenContentState {
-    Loading,
-    Error,
-    Content,
-}
-
-internal val previewStories =
-    listOf(
-        CategoryStoryUiModel(1L, "خاله پیرزن خسته", null, 3.1f),
-        CategoryStoryUiModel(2L, "حسین قلی غصه خورک", null, 4f),
-        CategoryStoryUiModel(3L, "خاله پیرزن خسته", null, 2.4f),
-        CategoryStoryUiModel(4L, "خاله پیرزن خسته", null, 5f),
-    )

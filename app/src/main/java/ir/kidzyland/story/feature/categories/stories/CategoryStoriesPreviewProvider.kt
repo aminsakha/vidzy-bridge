@@ -1,8 +1,6 @@
 package ir.kidzyland.story.feature.categories.stories
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import ir.kidzyland.story.feature.categories.stories.component.ScreenContentState
-import ir.kidzyland.story.feature.categories.stories.component.previewStories
 import ir.kidzyland.story.feature.categories.stories.model.CategoryFilterUiModel
 import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
 
@@ -42,3 +40,11 @@ internal class CategoryStoriesPreviewProvider : PreviewParameterProvider<Categor
 
     override fun getDisplayName(index: Int): String = values.elementAt(index).name
 }
+
+internal val previewStories =
+    listOf(
+        CategoryStoryUiModel(1L, "خاله پیرزن خسته", null, 3.1f),
+        CategoryStoryUiModel(2L, "حسین قلی غصه خورک", null, 4f),
+        CategoryStoryUiModel(3L, "خاله پیرزن خسته", null, 2.4f),
+        CategoryStoryUiModel(4L, "خاله پیرزن خسته", null, 5f),
+    )

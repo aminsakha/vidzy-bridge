@@ -34,12 +34,10 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.search.component.SearchContentState
 import ir.kidzyland.story.feature.search.component.SearchEmpty
 import ir.kidzyland.story.feature.search.component.SearchInput
 import ir.kidzyland.story.feature.search.component.SearchLoading
 import ir.kidzyland.story.feature.search.component.SearchResults
-import ir.kidzyland.story.feature.search.component.resolveSearchContentState
 import ir.kidzyland.story.feature.search.model.SearchStoryUiModel
 import kotlinx.coroutines.flow.flowOf
 

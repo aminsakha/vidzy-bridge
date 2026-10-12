@@ -1,7 +1,6 @@
 package ir.kidzyland.story.feature.search
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import ir.kidzyland.story.feature.search.component.SearchContentState
 import ir.kidzyland.story.feature.search.model.SearchStoryUiModel
 import ir.kidzyland.story.feature.search.model.previewSearchResults
 import ir.kidzyland.story.feature.search.model.previewSuggestedStories
