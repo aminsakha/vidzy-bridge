@@ -1,75 +1,57 @@
 # CLAUDE.md
 
-Guidance for Claude Code. **Read `rules/conduct.md` first** (caveman style + behavior principles — applies to every response), **then `AGENTS.md`** for the shared bridge: directory layout, priority order, hard-rule summary, and context-loading discipline. This file adds only Claude-specific notes and the contribution guide for the shared core.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **Path note:** In each Android project the shared core lives at `.ai/core/`; in the ai-core platform repo itself the same directories sit at the repo root.
+Vidzy is a kids' video streaming Android app (mobile + Android TV). It consumes the shared **ai-core** platform as a git submodule at `.ai/core/`.
 
-## Repo Layout
+**Read `.ai/core/rules/conduct.md` first, then `AGENTS.md`** (priority order, hard rules, context-loading discipline). Project-specific context lives in `.ai/project/` — read `architecture.md` and `modules.md` before scaffolding; check `exceptions.md` before flagging a rule violation; `known-issues.md` holds the last compliance audit. When reviewing, cite rules by name (e.g. `rules:architecture`).
 
-This repo IS the shared core (no `.ai/core/` prefix here — see path note above). Top level: `agents/` (role defs), `bridges/` (per-agent bridge docs: `codex.md`, `antigravity.md`, `android-studio-ai.md`), `examples/`, `knowledge/`, `rules/`, `scripts/` (standalone CLIs backing skills, e.g. `gitlab-mr.sh`), `skills/` (one `SKILL.md` per skill), `sync/` (`relink-skills.sh`, `update-core.sh`, `contribute-core.sh` — run in *consuming* Android projects, not here), `templates/`, `workflows/`. `manifest.json` is the enablement source of truth; `README.md` is the full design doc.
-
-No compiler, no test runner, no lint config — this is Markdown/JSON only. "Correctness" means: `manifest.json` parses (`jq . manifest.json`), and new/changed skills or rules pass the "Before Pushing" checklist below.
-
-## Claude Code Specifics
-
-- Skills are discovered via symlinks at `.claude/skills/<name>/SKILL.md`.
-- Before scaffolding a feature, read `.ai/project/architecture.md` and `.ai/project/modules.md`.
-- When reviewing code, check each dimension against the relevant rule and cite it by name (e.g., `rules:architecture`).
-
-## How the Shared Core Syncs
-
-Each Android project vendors the core as a **git submodule** at `.ai/core/` (added by `setup-ai-core.sh`, tracking branch `main`). To pull the latest:
+## Commands
 
 ```bash
-./.ai/core/sync/update-core.sh   # or: ./gradlew updateAiCore — updates the submodule + relinks skills
-git add .ai/core && git commit -m "chore: sync shared core from platform"
+./gradlew :app:assembleDirectDebug        # mobile debug (flavors: direct, bazaar, myket, playstore)
+./gradlew :tv:assembleTvDebug             # TV debug (single flavor: tv)
+./gradlew :app:bundleBazaarRelease        # release AAB; assemble<Flavor>Release for APK
+./gradlew :app:testDirectDebugUnitTest    # unit tests for one variant
+./gradlew :app:testDirectDebugUnitTest --tests "ir.vidzy.app.util.deeplink.DeepLinkParserTest"
+./gradlew :data:testDebugUnitTest         # library modules have no flavors
+./gradlew updateAiCore                    # pull latest ai-core submodule + relink skills
 ```
 
-To contribute edits made inside `.ai/core` from a consuming project (commits, pushes a branch, opens an MR against `develop` via `scripts/gitlab-mr.sh`):
+- Unit tests: JUnit 4 + Robolectric + coroutines-test (no MockK/Turbine in the catalog yet). Tests live only in `app`, `data`, `downloader`.
+- No Ktlint/Detekt. Formatting is **ktfmt `--kotlinlang-style`** (`scripts/ktfmt.jar`), applied to staged `.kt/.kts` files by the pre-commit hook.
+- Android lint does not fail builds (`abortOnError = false`).
 
-```bash
-./.ai/core/sync/contribute-core.sh feat/FAMS_123-skills-my-change "feat(skills): my change"
+## Pre-commit Hook (side effects)
+
+`scripts/pre-commit` is auto-installed into `.git/hooks` by any `build`/`assemble*`/`preBuild` task. On **every commit** it:
+1. Increments `VERSION_DEBUG` in `gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt` and `TvVersion.kt` and stages them.
+2. Runs ktfmt on staged Kotlin files and re-stages them.
+
+So `AppVersion.kt`/`TvVersion.kt` change on every commit and often conflict on merge/pull — resolve by keeping the higher `VERSION_DEBUG` and the intended `VERSION_PATCH`. `versionCode = MAJOR*10000 + MINOR*100 + PATCH` (debug counter is not part of it).
+
+## Architecture
+
+```
+app, tv    → domain, core:ui, downloader, data (runtimeOnly)
+data       → domain, core:data
+domain     → core:domain (api)        # pure JVM
+core:data  → core:domain              # pure JVM, Retrofit/Gson base
+core:ui    → (none)                   # shared Compose design system, package ir.kidzyland.core.ui
+downloader → domain, core:ui          # offline download + playback
 ```
 
-**Never commit project-local context to the ai-core repo.** Project-specific content lives in `.ai/project/` in each project.
+- `app` and `tv` are two independent entry points (`VidzyApp`, `App`, both `@HiltAndroidApp`) sharing the same domain/data stack. `data` is `runtimeOnly` — presentation code must depend on `domain` interfaces only; Hilt binds implementations from `data/.../di/`.
+- **Navigation diverges:** `tv` uses Compose Navigation with nested per-feature graphs (`tv/.../common/navigation/MainNavHost.kt`); `app` is legacy Activity-per-screen under `app/.../feature/*`, migrating screen-by-screen to Compose via `setContent`.
+- Networking: Retrofit + **Gson** (`data/.../di/NetworkModule.kt`), token refresh via OkHttp `Authenticator` (`TokenRefresher`). Results use a custom `Result`/`Error` hierarchy in `domain/.../base/` — follow it rather than introducing `DomainException`.
+- Build config is centralized in convention plugins under `gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/plugins/` (`ApplicationPlugin`, `TvPlugin`, library/Hilt plugins). Flavors, signing, `buildConfigField`s and SDK versions are defined there, not in module `build.gradle.kts`. Secrets (`ADTRACE_KEY`, `BAZAAR_RSA_KEY`, `MYKET_RSA_KEY`, payment URLs) come from Gradle properties; signing uses `vidzy.keystore` + `KEYSTORE_PASSWORD`/`KEY_NAME`/`KEY_PASSWORD` env vars.
+- Flavor-specific billing: `bazaarImplementation` (Poolakey), `myketImplementation` (Myket billing) — flavor source sets under `app/src/<flavor>/`.
+- `blurDialog/`, `vidzyDotsIndicator/`, `vidzyProgress/`, `logger/` are **not** Gradle modules (consumed via jitpack); don't edit them expecting the build to pick changes up.
+- Crash reporting: Firebase Crashlytics + backend ClientMessage (`app_crash`). The custom uncaught-exception handler is installed in `Application.attachBaseContext` (`VidzyApp`, tv `App`) so Crashlytics wraps it and delegates to it; it opens `CrashActivity`, which sends the ClientMessage report. Never call `Thread.setDefaultUncaughtExceptionHandler` elsewhere — it would cut Crashlytics out.
+- Deep links: marketing links `https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/<path>`, internal `vidzy://web.vidzy.ir/<path>` (paths: `home`, `films/{id}`, `seasons/{id}`, `episodes/{id}`, `users/subscription/{id}`, `tag-data/{tag}`, `challenges/{id}`). Parsing in `app/.../util/deeplink/`. Analytics events documented in `docs/Events.md`.
 
-## Contributing to the Shared Core (ai-core repo)
+## Git & CI
 
-Branch from `develop` as `type/FAMS_ID-scope-description` (scope: `skills`, `rules`, `workflows`, `knowledge`, `examples`); commit per `rules:git-branches-commits` (Conventional Commits); PR title in the same format; merge to `develop`, not `main`.
-
-### Add or Update a Skill
-
-Full spec: `rules:skill-authoring`. Short version:
-
-1. Create `skills/<name>/SKILL.md` — frontmatter (`name` matching the directory, front-loaded `description`) + body with Purpose, Inputs, Required Context, Execution Steps, Acceptance Criteria, Failure Modes. No sidecar manifest — discovery is the `SKILL.md` itself.
-2. Add ≥2 realistic examples in `examples/` (happy path, edge case, failure mode).
-3. Symlink into every agent's discovery path:
-   ```bash
-   for target in .claude/skills .agents/skills .agent/skills .opencode/skills; do
-     mkdir -p "$target"
-     ln -sfn "$(git rev-parse --show-toplevel)/skills/<name>" "$target/<name>"
-   done
-   ```
-4. Add the name to `enabledSkills` in `manifest.json`.
-
-### Add or Update a Rule
-
-1. Decide Hard Rule (architecture, DI, security, naming, git) vs Soft Constraint (may vary per project via `.ai/project/exceptions.md`).
-2. Constraint in the first 1–2 sentences; examples + anti-patterns; under ~150 lines (split if longer); reference related rules by name, don't duplicate.
-3. Set `"<name>": true` in the `activeRules` object in `manifest.json` (it's an object of booleans, not an array).
-
-### Add or Update Knowledge
-
-Descriptive, not prescriptive: explain the what/why, reference Rules by name (e.g., "See `rules:architecture`"), concrete examples, under ~150 lines. Set `"<camelCaseName>": true` in the `knowledge` object in `manifest.json`.
-
-### Before Pushing — Checklist
-
-- [ ] Skills: valid frontmatter, all Required Context files exist, ≥2 examples, in `enabledSkills`, symlinked into all four discovery paths
-- [ ] Rules/Knowledge: enabled in the matching `manifest.json` object (`activeRules` / `knowledge`), no duplication with existing files
-- [ ] JSON valid, no secrets, branch + commit follow `rules:git-branches-commits`
-
-## See Also
-
-- `AGENTS.md` — shared bridge (layout, priority order, hard rules, context loading)
-- `README.md` — full architecture and design principles
-- `manifest.json` — enabled skills, workflows, rules, knowledge
+- Default branch for MRs: `develop` (GitLab). Branch/commit format per `rules:git-branches-commits` (Conventional Commits).
+- CI (`.gitlab-ci.yml` → `.gitlab/*.yaml`): push to `develop` builds debug APKs (direct, tv, bazaar, myket); tags `rc-*` / `rc-tv-*` build RCs; tags `vX.Y.Z` / `tv-*` build production.
+- `.ai/core` is a submodule — don't commit project-specific content into it; contribute upstream with `./.ai/core/sync/contribute-core.sh <branch> "<message>"`.
