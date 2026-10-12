@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -33,9 +34,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesGrid
 import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesLoading
 import ir.kidzyland.story.feature.categories.stories.component.ScreenContentState
-import ir.kidzyland.story.feature.categories.stories.component.previewStories
 import ir.kidzyland.story.feature.categories.stories.component.resolveScreenContentState
-import ir.kidzyland.story.feature.categories.stories.model.CategoryFilterUiModel
 import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
 import kotlinx.coroutines.flow.flowOf
 
@@ -142,59 +141,16 @@ private fun CategoryStoriesScreen(
 
 @Preview(name = "داستان‌های دسته‌بندی", showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
-private fun CategoryStoriesContentPreview() {
-    val stories = flowOf(PagingData.from(previewStories)).collectAsLazyPagingItems()
+private fun CategoryStoriesScreenPreview(
+    @PreviewParameter(CategoryStoriesPreviewProvider::class) scenario: CategoryStoriesPreviewScenario,
+) {
+    val stories = remember(scenario) { flowOf(PagingData.from(scenario.stories)) }
+        .collectAsLazyPagingItems()
     ProvideParandeTheme {
         CategoryStoriesScreen(
-            state =
-                CategoryStoriesContract.State(
-                    parentCategoryId = 1L,
-                    categoryName = "گویش‌ها",
-                    children =
-                        listOf(
-                            CategoryFilterUiModel(2L, "گویش فلان"),
-                            CategoryFilterUiModel(3L, "گویش فلان"),
-                        ),
-                    selectedCategoryId = 1L,
-                    metadataLoadState = CategoryStoriesContract.MetadataLoadState.Success,
-                ),
+            state = scenario.state,
             stories = stories,
-            screenContentState = ScreenContentState.Content,
-            onAction = {},
-            onPagingRetry = {},
-        )
-    }
-}
-
-@Preview(name = "داستان‌های دسته‌بندی - خطا", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun CategoryStoriesErrorPreview() {
-    val stories = flowOf(PagingData.empty<CategoryStoryUiModel>()).collectAsLazyPagingItems()
-    ProvideParandeTheme {
-        CategoryStoriesScreen(
-            state = CategoryStoriesContract.State(),
-            stories = stories,
-            screenContentState = ScreenContentState.Error,
-            onAction = {},
-            onPagingRetry = {},
-        )
-    }
-}
-
-@Preview(
-    name = "داستان‌های دسته‌بندی - بارگذاری",
-    showBackground = true,
-    widthDp = 360,
-    heightDp = 760
-)
-@Composable
-private fun CategoryStoriesLoadingPreview() {
-    val stories = flowOf(PagingData.empty<CategoryStoryUiModel>()).collectAsLazyPagingItems()
-    ProvideParandeTheme {
-        CategoryStoriesScreen(
-            state = CategoryStoriesContract.State(),
-            stories = stories,
-            screenContentState = ScreenContentState.Loading,
+            screenContentState = scenario.contentState,
             onAction = {},
             onPagingRetry = {},
         )

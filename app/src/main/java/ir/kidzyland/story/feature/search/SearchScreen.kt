@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -43,8 +44,6 @@ import ir.kidzyland.story.feature.search.component.SearchLoading
 import ir.kidzyland.story.feature.search.component.SearchResults
 import ir.kidzyland.story.feature.search.component.resolveSearchContentState
 import ir.kidzyland.story.feature.search.model.SearchStoryUiModel
-import ir.kidzyland.story.feature.search.model.previewSearchResults
-import ir.kidzyland.story.feature.search.model.previewSuggestedStories
 import kotlinx.coroutines.flow.flowOf
 
 @Composable
@@ -188,87 +187,18 @@ private fun SearchScreen(
     }
 }
 
-@Preview(name = "جستجو - پیش‌فرض", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(name = "جستجو", showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
-private fun SearchDefaultPreview() {
-    val stories = flowOf(PagingData.empty<SearchStoryUiModel>()).collectAsLazyPagingItems()
+private fun SearchScreenPreview(
+    @PreviewParameter(SearchPreviewProvider::class) scenario: SearchPreviewScenario,
+) {
+    val stories = remember(scenario) { flowOf(PagingData.from(scenario.stories)) }
+        .collectAsLazyPagingItems()
     ProvideParandeTheme {
         SearchScreen(
-            state = SearchContract.State(),
+            state = scenario.state,
             stories = stories,
-            contentState = SearchContentState.Default,
-            onAction = {},
-            onVoiceClick = {},
-            onSearchClick = {},
-            onPagingRetry = {},
-            onStoryClick = {},
-        )
-    }
-}
-
-@Preview(name = "جستجو - بارگذاری", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun SearchLoadingPreview() {
-    val stories = flowOf(PagingData.empty<SearchStoryUiModel>()).collectAsLazyPagingItems()
-    ProvideParandeTheme {
-        SearchScreen(
-            state = SearchContract.State(query = "قصه", hasActiveSearch = true),
-            stories = stories,
-            contentState = SearchContentState.Loading,
-            onAction = {},
-            onVoiceClick = {},
-            onSearchClick = {},
-            onPagingRetry = {},
-            onStoryClick = {},
-        )
-    }
-}
-
-@Preview(name = "جستجو - نتیجه", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun SearchContentPreview() {
-    val stories = flowOf(PagingData.from(previewSearchResults)).collectAsLazyPagingItems()
-    ProvideParandeTheme {
-        SearchScreen(
-            state = SearchContract.State(query = "قصه", hasActiveSearch = true),
-            stories = stories,
-            contentState = SearchContentState.Content,
-            onAction = {},
-            onVoiceClick = {},
-            onSearchClick = {},
-            onPagingRetry = {},
-            onStoryClick = {},
-        )
-    }
-}
-
-@Preview(name = "جستجو - بدون نتیجه", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun SearchEmptyPreview() {
-    val stories = flowOf(PagingData.from(previewSuggestedStories)).collectAsLazyPagingItems()
-    ProvideParandeTheme {
-        SearchScreen(
-            state = SearchContract.State(query = "قصه ناشناخته", hasActiveSearch = true),
-            stories = stories,
-            contentState = SearchContentState.Empty,
-            onAction = {},
-            onVoiceClick = {},
-            onSearchClick = {},
-            onPagingRetry = {},
-            onStoryClick = {},
-        )
-    }
-}
-
-@Preview(name = "جستجو - خطا", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun SearchErrorPreview() {
-    val stories = flowOf(PagingData.empty<SearchStoryUiModel>()).collectAsLazyPagingItems()
-    ProvideParandeTheme {
-        SearchScreen(
-            state = SearchContract.State(query = "قصه", hasActiveSearch = true),
-            stories = stories,
-            contentState = SearchContentState.Error,
+            contentState = scenario.contentState,
             onAction = {},
             onVoiceClick = {},
             onSearchClick = {},

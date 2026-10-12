@@ -1,16 +1,24 @@
 package ir.kidzyland.story.feature.login.phonenumber
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -122,77 +130,12 @@ private fun PhoneNumberScreen(
     }
 }
 
-@Preview(name = "شماره موبایل - پیش‌فرض", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(name = "شماره موبایل", showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
-private fun PhoneNumberDefaultPreview() {
+private fun PhoneNumberScreenPreview(
+    @PreviewParameter(PhoneNumberPreviewProvider::class) scenario: PhoneNumberPreviewScenario,
+) {
     ProvideParandeTheme {
-        PhoneNumberScreen(
-            state = PhoneNumberContract.State(isInitialLoading = false),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "شماره موبایل - تکمیل‌شده", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun PhoneNumberFilledPreview() {
-    ProvideParandeTheme {
-        PhoneNumberScreen(
-            state =
-                PhoneNumberContract.State(
-                    mobileNumber = "09123456789",
-                    isInitialLoading = false,
-                    canSubmit = true,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "شماره موبایل - خطا", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun PhoneNumberErrorPreview() {
-    ProvideParandeTheme {
-        PhoneNumberScreen(
-            state =
-                PhoneNumberContract.State(
-                    mobileNumber = "09123",
-                    hasValidationError = true,
-                    isInitialLoading = false,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "شماره موبایل - در حال بارگذاری", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun PhoneNumberLoadingPreview() {
-    ProvideParandeTheme {
-        PhoneNumberScreen(
-            state =
-                PhoneNumberContract.State(
-                    mobileNumber = "09123456789",
-                    isInitialLoading = false,
-                    isLoading = true,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "شماره موبایل - غیرفعال", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun PhoneNumberDisabledPreview() {
-    ProvideParandeTheme {
-        PhoneNumberScreen(
-            state =
-                PhoneNumberContract.State(
-                    mobileNumber = "09123456789",
-                    isLoginEnabled = false,
-                    isInitialLoading = false,
-                ),
-            onAction = {},
-        )
+        PhoneNumberScreen(state = scenario.state, onAction = {})
     }
 }

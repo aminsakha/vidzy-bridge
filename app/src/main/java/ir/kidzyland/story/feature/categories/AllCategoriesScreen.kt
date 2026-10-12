@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -29,7 +30,6 @@ import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.categories.component.CategoriesGrid
-import ir.kidzyland.story.feature.categories.model.CategoryUiModel
 
 @Composable
 fun AllCategoriesScreenRoot(
@@ -123,44 +123,10 @@ private fun AllCategoriesScreen(
 
 @Preview(name = "دسته‌بندی‌ها", showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
-private fun AllCategoriesContentPreview() {
+private fun AllCategoriesScreenPreview(
+    @PreviewParameter(AllCategoriesPreviewProvider::class) scenario: AllCategoriesPreviewScenario,
+) {
     ProvideParandeTheme {
-        AllCategoriesScreen(
-            state =
-                AllCategoriesContract.State(
-                    categories =
-                        List(8) { index ->
-                            CategoryUiModel(
-                                id = index.toLong(),
-                                name = "دسته‌بندی ${index + 1}",
-                                imageUrl = null,
-                            )
-                        },
-                    isLoading = false,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "دسته‌بندی‌ها - خطا", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun AllCategoriesErrorPreview() {
-    ProvideParandeTheme {
-        AllCategoriesScreen(
-            state = AllCategoriesContract.State(isLoading = false, hasError = true),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "دسته‌بندی‌ها - بارگذاری", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun AllCategoriesLoadingPreview() {
-    ProvideParandeTheme {
-        AllCategoriesScreen(
-            state = AllCategoriesContract.State(isLoading = true),
-            onAction = {},
-        )
+        AllCategoriesScreen(state = scenario.state, onAction = {})
     }
 }

@@ -49,8 +49,8 @@ import ir.kidzyland.core.ui.components.button.ParandeIconButton
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.component.StoryGridCard
-import ir.kidzyland.story.feature.component.SuggestedStoryCard
+import ir.kidzyland.story.feature.categories.stories.component.StoryGridCard
+import ir.kidzyland.story.feature.player.component.SuggestedStoryCard
 import ir.kidzyland.story.feature.search.model.SearchStoryUiModel
 import ir.kidzyland.core.ui.R as CoreUiR
 

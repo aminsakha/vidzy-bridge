@@ -31,7 +31,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.categories.stories.CategoryStoriesContract
 import ir.kidzyland.story.feature.categories.stories.model.CategoryFilterUiModel
 import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
-import ir.kidzyland.story.feature.component.StoryGridCard
 
 @Composable
 internal fun CategoryStoriesLoading() {

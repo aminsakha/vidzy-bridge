@@ -20,6 +20,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -148,64 +149,12 @@ private fun InfoScreen(
     }
 }
 
-@Preview(name = "درباره پرنده", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(name = "اطلاعات", showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
-private fun AboutUsPreview() {
+private fun InfoScreenPreview(
+    @PreviewParameter(InfoPreviewProvider::class) scenario: InfoPreviewScenario,
+) {
     ProvideParandeTheme {
-        InfoScreen(
-            state =
-                InfoContract.State(
-                    pageType = InfoPageType.AboutUs,
-                    content =
-                        "<b>پرنده؛ قصه‌های صوتی کودکانه</b><br><br>" +
-                            "دوران کودکی همه ما با قصه گره خورده است؛ قصه‌هایی که ما را به دنیای خیال می‌برند.",
-                    isLoading = false,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "حریم خصوصی", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun PrivacyPolicyPreview() {
-    ProvideParandeTheme {
-        InfoScreen(
-            state =
-                InfoContract.State(
-                    pageType = InfoPageType.PrivacyPolicy,
-                    content =
-                        "در پرنده، امنیت و حفظ اطلاعات شخصی شما مهم است و از آن‌ها با دقت و مسئولیت‌پذیری محافظت می‌کنیم.",
-                    isLoading = false,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "اطلاعات - خطا", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun InfoErrorPreview() {
-    ProvideParandeTheme {
-        InfoScreen(
-            state =
-                InfoContract.State(
-                    pageType = InfoPageType.AboutUs,
-                    isLoading = false,
-                    errorMessage = UiText.DynamicString("اینترنت رو چک کن"),
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "اطلاعات - بارگذاری", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun InfoLoadingPreview() {
-    ProvideParandeTheme {
-        InfoScreen(
-            state = InfoContract.State(pageType = InfoPageType.AboutUs),
-            onAction = {},
-        )
+        InfoScreen(state = scenario.state, onAction = {})
     }
 }

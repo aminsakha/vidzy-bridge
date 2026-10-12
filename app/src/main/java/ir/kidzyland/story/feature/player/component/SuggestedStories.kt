@@ -24,7 +24,6 @@ import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.component.SuggestedStoryCard
 import ir.kidzyland.story.feature.player.PlayerContract
 
 @Composable

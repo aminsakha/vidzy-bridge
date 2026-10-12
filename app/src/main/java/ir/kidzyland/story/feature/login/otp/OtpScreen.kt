@@ -3,10 +3,22 @@ package ir.kidzyland.story.feature.login.otp
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -16,11 +28,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.kidzyland.core.ui.components.button.*
+import ir.kidzyland.core.ui.components.button.ParandeButton
+import ir.kidzyland.core.ui.components.button.ParandeButtonColor
+import ir.kidzyland.core.ui.components.button.ParandeButtonSize
+import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.components.textfield.ParandeTextField
 import ir.kidzyland.core.ui.components.textfield.ParandeTextFieldType
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
@@ -222,95 +238,12 @@ private fun OtpScreen(
     }
 }
 
-@Preview(name = "کد تأیید - پیش‌فرض", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(name = "کد تأیید", showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
-private fun OtpDefaultPreview() {
+private fun OtpScreenPreview(
+    @PreviewParameter(OtpPreviewProvider::class) scenario: OtpPreviewScenario,
+) {
     ProvideParandeTheme {
-        OtpScreen(
-            state =
-                OtpContract.State(
-                    phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
-                    isSessionInitialized = true,
-                    remainingSeconds = 97,
-                    formattedCountdown = "01 : 37",
-                    canResend = false,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "کد تأیید - واردشده", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun OtpEnteredPreview() {
-    ProvideParandeTheme {
-        OtpScreen(
-            state =
-                OtpContract.State(
-                    phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
-                    otpCode = "123456",
-                    isSessionInitialized = true,
-                    remainingSeconds = 27,
-                    formattedCountdown = "00 : 27",
-                    canSubmit = true,
-                    canResend = false,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "کد تأیید - خطا", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun OtpErrorPreview() {
-    ProvideParandeTheme {
-        OtpScreen(
-            state =
-                OtpContract.State(
-                    phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
-                    otpCode = "123",
-                    isSessionInitialized = true,
-                    remainingSeconds = 45,
-                    formattedCountdown = "00 : 45",
-                    hasOtpError = true,
-                    canResend = false,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "کد تأیید - ارسال مجدد", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun OtpResendPreview() {
-    ProvideParandeTheme {
-        OtpScreen(
-            state =
-                OtpContract.State(
-                    phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
-                    isSessionInitialized = true,
-                ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "کد تأیید - در حال بارگذاری", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun OtpLoadingPreview() {
-    ProvideParandeTheme {
-        OtpScreen(
-            state =
-                OtpContract.State(
-                    phoneNumber = "۰۹۱۲۳۴۵۶۷۸۹",
-                    otpCode = "123456",
-                    isSessionInitialized = true,
-                    remainingSeconds = 27,
-                    formattedCountdown = "00 : 27",
-                    isLoading = true,
-                    canResend = false,
-                ),
-            onAction = {},
-        )
+        OtpScreen(state = scenario.state, onAction = {})
     }
 }
