@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.categories.stories.component
+package ir.kidzyland.story.feature.categorystories.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,8 +28,8 @@ import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categories.stories.model.CategoryFilterUiModel
-import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
+import ir.kidzyland.story.feature.categorystories.model.CategoryFilterUiModel
+import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
 
 @Composable
 internal fun CategoryStoriesLoading() {

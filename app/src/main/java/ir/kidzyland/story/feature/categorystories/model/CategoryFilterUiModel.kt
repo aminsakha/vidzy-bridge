@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.categories.stories.model
+package ir.kidzyland.story.feature.categorystories.model
 
 import ir.kidzyland.domain.models.story.CategoryDetails
 

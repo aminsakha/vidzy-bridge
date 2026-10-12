@@ -1,6 +1,6 @@
-package ir.kidzyland.story.feature.categories.stories
+package ir.kidzyland.story.feature.categorystories
 
-import ir.kidzyland.story.feature.categories.stories.model.CategoryFilterUiModel
+import ir.kidzyland.story.feature.categorystories.model.CategoryFilterUiModel
 
 object CategoryStoriesContract {
     data class State(

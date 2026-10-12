@@ -1,8 +1,8 @@
-package ir.kidzyland.story.feature.categories.stories
+package ir.kidzyland.story.feature.categorystories
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import ir.kidzyland.story.feature.categories.stories.model.CategoryFilterUiModel
-import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
+import ir.kidzyland.story.feature.categorystories.model.CategoryFilterUiModel
+import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
 
 internal data class CategoryStoriesPreviewScenario(
     val name: String,

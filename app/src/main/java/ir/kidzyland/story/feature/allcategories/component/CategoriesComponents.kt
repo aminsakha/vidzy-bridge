@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.categories.component
+package ir.kidzyland.story.feature.allcategories.component
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
@@ -42,7 +42,7 @@ import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categories.model.CategoryUiModel
+import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
 
 @Composable
 internal fun CategoriesGrid(

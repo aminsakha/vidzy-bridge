@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.categories
+package ir.kidzyland.story.feature.allcategories
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
@@ -26,7 +26,7 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categories.component.CategoriesGrid
+import ir.kidzyland.story.feature.allcategories.component.CategoriesGrid
 
 @Composable
 fun AllCategoriesScreenRoot(

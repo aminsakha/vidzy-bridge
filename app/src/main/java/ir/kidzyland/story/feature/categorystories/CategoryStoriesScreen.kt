@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.categories.stories
+package ir.kidzyland.story.feature.categorystories
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
@@ -28,9 +28,9 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesGrid
-import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesLoading
-import ir.kidzyland.story.feature.categories.stories.model.CategoryStoryUiModel
+import ir.kidzyland.story.feature.categorystories.component.CategoryStoriesGrid
+import ir.kidzyland.story.feature.categorystories.component.CategoryStoriesLoading
+import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
 import kotlinx.coroutines.flow.flowOf
 
 @Composable

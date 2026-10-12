@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.categories.stories.component
+package ir.kidzyland.story.feature.categorystories.component
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background

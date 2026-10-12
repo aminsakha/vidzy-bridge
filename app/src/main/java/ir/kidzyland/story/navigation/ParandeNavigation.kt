@@ -41,8 +41,8 @@ import androidx.navigation3.ui.NavDisplay
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavBar
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
 import ir.kidzyland.core.ui.theme.ParandeTheme
-import ir.kidzyland.story.feature.categories.AllCategoriesScreenRoot
-import ir.kidzyland.story.feature.categories.stories.CategoryStoriesScreenRoot
+import ir.kidzyland.story.feature.allcategories.AllCategoriesScreenRoot
+import ir.kidzyland.story.feature.categorystories.CategoryStoriesScreenRoot
 import ir.kidzyland.story.feature.home.HomeScreenRoot
 import ir.kidzyland.story.feature.info.InfoPageType
 import ir.kidzyland.story.feature.info.InfoScreenRoot

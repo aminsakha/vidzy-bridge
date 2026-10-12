@@ -1,11 +1,11 @@
-package ir.kidzyland.story.feature.categories
+package ir.kidzyland.story.feature.allcategories
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
-import ir.kidzyland.story.feature.categories.model.toPresentation
+import ir.kidzyland.story.feature.allcategories.model.toPresentation
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 

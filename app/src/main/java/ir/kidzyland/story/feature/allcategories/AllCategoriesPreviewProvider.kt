@@ -1,7 +1,7 @@
-package ir.kidzyland.story.feature.categories
+package ir.kidzyland.story.feature.allcategories
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import ir.kidzyland.story.feature.categories.model.CategoryUiModel
+import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
 
 internal data class AllCategoriesPreviewScenario(
     val name: String,

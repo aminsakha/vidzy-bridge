@@ -48,7 +48,7 @@ import ir.kidzyland.core.ui.components.error.ParandeSectionError
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categories.model.CategoryUiModel
+import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
 import ir.kidzyland.story.feature.home.HomeContract
 
 @Composable

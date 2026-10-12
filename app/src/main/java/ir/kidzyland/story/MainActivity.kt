@@ -33,11 +33,9 @@ class MainActivity : ComponentActivity() {
                             Color.Transparent.toArgb(), Color.Transparent.toArgb(),
                         ) { darkBackground },
                         navigationBarStyle = SystemBarStyle.auto(
-                            // Dark fallback for API 24–25, which cannot display dark navigation icons.
                             Color.Transparent.toArgb(), colors.borderDefault.toArgb(),
                         ) { darkBackground },
                     )
-                    // App surfaces provide contrast; keep three-button navigation transparent.
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         window.isNavigationBarContrastEnforced = false
                     }

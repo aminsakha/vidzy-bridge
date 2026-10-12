@@ -1,7 +1,7 @@
 package ir.kidzyland.story.feature.home
 
 import ir.kidzyland.core.ui.common.UiText
-import ir.kidzyland.story.feature.categories.model.CategoryUiModel
+import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
 import ir.kidzyland.story.feature.home.model.CharacterUiModel
 
 object HomeContract {

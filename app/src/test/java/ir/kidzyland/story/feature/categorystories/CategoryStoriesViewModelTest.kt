@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.categories.stories
+package ir.kidzyland.story.feature.categorystories
 
 import androidx.paging.PagingData
 import ir.kidzyland.domain.base.Error

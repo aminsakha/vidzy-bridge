@@ -38,7 +38,7 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categories.stories.component.CategoryStoriesLoading
+import ir.kidzyland.story.feature.categorystories.component.CategoryStoriesLoading
 import ir.kidzyland.story.feature.player.component.PlayerDetailsCard
 import ir.kidzyland.story.feature.player.component.PlayerGallery
 import ir.kidzyland.story.feature.player.component.SuggestedStories

@@ -1,6 +1,6 @@
-package ir.kidzyland.story.feature.categories
+package ir.kidzyland.story.feature.allcategories
 
-import ir.kidzyland.story.feature.categories.model.CategoryUiModel
+import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
 
 object AllCategoriesContract {
     data class State(
