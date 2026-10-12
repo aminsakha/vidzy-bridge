@@ -24,7 +24,7 @@ internal class CategoryStoriesPreviewProvider : PreviewParameterProvider<Categor
                     CategoryFilterUiModel(3L, "گویش فلان"),
                 ),
                 selectedCategoryId = 1L,
-                metadataLoadState = CategoryStoriesContract.MetadataLoadState.Success,
+                categoryDetailsLoadState = CategoryStoriesContract.CategoryDetailsLoadState.Success,
             ),
             stories = previewStories,
         ),

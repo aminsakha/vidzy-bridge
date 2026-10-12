@@ -64,7 +64,7 @@ constructor(
         val currentState = uiState.value
         if (
             currentState.parentCategoryId == parentCategoryId &&
-            currentState.metadataLoadState != CategoryStoriesContract.MetadataLoadState.Idle
+            currentState.categoryDetailsLoadState != CategoryStoriesContract.CategoryDetailsLoadState.Idle
         ) {
             return
         }
@@ -75,7 +75,7 @@ constructor(
                 categoryName = "",
                 categoryFilters = emptyList(),
                 selectedCategoryId = parentCategoryId,
-                metadataLoadState = CategoryStoriesContract.MetadataLoadState.Loading,
+                categoryDetailsLoadState = CategoryStoriesContract.CategoryDetailsLoadState.Loading,
             )
         }
         loadCategoryMetadata(parentCategoryId)
@@ -83,12 +83,12 @@ constructor(
 
     private fun retryCategoryMetadata() {
         val currentState = uiState.value
-        if (currentState.metadataLoadState != CategoryStoriesContract.MetadataLoadState.Error) {
+        if (currentState.categoryDetailsLoadState != CategoryStoriesContract.CategoryDetailsLoadState.Error) {
             return
         }
         val parentCategoryId = currentState.parentCategoryId ?: return
         updateUiState {
-            copy(metadataLoadState = CategoryStoriesContract.MetadataLoadState.Loading)
+            copy(categoryDetailsLoadState = CategoryStoriesContract.CategoryDetailsLoadState.Loading)
         }
         loadCategoryMetadata(parentCategoryId)
     }
@@ -96,7 +96,7 @@ constructor(
     private fun loadCategoryMetadata(parentCategoryId: Long) {
         if (parentCategoryId <= 0L) {
             updateUiState {
-                copy(metadataLoadState = CategoryStoriesContract.MetadataLoadState.Error)
+                copy(categoryDetailsLoadState = CategoryStoriesContract.CategoryDetailsLoadState.Error)
             }
             return
         }
@@ -109,13 +109,13 @@ constructor(
                             categoryName = result.data.name,
                             categoryFilters =
                                 result.data.categoryFilters.map { filter -> filter.toPresentation() },
-                            metadataLoadState = CategoryStoriesContract.MetadataLoadState.Success,
+                            categoryDetailsLoadState = CategoryStoriesContract.CategoryDetailsLoadState.Success,
                         )
                     }
 
                 is Result.Error ->
                     updateUiState {
-                        copy(metadataLoadState = CategoryStoriesContract.MetadataLoadState.Error)
+                        copy(categoryDetailsLoadState = CategoryStoriesContract.CategoryDetailsLoadState.Error)
                     }
             }
         }

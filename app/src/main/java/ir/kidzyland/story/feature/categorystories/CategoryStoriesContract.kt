@@ -8,10 +8,10 @@ object CategoryStoriesContract {
         val categoryName: String = "",
         val categoryFilters: List<CategoryFilterUiModel> = emptyList(),
         val selectedCategoryId: Long? = null,
-        val metadataLoadState: MetadataLoadState = MetadataLoadState.Idle,
+        val categoryDetailsLoadState: CategoryDetailsLoadState = CategoryDetailsLoadState.Idle,
     )
 
-    enum class MetadataLoadState {
+    enum class CategoryDetailsLoadState {
         Idle,
         Loading,
         Success,

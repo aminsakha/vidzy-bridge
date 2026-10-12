@@ -60,7 +60,7 @@ fun CategoryStoriesScreenRoot(
 
     val screenContentState =
         resolveScreenContentState(
-            metadataLoadState = state.metadataLoadState,
+            categoryDetailsLoadState = state.categoryDetailsLoadState,
             refreshLoadState = stories.loadState.refresh,
         )
 

@@ -3,15 +3,15 @@ package ir.kidzyland.story.feature.categorystories
 import androidx.paging.LoadState
 
 internal fun resolveScreenContentState(
-    metadataLoadState: CategoryStoriesContract.MetadataLoadState,
+    categoryDetailsLoadState: CategoryStoriesContract.CategoryDetailsLoadState,
     refreshLoadState: LoadState,
 ): ScreenContentState =
     when {
-        metadataLoadState == CategoryStoriesContract.MetadataLoadState.Error ->
+        categoryDetailsLoadState == CategoryStoriesContract.CategoryDetailsLoadState.Error ->
             ScreenContentState.Error
 
         refreshLoadState is LoadState.Error -> ScreenContentState.Error
-        metadataLoadState != CategoryStoriesContract.MetadataLoadState.Success ->
+        categoryDetailsLoadState != CategoryStoriesContract.CategoryDetailsLoadState.Success ->
             ScreenContentState.Loading
 
         refreshLoadState is LoadState.Loading -> ScreenContentState.Loading

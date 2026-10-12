@@ -52,8 +52,8 @@ class CategoryStoriesViewModelTest {
             advanceUntilIdle()
 
             assertEquals(
-                CategoryStoriesContract.MetadataLoadState.Success,
-                viewModel.uiState.value.metadataLoadState,
+                CategoryStoriesContract.CategoryDetailsLoadState.Success,
+                viewModel.uiState.value.categoryDetailsLoadState,
             )
             assertEquals("گویش‌ها", viewModel.uiState.value.categoryName)
             assertEquals(PARENT_ID, viewModel.uiState.value.selectedCategoryId)
@@ -110,8 +110,8 @@ class CategoryStoriesViewModelTest {
             viewModel.onAction(CategoryStoriesContract.Action.Started(PARENT_ID))
             advanceUntilIdle()
             assertEquals(
-                CategoryStoriesContract.MetadataLoadState.Error,
-                viewModel.uiState.value.metadataLoadState,
+                CategoryStoriesContract.CategoryDetailsLoadState.Error,
+                viewModel.uiState.value.categoryDetailsLoadState,
             )
 
             viewModel.onAction(CategoryStoriesContract.Action.RetryClicked)
@@ -119,8 +119,8 @@ class CategoryStoriesViewModelTest {
 
             assertEquals(2, repository.categoryRequests)
             assertEquals(
-                CategoryStoriesContract.MetadataLoadState.Success,
-                viewModel.uiState.value.metadataLoadState,
+                CategoryStoriesContract.CategoryDetailsLoadState.Success,
+                viewModel.uiState.value.categoryDetailsLoadState,
             )
             assertEquals(emptyList<Pair<Long, Int>>(), repository.pagingRequests)
         }
