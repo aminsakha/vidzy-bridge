@@ -3,6 +3,7 @@
 agp = "9.3.1"
 kotlin = "2.4.10"
 googleServices = "4.4.3"
+crashlyticsPlugin = "3.0.8"
 ksp = "2.3.9"
 
 # --- AndroidX Core & UI -------------------------------------------------------
@@ -185,6 +186,7 @@ liquid-glass = { module = "com.github.Mortd3kay:liquid-glass-android", version.r
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playServicesAuth" }
 install-referrer = { module = "com.android.installreferrer:installreferrer", version.ref = "installReferrer" }
 play-review = { module = "com.google.android.play:review", version.ref = "playReview" }
@@ -224,7 +226,7 @@ androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecyc
 
 [bundles]
 # --- Firebase Platform --------------------------------------------------------
-firebase = ["firebase-analytics", "firebase-messaging"]
+firebase = ["firebase-analytics", "firebase-messaging", "firebase-crashlytics"]
 # --- Glide Helpers ------------------------------------------------------------
 glide = ["glide", "glide-annotations"]
 # --- Retrofit Stack -----------------------------------------------------------
@@ -244,6 +246,7 @@ kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref =
 
 # --- Google Services & DI -----------------------------------------------------
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlyticsPlugin" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
 # --- KSP ----------------------------------------------------------------------

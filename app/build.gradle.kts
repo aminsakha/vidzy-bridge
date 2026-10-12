@@ -2,6 +2,7 @@ plugins {
     id("ir.vidzy.gradle.android.application")
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.ksp)
 }
 

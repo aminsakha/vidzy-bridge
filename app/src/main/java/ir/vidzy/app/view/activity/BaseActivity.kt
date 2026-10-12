@@ -25,7 +25,6 @@ import ir.vidzy.app.viewmodel.MusicPreferenceViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.system.exitProcess
 
 abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
     /** setting (timer) */
@@ -57,37 +56,9 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
-        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-            try {
-                val intent =
-                    CrashActivity.createIntent(
-                        this@BaseActivity,
-                        throwable.toString(),
-                        getStackTrace(throwable),
-                    )
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                startActivity(intent)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-            exitProcess(0)
-        }
-
         usageTimerViewModel.showEndingAppUsageInterval.observe(this) {
             if (it) Toaster.error(this, R.string.setting_usage_timer_is_coming)
         }
-    }
-
-    /** Create stack trace from Throwable */
-    private fun getStackTrace(throwable: Throwable): String {
-        val stack = throwable.stackTrace
-        val report = StringBuffer()
-        for (item in stack) {
-            report.append(item.toString())
-            report.append("\r\n")
-        }
-        return report.toString()
     }
 
     override fun onResume() {
