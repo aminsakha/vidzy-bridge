@@ -3,10 +3,9 @@ package ir.kidzyland.core.ui.components.bottomnavBar
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,22 +14,22 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -44,10 +43,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -67,7 +66,6 @@ enum class ParandeBottomNavItem(
     internal val label: String,
 ) {
     Home(R.drawable.ic_parande_nav_home, "خانه"),
-    Search(R.drawable.ic_parande_search, "جستجو"),
     Profile(R.drawable.ic_parande_nav_profile, "پروفایل"),
     Garden(R.drawable.ic_parande_nav_garden, "باغچه"),
     Market(R.drawable.ic_parande_nav_market, "بازار"),
@@ -76,12 +74,11 @@ enum class ParandeBottomNavItem(
 @Composable
 fun ParandeBottomNavBar(
     selectedItem: ParandeBottomNavItem,
-    onSearchClick: (() -> Unit)?,
+    onHomeClick: (() -> Unit)?,
     onProfileClick: (() -> Unit)?,
     onGardenClick: (() -> Unit)?,
     onMarketClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    firstItem: ParandeBottomNavItem = ParandeBottomNavItem.Search,
 ) {
     val shape = RoundedCornerShape(10.dp)
     val containerColors = colors(
@@ -93,7 +90,8 @@ fun ParandeBottomNavBar(
     Box(
         modifier =
             modifier
-                .height(48.dp).fillMaxWidth(),
+                .height(48.dp).widthIn(min=312.dp)
+                .fillMaxWidth(),
     ) {
         ParandeButtonContainer(
             modifier = Modifier.matchParentSize(),
@@ -103,20 +101,18 @@ fun ParandeBottomNavBar(
         )
 
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            NavigationBar(
+            Row(
                 modifier =
                     Modifier
                         .matchParentSize()
-                        .padding(horizontal = 8.dp),
-                containerColor = Color.Transparent,
-                contentColor = ParandeTheme.colors.onBrandPrimary,
-                tonalElevation = 0.dp,
-                windowInsets = WindowInsets(0, 0, 0, 0),
+                        .padding(horizontal = 8.dp)
+                        .selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 ParandeBottomNavBarItem(
-                    item = firstItem,
-                    selected = selectedItem == firstItem,
-                    onClick = onSearchClick,
+                    item = ParandeBottomNavItem.Home,
+                    selected = selectedItem == ParandeBottomNavItem.Home,
+                    onClick = onHomeClick,
                 )
                 ParandeBottomNavBarItem(
                     item = ParandeBottomNavItem.Profile,
@@ -144,25 +140,23 @@ private fun RowScope.ParandeBottomNavBarItem(
     selected: Boolean,
     onClick: (() -> Unit)?,
 ) {
-    NavigationBarItem(
-        selected = selected,
-        onClick = onClick ?: {},
-        icon = {
-            ParandeBottomNavItemContent(
-                item = item,
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(8.dp))
+            .selectable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
                 selected = selected,
+                enabled = onClick != null,
+                role = Role.Tab,
+                onClick = onClick ?: {},
             )
-        },
-        modifier = Modifier.clip(RoundedCornerShape(8.dp)).semantics { contentDescription = item.label },
-        enabled = onClick != null,
-        colors =
-            NavigationBarItemDefaults.colors(
-                selectedIconColor = ParandeTheme.colors.brandPrimary,
-                unselectedIconColor = ParandeTheme.colors.brandPrimary,
-                disabledIconColor = ParandeTheme.colors.brandPrimary,
-                indicatorColor = Color.Transparent,
-            ),
-    )
+            .semantics { contentDescription = item.label },
+        contentAlignment = Alignment.Center,
+    ) {
+        ParandeBottomNavItemContent(item = item, selected = selected)
+    }
 }
 
 @Composable
@@ -170,26 +164,16 @@ private fun ParandeBottomNavItemContent(
     item: ParandeBottomNavItem,
     selected: Boolean,
 ) {
-    val transition = updateTransition(targetState = selected, label = "BottomNavSelection")
     val selectionProgress by
-        transition.animateFloat(
-            transitionSpec = {
-                spring(
-                    dampingRatio = Spring.DampingRatioLowBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                )
-            },
-            label = "BottomNavItemSelection",
-        ) { isSelected ->
-            if (isSelected) 1f else 0f
-        }
-    val containerAlpha by
-        transition.animateFloat(
-            transitionSpec = { tween(durationMillis = 150) },
-            label = "BottomNavItemContainerAlpha",
-        ) { isSelected ->
-            if (isSelected) 1f else 0f
-        }
+    animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec =
+            spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessMedium,
+            ),
+        label = "BottomNavItemSelection",
+    )
     val containerColor = ParandeTheme.colors.brandPrimary
 
     Row(
@@ -201,7 +185,7 @@ private fun ParandeBottomNavItemContent(
                     val height = (32 + 8 * progress).dp.toPx()
                     val horizontalInset = 8.dp.toPx() * (1 - progress)
                     drawRoundRect(
-                        color = containerColor.copy(alpha = containerAlpha),
+                        color = containerColor.copy(alpha = progress.coerceIn(0f, 1f)),
                         topLeft = Offset(horizontalInset, (size.height - height) / 2),
                         size = Size((size.width - 2 * horizontalInset).coerceAtLeast(0f), height),
                         cornerRadius = CornerRadius((6 + 2 * progress).dp.toPx()),
@@ -213,8 +197,8 @@ private fun ParandeBottomNavItemContent(
     ) {
         ParandeBottomNavIcon(item = item)
 
-        transition.AnimatedVisibility(
-            visible = { it },
+        AnimatedVisibility(
+            visible = selected,
             enter =
                 expandHorizontally(
                     animationSpec =
@@ -287,11 +271,11 @@ private fun ParandeBottomNavBarPreview() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            var selectedItem by remember { mutableStateOf(ParandeBottomNavItem.Search) }
+            var selectedItem by remember { mutableStateOf(ParandeBottomNavItem.Home) }
 
             ParandeBottomNavBar(
                 selectedItem = selectedItem,
-                onSearchClick = { selectedItem = ParandeBottomNavItem.Search },
+                onHomeClick = { selectedItem = ParandeBottomNavItem.Home },
                 onProfileClick = { selectedItem = ParandeBottomNavItem.Profile },
                 onGardenClick = null,
                 onMarketClick = null,

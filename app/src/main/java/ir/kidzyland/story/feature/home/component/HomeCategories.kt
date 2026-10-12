@@ -52,7 +52,7 @@ import ir.kidzyland.story.feature.categories.model.CategoryUiModel
 import ir.kidzyland.story.feature.home.HomeContract
 
 @Composable
-internal fun HomeCategories(state: HomeContract.State, onAction: (HomeContract.Action) -> Unit) {
+internal fun HomeCategories( state: HomeContract.State, onAction: (HomeContract.Action) -> Unit) {
     Crossfade(
         targetState = !state.isCategoriesLoading && state.hasCategoriesError,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),

@@ -94,6 +94,14 @@ constructor(
             }
 
             PlayerContract.Action.FavoriteClicked -> toggleFavorite()
+            PlayerContract.Action.LoginClicked -> {
+                updateUiState { copy(showLoginRequiredDialog = false) }
+                playAfterRegistration = false
+                emitSideEffect(PlayerContract.Effect.NavigateToLogin)
+            }
+            PlayerContract.Action.LoginDialogDismissed -> updateUiState {
+                copy(showLoginRequiredDialog = false)
+            }
             PlayerContract.Action.ShareClicked -> uiState.value.details?.let { details ->
                 emitSideEffect(
                     PlayerContract.Effect.ShareStory(
@@ -170,7 +178,7 @@ constructor(
 
     private fun registerHls(playOnSuccess: Boolean = false) {
         if (!isUserLoggedInUseCase()) {
-            if (playOnSuccess) emitSideEffect(PlayerContract.Effect.ShowMessage(Error.NotLoggedIn.toUiText()))
+            if (playOnSuccess) updateUiState { copy(showLoginRequiredDialog = true) }
             return
         }
         playAfterRegistration = playAfterRegistration || playOnSuccess
@@ -204,13 +212,21 @@ constructor(
                 if (shouldPlay) startPlayback(url)
             } else if (shouldPlay) {
                 val error = (result as? Result.Error)?.error ?: Error.Unknown
-                emitSideEffect(PlayerContract.Effect.ShowMessage(error.toUiText()))
+                if (error == Error.NotLoggedIn) {
+                    updateUiState { copy(showLoginRequiredDialog = true) }
+                } else {
+                    emitSideEffect(PlayerContract.Effect.ShowMessage(error.toUiText()))
+                }
             }
         }
     }
 
     private fun toggleFavorite() {
         val details = uiState.value.details ?: return
+        if (!isUserLoggedInUseCase()) {
+            updateUiState { copy(showLoginRequiredDialog = true) }
+            return
+        }
         if (favoriteJob?.isActive == true) return
         favoriteJob = applicationScope.launch {
             val result = try {
@@ -242,7 +258,11 @@ constructor(
                     }
 
                     is Result.Error -> {
-                        emitSideEffect(PlayerContract.Effect.ShowMessage(result.error.toUiText()))
+                        if (result.error == Error.NotLoggedIn) {
+                            updateUiState { copy(showLoginRequiredDialog = true) }
+                        } else {
+                            emitSideEffect(PlayerContract.Effect.ShowMessage(result.error.toUiText()))
+                        }
                     }
                 }
             }

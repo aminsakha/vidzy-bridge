@@ -28,6 +28,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.core.ui.components.dialog.ParandeLoginRequiredDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
@@ -54,6 +55,7 @@ fun PlayerScreenRoot(
     storyId: Long,
     onNavigateBack: () -> Unit,
     onNavigateToStory: (Long) -> Unit,
+    onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlayerViewModel = hiltViewModel<PlayerViewModel, PlayerViewModel.Factory>(
         creationCallback = { factory -> factory.create(storyId) },
@@ -73,6 +75,7 @@ fun PlayerScreenRoot(
         val player = currentController
         when (effect) {
             PlayerContract.Effect.NavigateBack -> onNavigateBack()
+            PlayerContract.Effect.NavigateToLogin -> onNavigateToLogin()
             is PlayerContract.Effect.NavigateToStory -> onNavigateToStory(effect.storyId)
             is PlayerContract.Effect.ShowMessage -> toastHost.show(
                 effect.message,
@@ -137,6 +140,12 @@ private fun PlayerScreen(
     onAction: (PlayerContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (state.showLoginRequiredDialog) {
+        ParandeLoginRequiredDialog(
+            onLoginClick = { onAction(PlayerContract.Action.LoginClicked) },
+            onDismissRequest = { onAction(PlayerContract.Action.LoginDialogDismissed) },
+        )
+    }
     Box(
         modifier = modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
         contentAlignment = Alignment.TopCenter,

@@ -1,4 +1,7 @@
 <resources>
+    <string name="login_required_message">برای ادامه، باید وارد پرنده بشی.</string>
+    <string name="login_required_login">ورود</string>
+    <string name="login_required_dismiss">فعلا نه</string>
     <string name="section_error_message">متاسفانه یه مشکل کوچولو پیش اومده!</string>
     <string name="section_error_description">لطفا بعد از چند دقیقه دوباره امتحان کن</string>
     <string name="full_screen_error_message">متاسفانه یه مشکل کوچولو پیش اومده</string>

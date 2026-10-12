@@ -23,6 +23,7 @@ object PlayerContract {
         val playWhenReady: Boolean = false,
         val isBuffering: Boolean = false,
         val canSeek: Boolean = false,
+        val showLoginRequiredDialog: Boolean = false,
     )
 
     sealed interface Action {
@@ -34,6 +35,8 @@ object PlayerContract {
         data class SeekChanged(val positionMs: Long) : Action
         data class SeekByClicked(val offsetMs: Long) : Action
         data object FavoriteClicked : Action
+        data object LoginClicked : Action
+        data object LoginDialogDismissed : Action
         data object ShareClicked : Action
         data object DescriptionToggleClicked : Action
         data class ControllerConnectionChanged(val connected: Boolean) : Action
@@ -50,6 +53,7 @@ object PlayerContract {
 
     sealed interface Effect {
         data object NavigateBack : Effect
+        data object NavigateToLogin : Effect
         data class NavigateToStory(val storyId: Long) : Effect
         data class Play(val url: String?) : Effect
         data object Pause : Effect
