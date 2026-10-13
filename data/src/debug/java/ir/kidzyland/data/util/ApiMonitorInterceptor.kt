@@ -1,22 +1,22 @@
 package ir.kidzyland.data.util
 
 import ir.kidzyland.domain.models.ApiRequest
-import java.util.UUID
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import okhttp3.Interceptor
 import okhttp3.Response
 import okio.Buffer
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import javax.inject.Singleton
 
 @Singleton
 class ApiMonitorInterceptor @Inject constructor() : Interceptor {
 
     private val _requests = mutableListOf<ApiRequest>()
     val requests: List<ApiRequest>
-        get() = _requests
+        get() = synchronized(_requests) { _requests.map { it.copy() } }
 
     private val _requestsFlow = MutableSharedFlow<List<ApiRequest>>(replay = 1)
     val requestsFlow = _requestsFlow.asSharedFlow()
@@ -25,7 +25,7 @@ class ApiMonitorInterceptor @Inject constructor() : Interceptor {
         val request = chain.request()
         val id = UUID.randomUUID().toString()
         val requestBody =
-            request.body?.let {
+            request.body?.takeUnless { it.isOneShot() || it.isDuplex() }?.let {
                 val buffer = Buffer()
                 it.writeTo(buffer)
                 buffer.readUtf8()

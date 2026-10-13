@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".debug.developertools.DeveloperToolsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="ir.parande.action.DEV_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name=".debug.developertools.util.DeveloperToolsInitializer"
+            android:authorities="${applicationId}.developer-tools"
+            android:exported="false" />
+    </application>
+</manifest>

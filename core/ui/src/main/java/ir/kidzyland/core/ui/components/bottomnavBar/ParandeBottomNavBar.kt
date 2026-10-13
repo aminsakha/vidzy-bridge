@@ -2,7 +2,6 @@ package ir.kidzyland.core.ui.components.bottomnavBar
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -25,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,8 +85,8 @@ fun ParandeBottomNavBar(
     Box(
         modifier =
             modifier
-                .height(48.dp).widthIn(min=312.dp)
-                .fillMaxWidth(),
+                .height(48.dp)
+                .fillMaxWidth().padding(horizontal = 16.dp),
     ) {
         ParandeButtonContainer(
             modifier = Modifier.matchParentSize(),
@@ -164,8 +162,8 @@ private fun ParandeBottomNavItemContent(
         targetValue = if (selected) 1f else 0f,
         animationSpec =
             spring(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessMedium,
+                dampingRatio = 0.8f,
+                stiffness = 400f,
             ),
         label = "BottomNavItemSelection",
     )
@@ -187,7 +185,6 @@ private fun ParandeBottomNavItemContent(
                     )
                 }
                 .padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ParandeBottomNavIcon(item = item)
@@ -198,19 +195,20 @@ private fun ParandeBottomNavItemContent(
                 expandHorizontally(
                     animationSpec =
                         spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMedium,
+                            dampingRatio = 0.8f,
+                            stiffness = 400f,
                         ),
                     expandFrom = Alignment.End,
-                ) + fadeIn(animationSpec = tween(durationMillis = 100)),
+                ) + fadeIn(animationSpec = tween(durationMillis = 350)),
             exit =
                 shrinkHorizontally(
-                    animationSpec = tween(durationMillis = 120),
+                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
                     shrinkTowards = Alignment.End,
-                ) + fadeOut(animationSpec = tween(durationMillis = 80)),
+                ) + fadeOut(animationSpec = tween(durationMillis = 350)),
         ) {
             BasicText(
                 text = item.label,
+                modifier = Modifier.padding(start = 4.dp),
                 style =
                     ParandeTheme.typography.caption.copy(
                         color = ParandeTheme.colors.onBrandPrimary,

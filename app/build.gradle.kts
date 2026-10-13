@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.coil3.network.okhttp)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.material.icons.extended)
 
     // Firebase & Analytics
     implementation(platform(libs.firebase.bom))
