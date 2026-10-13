@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,18 +93,9 @@ internal fun PlayerDetailsCard(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val favoriteLabel = stringResource(if (details.isFavorite) R.string.player_unfavorite else R.string.player_favorite)
-                    ParandeIconButton(
-                        icon = R.drawable.ic_player_favorite,
+                    PlayerFavoriteButton(
+                        isFavorite = details.isFavorite,
                         onClick = { onAction(PlayerContract.Action.FavoriteClicked) },
-                        modifier = Modifier.semantics {
-                            contentDescription = favoriteLabel
-                            selected = details.isFavorite
-                        },
-                        style = if (details.isFavorite) ParandeButtonStyle.Filled else ParandeButtonStyle.Outline,
-                        color = ParandeButtonColor.Secondary,
-                        size = ParandeButtonSize.Small,
-                        iconGlyphSize = 24.dp,
                     )
                     val downloadLabel = stringResource(R.string.player_download)
                     ParandeIconButton(

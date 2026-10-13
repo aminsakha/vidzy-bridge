@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "artifactType": {
+    "type": "APK",
+    "kind": "Directory"
+  },
+  "applicationId": "ir.kidzyland.story.debug",
+  "variantName": "directDebug",
+  "elements": [
+    {
+      "type": "SINGLE",
+      "filters": [],
+      "attributes": [],
+      "versionCode": 40300,
+      "versionName": "Parandeh_4.3.0.direct.44.debug",
+      "outputFile": "Parandeh_4.3.0.direct.44.debug_40300.apk"
+    }
+  ],
+  "elementType": "File",
+  "minSdkVersionForDexing": 24
+}
