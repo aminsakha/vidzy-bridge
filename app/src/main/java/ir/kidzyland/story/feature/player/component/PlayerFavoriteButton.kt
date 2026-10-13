@@ -50,8 +50,6 @@ internal fun PlayerFavoriteButton(
     val buttonScale = remember { Animatable(1f) }
     val rotation = remember { Animatable(0f) }
     val burstTime = remember { Animatable(HEART_BURST_DURATION_MS.toFloat()) }
-    val burstOpacity = remember { Animatable(0f) }
-    var burstFavorite by remember { mutableStateOf(isFavorite) }
     var hearts by remember { mutableStateOf(emptyList<Offset>()) }
     val colors = ParandeTheme.colors
     val favoriteLabel = stringResource(
@@ -86,15 +84,14 @@ internal fun PlayerFavoriteButton(
             rotation.animateTo(if (isFavorite) -6f else 6f, tween(100))
             rotation.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium))
         }
-        if (hearts.isNotEmpty()) burstOpacity.animateTo(0f, tween(60))
+        hearts = emptyList()
+        if (!isFavorite) return@LaunchedEffect
         hearts = List(HEART_COUNT) {
             val angle = Math.toRadians(Random.nextDouble(-90.0, 180.0))
             val radius = Random.nextDouble(100.0, 500.0).toFloat() * 0.08f
             Offset(radius * cos(angle).toFloat(), -radius * sin(angle).toFloat() - 32f)
         }
-        burstFavorite = isFavorite
         burstTime.snapTo(0f)
-        burstOpacity.snapTo(1f)
         burstTime.animateTo(
             HEART_BURST_DURATION_MS.toFloat(),
             tween(HEART_BURST_DURATION_MS, easing = LinearEasing),
@@ -122,15 +119,16 @@ internal fun PlayerFavoriteButton(
             iconGlyphSize = 24.dp,
         )
         Canvas(Modifier.matchParentSize()) {
+            if (!isFavorite) return@Canvas
             hearts.forEachIndexed { index, destination ->
                 // HeartConfig's delays accumulate: 0, 100, 300, 600, 1000 ms.
                 val delayMs = index * (index + 1) / 2 * HEART_DELAY_MS
                 val elapsed = burstTime.value - delayMs
                 if (elapsed < 0f || elapsed >= HEART_DURATION_MS) return@forEachIndexed
                 val progress = elapsed / HEART_DURATION_MS
-                val travel = if (burstFavorite) progress else progress * 0.55f
-                val alpha = 0.5f * (1f - progress) * burstOpacity.value
-                val particleScale = if (burstFavorite) 0.65f + progress * 0.35f else 1f - progress * 0.65f
+                val travel = progress
+                val alpha = 0.5f * (1f - progress)
+                val particleScale = 0.65f + progress * 0.35f
                 translate(
                     left = center.x + destination.x.dp.toPx() * travel,
                     top = center.y - 6.dp.toPx() + destination.y.dp.toPx() * travel,
