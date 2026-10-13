@@ -1,4 +1,5 @@
 <resources>
+    <string name="character_stories_empty">هنوز قصه‌ای برای این شخصیت وجود ندارد.</string>
     <string name="app_name">Parandeh</string>
     <string name="foreground_is_downloading">Downloading story</string>
     <string name="foreground_download_downloaded_percent">Downloaded %1$d%%</string>

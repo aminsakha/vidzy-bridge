@@ -209,6 +209,37 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
             )
     }
 
+    fun getProductsByCharacter(characterId: Long, pageSize: Int): Pager<Int, CategoryStory> {
+        val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
+        return Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                prefetchDistance = 2,
+                initialLoadSize = pageSize,
+                enablePlaceholders = false,
+            ),
+            pagingSourceFactory = {
+                OffsetPagingSource(
+                    loadPage = { offset, size ->
+                        val response = storyApiService.getProductsByCharacter(
+                            offset = offset.toString(),
+                            size = size.toString(),
+                            characterEntityId = characterId,
+                        )
+                        if (response is NetworkResponse.Success && response.body.hasError) {
+                            Result.Error(Error.ServerError(response.body.message.orEmpty()))
+                        } else {
+                            response.mapEntitiesAllowEmpty(
+                                getList = { it.result },
+                                mapItem = { story: CategoryStoryDto -> story.toDomain(imageBaseUrl) },
+                            )
+                        }
+                    },
+                )
+            },
+        )
+    }
+
     suspend fun sendListenProgress(
         entityId: Long,
         listenDurationSeconds: Int,

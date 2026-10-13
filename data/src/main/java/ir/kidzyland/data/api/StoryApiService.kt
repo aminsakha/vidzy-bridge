@@ -48,6 +48,13 @@ interface StoryApiService {
         @Query("id") id: Long,
     ): GenericResponse<CategoryStoryDto>
 
+    @GET("api/product/products-by-character")
+    suspend fun getProductsByCharacter(
+        @Query("offset") offset: String,
+        @Query("size") size: String,
+        @Query("characterEntityId") characterEntityId: Long,
+    ): GenericResponse<CategoryStoryDto>
+
     @NeedAuthentication
     @POST("api/product/rate")
     suspend fun rateStory(

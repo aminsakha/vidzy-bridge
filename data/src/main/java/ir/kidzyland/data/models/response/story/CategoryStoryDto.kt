@@ -8,6 +8,7 @@ data class CategoryStoryDto(
     val name: String?,
     val rate: RateDto?,
     val customFields: CustomFieldsDto?,
+    val imageHash: String? = null,
 ) {
     data class RateDto(
         val rate: Float?,
@@ -27,7 +28,8 @@ internal fun CategoryStoryDto.toDomain(imageBaseUrl: String) =
     CategoryStory(
         entityId = entityId,
         name = customFields?.persianName?.value?.takeIf(String::isNotBlank) ?: name.orEmpty(),
-        previewImageUrl = customFields?.previewImage?.value.toImageUrl(imageBaseUrl),
+        previewImageUrl = customFields?.previewImage?.value.toImageUrl(imageBaseUrl)
+            ?: imageHash.toImageUrl(imageBaseUrl),
         rate = rate?.rate ?: 0f,
     )
 

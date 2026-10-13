@@ -27,6 +27,7 @@ import ir.kidzyland.story.feature.home.component.HomeHeader
 fun HomeScreenRoot(
     onNavigateToAllCategories: () -> Unit,
     onNavigateToCategoryStories: (Long) -> Unit,
+    onNavigateToCharacterStories: (Long, String) -> Unit,
     onNavigateToSearch: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -38,6 +39,8 @@ fun HomeScreenRoot(
             HomeContract.Effect.NavigateToAllCategories -> onNavigateToAllCategories()
             HomeContract.Effect.NavigateToSearch -> onNavigateToSearch()
             is HomeContract.Effect.NavigateToCategoryStories -> onNavigateToCategoryStories(effect.categoryId)
+            is HomeContract.Effect.NavigateToCharacterStories ->
+                onNavigateToCharacterStories(effect.characterId, effect.characterName)
         }
     }
 

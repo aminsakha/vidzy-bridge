@@ -29,6 +29,9 @@ data object AllCategoriesRoute : NavKey
 data class CategoryStoriesRoute(val parentCategoryId: Long) : NavKey
 
 @Serializable
+data class CharacterStoriesRoute(val characterId: Long, val characterName: String) : NavKey
+
+@Serializable
 data class PlayerRoute(val storyId: Long) : NavKey
 
 @Serializable

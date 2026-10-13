@@ -86,4 +86,10 @@ constructor(
     override suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
         return remoteStoryDataSource.rateStory(postId, rate)
     }
+
+    override suspend fun getProductsByCharacter(
+        characterId: Long,
+        pageSize: Int,
+    ): Flow<PagingData<CategoryStory>> =
+        remoteStoryDataSource.getProductsByCharacter(characterId, pageSize).flow
 }

@@ -74,7 +74,7 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
             ) {
                 items(state.characters, key = CharacterUiModel::id) { character ->
                     HomeCharacterCard(character, onClick = {
-                        onAction(HomeContract.Action.CategoryClicked(character.id))
+                        onAction(HomeContract.Action.CharacterClicked(character.id, character.name))
                     })
                 }
             }

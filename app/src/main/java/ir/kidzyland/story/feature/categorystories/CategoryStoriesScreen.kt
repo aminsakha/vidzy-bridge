@@ -1,35 +1,24 @@
 package ir.kidzyland.story.feature.categorystories
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
-import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
-import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
-import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.categorystories.component.CategoryStoriesGrid
-import ir.kidzyland.story.feature.categorystories.component.CategoryStoriesLoading
+import ir.kidzyland.story.feature.categorystories.component.StoriesContent
 import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
 import kotlinx.coroutines.flow.flowOf
 
@@ -83,51 +72,25 @@ private fun CategoryStoriesScreen(
     onPagingRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground)) {
-        Crossfade(
-            targetState = screenContentState,
-            modifier = Modifier.fillMaxSize(),
-            label = "CategoryStoriesContentState",
-        ) { contentState ->
-            Box(
-                Modifier.fillMaxSize().condition(contentState != ScreenContentState.Error) {
-                    padding(top = 96.dp)
-                },
-            ) {
-                when (contentState) {
-                    ScreenContentState.Loading -> CategoryStoriesLoading()
-                    ScreenContentState.Error -> ParandeFullScreenError(
-                        onRetryClick = {
-                            onAction(CategoryStoriesContract.Action.RetryClicked)
-                            onPagingRetry()
-                        },
-                    )
-                    ScreenContentState.Content -> CategoryStoriesGrid(
-                        parentCategoryId = state.parentCategoryId,
-                        categoryFilters = state.categoryFilters,
-                        selectedCategoryId = state.selectedCategoryId,
-                        stories = stories,
-                        onFilterSelected = { categoryId ->
-                            onAction(CategoryStoriesContract.Action.FilterSelected(categoryId))
-                        },
-                        onPagingRetry = onPagingRetry,
-                        onStoryClick = { storyId ->
-                            onAction(CategoryStoriesContract.Action.StoryClicked(storyId))
-                        },
-                    )
-                }
-            }
-        }
-        ParandeTopBar(
-            title = state.categoryName.ifBlank { stringResource(R.string.categories_title) },
-            actionOneIcon = R.drawable.ic_login_back,
-            onActionOneClick = { onAction(CategoryStoriesContract.Action.BackClicked) },
-            modifier =
-                Modifier.padding(horizontal = 24.dp, vertical = 24.dp).condition(
-                    screenContentState == ScreenContentState.Loading
-                ) {
-                    blur(3.dp)
-                },
+    StoriesContent(
+        title = state.categoryName.ifBlank { stringResource(R.string.categories_title) },
+        isLoading = screenContentState == ScreenContentState.Loading,
+        hasError = screenContentState == ScreenContentState.Error,
+        onRetryClick = {
+            onAction(CategoryStoriesContract.Action.RetryClicked)
+            onPagingRetry()
+        },
+        onBackClick = { onAction(CategoryStoriesContract.Action.BackClicked) },
+        modifier = modifier,
+    ) {
+        CategoryStoriesGrid(
+            parentCategoryId = state.parentCategoryId,
+            categoryFilters = state.categoryFilters,
+            selectedCategoryId = state.selectedCategoryId,
+            stories = stories,
+            onFilterSelected = { onAction(CategoryStoriesContract.Action.FilterSelected(it)) },
+            onPagingRetry = onPagingRetry,
+            onStoryClick = { onAction(CategoryStoriesContract.Action.StoryClicked(it)) },
         )
     }
 }

@@ -38,6 +38,8 @@ class HomeViewModel @Inject constructor(
             HomeContract.Action.SearchClicked -> emitSideEffect(HomeContract.Effect.NavigateToSearch)
             is HomeContract.Action.CategoryClicked ->
                 emitSideEffect(HomeContract.Effect.NavigateToCategoryStories(action.categoryId))
+            is HomeContract.Action.CharacterClicked ->
+                emitSideEffect(HomeContract.Effect.NavigateToCharacterStories(action.characterId, action.characterName))
         }
     }
 

@@ -46,4 +46,9 @@ interface IStoryRepository {
     ): Flow<PagingData<CategoryStory>>
 
     suspend fun rateStory(postId: Int, rate: Int): Result<Boolean>
+
+    suspend fun getProductsByCharacter(
+        characterId: Long,
+        pageSize: Int,
+    ): Flow<PagingData<CategoryStory>>
 }

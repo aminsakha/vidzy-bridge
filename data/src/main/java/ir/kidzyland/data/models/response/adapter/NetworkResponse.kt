@@ -25,6 +25,7 @@ data class Response<T : Any>(
     val result: MutableList<T>?,
     val singleResult: T?,
     val message: String?,
+    val hasError: Boolean = false,
 )
 
 typealias GenericResponse<S> = NetworkResponse<Response<S>, ResponseError>

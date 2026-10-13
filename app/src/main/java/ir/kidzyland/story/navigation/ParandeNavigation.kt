@@ -43,6 +43,7 @@ import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.feature.allcategories.AllCategoriesScreenRoot
 import ir.kidzyland.story.feature.categorystories.CategoryStoriesScreenRoot
+import ir.kidzyland.story.feature.characterstories.CharacterStoriesScreenRoot
 import ir.kidzyland.story.feature.home.HomeScreenRoot
 import ir.kidzyland.story.feature.info.InfoPageType
 import ir.kidzyland.story.feature.info.InfoScreenRoot
@@ -141,6 +142,11 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                             },
                             onNavigateToSearch = {
                                 if (backStack.lastOrNull() is HomeRoute) backStack.add(SearchRoute)
+                            },
+                            onNavigateToCharacterStories = { characterId, characterName ->
+                                if (backStack.lastOrNull() is HomeRoute) {
+                                    backStack.add(CharacterStoriesRoute(characterId, characterName))
+                                }
                             },
                         )
                     }
@@ -241,6 +247,18 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                                         storyId
                                     )
                                 )
+                            },
+                        )
+                    }
+                    entry<CharacterStoriesRoute> { route ->
+                        CharacterStoriesScreenRoot(
+                            characterId = route.characterId,
+                            characterName = route.characterName,
+                            onNavigateBack = {
+                                if (backStack.lastOrNull() == route) backStack.removeLastOrNull()
+                            },
+                            onNavigateToPlayer = { storyId ->
+                                if (backStack.lastOrNull() == route) backStack.add(PlayerRoute(storyId))
                             },
                         )
                     }

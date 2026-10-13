@@ -21,11 +21,13 @@ object HomeContract {
         data object CategoriesMoreClicked : Action
         data object SearchClicked : Action
         data class CategoryClicked(val categoryId: Long) : Action
+        data class CharacterClicked(val characterId: Long, val characterName: String) : Action
     }
 
     sealed interface Effect {
         data object NavigateToAllCategories : Effect
         data object NavigateToSearch : Effect
         data class NavigateToCategoryStories(val categoryId: Long) : Effect
+        data class NavigateToCharacterStories(val characterId: Long, val characterName: String) : Effect
     }
 }
