@@ -2,10 +2,8 @@ package ir.kidzyland.core.ui.components.button
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -16,7 +14,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -31,7 +28,6 @@ import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -125,19 +120,7 @@ internal fun ParandeButtonSurface(
     val canClick = enabled && !loading
     val hasBorder = style != ParandeButtonStyle.Text
     val pressDepth = if (hasBorder) BUTTON_BORDER_DEPTH else 0.dp
-    val pressDepthPx = with(LocalDensity.current) { pressDepth.toPx() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val frontOffset =
-        animateFloatAsState(
-            targetValue = if (isPressed) pressDepthPx else 0f,
-            animationSpec =
-                if (isPressed) {
-                    tween(100, easing = FastOutSlowInEasing)
-                } else {
-                    tween(250, easing = FastOutSlowInEasing)
-                },
-            label = "ParandeButtonPressOffset",
-        )
+    val frontOffset = rememberParandePressOffset(interactionSource, pressDepth)
     val shape = RoundedCornerShape(size.cornerRadius)
 
     Box(

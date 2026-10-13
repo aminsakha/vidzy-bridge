@@ -4,6 +4,8 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -28,14 +31,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import ir.kidzyland.core.ui.components.button.rememberParandePressOffset
 import ir.kidzyland.core.ui.components.error.ParandeSectionError
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.feature.home.HomeContract
 import ir.kidzyland.story.feature.home.model.CharacterUiModel
+import kotlin.math.roundToInt
 
 @Composable
 internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.Action) -> Unit) {
@@ -66,7 +73,9 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
                 verticalAlignment = Alignment.Bottom,
             ) {
                 items(state.characters, key = CharacterUiModel::id) { character ->
-                    HomeCharacterCard(character)
+                    HomeCharacterCard(character, onClick = {
+                        onAction(HomeContract.Action.CategoryClicked(character.id))
+                    })
                 }
             }
         }
@@ -74,23 +83,34 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
 }
 
 @Composable
-private fun HomeCharacterCard(character: CharacterUiModel? = null, isLoading: Boolean = false) {
+private fun HomeCharacterCard(
+    character: CharacterUiModel? = null,
+    isLoading: Boolean = false,
+    onClick: () -> Unit = {},
+) {
     val shape = RoundedCornerShape(10.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressOffset = rememberParandePressOffset(interactionSource, 1.dp)
     var isImageLoading by remember(character?.imageUrl) {
         mutableStateOf(character?.imageUrl != null)
     }
-    Box(Modifier.width(109.dp).heightIn(min = 122.dp)) {
+    Box(Modifier.width(109.dp).heightIn(min = 122.dp)
+        .clickable(enabled = character != null && !isLoading,
+            interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)) {
         Box(
             Modifier.align(Alignment.BottomCenter).size(109.dp, 98.dp)
                 .background(ParandeTheme.colors.borderDefault, shape)
-                .padding(bottom = 1.dp).clip(shape)
+                .padding(bottom = 1.dp)
+                .offset { IntOffset(0, pressOffset.value.roundToInt()) }.clip(shape)
                 .background(ParandeTheme.colors.surfaceDisable)
                 .border(1.dp, ParandeTheme.colors.borderDefault, shape),
         ) {
             if (isLoading || isImageLoading) HomeCardShimmer()
         }
         Column(
-            Modifier.align(Alignment.BottomCenter).padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+            Modifier.align(Alignment.BottomCenter)
+                .offset { IntOffset(0, pressOffset.value.roundToInt()) }
+                .padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
