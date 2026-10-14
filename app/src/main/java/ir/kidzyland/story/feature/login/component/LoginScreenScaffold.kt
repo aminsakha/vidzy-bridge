@@ -36,7 +36,7 @@ internal fun LoginScreenScaffold(
     content: @Composable () -> Unit,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).background(ParandeTheme.colors.surfaceBackground),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(

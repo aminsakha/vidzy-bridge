@@ -12,6 +12,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -45,6 +47,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -86,7 +89,7 @@ fun ParandeBottomNavBar(
         modifier =
             modifier
                 .height(48.dp)
-                .fillMaxWidth().padding(horizontal = 16.dp),
+                .fillMaxWidth().padding(horizontal = 10.dp),
     ) {
         ParandeButtonContainer(
             modifier = Modifier.matchParentSize(),
@@ -208,7 +211,7 @@ private fun ParandeBottomNavItemContent(
         ) {
             BasicText(
                 text = item.label,
-                modifier = Modifier.padding(start = 4.dp),
+                modifier = Modifier.padding(start = 4.dp).basicMarquee(),
                 style =
                     ParandeTheme.typography.caption.copy(
                         color = ParandeTheme.colors.onBrandPrimary,
@@ -251,18 +254,18 @@ private fun ParandeBottomNavIcon(item: ParandeBottomNavItem) {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 260, locale = "fa")
+@Preview( widthDp = 320, heightDp = 260, locale = "fa")
 @Composable
 private fun ParandeBottomNavBarPreview() {
     ProvideParandeTheme {
         Column(
             modifier =
                 Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .background(ParandeTheme.colors.surfaceCard)
                     .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.Bottom,
         ) {
             var selectedItem by remember { mutableStateOf(ParandeBottomNavItem.Home) }
 

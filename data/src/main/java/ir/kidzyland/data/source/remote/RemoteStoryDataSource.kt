@@ -200,8 +200,11 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
     }
 
     suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
-        return storyApiService
-            .rateStory(postId = postId, rate = rate)
+        val response = storyApiService.rateStory(postId = postId, rate = rate)
+        if (response is NetworkResponse.Success && response.body.hasError) {
+            return Result.Error(Error.ServerError(response.body.message.orEmpty()))
+        }
+        return response
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { true },

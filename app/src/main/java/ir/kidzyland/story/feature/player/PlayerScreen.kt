@@ -41,6 +41,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.categorystories.component.CategoryStoriesLoading
 import ir.kidzyland.story.feature.player.component.PlayerDetailsCard
 import ir.kidzyland.story.feature.player.component.PlayerGallery
+import ir.kidzyland.story.feature.player.component.PlayerRatingDialog
 import ir.kidzyland.story.feature.player.component.SuggestedStories
 import ir.kidzyland.story.feature.player.component.isCurrentStory
 import ir.kidzyland.story.feature.player.component.rememberPlayerController
@@ -144,6 +145,12 @@ private fun PlayerScreen(
         ParandeLoginRequiredDialog(
             onLoginClick = { onAction(PlayerContract.Action.LoginClicked) },
             onDismissRequest = { onAction(PlayerContract.Action.LoginDialogDismissed) },
+        )
+    }
+    if (state.showRatingDialog && !state.showLoginRequiredDialog) {
+        PlayerRatingDialog(
+            onSubmit = { onAction(PlayerContract.Action.RatingSubmitted(it)) },
+            onDismissRequest = { onAction(PlayerContract.Action.RatingDialogDismissed) },
         )
     }
     Box(

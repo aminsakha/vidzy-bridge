@@ -56,6 +56,7 @@ import ir.kidzyland.story.feature.search.SearchScreenRoot
 
 @Composable
 fun ParandeNavigation(modifier: Modifier = Modifier) {
+    // TODO: Remove temporary direct Player entry after testing.
     val homeBackStack = rememberNavBackStack(HomeRoute)
     val profileBackStack = rememberNavBackStack(ProfileRoute)
     var isProfileSelected by rememberSaveable { mutableStateOf(false) }

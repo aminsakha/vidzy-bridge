@@ -24,6 +24,7 @@ object PlayerContract {
         val isBuffering: Boolean = false,
         val canSeek: Boolean = false,
         val showLoginRequiredDialog: Boolean = false,
+        val showRatingDialog: Boolean = false,
     )
 
     sealed interface Action {
@@ -39,6 +40,9 @@ object PlayerContract {
         data object LoginDialogDismissed : Action
         data object ShareClicked : Action
         data object DescriptionToggleClicked : Action
+        data object PlaybackCompleted : Action
+        data object RatingDialogDismissed : Action
+        data class RatingSubmitted(val rating: Int) : Action
         data class ControllerConnectionChanged(val connected: Boolean) : Action
         data class PlaybackFailed(val message: UiText) : Action
         data class PlaybackChanged(

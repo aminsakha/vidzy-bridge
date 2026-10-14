@@ -74,13 +74,21 @@ internal fun rememberPlayerController(
                 controller = player
                 connectedController = player
                 dispatch(PlayerContract.Action.ControllerConnectionChanged(true))
+                var lastPositionMs = player.currentPosition
+                var playedSinceDiscontinuity = false
 
                 fun publish(snapToPage: Boolean) {
                     val current = player.isCurrentStory(storyId)
                     // Other stories keep playing, but their progress/controls never reach this screen.
                     val durationMs = if (current) player.duration.coerceAtLeast(0L) else 0L
+                    val positionMs = if (current) player.currentPosition.coerceAtLeast(0L) else 0L
+                    if (!current || player.playerError != null) playedSinceDiscontinuity = false
+                    if (current && player.isPlaying && positionMs > lastPositionMs && positionMs < durationMs) {
+                        playedSinceDiscontinuity = true
+                    }
+                    lastPositionMs = positionMs
                     dispatch(PlayerContract.Action.PlaybackChanged(
-                        positionMs = if (current) player.currentPosition.coerceAtLeast(0L) else 0L,
+                        positionMs = positionMs,
                         durationMs = durationMs,
                         snapToPage = snapToPage,
                         playWhenReady = current && player.playWhenReady && player.playerError == null &&
@@ -115,13 +123,36 @@ internal fun rememberPlayerController(
                 }
 
                 listener = object : Player.Listener {
+                    override fun onPositionDiscontinuity(
+                        oldPosition: Player.PositionInfo,
+                        newPosition: Player.PositionInfo,
+                        reason: Int,
+                    ) {
+                        // Seeking/repeating must be followed by actual playback, not just an ended position.
+                        playedSinceDiscontinuity = false
+                        lastPositionMs = newPosition.positionMs
+                    }
+
                     override fun onPlayerError(error: PlaybackException) {
+                        playedSinceDiscontinuity = false
                         if (player.isCurrentStory(storyId)) {
                             dispatch(PlayerContract.Action.PlaybackFailed(Error.Unknown.toUiText()))
                         }
                     }
 
                     override fun onEvents(player: Player, events: Player.Events) {
+                        if (events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) &&
+                            player.playbackState == Player.STATE_ENDED
+                        ) {
+                            if (playedSinceDiscontinuity && player.isCurrentStory(storyId) &&
+                                player.playWhenReady && player.playerError == null && player.duration > 0L &&
+                                !events.contains(Player.EVENT_POSITION_DISCONTINUITY) &&
+                                lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                            ) {
+                                dispatch(PlayerContract.Action.PlaybackCompleted)
+                            }
+                            playedSinceDiscontinuity = false
+                        }
                         if (!events.containsAny(
                             Player.EVENT_POSITION_DISCONTINUITY,
                             Player.EVENT_MEDIA_ITEM_TRANSITION,

@@ -78,7 +78,7 @@ internal fun StoryDTO.toDomain(): Story {
         durationTime = customFields?.durationTime?.value,
         episode = null,
         downloadState = null,
-        isRated = false,
+        isRated = (rate?.myRate ?: 0) > 0,
         submitted = false,
         rate = rate?.rate ?: 0F,
         rateCount = rate?.rateCount ?: 0,

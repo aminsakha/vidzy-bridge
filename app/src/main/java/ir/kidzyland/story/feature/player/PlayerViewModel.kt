@@ -15,6 +15,7 @@ import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
 import ir.kidzyland.domain.usecases.story.GetHLSUrlUsecase
 import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
+import ir.kidzyland.domain.usecases.story.RateStoryUsecase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.di.ApplicationScope
 import ir.kidzyland.story.feature.player.model.toDetailsPresentation
@@ -40,6 +41,7 @@ constructor(
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val favoritePostUseCase: FavoritePostUseCase,
     private val unFavoritePostUseCase: UnFavoritePostUseCase,
+    private val rateStoryUsecase: RateStoryUsecase,
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) : MviViewModel<PlayerContract.State, PlayerContract.Action, PlayerContract.Effect>(
     initialUiState = PlayerContract.State(),
@@ -49,6 +51,9 @@ constructor(
     private var confirmedFavorite = false
     private var playAfterRegistration = false
     private var hlsUrl: String? = null
+    private var ratingPostId: Int? = null
+    private var isStoryRated = false
+    private var ratingPromptHandled = false
 
     init {
         loadStory()
@@ -66,11 +71,13 @@ constructor(
 
             is PlayerContract.Action.StoryClicked -> if (action.storyId != storyId) {
                 playAfterRegistration = false
+                updateUiState { copy(showRatingDialog = false) }
                 emitSideEffect(PlayerContract.Effect.NavigateToStory(action.storyId))
             }
 
             PlayerContract.Action.BackClicked -> {
                 playAfterRegistration = false
+                updateUiState { copy(showRatingDialog = false) }
                 emitSideEffect(PlayerContract.Effect.NavigateBack)
             }
 
@@ -114,12 +121,22 @@ constructor(
                 copy(isDescriptionExpanded = !isDescriptionExpanded)
             }
 
+            PlayerContract.Action.PlaybackCompleted -> {
+                if (!ratingPromptHandled && !isStoryRated && ratingPostId != null && isUserLoggedInUseCase()) {
+                    ratingPromptHandled = true
+                    updateUiState { copy(showRatingDialog = true) }
+                }
+            }
+
+            PlayerContract.Action.RatingDialogDismissed -> updateUiState { copy(showRatingDialog = false) }
+            is PlayerContract.Action.RatingSubmitted -> submitRating(action.rating)
+
             is PlayerContract.Action.ControllerConnectionChanged -> updateUiState {
                 copy(isControllerConnected = action.connected)
             }
 
             is PlayerContract.Action.PlaybackFailed -> {
-                updateUiState { copy(playWhenReady = false, isBuffering = false) }
+                updateUiState { copy(playWhenReady = false, isBuffering = false, showRatingDialog = false) }
                 emitSideEffect(PlayerContract.Effect.ShowMessage(action.message))
             }
 
@@ -131,6 +148,7 @@ constructor(
                     playWhenReady = action.playWhenReady,
                     isBuffering = action.isBuffering,
                     canSeek = action.canSeek,
+                    showRatingDialog = showRatingDialog && !action.playWhenReady && action.durationMs > 0L,
                 )
             }
         }
@@ -143,6 +161,8 @@ constructor(
                 is Result.Success -> {
                     val slides = result.data.toSlides()
                     confirmedFavorite = result.data.isFaved
+                    ratingPostId = result.data.postId?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
+                    isStoryRated = result.data.isRated
                     updateUiState {
                         copy(
                             slides = slides,
@@ -252,6 +272,22 @@ constructor(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private fun submitRating(rating: Int) {
+        val postId = ratingPostId ?: return
+        if (!uiState.value.showRatingDialog || rating !in 1..5) return
+        updateUiState { copy(showRatingDialog = false) }
+        viewModelScope.launch {
+            try {
+                val result = rateStoryUsecase(postId, rating)
+                if (result is Result.Success && result.data) isStoryRated = true
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                // Rating is best-effort: no retry, confirmation, or user-facing error.
             }
         }
     }
