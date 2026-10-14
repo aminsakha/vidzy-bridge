@@ -2,6 +2,7 @@ package ir.kidzyland.story.feature.player.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +47,13 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PlayerSeekbar(state: PlayerContract.State, onAction: (PlayerContract.Action) -> Unit) {
+internal fun PlayerSeekbar(
+    state: PlayerContract.State,
+    onAction: (PlayerContract.Action) -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+) {
     var dragPosition by remember(state.details?.favoritePostId) { mutableStateOf<Float?>(null) }
     val duration = state.durationMs.coerceAtLeast(0L)
     val position = dragPosition ?: state.positionMs.toFloat()
@@ -56,17 +63,21 @@ internal fun PlayerSeekbar(state: PlayerContract.State, onAction: (PlayerContrac
         LocalLayoutDirection provides LayoutDirection.Ltr,
         LocalMinimumInteractiveComponentSize provides Dp.Unspecified,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val slider: @Composable (Modifier) -> Unit = { sliderModifier ->
             Slider(
                 value = position.coerceIn(0f, duration.coerceAtLeast(1L).toFloat()),
-                onValueChange = { dragPosition = it },
+                onValueChange = {
+                    dragPosition = it
+                },
                 onValueChangeFinished = {
                     dragPosition?.let { onAction(PlayerContract.Action.SeekChanged(it.toLong())) }
                     dragPosition = null
                 },
                 valueRange = 0f..duration.coerceAtLeast(1L).toFloat(),
                 enabled = state.canSeek,
-                modifier = Modifier.fillMaxWidth().height(16.dp).semantics { contentDescription = seekLabel },
+                modifier = sliderModifier.height(16.dp)
+                    .semantics { contentDescription = seekLabel },
+                interactionSource = interactionSource,
                 thumb = {
                     Box(Modifier.size(16.dp).background(colors.brandSecondary, CircleShape)
                         .border(1.dp, colors.borderDefault, CircleShape))
@@ -81,9 +92,20 @@ internal fun PlayerSeekbar(state: PlayerContract.State, onAction: (PlayerContrac
                     }
                 },
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(formatPlaybackTime(position.toLong()), style = ParandeTheme.typography.labelSmall, color = colors.textBrand)
-                Text(formatPlaybackTime(duration), style = ParandeTheme.typography.labelSmall, color = colors.textBrand)
+        }
+        if (compact) {
+            Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(formatPlaybackTime(position.toLong()), style = ParandeTheme.typography.labelMedium, color = colors.onBrandSecondary)
+                slider(Modifier.weight(1f))
+                Text(formatPlaybackTime(duration), style = ParandeTheme.typography.labelMedium, color = colors.onBrandSecondary)
+            }
+        } else {
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                slider(Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(formatPlaybackTime(position.toLong()), style = ParandeTheme.typography.labelSmall, color = colors.textBrand)
+                    Text(formatPlaybackTime(duration), style = ParandeTheme.typography.labelSmall, color = colors.textBrand)
+                }
             }
         }
     }
@@ -94,6 +116,7 @@ internal fun PlayerPlaybackButtons(
     state: PlayerContract.State,
     onAction: (PlayerContract.Action) -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val rewindLabel = stringResource(R.string.player_rewind)
     val forwardLabel = stringResource(R.string.player_forward)
@@ -104,7 +127,8 @@ internal fun PlayerPlaybackButtons(
                 icon = R.drawable.ic_player_rewind,
                 onClick = { onAction(PlayerContract.Action.SeekByClicked(-10_000L)) },
                 modifier = Modifier.semantics { contentDescription = rewindLabel },
-                style = ParandeButtonStyle.Text,
+                style = if (compact) ParandeButtonStyle.Outline else ParandeButtonStyle.Text,
+                size = if (compact) ParandeButtonSize.Small else ParandeButtonSize.Medium,
                 enabled = state.canSeek,
                 iconGlyphSize = 24.dp,
             )
@@ -113,17 +137,18 @@ internal fun PlayerPlaybackButtons(
                 onClick = { onAction(PlayerContract.Action.PlayClicked()) },
                 modifier = Modifier.semantics { contentDescription = playLabel },
                 color = ParandeButtonColor.Tertiary,
-                size = ParandeButtonSize.Large,
+                size = if (compact) ParandeButtonSize.Small else ParandeButtonSize.Large,
                 enabled = state.isControllerConnected,
                 loading = state.isRegistering || state.isBuffering,
-                iconGlyphSize = 32.dp,
+                iconGlyphSize = if (compact) 24.dp else 32.dp,
                 animateIconChanges = true,
             )
             ParandeIconButton(
                 icon = R.drawable.ic_player_forward,
                 onClick = { onAction(PlayerContract.Action.SeekByClicked(10_000L)) },
                 modifier = Modifier.semantics { contentDescription = forwardLabel },
-                style = ParandeButtonStyle.Text,
+                style = if (compact) ParandeButtonStyle.Outline else ParandeButtonStyle.Text,
+                size = if (compact) ParandeButtonSize.Small else ParandeButtonSize.Medium,
                 enabled = state.canSeek,
                 iconGlyphSize = 24.dp,
             )

@@ -96,7 +96,7 @@ fun ParandeNavigation(
         modifier = modifier,
         containerColor = ParandeTheme.colors.surfaceBackground,
         contentWindowInsets = if (backStack.lastOrNull() is PlayerRoute) {
-            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            WindowInsets(0, 0, 0, 0)
         } else {
             WindowInsets.safeDrawing
         },

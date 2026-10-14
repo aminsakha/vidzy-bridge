@@ -45,6 +45,7 @@ internal fun PlayerFavoriteButton(
     isFavorite: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    size: ParandeButtonSize = ParandeButtonSize.Small,
 ) {
     var previousFavorite by remember { mutableStateOf(isFavorite) }
     val buttonScale = remember { Animatable(1f) }
@@ -115,8 +116,8 @@ internal fun PlayerFavoriteButton(
                 },
             style = if (isFavorite) ParandeButtonStyle.Filled else ParandeButtonStyle.Outline,
             color = ParandeButtonColor.Secondary,
-            size = ParandeButtonSize.Small,
-            iconGlyphSize = 24.dp,
+            size = size,
+            iconGlyphSize = if (size == ParandeButtonSize.Tiny) 20.dp else 24.dp,
         )
         Canvas(Modifier.matchParentSize()) {
             if (!isFavorite) return@Canvas

@@ -8,11 +8,17 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.components.toast.ParandeToastHost
@@ -27,6 +33,11 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var preferences: StoryPreferences
 
     private val splashExitAnimator = SplashExitAnimator()
+    private var playerFullscreen by mutableStateOf(false)
+
+    fun updatePlayerFullscreen(fullscreen: Boolean) {
+        playerFullscreen = fullscreen
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -46,8 +57,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             ProvideParandeTheme {
                 val colors = ParandeTheme.colors
-                LaunchedEffect(colors.surfaceBackground, colors.borderDefault) {
-                    configureSystemBars(colors.surfaceBackground, colors.borderDefault)
+                LaunchedEffect(colors.surfaceBackground, colors.borderDefault, playerFullscreen) {
+                    configureSystemBars(
+                        if (playerFullscreen) Color.Black else colors.surfaceBackground,
+                        colors.borderDefault,
+                    )
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                        if (playerFullscreen) hide(WindowInsetsCompat.Type.systemBars())
+                        else show(WindowInsetsCompat.Type.systemBars())
+                    }
                 }
                 ParandeToastHost {
                     ParandeNavigation(

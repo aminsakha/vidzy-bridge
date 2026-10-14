@@ -50,6 +50,8 @@
     <string name="search_retry">امتحان دوباره</string>
     <string name="player_back">بازگشت</string>
     <string name="player_fullscreen">تمام‌صفحه</string>
+    <string name="player_exit_fullscreen">خروج از تمام‌صفحه</string>
+    <string name="player_toggle_controls">نمایش یا پنهان کردن کنترل‌های پخش</string>
     <string name="player_gallery_error">تصاویر قصه الان در دسترس نیستن.</string>
     <string name="player_rating">%1$.1f (%2$d نفر)</string>
     <string name="player_rating_question">این قصه رو چقدر دوست داشتی؟</string>
