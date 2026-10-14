@@ -5,6 +5,7 @@ import android.os.Build
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,15 +35,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -49,7 +55,9 @@ import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -138,6 +146,16 @@ internal fun PlayerFullscreen(
 ) {
     var controlsVisible by remember(enabled) { mutableStateOf(false) }
     var interacting by remember(enabled) { mutableStateOf(false) }
+    var seekForward by remember(enabled) { mutableStateOf(false) }
+    var seekFeedbackId by remember(enabled) { mutableIntStateOf(0) }
+    val seekFeedbackAlpha = remember(enabled) { Animatable(0f) }
+    val currentOnAction by rememberUpdatedState(onAction)
+    LaunchedEffect(seekFeedbackId, enabled) {
+        if (seekFeedbackId == 0) return@LaunchedEffect
+        seekFeedbackAlpha.animateTo(1f, tween(100))
+        delay(300)
+        seekFeedbackAlpha.animateTo(0f, tween(250))
+    }
     val seekInteraction = remember { MutableInteractionSource() }
     val seekFocused by seekInteraction.collectIsFocusedAsState()
     val keyboardSeeking = seekFocused && LocalInputModeManager.current.inputMode == InputMode.Keyboard
@@ -187,8 +205,15 @@ internal fun PlayerFullscreen(
                     interacting = false
                 }
             }
-        }.pointerInput(enabled) {
-            if (enabled) detectTapGestures { controlsVisible = !controlsVisible }
+        }.pointerInput(enabled, state.canSeek) {
+            if (enabled) detectTapGestures(
+                onTap = { controlsVisible = !controlsVisible },
+                onDoubleTap = if (state.canSeek) { position ->
+                    seekForward = position.x >= size.width / 2f
+                    currentOnAction(PlayerContract.Action.SeekByClicked(if (seekForward) 10_000L else -10_000L))
+                    seekFeedbackId++
+                } else null,
+            )
         },
     ) {
         AnimatedVisibility(
@@ -210,6 +235,34 @@ internal fun PlayerFullscreen(
             )
         }
         gallery(controlsVisible)
+        if (enabled && seekFeedbackId > 0) {
+            Box(
+                Modifier.align(if (seekForward) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft)
+                    .fillMaxWidth(0.5f).clearAndSetSemantics {},
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    modifier = Modifier.size(144.dp).graphicsLayer {
+                        alpha = seekFeedbackAlpha.value
+                        scaleX = 0.9f + 0.1f * seekFeedbackAlpha.value
+                        scaleY = scaleX
+                    }.background(Brush.radialGradient(listOf(
+                        ParandeTheme.colors.brandPrimary.copy(alpha = 0.55f),
+                        ParandeTheme.colors.brandPrimary.copy(alpha = 0.15f),
+                        Color.Transparent,
+                    ))),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                ) {
+                    Icon(
+                        painter = painterResource(if (seekForward) R.drawable.ic_player_forward else R.drawable.ic_player_rewind),
+                        contentDescription = null,
+                        tint = ParandeTheme.colors.onBrandSecondary,
+                        modifier = Modifier.size(40.dp),
+                    )
+                }
+            }
+        }
         if (enabled) {
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
                 0f to Color.Black.copy(alpha = 0.6f),
