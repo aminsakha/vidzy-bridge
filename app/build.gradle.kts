@@ -27,6 +27,7 @@ dependencies {
 
     // Kotlin & Core
     implementation(libs.core.ktx)
+    implementation(libs.core.splashscreen)
 
     // Compose
     implementation(appComposeBom)

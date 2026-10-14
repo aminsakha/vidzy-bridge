@@ -1,3 +1,8 @@
 <resources>
     <color name="notification_accent">#6750A4</color>
+    <!-- Startup equivalents of ParandeTheme surfaceBackground, primaryContainer, borderDefault.
+         The system starting window is drawn before Compose can supply its theme tokens. -->
+    <color name="splash_background">#F3EDE3</color>
+    <color name="splash_container">#F2E9FA</color>
+    <color name="splash_border">#431B68</color>
 </resources>

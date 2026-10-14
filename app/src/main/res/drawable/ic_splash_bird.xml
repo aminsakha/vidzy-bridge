@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Keep the badge inside the system's 192dp circular safe area in a 288dp icon. -->
+    <item android:width="288dp" android:height="288dp">
+        <shape>
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <item
+        android:width="152dp"
+        android:height="152dp"
+        android:gravity="center"
+        android:left="4dp"
+        android:top="8dp">
+        <shape>
+            <solid android:color="@color/splash_border" />
+            <corners android:radius="32dp" />
+        </shape>
+    </item>
+    <item android:width="152dp" android:height="152dp" android:gravity="center">
+        <shape>
+            <solid android:color="@color/splash_container" />
+            <stroke android:width="2dp" android:color="@color/splash_border" />
+            <corners android:radius="32dp" />
+        </shape>
+    </item>
+    <item
+        android:width="128dp"
+        android:height="128dp"
+        android:drawable="@mipmap/ic_launcher_foreground"
+        android:gravity="center" />
+</layer-list>
