@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.ParandeButton
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.textfield.ParandeTextField
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
@@ -119,7 +120,10 @@ private fun PhoneNumberScreen(
                 Spacer(Modifier.height(16.dp))
                 ParandeButton(
                     text = stringResource(R.string.login_continue),
-                    onClick = { onAction(PhoneNumberContract.Action.SubmitClicked) },
+                    onClick = rememberParandeClickAfterPress(
+                        onClick = { onAction(PhoneNumberContract.Action.SubmitClicked) },
+                        enabled = state.canSubmit && !state.isLoading,
+                    ),
                     modifier = Modifier.width(215.dp),
                     size = ParandeButtonSize.Small,
                     enabled = state.canSubmit || state.isLoading,

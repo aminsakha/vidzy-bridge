@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.ParandeButton
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
@@ -127,7 +128,10 @@ private fun SelectChildScreen(
                 Spacer(Modifier.height(if (rowCount > 1) 28.dp else 32.dp))
                 ParandeButton(
                     text = stringResource(R.string.login_select_child_confirm),
-                    onClick = { onAction(SelectChildContract.Action.SubmitClicked) },
+                    onClick = rememberParandeClickAfterPress(
+                        onClick = { onAction(SelectChildContract.Action.SubmitClicked) },
+                        enabled = state.canSubmit && !state.isLoading,
+                    ),
                     modifier = Modifier.width(215.dp),
                     size = ParandeButtonSize.Small,
                     enabled = state.canSubmit || state.isLoading,

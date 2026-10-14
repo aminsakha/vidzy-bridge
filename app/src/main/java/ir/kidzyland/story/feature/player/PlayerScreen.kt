@@ -30,6 +30,7 @@ import androidx.media3.common.Player
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.dialog.ParandeLoginRequiredDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
@@ -177,7 +178,7 @@ private fun PlayerScreen(
                         ParandeTopBar(
                             style = ParandeTopBarStyle.Clear,
                             actionOneIcon = R.drawable.ic_login_back,
-                            onActionOneClick = { onAction(PlayerContract.Action.BackClicked) },
+                            onActionOneClick = rememberParandeClickAfterPress({ onAction(PlayerContract.Action.BackClicked) }),
                             modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                         )
                     }

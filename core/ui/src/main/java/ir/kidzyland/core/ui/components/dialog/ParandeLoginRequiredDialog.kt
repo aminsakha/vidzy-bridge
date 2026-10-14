@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.R
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonColor
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
@@ -48,7 +49,7 @@ fun ParandeLoginRequiredDialog(
             ) {
                 ParandeButton(
                     text = stringResource(R.string.login_required_login),
-                    onClick = onLoginClick,
+                    onClick = rememberParandeClickAfterPress(onLoginClick),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 ParandeButton(

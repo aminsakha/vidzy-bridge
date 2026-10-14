@@ -3,6 +3,8 @@ package ir.kidzyland.data.preferences
 import android.content.SharedPreferences
 
 class StoryPreferences(private val sharedPreferences: SharedPreferences) {
+    // This existing singleton keeps the offer process-scoped, including across Activity recreation.
+    private var notificationPermissionOfferedThisSession = false
 
     companion object {
         private const val PREF_KEY_ID = "Pref_key_id"
@@ -20,6 +22,7 @@ class StoryPreferences(private val sharedPreferences: SharedPreferences) {
         private const val PREF_NIGHT_MODE = "night_mode"
 
         private const val PREF_SAVED_REFRESH_TOKENS = "Pref_saved_refresh_tokens"
+        private const val PREF_NOTIFICATION_PERMISSION_DENIALS = "notification_permission_denials"
 
         private const val EXPIRE_TO_TOLERANCE = 60 * 1000 // 1 min
 
@@ -68,6 +71,24 @@ class StoryPreferences(private val sharedPreferences: SharedPreferences) {
     var savedRefreshTokens: String?
         get() = sharedPreferences.getString(PREF_SAVED_REFRESH_TOKENS, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_SAVED_REFRESH_TOKENS, value) }
+
+    private var notificationPermissionDenials: Int
+        get() = sharedPreferences.getInt(PREF_NOTIFICATION_PERMISSION_DENIALS, 0)
+        set(value) = sharedPreferences.edit { it.putInt(PREF_NOTIFICATION_PERMISSION_DENIALS, value) }
+
+    fun offerNotificationPermission(permissionRequired: Boolean): Boolean {
+        if (notificationPermissionOfferedThisSession) return false
+        notificationPermissionOfferedThisSession = true
+        return permissionRequired && notificationPermissionDenials < 2
+    }
+
+    fun recordNotificationPermissionResult(granted: Boolean?) {
+        notificationPermissionOfferedThisSession = true
+        // A cancelled system dialog is not a denial.
+        if (granted == false) {
+            notificationPermissionDenials = (notificationPermissionDenials + 1).coerceAtMost(2)
+        }
+    }
 
     /** backgroundMusic */
     var isBackgroundMusicMute: Boolean

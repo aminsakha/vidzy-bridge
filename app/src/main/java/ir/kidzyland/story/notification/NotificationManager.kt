@@ -1,11 +1,11 @@
 package ir.kidzyland.story.notification
 
-import android.Manifest
-import android.app.*
+import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
@@ -13,7 +13,9 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import ir.kidzyland.story.*
+import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.story.MainActivity
+import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.NotificationUiModel
 import javax.inject.Inject
@@ -35,10 +37,6 @@ constructor(
         const val DOWNLOAD_CHANNEL_NAME = "Story Downloads"
         const val DOWNLOAD_CHANNEL_ID = BuildConfig.APPLICATION_ID + ".DownloadNotification"
     }
-
-    // Build a PendingIntent that can be used to launch the UI.
-    // Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE
-    // when creating a PendingIntent.
     private val pendingIntentFlag =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_IMMUTABLE
         else PendingIntent.FLAG_UPDATE_CURRENT
@@ -98,15 +96,7 @@ constructor(
 
     /** Show received notification from backend */
     fun showNotification(notificationModel: NotificationUiModel) {
-        if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS,
-                ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
+        if (!context.canPostNotifications()) return
         notificationManagerCompat.notify(
             DAILY_NOTIFICATION_ID,
             buildNotification(notificationModel),
@@ -163,14 +153,7 @@ constructor(
     ) {
         val notificationManager = NotificationManagerCompat.from(context)
 
-        if (!notificationManager.areNotificationsEnabled()) return
-
-        if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-                    PackageManager.PERMISSION_GRANTED
-        )
-            return
+        if (!context.canPostNotifications()) return
 
         notificationManager.notify(notificationId, notification)
     }

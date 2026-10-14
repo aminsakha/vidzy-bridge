@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.rememberParandePressOffset
 import ir.kidzyland.core.ui.components.error.ParandeSectionError
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -91,12 +92,13 @@ private fun HomeCharacterCard(
     val shape = RoundedCornerShape(10.dp)
     val interactionSource = remember { MutableInteractionSource() }
     val pressOffset = rememberParandePressOffset(interactionSource, 1.dp)
+    val clickAfterPress = rememberParandeClickAfterPress(onClick, enabled = character != null && !isLoading)
     var isImageLoading by remember(character?.imageUrl) {
         mutableStateOf(character?.imageUrl != null)
     }
     Box(Modifier.width(109.dp).heightIn(min = 122.dp)
         .clickable(enabled = character != null && !isLoading,
-            interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)) {
+            interactionSource = interactionSource, indication = null, role = Role.Button, onClick = clickAfterPress)) {
         Box(
             Modifier.align(Alignment.BottomCenter).size(109.dp, 98.dp)
                 .background(ParandeTheme.colors.borderDefault, shape)

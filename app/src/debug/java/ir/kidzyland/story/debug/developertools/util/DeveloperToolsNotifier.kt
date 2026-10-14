@@ -1,30 +1,25 @@
 package ir.kidzyland.story.debug.developertools.util
 
-import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import ir.kidzyland.story.R
 import ir.kidzyland.story.debug.developertools.DeveloperToolsActivity
+import ir.kidzyland.story.notification.canPostNotifications
 
 object DeveloperToolsNotifier {
     private const val CHANNEL_ID = "developer_settings_channel"
     private const val NOTIFICATION_ID = 4242
 
     fun show(context: Context) {
-        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        ) return
+        if (!context.canPostNotifications()) return
         val manager = NotificationManagerCompat.from(context)
-        if (!manager.areNotificationsEnabled()) return
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, context.getString(R.string.dev_notification_channel),

@@ -18,17 +18,20 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.components.toast.ParandeToastHost
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.story.navigation.ParandeNavigation
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var preferences: StoryPreferences
+
     private val splashExitAnimator = SplashExitAnimator()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         splashScreen.setOnExitAnimationListener { splash ->
-            // Android 12/12L's splash compatibility code reapplies theme system bars at exit.
             configureSystemBars(
                 Color(getColor(R.color.splash_background)),
                 Color(getColor(R.color.splash_border)),
@@ -48,6 +51,7 @@ class MainActivity : ComponentActivity() {
                 }
                 ParandeToastHost {
                     ParandeNavigation(
+                        preferences = preferences,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

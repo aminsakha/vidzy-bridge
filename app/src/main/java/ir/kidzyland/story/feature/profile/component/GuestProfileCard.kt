@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.core.ui.R as CoreR
@@ -104,7 +105,7 @@ internal fun GuestProfileCard(onLoginClick: () -> Unit, modifier: Modifier = Mod
                 }
                 ParandeButton(
                     text = stringResource(R.string.profile_guest_login),
-                    onClick = onLoginClick,
+                    onClick = rememberParandeClickAfterPress(onLoginClick),
                     modifier = Modifier.fillMaxWidth(),
                     size = ParandeButtonSize.Large,
                 )

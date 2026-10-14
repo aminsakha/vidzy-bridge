@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.ParandeButton
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.ParandeButtonColor
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
@@ -227,7 +228,10 @@ private fun OtpScreen(
                 Spacer(Modifier.height(16.dp))
                 ParandeButton(
                     text = stringResource(R.string.login_continue),
-                    onClick = { onAction(OtpContract.Action.SubmitClicked) },
+                    onClick = rememberParandeClickAfterPress(
+                        onClick = { onAction(OtpContract.Action.SubmitClicked) },
+                        enabled = state.canSubmit && !state.isLoading,
+                    ),
                     modifier = Modifier.width(215.dp),
                     size = ParandeButtonSize.Small,
                     enabled = state.canSubmit || state.isLoading,

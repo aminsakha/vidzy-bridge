@@ -41,6 +41,7 @@ import androidx.navigation3.ui.NavDisplay
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavBar
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
 import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.story.feature.allcategories.AllCategoriesScreenRoot
 import ir.kidzyland.story.feature.categorystories.CategoryStoriesScreenRoot
 import ir.kidzyland.story.feature.characterstories.CharacterStoriesScreenRoot
@@ -53,10 +54,13 @@ import ir.kidzyland.story.feature.login.selectchild.SelectChildScreenRoot
 import ir.kidzyland.story.feature.player.PlayerScreenRoot
 import ir.kidzyland.story.feature.profile.ProfileScreenRoot
 import ir.kidzyland.story.feature.search.SearchScreenRoot
+import ir.kidzyland.story.notification.NotificationPermissionPrompt
 
 @Composable
-fun ParandeNavigation(modifier: Modifier = Modifier) {
-    // TODO: Remove temporary direct Player entry after testing.
+fun ParandeNavigation(
+    preferences: StoryPreferences,
+    modifier: Modifier = Modifier,
+) {
     val homeBackStack = rememberNavBackStack(HomeRoute)
     val profileBackStack = rememberNavBackStack(ProfileRoute)
     var isProfileSelected by rememberSaveable { mutableStateOf(false) }
@@ -119,34 +123,40 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
         },
     ) { contentPadding ->
         val entriesByTab = listOf(homeBackStack, profileBackStack).map { tabBackStack ->
-            val backStack = tabBackStack
-            val navigateToAboutUs: () -> Unit = { backStack.add(AboutUsRoute) }
-            val navigateToPrivacyPolicy: () -> Unit = { backStack.add(PrivacyPolicyRoute) }
+            val navigateToAboutUs: () -> Unit = { tabBackStack.add(AboutUsRoute) }
+            val navigateToPrivacyPolicy: () -> Unit = { tabBackStack.add(PrivacyPolicyRoute) }
             rememberDecoratedNavEntries(
                 backStack = tabBackStack,
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
                 ),
-                entryProvider = entryProvider<NavKey> {
+                entryProvider = entryProvider {
                     entry<HomeRoute> {
                         HomeScreenRoot(
                             onNavigateToAllCategories = {
-                                if (backStack.lastOrNull() is HomeRoute) backStack.add(
+                                if (tabBackStack.lastOrNull() is HomeRoute) tabBackStack.add(
                                     AllCategoriesRoute
                                 )
                             },
                             onNavigateToCategoryStories = { categoryId ->
-                                if (backStack.lastOrNull() is HomeRoute) backStack.add(
+                                if (tabBackStack.lastOrNull() is HomeRoute) tabBackStack.add(
                                     CategoryStoriesRoute(categoryId)
                                 )
                             },
                             onNavigateToSearch = {
-                                if (backStack.lastOrNull() is HomeRoute) backStack.add(SearchRoute)
+                                if (tabBackStack.lastOrNull() is HomeRoute) tabBackStack.add(
+                                    SearchRoute
+                                )
                             },
                             onNavigateToCharacterStories = { characterId, characterName ->
-                                if (backStack.lastOrNull() is HomeRoute) {
-                                    backStack.add(CharacterStoriesRoute(characterId, characterName))
+                                if (tabBackStack.lastOrNull() is HomeRoute) {
+                                    tabBackStack.add(
+                                        CharacterStoriesRoute(
+                                            characterId,
+                                            characterName
+                                        )
+                                    )
                                 }
                             },
                         )
@@ -154,8 +164,8 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                     entry<ProfileRoute> {
                         ProfileScreenRoot(
                             onNavigateToLogin = {
-                                if (backStack.lastOrNull() is ProfileRoute) {
-                                    backStack.add(PhoneNumberRoute)
+                                if (tabBackStack.lastOrNull() is ProfileRoute) {
+                                    tabBackStack.add(PhoneNumberRoute)
                                 }
                             },
                         )
@@ -163,8 +173,8 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                     entry<SearchRoute> {
                         SearchScreenRoot(
                             onStoryClick = { storyId ->
-                                if (backStack.lastOrNull() is SearchRoute) {
-                                    backStack.add(PlayerRoute(storyId))
+                                if (tabBackStack.lastOrNull() is SearchRoute) {
+                                    tabBackStack.add(PlayerRoute(storyId))
                                 }
                             },
                         )
@@ -172,13 +182,13 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                     entry<PhoneNumberRoute> {
                         PhoneNumberScreenRoot(
                             onNavigateBack = {
-                                if (backStack.lastOrNull() is PhoneNumberRoute && backStack.size > 1) {
-                                    backStack.removeLastOrNull()
+                                if (tabBackStack.lastOrNull() is PhoneNumberRoute && tabBackStack.size > 1) {
+                                    tabBackStack.removeLastOrNull()
                                 }
                             },
                             onNavigateToOtp = { phoneNumber, expiresInSeconds ->
-                                if (backStack.lastOrNull() is PhoneNumberRoute) {
-                                    backStack.add(OtpRoute(phoneNumber, expiresInSeconds))
+                                if (tabBackStack.lastOrNull() is PhoneNumberRoute) {
+                                    tabBackStack.add(OtpRoute(phoneNumber, expiresInSeconds))
                                 }
                             },
                             onNavigateToAboutUs = navigateToAboutUs,
@@ -189,13 +199,13 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                         OtpScreenRoot(
                             phoneNumber = route.phoneNumber,
                             expiresInSeconds = route.expiresInSeconds,
-                            onNavigateToPhoneNumber = { navigateToPhoneNumber(backStack) },
+                            onNavigateToPhoneNumber = { navigateToPhoneNumber(tabBackStack) },
                             onNavigateToSelectChild = { authorizedChildren ->
-                                if (backStack.lastOrNull() == route) {
-                                    backStack.add(SelectChildRoute(authorizedChildren))
+                                if (tabBackStack.lastOrNull() == route) {
+                                    tabBackStack.add(SelectChildRoute(authorizedChildren))
                                 }
                             },
-                            onFinishLogin = { finishLogin(backStack) },
+                            onFinishLogin = { finishLogin(tabBackStack) },
                             onNavigateToAboutUs = navigateToAboutUs,
                             onNavigateToPrivacyPolicy = navigateToPrivacyPolicy,
                         )
@@ -203,8 +213,8 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                     entry<SelectChildRoute> { route ->
                         SelectChildScreenRoot(
                             authorizedChildren = route.authorizedChildren,
-                            onNavigateToPhoneNumber = { navigateToPhoneNumber(backStack) },
-                            onFinishLogin = { finishLogin(backStack) },
+                            onNavigateToPhoneNumber = { navigateToPhoneNumber(tabBackStack) },
+                            onFinishLogin = { finishLogin(tabBackStack) },
                             onNavigateToAboutUs = navigateToAboutUs,
                             onNavigateToPrivacyPolicy = navigateToPrivacyPolicy,
                         )
@@ -212,26 +222,26 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                     entry<AboutUsRoute> {
                         InfoScreenRoot(
                             pageType = InfoPageType.AboutUs,
-                            onNavigateBack = { backStack.removeLastOrNull() },
+                            onNavigateBack = { tabBackStack.removeLastOrNull() },
                         )
                     }
                     entry<PrivacyPolicyRoute> {
                         InfoScreenRoot(
                             pageType = InfoPageType.PrivacyPolicy,
-                            onNavigateBack = { backStack.removeLastOrNull() },
+                            onNavigateBack = { tabBackStack.removeLastOrNull() },
                         )
                     }
                     entry<AllCategoriesRoute> {
                         AllCategoriesScreenRoot(
                             onNavigateBack = {
-                                if (backStack.lastOrNull() is AllCategoriesRoute) {
-                                    if (backStack.size > 1) backStack.removeLastOrNull()
+                                if (tabBackStack.lastOrNull() is AllCategoriesRoute) {
+                                    if (tabBackStack.size > 1) tabBackStack.removeLastOrNull()
                                     else navigateToHome()
                                 }
                             },
                             onNavigateToCategoryStories = { parentCategoryId ->
-                                if (backStack.lastOrNull() is AllCategoriesRoute) {
-                                    backStack.add(CategoryStoriesRoute(parentCategoryId))
+                                if (tabBackStack.lastOrNull() is AllCategoriesRoute) {
+                                    tabBackStack.add(CategoryStoriesRoute(parentCategoryId))
                                 }
                             },
                         )
@@ -240,10 +250,10 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                         CategoryStoriesScreenRoot(
                             parentCategoryId = route.parentCategoryId,
                             onNavigateBack = {
-                                if (backStack.lastOrNull() == route) backStack.removeLastOrNull()
+                                if (tabBackStack.lastOrNull() == route) tabBackStack.removeLastOrNull()
                             },
                             onNavigateToPlayer = { storyId ->
-                                if (backStack.lastOrNull() == route) backStack.add(
+                                if (tabBackStack.lastOrNull() == route) tabBackStack.add(
                                     PlayerRoute(
                                         storyId
                                     )
@@ -256,10 +266,14 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                             characterId = route.characterId,
                             characterName = route.characterName,
                             onNavigateBack = {
-                                if (backStack.lastOrNull() == route) backStack.removeLastOrNull()
+                                if (tabBackStack.lastOrNull() == route) tabBackStack.removeLastOrNull()
                             },
                             onNavigateToPlayer = { storyId ->
-                                if (backStack.lastOrNull() == route) backStack.add(PlayerRoute(storyId))
+                                if (tabBackStack.lastOrNull() == route) tabBackStack.add(
+                                    PlayerRoute(
+                                        storyId
+                                    )
+                                )
                             },
                         )
                     }
@@ -267,19 +281,21 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
                         PlayerScreenRoot(
                             storyId = route.storyId,
                             onNavigateToLogin = {
-                                if (backStack.lastOrNull() == route) backStack.add(PhoneNumberRoute)
+                                if (tabBackStack.lastOrNull() == route) tabBackStack.add(
+                                    PhoneNumberRoute
+                                )
                             },
                             onNavigateToStory = { storyId ->
-                                if (backStack.lastOrNull() == route && storyId != route.storyId) {
-                                    backStack.add(PlayerRoute(storyId))
+                                if (tabBackStack.lastOrNull() == route && storyId != route.storyId) {
+                                    tabBackStack.add(PlayerRoute(storyId))
                                 }
                             },
                             onNavigateBack = {
-                                if (backStack.lastOrNull() == route) {
-                                    if (backStack.size > 1) backStack.removeLastOrNull()
+                                if (tabBackStack.lastOrNull() == route) {
+                                    if (tabBackStack.size > 1) tabBackStack.removeLastOrNull()
                                     else {
-                                        backStack.clear()
-                                        backStack.add(HomeRoute)
+                                        tabBackStack.clear()
+                                        tabBackStack.add(HomeRoute)
                                     }
                                 }
                             },
@@ -312,6 +328,10 @@ fun ParandeNavigation(modifier: Modifier = Modifier) {
             },
         )
     }
+    NotificationPermissionPrompt(
+        preferences = preferences,
+        isHomeVisible = backStack.lastOrNull() is HomeRoute,
+    )
 }
 
 private fun AnimatedContentTransitionScope<Scene<NavKey>>.navigationTransition(

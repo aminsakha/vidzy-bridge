@@ -44,6 +44,7 @@ import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.error.ParandeSectionError
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -102,7 +103,7 @@ private fun HomeCategoriesCard(state: HomeContract.State, onAction: (HomeContrac
             val moreDescription = stringResource(R.string.home_categories_more)
             ParandeIconButton(
                 icon = R.drawable.ic_login_back,
-                onClick = { onAction(HomeContract.Action.CategoriesMoreClicked) },
+                onClick = rememberParandeClickAfterPress({ onAction(HomeContract.Action.CategoriesMoreClicked) }),
                 modifier = Modifier.semantics { contentDescription = moreDescription }.padding(horizontal = 16.dp),
                 style = ParandeButtonStyle.Outline,
                 size = ParandeButtonSize.Tiny,

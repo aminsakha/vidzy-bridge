@@ -54,6 +54,7 @@
     <string name="player_rating">%1$.1f (%2$d نفر)</string>
     <string name="player_rating_question">این قصه رو چقدر دوست داشتی؟</string>
     <string name="player_rating_submit">ثبت امتیاز</string>
+    <string name="player_rating_submitted">امتیازت با موفقیت ثبت شد.</string>
     <string name="player_rating_star">%1$d ستاره از ۵</string>
     <string name="player_show_more">بیشتر</string>
     <string name="player_show_less">کمتر</string>
@@ -72,4 +73,8 @@
     <string name="profile_guest_description">برای ذخیره قصه‌های مورد علاقه و ادامه ماجراجویی‌ها، وارد حساب کاربری‌ات شو یا ثبت‌نام کن.</string>
     <string name="profile_guest_login">ورود یا ثبت‌نام</string>
     <string name="profile_sso_id">شناسه کاربری</string>
+    <string name="notification_permission_title">قصه‌ی تازه اومد، خبرت کنیم؟</string>
+    <string name="notification_permission_message">اعلان‌ها رو روشن کن تا پرنده از قصه‌های تازه برات خبر بیاره!</string>
+    <string name="notification_permission_confirm">فعال کردن اعلان‌ها</string>
+    <string name="notification_permission_dismiss">فعلاً نه</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -42,7 +43,7 @@ internal fun StoriesContent(
         ParandeTopBar(
             title = title,
             actionOneIcon = R.drawable.ic_login_back,
-            onActionOneClick = onBackClick,
+            onActionOneClick = rememberParandeClickAfterPress(onBackClick),
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
                 .condition(isLoading) { blur(3.dp) },
         )

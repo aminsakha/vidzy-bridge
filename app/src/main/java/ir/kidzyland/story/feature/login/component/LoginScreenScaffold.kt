@@ -21,6 +21,7 @@ import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonColor
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBarStyle
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -50,7 +51,7 @@ internal fun LoginScreenScaffold(
             ParandeTopBar(
                 style = ParandeTopBarStyle.Clear,
                 actionOneIcon = R.drawable.ic_login_back,
-                onActionOneClick = onBackClick,
+                onActionOneClick = rememberParandeClickAfterPress(onBackClick),
             )
             Spacer(Modifier.height(24.dp))
             content()

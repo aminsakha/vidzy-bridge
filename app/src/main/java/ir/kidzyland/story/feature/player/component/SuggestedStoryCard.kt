@@ -35,6 +35,7 @@ import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
@@ -103,7 +104,7 @@ internal fun SuggestedStoryCard(
             Spacer(modifier = Modifier.width(8.dp))
             ParandeIconButton(
                 icon = R.drawable.ic_player_play,
-                onClick = onClick,
+                onClick = rememberParandeClickAfterPress(onClick),
                 size = ParandeButtonSize.Small,
             )
         }

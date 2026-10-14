@@ -280,6 +280,12 @@ constructor(
         val postId = ratingPostId ?: return
         if (!uiState.value.showRatingDialog || rating !in 1..5) return
         updateUiState { copy(showRatingDialog = false) }
+        emitSideEffect(
+            PlayerContract.Effect.ShowMessage(
+                UiText.StringResource(R.string.player_rating_submitted),
+                isError = false,
+            ),
+        )
         viewModelScope.launch {
             try {
                 val result = rateStoryUsecase(postId, rating)
@@ -287,7 +293,7 @@ constructor(
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                // Rating is best-effort: no retry, confirmation, or user-facing error.
+                // Rating is best-effort: no retry or response-dependent feedback.
             }
         }
     }

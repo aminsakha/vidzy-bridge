@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.story.R
 import ir.kidzyland.core.ui.R as CoreR
 
@@ -31,7 +32,7 @@ internal fun HomeHeader(onSearchClick: () -> Unit) {
         val searchDescription = stringResource(R.string.search_action)
         ParandeIconButton(
             icon = CoreR.drawable.ic_parande_search,
-            onClick = onSearchClick,
+            onClick = rememberParandeClickAfterPress(onSearchClick),
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 23.dp, top = 24.dp)
                 .semantics { contentDescription = searchDescription },
         )

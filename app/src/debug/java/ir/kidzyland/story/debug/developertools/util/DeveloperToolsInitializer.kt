@@ -1,16 +1,12 @@
 package ir.kidzyland.story.debug.developertools.util
 
-import android.Manifest
 import android.app.Activity
 import android.app.Application
 import android.content.ContentProvider
 import android.content.ContentValues
-import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import ir.kidzyland.story.MainActivity
@@ -22,22 +18,9 @@ class DeveloperToolsInitializer : ContentProvider() {
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 if (activity !is MainActivity) return
-                val permission = activity.registerForActivityResult(
-                    ActivityResultContracts.RequestPermission(),
-                ) { granted -> if (granted) DeveloperToolsNotifier.show(activity) }
                 activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
-                    private var permissionRequested = savedInstanceState != null
-
                     override fun onResume(owner: LifecycleOwner) {
-                        if (Build.VERSION.SDK_INT < 33 || activity.checkSelfPermission(
-                                Manifest.permission.POST_NOTIFICATIONS,
-                            ) == PackageManager.PERMISSION_GRANTED
-                        ) {
-                            DeveloperToolsNotifier.show(activity)
-                        } else if (!permissionRequested) {
-                            permissionRequested = true
-                            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
+                        DeveloperToolsNotifier.show(activity)
                     }
                 })
             }

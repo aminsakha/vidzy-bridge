@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.ParandeButtonColor
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.indicator.ParandePagerIndicator
 import ir.kidzyland.core.ui.components.indicator.ParandePagerIndicatorStyle
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -116,7 +117,7 @@ internal fun PlayerGallery(
             ) {
                 ParandeIconButton(
                     icon = R.drawable.ic_login_back,
-                    onClick = onBackClick,
+                    onClick = rememberParandeClickAfterPress(onBackClick),
                     modifier = Modifier.semantics { contentDescription = backLabel },
                     size = ParandeButtonSize.Small,
                 )

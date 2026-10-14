@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.extensions.condition
@@ -104,7 +105,7 @@ private fun AllCategoriesScreen(
             ParandeTopBar(
                 title = stringResource(R.string.categories_title),
                 actionOneIcon = R.drawable.ic_login_back,
-                onActionOneClick = { onAction(AllCategoriesContract.Action.BackClicked) },
+                onActionOneClick = rememberParandeClickAfterPress({ onAction(AllCategoriesContract.Action.BackClicked) }),
                 modifier =
                     Modifier.padding(horizontal = 24.dp, vertical = 24.dp).condition(
                         state.isLoading

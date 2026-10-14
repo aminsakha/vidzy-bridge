@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
@@ -137,7 +138,7 @@ private fun InfoScreen(
             ParandeTopBar(
                 title = title,
                 actionOneIcon = R.drawable.ic_login_back,
-                onActionOneClick = { onAction(InfoContract.Action.BackClicked) },
+                onActionOneClick = rememberParandeClickAfterPress({ onAction(InfoContract.Action.BackClicked) }),
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
             )
         }
