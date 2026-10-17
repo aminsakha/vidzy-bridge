@@ -13,7 +13,9 @@ import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mapper.toUiText
-import kotlinx.coroutines.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.math.ceil
@@ -46,8 +48,10 @@ constructor(
             PhoneNumberContract.Action.SubmitClicked -> submitMobileNumber()
             PhoneNumberContract.Action.BackClicked ->
                 emitSideEffect(PhoneNumberContract.Effect.NavigateBack)
+
             PhoneNumberContract.Action.AboutUsClicked ->
                 emitSideEffect(PhoneNumberContract.Effect.NavigateToAboutUs)
+
             PhoneNumberContract.Action.PrivacyPolicyClicked ->
                 emitSideEffect(PhoneNumberContract.Effect.NavigateToPrivacyPolicy)
         }
@@ -100,9 +104,9 @@ constructor(
                 hasValidationError = false,
                 canSubmit =
                     isPhoneNumberValid(normalizedMobileNumber) &&
-                        !currentState.isInitialLoading &&
-                        currentState.isLoginEnabled &&
-                        !currentState.isLoading,
+                            !currentState.isInitialLoading &&
+                            currentState.isLoginEnabled &&
+                            !currentState.isLoading,
             )
         }
     }
@@ -179,8 +183,8 @@ constructor(
 
     private fun isPhoneNumberValid(mobileNumber: String): Boolean =
         mobileNumber.length == PHONE_NUMBER_LENGTH &&
-            mobileNumber.all(Char::isDigit) &&
-            mobileNumber.startsWith(PHONE_NUMBER_PREFIX)
+                mobileNumber.all(Char::isDigit) &&
+                mobileNumber.startsWith(PHONE_NUMBER_PREFIX)
 
     private companion object {
         const val PHONE_NUMBER_LENGTH = 11

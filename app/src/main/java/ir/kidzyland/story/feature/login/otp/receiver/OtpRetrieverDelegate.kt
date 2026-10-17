@@ -39,7 +39,6 @@ class OtpRetrieverDelegate(
             try {
                 applicationContext.unregisterReceiver(receiver)
             } catch (_: IllegalArgumentException) {
-                // The receiver may already have been removed by the platform.
             }
         }
         smsReceiver = null

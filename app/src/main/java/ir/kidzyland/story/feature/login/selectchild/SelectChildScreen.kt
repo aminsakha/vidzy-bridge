@@ -12,9 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.ParandeButton
-import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
@@ -38,7 +35,6 @@ import ir.kidzyland.story.feature.login.component.LoginCard
 import ir.kidzyland.story.feature.login.component.LoginScreenScaffold
 import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
 import ir.kidzyland.story.feature.login.selectchild.component.SelectChildItem
-import ir.kidzyland.story.feature.login.selectchild.component.previewChildren
 
 @Composable
 fun SelectChildScreenRoot(
@@ -161,32 +157,5 @@ private fun SelectChildScreenPreview(
 ) {
     ProvideParandeTheme {
         SelectChildScreen(state = scenario.state, onAction = {})
-    }
-}
-
-@Preview(
-    name = "انتخاب کودک - تعاملی",
-    showBackground = true,
-    widthDp = 360,
-    heightDp = 760,
-)
-@Composable
-private fun SelectChildSelectedPreview() {
-    var selectedChildSsoId by remember { mutableStateOf<Long?>(2L) }
-
-    ProvideParandeTheme {
-        SelectChildScreen(
-            state =
-                SelectChildContract.State(
-                    authorizedChildren = previewChildren.take(2),
-                    selectedChildSsoId = selectedChildSsoId,
-                    canSubmit = selectedChildSsoId != null,
-                ),
-            onAction = { action ->
-                if (action is SelectChildContract.Action.ChildClicked) {
-                    selectedChildSsoId = action.ssoId
-                }
-            },
-        )
     }
 }

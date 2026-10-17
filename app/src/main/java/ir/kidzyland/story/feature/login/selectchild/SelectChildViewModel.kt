@@ -9,7 +9,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.profile.UserType
 import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
-import ir.kidzyland.story.feature.login.device.LoginDeviceIdProvider
+import ir.kidzyland.story.feature.login.device.FirebaseInstallationIdProvider
 import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
 import ir.kidzyland.story.mapper.toUiText
 import kotlinx.coroutines.launch
@@ -20,7 +20,7 @@ class SelectChildViewModel
 @Inject
 constructor(
     private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
-    private val loginDeviceIdProvider: LoginDeviceIdProvider,
+    private val firebaseInstallationIdProvider: FirebaseInstallationIdProvider,
     private val sendEventUseCase: ISendEventUseCase,
 ) :
     MviViewModel<
@@ -28,13 +28,6 @@ constructor(
             SelectChildContract.Action,
             SelectChildContract.Effect,
             >(initialUiState = SelectChildContract.State()) {
-    private var deviceId: String? = null
-    private var initializedChildren: List<AuthorizedChildNavigationData>? = null
-
-    init {
-        viewModelScope.launch { deviceId = loginDeviceIdProvider.getDeviceId() }
-    }
-
     override fun onAction(action: SelectChildContract.Action) {
         when (action) {
             is SelectChildContract.Action.Initialize -> initialize(action.authorizedChildren)
@@ -42,8 +35,10 @@ constructor(
             SelectChildContract.Action.SubmitClicked -> submitSelectedChild()
             SelectChildContract.Action.BackClicked ->
                 emitSideEffect(SelectChildContract.Effect.NavigateToPhoneNumber)
+
             SelectChildContract.Action.AboutUsClicked ->
                 emitSideEffect(SelectChildContract.Effect.NavigateToAboutUs)
+
             SelectChildContract.Action.PrivacyPolicyClicked ->
                 emitSideEffect(SelectChildContract.Effect.NavigateToPrivacyPolicy)
         }
@@ -55,14 +50,14 @@ constructor(
             emitSideEffect(SelectChildContract.Effect.NavigateToPhoneNumber)
             return
         }
-        if (initializedChildren == distinctChildren) return
-        initializedChildren = distinctChildren
+        val authorizedChildren = distinctChildren.map { it.toUiModel() }
+        if (uiState.value.authorizedChildren == authorizedChildren) return
         val selectedChildSsoId = uiState.value.selectedChildSsoId?.takeIf { selectedId ->
             distinctChildren.any { it.ssoId == selectedId }
         }
         updateUiState {
             copy(
-                authorizedChildren = distinctChildren.map { child -> child.toUiModel() },
+                authorizedChildren = authorizedChildren,
                 selectedChildSsoId = selectedChildSsoId,
                 isLoading = false,
                 errorMessage = null,
@@ -92,9 +87,10 @@ constructor(
 
         updateUiState { copy(isLoading = true, errorMessage = null, canSubmit = false) }
         viewModelScope.launch {
+            val installationId = firebaseInstallationIdProvider.getInstallationId().orEmpty()
             when (
                 val result =
-                    loginAuthorizedChildUseCase(selectedChild.ssoId, deviceId.orEmpty())
+                    loginAuthorizedChildUseCase(selectedChild.ssoId, installationId)
             ) {
                 is Result.Success -> {
                     sendLoginResultEvent(isSuccess = true)

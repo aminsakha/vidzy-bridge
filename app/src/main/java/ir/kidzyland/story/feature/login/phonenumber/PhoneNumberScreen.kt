@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.ParandeButton
-import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.textfield.ParandeTextField
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
@@ -134,7 +134,7 @@ private fun PhoneNumberScreen(
     }
 }
 
-@Preview(name = "شماره موبایل", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(name = "4. Large", widthDp = 448, heightDp = 998)
 @Composable
 private fun PhoneNumberScreenPreview(
     @PreviewParameter(PhoneNumberPreviewProvider::class) scenario: PhoneNumberPreviewScenario,

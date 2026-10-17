@@ -10,12 +10,17 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.domain.models.profile.UserType
-import ir.kidzyland.domain.usecases.auth.*
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
+import ir.kidzyland.domain.usecases.auth.RequestOTPForParentUseCase
+import ir.kidzyland.domain.usecases.auth.VerifyOtpForParentUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.login.device.LoginDeviceIdProvider
+import ir.kidzyland.story.feature.login.device.FirebaseInstallationIdProvider
 import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
 import ir.kidzyland.story.mapper.toUiText
-import kotlinx.coroutines.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -27,18 +32,12 @@ constructor(
     private val verifyOtpForParentUseCase: VerifyOtpForParentUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
-    private val loginDeviceIdProvider: LoginDeviceIdProvider,
+    private val firebaseInstallationIdProvider: FirebaseInstallationIdProvider,
     private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<OtpContract.State, OtpContract.Action, OtpContract.Effect>(
     initialUiState = OtpContract.State()
 ) {
     private var timerJob: Job? = null
-    private var deviceId: String? = null
-
-    init {
-        viewModelScope.launch { deviceId = loginDeviceIdProvider.getDeviceId() }
-    }
-
     override fun onAction(action: OtpContract.Action) {
         when (action) {
             is OtpContract.Action.InitializeOtpSession -> initializeOtpSession(action)
@@ -173,7 +172,8 @@ constructor(
 
     private fun autoLoginAuthorizedChild(child: User) {
         viewModelScope.launch {
-            when (val result = loginAuthorizedChildUseCase(child.ssoId, deviceId.orEmpty())) {
+            val installationId = firebaseInstallationIdProvider.getInstallationId().orEmpty()
+            when (val result = loginAuthorizedChildUseCase(child.ssoId, installationId)) {
                 is Result.Success -> finishLogin(UserType.CHILD)
                 is Result.Error -> showLoginError(result.error, UserType.CHILD)
             }

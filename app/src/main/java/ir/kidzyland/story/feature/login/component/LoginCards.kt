@@ -82,7 +82,7 @@ internal fun LoginInformationCard() {
         Image(
             painter = painterResource(R.drawable.hands),
             contentDescription = null,
-            modifier = Modifier.fillMaxWidth().height(116.dp),
+            modifier = Modifier.fillMaxWidth(),
             contentScale = ContentScale.Crop,
             alignment = Alignment.BottomCenter,
         )
