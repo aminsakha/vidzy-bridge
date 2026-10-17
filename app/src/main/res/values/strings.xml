@@ -1,4 +1,11 @@
 <resources>
+    <string name="interactive_stories_title">داستان‌های تعاملی</string>
+    <string name="interactive_stories_heading">اینجا انتخاب تو قصه رو می‌سازه!</string>
+    <string name="interactive_stories_description">هر بار می‌تونی قصه رو از یه مسیر تازه ادامه بدی.</string>
+    <string name="interactive_stories_note">این برنامه‌ها برای دوستان زیپادی هست</string>
+    <string name="interactive_stories_empty">هنوز داستان تعاملی‌ای اینجا نیست.</string>
+    <string name="interactive_story_invalid_link">لینک این داستان فعلاً در دسترس نیست.</string>
+    <string name="interactive_story_web_error">داستان باز نشد. اینترنت رو بررسی کن و دوباره تلاش کن.</string>
     <string name="character_stories_empty">هنوز قصه‌ای برای این شخصیت وجود ندارد.</string>
     <string name="app_name">Parandeh</string>
     <string name="foreground_is_downloading">Downloading story</string>

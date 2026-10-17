@@ -48,6 +48,8 @@ import ir.kidzyland.story.feature.characterstories.CharacterStoriesScreenRoot
 import ir.kidzyland.story.feature.home.HomeScreenRoot
 import ir.kidzyland.story.feature.info.InfoPageType
 import ir.kidzyland.story.feature.info.InfoScreenRoot
+import ir.kidzyland.story.feature.interactivestories.InteractiveStoriesScreenRoot
+import ir.kidzyland.story.feature.interactivestories.web.InteractiveStoryWebScreenRoot
 import ir.kidzyland.story.feature.login.otp.OtpScreenRoot
 import ir.kidzyland.story.feature.login.phonenumber.PhoneNumberScreenRoot
 import ir.kidzyland.story.feature.login.selectchild.SelectChildScreenRoot
@@ -95,7 +97,7 @@ fun ParandeNavigation(
     Scaffold(
         modifier = modifier,
         containerColor = ParandeTheme.colors.surfaceBackground,
-        contentWindowInsets = if (backStack.lastOrNull() is PlayerRoute) {
+        contentWindowInsets = if (backStack.lastOrNull() is PlayerRoute || backStack.lastOrNull() is InteractiveStoryWebRoute) {
             WindowInsets(0, 0, 0, 0)
         } else {
             WindowInsets.safeDrawing
@@ -149,6 +151,11 @@ fun ParandeNavigation(
                                     SearchRoute
                                 )
                             },
+                            onNavigateToInteractiveStories = {
+                                if (tabBackStack.lastOrNull() is HomeRoute) {
+                                    tabBackStack.add(InteractiveStoriesRoute)
+                                }
+                            },
                             onNavigateToCharacterStories = { characterId, characterName ->
                                 if (tabBackStack.lastOrNull() is HomeRoute) {
                                     tabBackStack.add(
@@ -157,6 +164,31 @@ fun ParandeNavigation(
                                             characterName
                                         )
                                     )
+                                }
+                            },
+                        )
+                    }
+                    entry<InteractiveStoriesRoute> {
+                        InteractiveStoriesScreenRoot(
+                            onNavigateToStory = { url, title ->
+                                if (tabBackStack.lastOrNull() is InteractiveStoriesRoute) {
+                                    tabBackStack.add(InteractiveStoryWebRoute(url, title))
+                                }
+                            },
+                            onNavigateBack = {
+                                if (tabBackStack.lastOrNull() is InteractiveStoriesRoute && tabBackStack.size > 1) {
+                                    tabBackStack.removeLastOrNull()
+                                }
+                            },
+                        )
+                    }
+                    entry<InteractiveStoryWebRoute> { route ->
+                        InteractiveStoryWebScreenRoot(
+                            url = route.url,
+                            title = route.title,
+                            onNavigateBack = {
+                                if (tabBackStack.lastOrNull() == route && tabBackStack.size > 1) {
+                                    tabBackStack.removeLastOrNull()
                                 }
                             },
                         )

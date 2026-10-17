@@ -6,6 +6,7 @@ import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.domain.models.story.CategoryDetails
 import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.InteractiveStory
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.models.story.StoryCharacter
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +38,8 @@ interface IStoryRepository {
     suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>>
 
     suspend fun getCharacters(): Result<List<StoryCharacter>>
+
+    suspend fun getInteractiveStories(): Result<List<InteractiveStory>>
 
     suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails>
 

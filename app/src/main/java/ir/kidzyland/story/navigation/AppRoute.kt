@@ -26,6 +26,12 @@ data object PrivacyPolicyRoute : NavKey
 data object AllCategoriesRoute : NavKey
 
 @Serializable
+data object InteractiveStoriesRoute : NavKey
+
+@Serializable
+data class InteractiveStoryWebRoute(val url: String, val title: String) : NavKey
+
+@Serializable
 data class CategoryStoriesRoute(val parentCategoryId: Long) : NavKey
 
 @Serializable

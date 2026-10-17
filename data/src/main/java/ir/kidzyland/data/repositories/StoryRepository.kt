@@ -8,6 +8,7 @@ import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.domain.models.story.CategoryDetails
 import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.InteractiveStory
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.models.story.StoryCharacter
 import ir.kidzyland.domain.repositories.IStoryRepository
@@ -71,6 +72,9 @@ constructor(
 
     override suspend fun getCharacters(): Result<List<StoryCharacter>> =
         remoteStoryDataSource.getCharacters()
+
+    override suspend fun getInteractiveStories(): Result<List<InteractiveStory>> =
+        remoteStoryDataSource.getInteractiveStories()
 
     override suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails> {
         return remoteStoryDataSource.getCategoryById(categoryId)

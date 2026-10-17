@@ -20,6 +20,7 @@ object HomeContract {
         data object CharactersRetryClicked : Action
         data object CategoriesMoreClicked : Action
         data object SearchClicked : Action
+        data object InteractiveStoriesClicked : Action
         data class CategoryClicked(val categoryId: Long) : Action
         data class CharacterClicked(val characterId: Long, val characterName: String) : Action
     }
@@ -27,6 +28,7 @@ object HomeContract {
     sealed interface Effect {
         data object NavigateToAllCategories : Effect
         data object NavigateToSearch : Effect
+        data object NavigateToInteractiveStories : Effect
         data class NavigateToCategoryStories(val categoryId: Long) : Effect
         data class NavigateToCharacterStories(val characterId: Long, val characterName: String) : Effect
     }

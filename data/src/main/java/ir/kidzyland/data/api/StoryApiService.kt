@@ -4,6 +4,7 @@ import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.response.CategoryByIdResponseDto
 import ir.kidzyland.data.models.response.CategoryDto
 import ir.kidzyland.data.models.response.CharactersResponseDto
+import ir.kidzyland.data.models.response.InteractiveStoryDto
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.response.adapter.ResponseError
@@ -67,6 +68,9 @@ interface StoryApiService {
 
     @GET("api/content/characters")
     suspend fun getCharacters(): NetworkResponse<CharactersResponseDto, ResponseError>
+
+    @GET("api/content/interactive-story")
+    suspend fun getInteractiveStories(): GenericResponse<InteractiveStoryDto>
 
     @GET("api/product/category-by-id")
     suspend fun getCategoryById(

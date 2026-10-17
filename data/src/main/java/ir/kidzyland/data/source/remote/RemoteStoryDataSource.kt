@@ -20,6 +20,7 @@ import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.domain.models.story.CategoryDetails
 import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.InteractiveStory
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.models.story.StoryCharacter
 import java.net.HttpURLConnection
@@ -140,6 +141,18 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
         }.also { result ->
             if (result is Result.Success) cachedCharacters = result.data
         }
+    }
+
+    suspend fun getInteractiveStories(): Result<List<InteractiveStory>> {
+        val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
+        val response = storyApiService.getInteractiveStories()
+        if (response is NetworkResponse.Success && response.body.hasError) {
+            return Result.Error(Error.ServerError(response.body.message))
+        }
+        return response.mapEntitiesAllowEmpty(
+            getList = { it.result },
+            mapItem = { it.toDomain(imageBaseUrl) },
+        )
     }
 
     suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails> =

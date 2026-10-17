@@ -25,7 +25,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.core.ui.R as CoreR
 
 @Composable
-internal fun HomeHeader(onSearchClick: () -> Unit) {
+internal fun HomeHeader(onSearchClick: () -> Unit, onInteractiveStoriesClick: () -> Unit) {
     Box(Modifier.fillMaxWidth()) {
         // Reserved banner space; no banner UI or API yet.
         Spacer(Modifier.fillMaxWidth().height(183.dp))
@@ -49,8 +49,11 @@ internal fun HomeHeader(onSearchClick: () -> Unit) {
         )
         Image(
             painterResource(R.drawable.home_feature_stories),
-            stringResource(R.string.home_feature_stories),
-            Modifier.weight(1f).height(111.dp).width(168.dp).clickable(role = Role.Button, onClick = {}),
+            stringResource(R.string.interactive_stories_title),
+            Modifier.weight(1f).height(111.dp).width(168.dp).clickable(
+                role = Role.Button,
+                onClick = rememberParandeClickAfterPress(onInteractiveStoriesClick),
+            ),
             contentScale = ContentScale.Fit,
         )
     }
