@@ -85,13 +85,15 @@ import ir.kidzyland.story.feature.player.PlayerContract
 import ir.kidzyland.story.feature.player.model.PlayerDetailsUiModel
 import ir.kidzyland.story.feature.player.model.PlayerSlideUiModel
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun PlayerFullscreenWindow(fullscreen: Boolean) {
     val activity = LocalActivity.current as? MainActivity ?: return
     val originalOrientation = remember(activity) { activity.requestedOrientation }
     LifecycleResumeEffect(activity, fullscreen) {
-        activity.requestedOrientation = if (fullscreen) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        activity.requestedOrientation =
+            if (fullscreen) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         activity.updatePlayerFullscreen(fullscreen)
         onPauseOrDispose {
@@ -153,12 +155,13 @@ internal fun PlayerFullscreen(
     LaunchedEffect(seekFeedbackId, enabled) {
         if (seekFeedbackId == 0) return@LaunchedEffect
         seekFeedbackAlpha.animateTo(1f, tween(100))
-        delay(300)
+        delay(300.milliseconds)
         seekFeedbackAlpha.animateTo(0f, tween(250))
     }
     val seekInteraction = remember { MutableInteractionSource() }
     val seekFocused by seekInteraction.collectIsFocusedAsState()
-    val keyboardSeeking = seekFocused && LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    val keyboardSeeking =
+        seekFocused && LocalInputModeManager.current.inputMode == InputMode.Keyboard
     var interactionVersion by remember(enabled) { mutableIntStateOf(0) }
     val context = LocalContext.current
     val accessibility = remember(context) { context.getSystemService<AccessibilityManager>() }
@@ -172,49 +175,62 @@ internal fun PlayerFullscreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val controlsLabel = stringResource(R.string.player_toggle_controls)
     DisposableEffect(accessibility) {
-        val listener = AccessibilityManager.TouchExplorationStateChangeListener { touchExploration = it }
+        val listener =
+            AccessibilityManager.TouchExplorationStateChangeListener { touchExploration = it }
         accessibility?.addTouchExplorationStateChangeListener(listener)
         onDispose { accessibility?.removeTouchExplorationStateChangeListener(listener) }
     }
-    LaunchedEffect(enabled, controlsVisible, interacting, keyboardSeeking, interactionVersion, touchExploration, timeout, lifecycleOwner) {
+    LaunchedEffect(
+        enabled,
+        controlsVisible,
+        interacting,
+        keyboardSeeking,
+        interactionVersion,
+        touchExploration,
+        timeout,
+        lifecycleOwner
+    ) {
         if (enabled && controlsVisible && !interacting && !keyboardSeeking && !touchExploration) {
             lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                delay(timeout)
+                delay(timeout.milliseconds)
                 controlsVisible = false
             }
         }
     }
     Box(
-        modifier.condition(enabled) {
-            semantics {
-                onClick(label = controlsLabel) {
-                    controlsVisible = !controlsVisible
-                    true
+        modifier
+            .condition(enabled) {
+                semantics {
+                    onClick(label = controlsLabel) {
+                        controlsVisible = !controlsVisible
+                        true
+                    }
                 }
             }
-        }.pointerInput(enabled) {
-            if (enabled) awaitEachGesture {
-                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                interacting = true
-                interactionVersion++
-                try {
-                    do {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                    } while (event.changes.any { it.pressed })
-                } finally {
-                    interacting = false
+            .pointerInput(enabled) {
+                if (enabled) awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    interacting = true
+                    interactionVersion++
+                    try {
+                        do {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                        } while (event.changes.any { it.pressed })
+                    } finally {
+                        interacting = false
+                    }
                 }
             }
-        }.pointerInput(enabled, state.canSeek) {
-            if (enabled) detectTapGestures(
-                onTap = { controlsVisible = !controlsVisible },
-                onDoubleTap = if (state.canSeek) { position ->
-                    seekForward = position.x >= size.width / 2f
-                    currentOnAction(PlayerContract.Action.SeekByClicked(if (seekForward) 10_000L else -10_000L))
-                    seekFeedbackId++
-                } else null,
-            )
-        },
+            .pointerInput(enabled, state.canSeek) {
+                if (enabled) detectTapGestures(
+                    onTap = { controlsVisible = !controlsVisible },
+                    onDoubleTap = if (state.canSeek) { position ->
+                        seekForward = position.x >= size.width / 2f
+                        currentOnAction(PlayerContract.Action.SeekByClicked(if (seekForward) 10_000L else -10_000L))
+                        seekFeedbackId++
+                    } else null,
+                )
+            },
     ) {
         AnimatedVisibility(
             visible = enabled,
@@ -230,27 +246,38 @@ internal fun PlayerFullscreen(
                     Color.Black.copy(alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.1f else 0.4f),
                     BlendMode.SrcOver,
                 ),
-                modifier = Modifier.fillMaxSize().background(Color.Black)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
                     .blur(10.dp, BlurredEdgeTreatment.Unbounded),
             )
         }
         gallery(controlsVisible)
         if (enabled && seekFeedbackId > 0) {
             Box(
-                Modifier.align(if (seekForward) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft)
-                    .fillMaxWidth(0.5f).clearAndSetSemantics {},
+                Modifier
+                    .align(if (seekForward) AbsoluteAlignment.CenterRight else AbsoluteAlignment.CenterLeft)
+                    .fillMaxWidth(0.5f)
+                    .clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
-                    modifier = Modifier.size(144.dp).graphicsLayer {
-                        alpha = seekFeedbackAlpha.value
-                        scaleX = 0.9f + 0.1f * seekFeedbackAlpha.value
-                        scaleY = scaleX
-                    }.background(Brush.radialGradient(listOf(
-                        ParandeTheme.colors.brandPrimary.copy(alpha = 0.55f),
-                        ParandeTheme.colors.brandPrimary.copy(alpha = 0.15f),
-                        Color.Transparent,
-                    ))),
+                    modifier = Modifier
+                        .size(144.dp)
+                        .graphicsLayer {
+                            alpha = seekFeedbackAlpha.value
+                            scaleX = 0.9f + 0.1f * seekFeedbackAlpha.value
+                            scaleY = scaleX
+                        }
+                        .background(
+                            Brush.radialGradient(
+                                listOf(
+                                    ParandeTheme.colors.brandPrimary.copy(alpha = 0.55f),
+                                    ParandeTheme.colors.brandPrimary.copy(alpha = 0.15f),
+                                    Color.Transparent,
+                                )
+                            )
+                        ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
                 ) {
@@ -264,13 +291,19 @@ internal fun PlayerFullscreen(
             }
         }
         if (enabled) {
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-                0f to Color.Black.copy(alpha = 0.6f),
-                106f / 360f to Color.Transparent,
-                259f / 360f to Color.Transparent,
-                332f / 360f to Color.Black.copy(alpha = 0.6f),
-                1f to Color.Black.copy(alpha = 0.6f),
-            )))
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = 0.6f),
+                            106f / 360f to Color.Transparent,
+                            259f / 360f to Color.Transparent,
+                            332f / 360f to Color.Black.copy(alpha = 0.6f),
+                            1f to Color.Black.copy(alpha = 0.6f),
+                        )
+                    )
+            )
         }
         AnimatedVisibility(
             visible = enabled && controlsVisible,
@@ -279,9 +312,13 @@ internal fun PlayerFullscreen(
             modifier = Modifier.matchParentSize(),
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Box(Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()) {
                     Row(
-                        Modifier.fillMaxWidth().padding(16.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -305,7 +342,10 @@ internal fun PlayerFullscreen(
                         )
                     }
                     Column(
-                        Modifier.align(Alignment.BottomCenter).fillMaxWidth(662f / 760f).padding(vertical = 16.dp),
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth(662f / 760f)
+                            .padding(vertical = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
@@ -326,7 +366,9 @@ internal fun PlayerFullscreen(
                                 ParandeIconButton(
                                     icon = R.drawable.ic_player_download,
                                     onClick = {},
-                                    modifier = Modifier.semantics { contentDescription = downloadLabel },
+                                    modifier = Modifier.semantics {
+                                        contentDescription = downloadLabel
+                                    },
                                     size = ParandeButtonSize.Tiny,
                                     style = ParandeButtonStyle.Outline,
                                     iconGlyphSize = 20.dp,
