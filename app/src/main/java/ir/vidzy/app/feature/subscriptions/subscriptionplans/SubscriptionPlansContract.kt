@@ -12,6 +12,7 @@ import kotlinx.collections.immutable.persistentListOf
 object SubscriptionPlansContract {
 
     data class State(
+        val isSubscriptionEnabled: Boolean? = null,
         val isLoading: Boolean = false,
         val plansList: ImmutableList<SubscriptionPlanItemModel> = persistentListOf(),
         val voucher: String = "",

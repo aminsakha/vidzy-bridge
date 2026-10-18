@@ -31,6 +31,7 @@ import ir.vidzy.app.feature.subscriptions.subscriptionplans.component.*
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionBillModel
 import ir.vidzy.app.feature.subscriptions.subscriptionplans.model.SubscriptionPlanItemModel
 import ir.vidzy.app.feature.subscriptions.successpayment.model.SubscriptionPaymentReceiptModel
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import kotlinx.coroutines.delay
 
@@ -47,6 +48,18 @@ fun SubscriptionPlansScreenRoot(
 
     LaunchedEffect(Unit) {
         onAction(SubscriptionPlansContract.Action.GetSubSubscriptionsList)
+    }
+
+    LaunchedEffect(state.isSubscriptionEnabled) {
+        if (state.isSubscriptionEnabled == false) {
+            DialogManager.showInformationDialog(
+                context = context,
+                message = context.getString(R.string.feature_disabled_dialog_text),
+                positiveButtonTextRes = R.string.ok,
+                onPositive = onNavigateBack,
+                onDismiss = onNavigateBack,
+            )
+        }
     }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
@@ -69,10 +82,9 @@ fun SubscriptionPlansScreenRoot(
         }
     }
 
-    SubscriptionPlansScreen(
-        state = state,
-        onAction = onAction
-    )
+    if (state.isSubscriptionEnabled == true) {
+        SubscriptionPlansScreen(state = state, onAction = onAction)
+    }
 }
 
 @Composable

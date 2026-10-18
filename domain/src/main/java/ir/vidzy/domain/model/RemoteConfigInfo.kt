@@ -12,4 +12,5 @@ data class RemoteConfigInfo(
     val appAccessEnabled: Boolean = true,
     val loginEnabled: Boolean = true,
     val challengeEnabled: Boolean = true,
+    val subscriptionEnabled: Boolean = true,
 )

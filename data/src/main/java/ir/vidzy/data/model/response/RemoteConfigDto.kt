@@ -48,6 +48,7 @@ internal fun RemoteConfigDto.toDomain(
         appAccessEnabled = featuresFlag?.appAccessEnable ?: true,
         loginEnabled = featuresFlag?.loginEnable ?: true,
         challengeEnabled = featuresFlag?.challengeEnable ?: true,
+        subscriptionEnabled = featuresFlag?.subscriptionEnable ?: true,
     )
 }
 
