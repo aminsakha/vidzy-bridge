@@ -31,7 +31,6 @@ object SubscriptionPlansContract {
         data class OnVoucherChanged(val voucher: String) : Action
         data class OnPlanCLicked(val plan: SubscriptionPlanItemModel) : Action
         data object DismissBillDialog : Action
-        data object GetSubSubscriptionsList : Action
         data object SubmitVoucher : Action
         data object BackClicked : Action
         data class ShowPaymentSuccessScreen(val receipt: SubscriptionPaymentReceiptModel) : Action
@@ -44,6 +43,7 @@ object SubscriptionPlansContract {
     }
 
     sealed interface Effect {
+        data object ShowSubscriptionDisabledDialog : Effect
         data class ShowErrorMessage(val message: UiText) : Effect
         data class ShowMessage(val message: UiText) : Effect
         data object ShowLogin : Effect

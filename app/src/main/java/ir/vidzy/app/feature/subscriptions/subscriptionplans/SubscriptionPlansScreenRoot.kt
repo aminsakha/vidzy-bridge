@@ -46,24 +46,17 @@ fun SubscriptionPlansScreenRoot(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
 
-    LaunchedEffect(Unit) {
-        onAction(SubscriptionPlansContract.Action.GetSubSubscriptionsList)
-    }
-
-    LaunchedEffect(state.isSubscriptionEnabled) {
-        if (state.isSubscriptionEnabled == false) {
-            DialogManager.showInformationDialog(
-                context = context,
-                message = context.getString(R.string.feature_disabled_dialog_text),
-                positiveButtonTextRes = R.string.ok,
-                onPositive = onNavigateBack,
-                onDismiss = onNavigateBack,
-            )
-        }
-    }
-
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
+            SubscriptionPlansContract.Effect.ShowSubscriptionDisabledDialog -> {
+                DialogManager.showInformationDialog(
+                    context = context,
+                    message = context.getString(R.string.feature_disabled_dialog_text),
+                    positiveButtonTextRes = R.string.ok,
+                    onPositive = onNavigateBack,
+                    onDismiss = onNavigateBack,
+                )
+            }
             is SubscriptionPlansContract.Effect.ShowErrorMessage -> {
                 Toaster.error(context, effect.message.asString(context))
             }

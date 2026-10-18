@@ -43,28 +43,31 @@ class SubscriptionPlansViewModel @Inject constructor(
 
     private var timerJob: Job? = null
 
-    private fun loadSubscriptionScreen() {
+    init {
         viewModelScope.launch {
-            val enabled =
-                when (
-                    val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
-                ) {
-                    is Result.Success -> result.data.subscriptionEnabled
-                    is Result.Error -> true
-                }
-            updateUiState { copy(isSubscriptionEnabled = enabled) }
-            if (enabled) {
-                getSubSubscriptions()
-                checkUserStatus()
-            }
+            if (!checkSubscriptionEnabled()) return@launch
+            getSubSubscriptions()
+            checkUserStatus()
         }
+    }
+
+    private suspend fun checkSubscriptionEnabled(): Boolean {
+        val enabled =
+            when (
+                val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
+            ) {
+                is Result.Success -> result.data.subscriptionEnabled
+                is Result.Error -> true
+            }
+        updateUiState { copy(isSubscriptionEnabled = enabled) }
+        if (!enabled) {
+            emitSideEffect(SubscriptionPlansContract.Effect.ShowSubscriptionDisabledDialog)
+        }
+        return enabled
     }
 
     override fun onAction(action: SubscriptionPlansContract.Action) {
         when (action) {
-            is SubscriptionPlansContract.Action.GetSubSubscriptionsList -> {
-                loadSubscriptionScreen()
-            }
             is SubscriptionPlansContract.Action.BackClicked -> {
                 timerJob?.cancel()
                 emitSideEffect(SubscriptionPlansContract.Effect.NavigateBack)
