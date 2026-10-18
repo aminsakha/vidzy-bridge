@@ -18,6 +18,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
@@ -48,6 +50,10 @@ fun HomeScreenRoot(
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        onAction(Action.ScreenResumed)
+    }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {

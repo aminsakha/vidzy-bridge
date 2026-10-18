@@ -37,12 +37,12 @@ constructor(
     private var contentJob: Job? = null
 
     init {
-        loadSubscriptionStatus()
         loadContent(LoadType.INITIAL)
     }
 
     override fun onAction(action: Action) {
         when (action) {
+            Action.ScreenResumed -> loadSubscriptionStatus()
             Action.Refresh -> loadContent(LoadType.REFRESH)
             Action.Retry -> loadContent(LoadType.RETRY)
             Action.BuySubscriptionClicked -> onBuySubscriptionClicked()
