@@ -39,6 +39,7 @@ import ir.vidzy.app.util.extension.createImageUrl
 fun MoviesHeaderBanner(
     modifier: Modifier = Modifier,
     image: String,
+    productTypeName: String?,
     tryAgain: Boolean,
     showPlayButton: Boolean = false,
     onBackClick: () -> Unit,
@@ -90,18 +91,20 @@ fun MoviesHeaderBanner(
             onClick = onBackClick
         )
 
-        Text(
-            text = stringResource(R.string.film_page_title),
-            style = VidzyTheme.typography.labelSmall,
-            color = VidzyTheme.colors.textBrand,
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .safeDrawingPadding()
-                .clip(RoundedCornerShape(6.dp))
-                .background(VidzyTheme.colors.primaryContainer)
-                .padding(vertical = 7.dp)
-                .padding(horizontal = 18.dp)
-        )
+        if (!productTypeName.isNullOrBlank()) {
+            Text(
+                text = productTypeName,
+                style = VidzyTheme.typography.labelSmall,
+                color = VidzyTheme.colors.textBrand,
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .safeDrawingPadding()
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(VidzyTheme.colors.primaryContainer)
+                    .padding(vertical = 7.dp)
+                    .padding(horizontal = 18.dp)
+            )
+        }
 
         if (showPlayButton)
             VidzyButton(
@@ -139,6 +142,7 @@ private fun MoviesHeaderBannerPreview() {
         Column {
             MoviesHeaderBanner(
                 image = "",
+                productTypeName = stringResource(R.string.film_page_title),
                 tryAgain = true,
                 showPlayButton = true,
                 onBackClick = {},
@@ -148,6 +152,7 @@ private fun MoviesHeaderBannerPreview() {
 
             MoviesHeaderBanner(
                 image = "",
+                productTypeName = stringResource(R.string.film_page_title),
                 tryAgain = false,
                 onBackClick = {},
             )
