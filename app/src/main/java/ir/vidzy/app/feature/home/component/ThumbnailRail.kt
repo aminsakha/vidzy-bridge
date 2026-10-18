@@ -40,7 +40,7 @@ internal fun ThumbnailRail(
         Spacer(Modifier.height(16.dp))
 
         LazyRow(
-            modifier = Modifier.height(110.dp),
+            modifier = Modifier.heightIn(min = 110.dp),
             contentPadding = PaddingValues(horizontal = 15.dp),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
         ) {
