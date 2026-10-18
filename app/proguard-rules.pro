@@ -238,3 +238,7 @@ long consumerIndex;
 -keep class * implements com.google.gson.JsonDeserializer
 -keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
  -keep class com.google.gson.reflect.TypeToken { *; }
+
+# Gson envelope in core:data is only written by reflection; without this R8 assumes
+# its fields are always default (result = null) and the home sections load fails.
+-keep class ir.vidzy.core.data.ApiEnvelope { *; }
