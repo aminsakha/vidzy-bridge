@@ -5,7 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -138,7 +138,10 @@ private fun SelectChildScreen(
                         horizontalArrangement =
                             Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
                     ) {
-                        items(state.authorizedChildUiModels, key = { it.ssoId }) { child ->
+                        itemsIndexed(
+                            items = state.authorizedChildUiModels,
+                            key = { index, child -> "${child.ssoId}:$index" },
+                        ) { _, child ->
                             SelectChildItem(
                                 authorizedChildUiModel = child,
                                 isSelected = state.selectedChildSsoId == child.ssoId,

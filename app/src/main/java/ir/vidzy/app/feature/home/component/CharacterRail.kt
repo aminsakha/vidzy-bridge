@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,10 +23,10 @@ internal fun CharacterRail(
         contentPadding = PaddingValues(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        items(
+        itemsIndexed(
             items = entities,
-            key = { "${it.entityId}:${it.title}" },
-        ) { entity ->
+            key = { index, entity -> "${entity.entityId}:${entity.title}:$index" },
+        ) { _, entity ->
             HomeImage(
                 imageHash = entity.imageHash,
                 contentDescription = entity.title,

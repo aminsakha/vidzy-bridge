@@ -3,16 +3,9 @@ package ir.vidzy.app.feature.home
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -33,16 +26,10 @@ import ir.vidzy.app.R
 import ir.vidzy.app.feature.home.HomeContract.Action
 import ir.vidzy.app.feature.home.HomeContract.Effect
 import ir.vidzy.app.feature.home.HomeContract.State
-import ir.vidzy.app.feature.home.component.HomeBannerCarousel
-import ir.vidzy.app.feature.home.component.HomeBuySubscriptionButton
-import ir.vidzy.app.feature.home.component.HomeErrorContent
-import ir.vidzy.app.feature.home.component.HomeLoadingSkeleton
-import ir.vidzy.app.feature.home.component.HomeSectionContentDecider
+import ir.vidzy.app.feature.home.component.*
 import ir.vidzy.domain.model.HomeProduct
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.home.HomeSection
-import ir.vidzy.domain.model.home.HomeSectionEntity
-import ir.vidzy.domain.model.home.HomeSectionType
+import ir.vidzy.domain.model.home.*
 
 @Composable
 fun HomeScreenRoot(
@@ -184,12 +171,12 @@ private fun HomeContent(
             }
         }
 
-        items(
+        itemsIndexed(
             items = visibleSections,
-            key = {
-                "${it.type.name}:${it.typeId}:${it.title}"
+            key = { index, section ->
+                "${section.type.name}:${section.typeId}:${section.title}:$index"
             },
-        ) { section ->
+        ) { _, section ->
             HomeSectionContentDecider(
                 section = section,
                 onAction = onAction,
