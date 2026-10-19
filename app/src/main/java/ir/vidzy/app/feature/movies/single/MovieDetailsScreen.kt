@@ -155,6 +155,7 @@ private fun MovieDetailsScreen(
                 .conditional(state.isLoading || state.isDownloadRequestLoading) { blur(8.dp) }) {
             MoviesHeaderBanner(
                 image = state.movie?.image.orEmpty(),
+                productTypeName = state.movie?.productTypeName,
                 showPlayButton = true,
                 tryAgain = state.needTryAgainToWatch,
                 onBackClick = { onAction(MovieDetailsContract.Action.OnBackClicked) },

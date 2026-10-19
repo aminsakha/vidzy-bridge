@@ -4,7 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,14 +40,14 @@ internal fun ThumbnailRail(
         Spacer(Modifier.height(16.dp))
 
         LazyRow(
-            modifier = Modifier.height(110.dp),
+            modifier = Modifier.heightIn(min = 110.dp),
             contentPadding = PaddingValues(horizontal = 15.dp),
             horizontalArrangement = Arrangement.spacedBy(15.dp),
         ) {
-            items(
+            itemsIndexed(
                 items = entities,
-                key = { "${it.entityId}:${it.title}" },
-            ) { entity ->
+                key = { index, entity -> "${entity.entityId}:${entity.title}:$index" },
+            ) { _, entity ->
                 ThumbnailItem(
                     entity = entity,
                     onClick = { onThumbnailClick(entity) },

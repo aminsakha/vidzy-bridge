@@ -17,6 +17,8 @@ object HomeContract {
     )
 
     sealed interface Action {
+        data object ScreenResumed : Action
+
         data object Refresh : Action
 
         data object Retry : Action

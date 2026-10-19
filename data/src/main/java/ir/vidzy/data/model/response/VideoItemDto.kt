@@ -49,6 +49,7 @@ internal fun VideoItemDto.toDomain(): Video {
         videoHash = videoHash,
         ageRange = ageRange,
         duration = duration,
-        desktopCover = desktopCoverHash
+        desktopCover = desktopCoverHash,
+        productTypeName = cmsProductTypeName,
     )
 }

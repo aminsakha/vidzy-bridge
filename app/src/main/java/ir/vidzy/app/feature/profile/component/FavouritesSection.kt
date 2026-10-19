@@ -4,7 +4,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -86,10 +86,10 @@ internal fun FavouritesSection(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             userScrollEnabled = false,
                         ) {
-                            items(
+                            itemsIndexed(
                                 items = favourites.take(3),
-                                key = { video -> video.entityId },
-                            ) { video ->
+                                key = { index, video -> "${video.entityId}:$index" },
+                            ) { _, video ->
                                 FavouriteVideoRow(
                                     video = video,
                                     onClick = { onFavouriteClick(video) },

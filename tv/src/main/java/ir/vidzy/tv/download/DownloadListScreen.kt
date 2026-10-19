@@ -3,10 +3,8 @@ package ir.vidzy.tv.download
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -15,9 +13,7 @@ import ir.vidzy.tv.common.component.MainBackground
 import ir.vidzy.tv.common.component.dialogs.EmptyState
 import ir.vidzy.tv.common.component.loading.Loading
 import ir.vidzy.tv.common.navigation.Screen
-import ir.vidzy.tv.common.util.LocalNavigation
-import ir.vidzy.tv.common.util.LocalToast
-import ir.vidzy.tv.common.util.SingleEventEffect
+import ir.vidzy.tv.common.util.*
 import ir.vidzy.tv.download.component.DownloadVideoItem
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 
@@ -63,7 +59,10 @@ fun DownloadListScreenContent(
         LazyColumn(modifier = Modifier
             .fillMaxSize()
             .padding(24.dp)) {
-            items(items = state.downloadList, key = { it.videoId }) { item ->
+            itemsIndexed(
+                items = state.downloadList,
+                key = { index, item -> "${item.videoId}:$index" },
+            ) { _, item ->
                 DownloadVideoItem(
                     data = item,
                     onRemove = onRemove,

@@ -11,5 +11,6 @@ data class Video(
     val videoHash: String?,
     val ageRange: Int?,
     val duration: Int?,
-    val desktopCover: String?
+    val desktopCover: String?,
+    val productTypeName: String? = null,
 )

@@ -16,6 +16,7 @@ import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.UserType
+import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
@@ -35,18 +36,38 @@ class SubscriptionPlansViewModel @Inject constructor(
     private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val sendEventUseCase: ISendEventUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : MviViewModel<SubscriptionPlansContract.State, SubscriptionPlansContract.Action, SubscriptionPlansContract.Effect>(
     initialUiState = SubscriptionPlansContract.State()
 ) {
 
     private var timerJob: Job? = null
 
+    init {
+        viewModelScope.launch {
+            if (!checkSubscriptionEnabled()) return@launch
+            getSubSubscriptions()
+            checkUserStatus()
+        }
+    }
+
+    private suspend fun checkSubscriptionEnabled(): Boolean {
+        val enabled =
+            when (
+                val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
+            ) {
+                is Result.Success -> result.data.subscriptionEnabled
+                is Result.Error -> true
+            }
+        updateUiState { copy(isSubscriptionEnabled = enabled) }
+        if (!enabled) {
+            emitSideEffect(SubscriptionPlansContract.Effect.ShowSubscriptionDisabledDialog)
+        }
+        return enabled
+    }
+
     override fun onAction(action: SubscriptionPlansContract.Action) {
         when (action) {
-            is SubscriptionPlansContract.Action.GetSubSubscriptionsList -> {
-                getSubSubscriptions()
-                checkUserStatus()
-            }
             is SubscriptionPlansContract.Action.BackClicked -> {
                 timerJob?.cancel()
                 emitSideEffect(SubscriptionPlansContract.Effect.NavigateBack)

@@ -24,6 +24,7 @@ data class VideoUiModel(
     val duration: Int?,
     val description: String?,
     val download: DownloadUiModel?,
+    val productTypeName: String? = null,
 ) : Parcelable {
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
@@ -56,6 +57,7 @@ fun Video.toPresentation(): VideoUiModel {
         duration = duration,
         description = description,
         download = null,
+        productTypeName = productTypeName,
     )
 }
 
@@ -71,7 +73,8 @@ fun VideoUiModel.toDomain(): Video =
         ageRange = ageRange,
         duration = duration,
         description = description,
-        desktopCover = null
+        desktopCover = null,
+        productTypeName = productTypeName,
     )
 
 internal fun Download.toVideoUiModel(): VideoUiModel {

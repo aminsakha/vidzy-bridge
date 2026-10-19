@@ -8,7 +8,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.itemKey
 import ir.kidzyland.core.ui.components.other.VidzyEmptyState
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
 import ir.vidzy.app.R
@@ -22,7 +21,7 @@ internal fun SearchResultsContent(
     results: LazyPagingItems<Video>,
     onResultClick: (Video) -> Unit,
 ) {
-    val pagingItemKey = results.itemKey { video -> video.entityId }
+    val itemSnapshot = results.itemSnapshotList
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when (state.contentState) {
@@ -37,15 +36,13 @@ internal fun SearchResultsContent(
                     when (targetState) {
                         SearchContentState.Success ->
                             SearchResultsGrid(
-                                itemCount = results.itemCount,
+                                itemCount = itemSnapshot.size,
                                 itemKey = { index ->
-                                    if (index < results.itemCount) {
-                                        pagingItemKey(index)
-                                    } else {
-                                        "removed_search_item:$index"
-                                    }
+                                    "${itemSnapshot.getOrNull(index)?.entityId}:$index"
                                 },
-                                itemAt = results::get,
+                                itemAt = { index ->
+                                    if (index < results.itemCount) results[index] else null
+                                },
                                 appendLoadState = results.loadState.append,
                                 onRetry = results::retry,
                                 onResultClick = onResultClick,
