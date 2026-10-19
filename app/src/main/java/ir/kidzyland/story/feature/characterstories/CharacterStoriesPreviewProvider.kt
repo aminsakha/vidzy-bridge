@@ -1,11 +1,11 @@
 package ir.kidzyland.story.feature.characterstories
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
+import ir.kidzyland.domain.models.story.CategoryStory
 
 data class CharacterStoriesPreviewScenario(
     val name: String,
-    val stories: List<CategoryStoryUiModel> = emptyList(),
+    val stories: List<CategoryStory> = emptyList(),
     val isLoading: Boolean = false,
     val hasError: Boolean = false,
 )
@@ -14,8 +14,8 @@ class CharacterStoriesPreviewProvider : PreviewParameterProvider<CharacterStorie
     override val values = sequenceOf(
         CharacterStoriesPreviewScenario("بارگذاری", isLoading = true),
         CharacterStoriesPreviewScenario("قصه‌ها", stories = listOf(
-            CategoryStoryUiModel(1, "کلاغ و رنگین‌کمان", null, 4.5f),
-            CategoryStoryUiModel(2, "دوستان جنگل", null, 3.5f),
+            CategoryStory(1L, "کلاغ و رنگین‌کمان", null, 4.5f),
+            CategoryStory(2L, "دوستان جنگل", null, 3.5f),
         )),
         CharacterStoriesPreviewScenario("بدون قصه"),
         CharacterStoriesPreviewScenario("خطا", hasError = true),

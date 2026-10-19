@@ -22,9 +22,9 @@ import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.categorystories.model.CategoryFilterUiModel
-import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
 
 @Composable
 internal fun CategoryStoriesLoading() {
@@ -47,7 +47,7 @@ internal fun CategoryStoriesGrid(
     parentCategoryId: Long?,
     categoryFilters: List<CategoryFilterUiModel>,
     selectedCategoryId: Long?,
-    stories: LazyPagingItems<CategoryStoryUiModel>,
+    stories: LazyPagingItems<CategoryStory>,
     onFilterSelected: (Long) -> Unit,
     onPagingRetry: () -> Unit,
     onStoryClick: (Long) -> Unit,

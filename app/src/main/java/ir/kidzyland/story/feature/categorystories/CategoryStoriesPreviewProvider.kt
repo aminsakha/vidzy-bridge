@@ -1,14 +1,14 @@
 package ir.kidzyland.story.feature.categorystories
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.story.feature.categorystories.model.CategoryFilterUiModel
-import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
 
 internal data class CategoryStoriesPreviewScenario(
     val name: String,
     val contentState: ScreenContentState,
     val state: CategoryStoriesContract.State = CategoryStoriesContract.State(),
-    val stories: List<CategoryStoryUiModel> = emptyList(),
+    val stories: List<CategoryStory> = emptyList(),
 )
 
 internal class CategoryStoriesPreviewProvider : PreviewParameterProvider<CategoryStoriesPreviewScenario> {
@@ -43,8 +43,8 @@ internal class CategoryStoriesPreviewProvider : PreviewParameterProvider<Categor
 
 internal val previewStories =
     listOf(
-        CategoryStoryUiModel(1L, "خاله پیرزن خسته", null, 3.1f),
-        CategoryStoryUiModel(2L, "حسین قلی غصه خورک", null, 4f),
-        CategoryStoryUiModel(3L, "خاله پیرزن خسته", null, 2.4f),
-        CategoryStoryUiModel(4L, "خاله پیرزن خسته", null, 5f),
+        CategoryStory(1L, "خاله پیرزن خسته", null, 3.1f),
+        CategoryStory(2L, "حسین قلی غصه خورک", null, 4f),
+        CategoryStory(3L, "خاله پیرزن خسته", null, 2.4f),
+        CategoryStory(4L, "خاله پیرزن خسته", null, 5f),
     )

@@ -15,9 +15,9 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
+import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.story.feature.categorystories.component.StoriesContent
 import ir.kidzyland.story.feature.categorystories.component.StoriesGrid
-import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
 import ir.kidzyland.story.feature.characterstories.component.CharacterStoriesEmpty
 import kotlinx.coroutines.flow.flowOf
 
@@ -56,7 +56,7 @@ fun CharacterStoriesScreenRoot(
 @Composable
 private fun CharacterStoriesScreen(
     state: CharacterStoriesContract.State,
-    stories: LazyPagingItems<CategoryStoryUiModel>,
+    stories: LazyPagingItems<CategoryStory>,
     isLoading: Boolean,
     hasError: Boolean,
     onAction: (CharacterStoriesContract.Action) -> Unit,

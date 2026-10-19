@@ -22,12 +22,12 @@ import androidx.paging.compose.LazyPagingItems
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
+import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
 
 @Composable
 internal fun StoriesGrid(
-    stories: LazyPagingItems<CategoryStoryUiModel>,
+    stories: LazyPagingItems<CategoryStory>,
     onPagingRetry: () -> Unit,
     onStoryClick: (Long) -> Unit,
     header: LazyGridScope.() -> Unit = {},

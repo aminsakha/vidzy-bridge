@@ -3,18 +3,16 @@ package ir.kidzyland.story.feature.categorystories
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
 import ir.kidzyland.domain.usecases.story.GetCategoryByIdUseCase
-import ir.kidzyland.story.feature.categorystories.model.CategoryStoryUiModel
 import ir.kidzyland.story.feature.categorystories.model.toPresentation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,7 +28,7 @@ constructor(
         CategoryStoriesContract.Effect,
         >(initialUiState = CategoryStoriesContract.State()) {
 
-    private val storiesByCategory = mutableMapOf<Long, Flow<PagingData<CategoryStoryUiModel>>>()
+    private val storiesByCategory = mutableMapOf<Long, Flow<PagingData<CategoryStory>>>()
 
     override fun onAction(action: CategoryStoriesContract.Action) {
         when (action) {
@@ -46,7 +44,7 @@ constructor(
         }
     }
 
-    fun storiesFor(categoryId: Long): Flow<PagingData<CategoryStoryUiModel>> =
+    fun storiesFor(categoryId: Long): Flow<PagingData<CategoryStory>> =
         storiesByCategory.getOrPut(categoryId) {
             flow {
                 emitAll(
@@ -55,9 +53,7 @@ constructor(
                         pageSize = PAGE_SIZE,
                     ),
                 )
-            }
-                .map { pagingData -> pagingData.map { story -> story.toPresentation() } }
-                .cachedIn(viewModelScope)
+            }.cachedIn(viewModelScope)
         }
 
     private fun start(parentCategoryId: Long) {
