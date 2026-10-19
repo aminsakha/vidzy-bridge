@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,8 +23,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import ir.kidzyland.core.ui.common.UiText
-import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
@@ -40,13 +39,11 @@ fun InfoScreenRoot(
     pageType: InfoPageType,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: InfoViewModel = hiltViewModel(),
+    viewModel: InfoViewModel = hiltViewModel<InfoViewModel, InfoViewModel.Factory>(
+        creationCallback = { factory -> factory.create(pageType) },
+    ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(pageType) {
-        viewModel.onAction(InfoContract.Action.PageRequested(pageType))
-    }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
@@ -55,7 +52,7 @@ fun InfoScreenRoot(
     }
 
     InfoScreen(
-        state = state.takeIf { it.pageType != null } ?: state.copy(pageType = pageType),
+        state = state,
         onAction = viewModel::onAction,
         modifier = modifier,
     )

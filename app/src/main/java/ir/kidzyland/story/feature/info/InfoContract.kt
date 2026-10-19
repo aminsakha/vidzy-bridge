@@ -16,8 +16,6 @@ object InfoContract {
     )
 
     sealed interface Action {
-        data class PageRequested(val pageType: InfoPageType) : Action
-
         data object RetryClicked : Action
 
         data object BackClicked : Action
