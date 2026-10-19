@@ -134,7 +134,7 @@ internal fun PlayerPlaybackButtons(
             )
             ParandeIconButton(
                 icon = if (state.playWhenReady) R.drawable.ic_player_pause else R.drawable.ic_player_play_control,
-                onClick = { onAction(PlayerContract.Action.PlayClicked()) },
+                onClick = { onAction(PlayerContract.Action.PlayClicked) },
                 modifier = Modifier.semantics { contentDescription = playLabel },
                 color = ParandeButtonColor.Tertiary,
                 size = if (compact) ParandeButtonSize.Small else ParandeButtonSize.Large,
@@ -164,7 +164,7 @@ private fun PlayerPlaybackButtonsPreview() {
         PlayerPlaybackButtons(
             state = PlayerContract.State(isControllerConnected = true, playWhenReady = playing),
             onAction = { action ->
-                if (action is PlayerContract.Action.PlayClicked) playing = !playing
+                if (action == PlayerContract.Action.PlayClicked) playing = !playing
             },
             modifier = Modifier.padding(16.dp),
         )

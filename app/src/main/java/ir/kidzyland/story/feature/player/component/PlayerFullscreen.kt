@@ -90,15 +90,22 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 internal fun PlayerFullscreenWindow(fullscreen: Boolean) {
     val activity = LocalActivity.current as? MainActivity ?: return
+    val originalOrientation = remember(activity) { activity.requestedOrientation }
+    val currentFullscreen by rememberUpdatedState(fullscreen)
+    var portraitAfterFullscreen by remember(activity) { mutableStateOf(false) }
     LifecycleResumeEffect(activity, fullscreen) {
-        val originalOrientation = activity.requestedOrientation
-        if (fullscreen && originalOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
+        if (fullscreen) {
             activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else if (portraitAfterFullscreen) {
+            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
         activity.updatePlayerFullscreen(fullscreen)
         onPauseOrDispose {
             activity.updatePlayerFullscreen(false)
-            if (fullscreen && activity.requestedOrientation != originalOrientation) {
+            if (fullscreen && !currentFullscreen) {
+                portraitAfterFullscreen = true
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            } else if (fullscreen || portraitAfterFullscreen) {
                 activity.requestedOrientation = originalOrientation
             }
         }

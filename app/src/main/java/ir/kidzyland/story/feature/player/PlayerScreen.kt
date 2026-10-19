@@ -1,6 +1,5 @@
 package ir.kidzyland.story.feature.player
 
-import android.os.Bundle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
@@ -20,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,14 +27,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.Player
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.dialog.ParandeLoginRequiredDialog
@@ -56,10 +49,7 @@ import ir.kidzyland.story.feature.player.component.PlayerFullscreenWindow
 import ir.kidzyland.story.feature.player.component.PlayerGallery
 import ir.kidzyland.story.feature.player.component.PlayerRatingDialog
 import ir.kidzyland.story.feature.player.component.SuggestedStories
-import ir.kidzyland.story.feature.player.component.isCurrentStory
-import ir.kidzyland.story.feature.player.component.rememberPlayerController
 import ir.kidzyland.story.feature.player.component.shareStory
-import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 
 @Composable
 fun PlayerScreenRoot(
@@ -78,15 +68,10 @@ fun PlayerScreenRoot(
     BackHandler(enabled = isFullscreen) { isFullscreen = false }
     val context = LocalContext.current
     val toastHost = LocalParandeToastHost.current
-    val controller = rememberPlayerController(
-        storyId = storyId,
-        slides = state.slides,
-        onAction = viewModel::onAction,
-    )
-    val currentController by rememberUpdatedState(controller)
-    val currentDetails by rememberUpdatedState(state.details)
+    CollectSideEffect(viewModel.playbackEvents, minActiveState = Lifecycle.State.RESUMED) { event ->
+        viewModel.onPlaybackEvent(event)
+    }
     CollectSideEffect(viewModel.sideEffect, minActiveState = Lifecycle.State.RESUMED) { effect ->
-        val player = currentController
         when (effect) {
             PlayerContract.Effect.NavigateBack -> onNavigateBack()
             PlayerContract.Effect.NavigateToLogin -> onNavigateToLogin()
@@ -96,56 +81,13 @@ fun PlayerScreenRoot(
                 type = if (effect.isError) ParandeTopToastType.Error else ParandeTopToastType.Success,
             )
             is PlayerContract.Effect.ShareStory -> shareStory(context, effect.storyId, effect.message)
-            is PlayerContract.Effect.Play -> if (player != null) {
-                val currentStory = player.isCurrentStory(storyId)
-                if (!currentStory) {
-                    val url = effect.url ?: return@CollectSideEffect
-                    val details = currentDetails
-                    player.setMediaItem(
-                        MediaItem.Builder()
-                            .setMediaId(storyId.toString())
-                            .setUri(url)
-                            .setMimeType(MimeTypes.APPLICATION_M3U8)
-                            .setMediaMetadata(
-                                MediaMetadata.Builder()
-                                    .setTitle(details?.title)
-                                    .setArtist(details?.author)
-                                    .setAlbumTitle(details?.collectionName)
-                                    .setDescription(details?.description)
-                                    .setArtworkUri(details?.artworkUrl?.toUri())
-                                    .setExtras(Bundle().apply { putLong(StoryPlaybackService.STORY_ID_EXTRA, storyId) })
-                                    .build(),
-                            )
-                            .build(),
-                        0L,
-                    )
-                    player.prepare()
-                } else {
-                    if (player.playerError != null || player.playbackState == Player.STATE_IDLE) player.prepare()
-                    if (player.playbackState == Player.STATE_ENDED) player.seekTo(0L)
-                }
-                player.play()
-            }
-            PlayerContract.Effect.Pause -> if (player?.isCurrentStory(storyId) == true) player.pause()
-            is PlayerContract.Effect.SeekTo -> if (player?.isCurrentStory(storyId) == true && player.duration > 0L) {
-                player.seekTo(effect.positionMs.coerceIn(0L, player.duration))
-            }
-            is PlayerContract.Effect.SeekBy -> if (player?.isCurrentStory(storyId) == true && player.duration > 0L) {
-                player.seekTo((player.currentPosition + effect.offsetMs).coerceIn(0L, player.duration))
-            }
         }
     }
     PlayerScreen(
         state = state,
         isFullscreen = isFullscreen,
         onFullscreenChange = { isFullscreen = it },
-        onAction = { action ->
-            viewModel.onAction(
-                if (action is PlayerContract.Action.PlayClicked) {
-                    action.copy(isCurrentStory = controller?.isCurrentStory(storyId) == true)
-                } else action,
-            )
-        },
+        onAction = viewModel::onAction,
         modifier = modifier,
     )
 }
@@ -234,9 +176,6 @@ private fun PlayerScreen(
     }
 }
 
-@Preview(name = "پخش قصه", showBackground = true, widthDp = 360, heightDp = 760)
-@Preview(name = "قصه‌های پیشنهادی در گوشی عریض", showBackground = true, widthDp = 448, heightDp = 920)
-@Preview(name = "پخش قصه افقی", showBackground = true, widthDp = 760, heightDp = 360)
 @Preview(name = "پخش قصه در تبلت عمودی", showBackground = true, widthDp = 800, heightDp = 1280)
 @Preview(name = "پخش قصه در تبلت افقی", showBackground = true, widthDp = 1280, heightDp = 800)
 @Composable

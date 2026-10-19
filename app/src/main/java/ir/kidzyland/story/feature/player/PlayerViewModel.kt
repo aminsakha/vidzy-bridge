@@ -9,6 +9,7 @@ import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
 import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
 import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
@@ -21,10 +22,13 @@ import ir.kidzyland.story.di.ApplicationScope
 import ir.kidzyland.story.feature.player.model.toDetailsPresentation
 import ir.kidzyland.story.feature.player.model.toSlides
 import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.playback.StoryPlaybackController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.URI
@@ -34,17 +38,23 @@ class PlayerViewModel
 @AssistedInject
 constructor(
     @Assisted private val storyId: Long,
-    private val getSuggestedStoriesUsecase: GetSuggestedStoriesUsecase,
-    private val getStoryUsecase: GetStoryUsecase,
-    private val getHLSUrlUsecase: GetHLSUrlUsecase,
+    private val getSuggestedStoriesUseCase: GetSuggestedStoriesUsecase,
+    private val getStoryUseCase: GetStoryUsecase,
+    private val getHLSUrlUseCase: GetHLSUrlUsecase,
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val favoritePostUseCase: FavoritePostUseCase,
     private val unFavoritePostUseCase: UnFavoritePostUseCase,
-    private val rateStoryUsecase: RateStoryUsecase,
+    private val rateStoryUseCase: RateStoryUsecase,
+    val playbackController: StoryPlaybackController,
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) : MviViewModel<PlayerContract.State, PlayerContract.Action, PlayerContract.Effect>(
     initialUiState = PlayerContract.State(),
 ) {
+    val playbackEvents = playbackController.events
+        .filter { it.storyId == null || it.storyId == storyId }
+        .onCompletion { playAfterRegistration = false }
+
+    private var story: Story? = null
     private var registerJob: Job? = null
     private var favoriteJob: Job? = null
     private var confirmedFavorite = false
@@ -55,6 +65,9 @@ constructor(
     private var ratingPromptHandled = false
 
     init {
+        viewModelScope.launch {
+            playbackController.state.collect(::updatePlaybackState)
+        }
         loadStory()
         loadSuggestedStories()
         if (isUserLoggedInUseCase()) registerHls()
@@ -80,21 +93,9 @@ constructor(
                 emitSideEffect(PlayerContract.Effect.NavigateBack)
             }
 
-            is PlayerContract.Action.PlayClicked -> play(action.isCurrentStory)
-            is PlayerContract.Action.SeekChanged -> if (uiState.value.canSeek) {
-                emitSideEffect(
-                    PlayerContract.Effect.SeekTo(
-                        action.positionMs.coerceIn(
-                            0L,
-                            uiState.value.durationMs
-                        )
-                    )
-                )
-            }
-
-            is PlayerContract.Action.SeekByClicked -> if (uiState.value.canSeek) {
-                emitSideEffect(PlayerContract.Effect.SeekBy(action.offsetMs))
-            }
+            PlayerContract.Action.PlayClicked -> play()
+            is PlayerContract.Action.SeekChanged -> playbackController.seekTo(storyId, action.positionMs)
+            is PlayerContract.Action.SeekByClicked -> playbackController.seekBy(storyId, action.offsetMs)
 
             PlayerContract.Action.FavoriteClicked -> toggleFavorite()
             PlayerContract.Action.LoginClicked -> {
@@ -120,34 +121,43 @@ constructor(
                 copy(isDescriptionExpanded = !isDescriptionExpanded)
             }
 
-            PlayerContract.Action.PlaybackCompleted -> {
+            PlayerContract.Action.RatingDialogDismissed -> updateUiState { copy(showRatingDialog = false) }
+            is PlayerContract.Action.RatingSubmitted -> submitRating(action.rating)
+        }
+    }
+
+    fun onPlaybackEvent(event: StoryPlaybackController.Event) {
+        when (event) {
+            is StoryPlaybackController.Event.Completed -> {
                 if (!ratingPromptHandled && !isStoryRated && ratingPostId != null && isUserLoggedInUseCase()) {
                     ratingPromptHandled = true
                     updateUiState { copy(showRatingDialog = true) }
                 }
             }
-
-            PlayerContract.Action.RatingDialogDismissed -> updateUiState { copy(showRatingDialog = false) }
-            is PlayerContract.Action.RatingSubmitted -> submitRating(action.rating)
-
-            is PlayerContract.Action.ControllerConnectionChanged -> updateUiState {
-                copy(isControllerConnected = action.connected)
-            }
-
-            is PlayerContract.Action.PlaybackFailed -> {
+            is StoryPlaybackController.Event.Failed -> {
                 updateUiState { copy(playWhenReady = false, isBuffering = false, showRatingDialog = false) }
-                emitSideEffect(PlayerContract.Effect.ShowMessage(action.message))
+                emitSideEffect(PlayerContract.Effect.ShowMessage(Error.Unknown.toUiText()))
             }
+        }
+    }
 
-            is PlayerContract.Action.PlaybackChanged -> updateUiState {
+    private fun updatePlaybackState(playback: StoryPlaybackController.State) {
+        val current = playback.storyId == storyId
+        updateUiState {
+            if (!playback.connected) {
+                copy(isControllerConnected = false, playWhenReady = false, isBuffering = false, canSeek = false)
+            } else {
+                val duration = if (current) playback.durationMs else 0L
+                val playing = current && playback.playWhenReady
                 copy(
-                    positionMs = action.positionMs,
-                    durationMs = action.durationMs,
-                    gallerySnapToPage = action.snapToPage,
-                    playWhenReady = action.playWhenReady,
-                    isBuffering = action.isBuffering,
-                    canSeek = action.canSeek,
-                    showRatingDialog = showRatingDialog && !action.playWhenReady && action.durationMs > 0L,
+                    isControllerConnected = true,
+                    positionMs = if (current) playback.positionMs else 0L,
+                    durationMs = duration,
+                    gallerySnapToPage = current && playback.snapToPage,
+                    playWhenReady = playing,
+                    isBuffering = current && playback.isBuffering,
+                    canSeek = current && playback.canSeek,
+                    showRatingDialog = showRatingDialog && !playing && duration > 0L,
                 )
             }
         }
@@ -156,8 +166,9 @@ constructor(
     private fun loadStory() {
         updateUiState { copy(isGalleryLoading = true, galleryErrorMessage = null) }
         viewModelScope.launch {
-            when (val result = getStoryUsecase(storyId)) {
+            when (val result = getStoryUseCase(storyId)) {
                 is Result.Success -> {
+                    story = result.data
                     val slides = result.data.toSlides()
                     confirmedFavorite = result.data.isFaved
                     ratingPostId = result.data.postId?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
@@ -179,20 +190,17 @@ constructor(
         }
     }
 
-    private fun play(isCurrentStory: Boolean) {
+    private fun play() {
         val url = hlsUrl
-        if (isCurrentStory && uiState.value.playWhenReady) {
-            emitSideEffect(PlayerContract.Effect.Pause)
-        } else if (!isCurrentStory && url == null) {
+        if (!playbackController.isCurrentStory(storyId) && url == null) {
             registerHls(playOnSuccess = true)
         } else {
-            startPlayback(url)
+            story?.let { playbackController.togglePlayback(it, url) }
         }
     }
 
     private fun startPlayback(url: String?) {
-        if (uiState.value.details == null) return
-        emitSideEffect(PlayerContract.Effect.Play(url))
+        story?.let { playbackController.play(it, url) }
     }
 
     private fun registerHls(playOnSuccess: Boolean = false) {
@@ -205,7 +213,7 @@ constructor(
         updateUiState { copy(isRegistering = true) }
         registerJob = viewModelScope.launch {
             val result = try {
-                getHLSUrlUsecase(storyId)
+                getHLSUrlUseCase(storyId)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -287,12 +295,11 @@ constructor(
         )
         viewModelScope.launch {
             try {
-                val result = rateStoryUsecase(postId, rating)
+                val result = rateStoryUseCase(postId, rating)
                 if (result is Result.Success && result.data) isStoryRated = true
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                // Rating is best-effort: no retry or response-dependent feedback.
             }
         }
     }
@@ -305,7 +312,7 @@ constructor(
             )
         }
         viewModelScope.launch {
-            when (val result = getSuggestedStoriesUsecase(storyId)) {
+            when (val result = getSuggestedStoriesUseCase(storyId)) {
                 is Result.Success ->
                     updateUiState {
                         copy(

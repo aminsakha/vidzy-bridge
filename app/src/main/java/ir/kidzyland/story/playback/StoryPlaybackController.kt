@@ -1,0 +1,288 @@
+package ir.kidzyland.story.playback
+
+import android.content.ComponentName
+import android.content.Context
+import android.os.Bundle
+import android.os.Looper
+import androidx.annotation.MainThread
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import dagger.hilt.android.qualifiers.ApplicationContext
+import ir.kidzyland.domain.models.story.Story
+import ir.kidzyland.story.di.ApplicationScope
+import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.time.Duration.Companion.milliseconds
+
+@Singleton
+class StoryPlaybackController @Inject constructor(
+    @ApplicationContext private val context: Context,
+    @ApplicationScope applicationScope: CoroutineScope,
+) {
+    data class State(
+        val connected: Boolean = false,
+        val storyId: Long? = null,
+        val positionMs: Long = 0L,
+        val durationMs: Long = 0L,
+        val snapToPage: Boolean = false,
+        val playWhenReady: Boolean = false,
+        val isBuffering: Boolean = false,
+        val canSeek: Boolean = false,
+    )
+
+    sealed interface Event {
+        val storyId: Long?
+
+        data class Completed(override val storyId: Long) : Event
+        data class Failed(override val storyId: Long?) : Event
+    }
+
+    private val mutableState = MutableStateFlow(State())
+    val state = mutableState.asStateFlow()
+    private val mutableEvents = MutableSharedFlow<Event>(extraBufferCapacity = 16)
+    val events = mutableEvents.asSharedFlow()
+    private var controller: MediaController? = null
+
+    init {
+        applicationScope.launch(Dispatchers.Main.immediate) {
+            mutableState.subscriptionCount.map { it > 0 }.distinctUntilChanged().collectLatest { observed ->
+                if (observed) {
+                    try {
+                        connect()
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        disconnect()
+                        mutableEvents.tryEmit(Event.Failed(null))
+                        awaitCancellation()
+                    }
+                }
+            }
+        }
+    }
+
+    @MainThread
+    fun isCurrentStory(storyId: Long): Boolean = controller?.currentMediaItem.storyId() == storyId
+
+    @MainThread
+    fun togglePlayback(story: Story, url: String?) {
+        val player = controller ?: return
+        if (mutableState.subscriptionCount.value == 0) return
+        if (isCurrentStory(story.entityId) && player.playWhenReady && player.playerError == null &&
+            player.playbackState != Player.STATE_ENDED
+        ) {
+            player.pause()
+        } else {
+            play(story, url)
+        }
+    }
+
+    @MainThread
+    fun play(story: Story, url: String?) {
+        val player = controller ?: return
+        if (mutableState.subscriptionCount.value == 0) return
+        if (!isCurrentStory(story.entityId)) {
+            if (url == null) return
+            player.setMediaItem(
+                MediaItem.Builder()
+                    .setMediaId(story.entityId.toString())
+                    .setUri(url)
+                    .setMimeType(MimeTypes.APPLICATION_M3U8)
+                    .setMediaMetadata(
+                        MediaMetadata.Builder()
+                            .setTitle(story.persianName.orEmpty())
+                            .setArtist(story.author)
+                            .setAlbumTitle(story.collectionPersianName)
+                            .setDescription(story.aboutStory?.takeIf(String::isNotBlank))
+                            .setArtworkUri((story.previewImage ?: story.coverImage)?.toUri())
+                            .setExtras(Bundle().apply { putLong(StoryPlaybackService.STORY_ID_EXTRA, story.entityId) })
+                            .build(),
+                    )
+                    .build(),
+                0L,
+            )
+            player.prepare()
+        } else {
+            if (player.playerError != null || player.playbackState == Player.STATE_IDLE) player.prepare()
+            if (player.playbackState == Player.STATE_ENDED) player.seekTo(0L)
+        }
+        player.play()
+    }
+
+    @MainThread
+    fun seekTo(storyId: Long, positionMs: Long) {
+        val player = controller ?: return
+        if (isCurrentStory(storyId) && player.duration > 0L && player.isCurrentMediaItemSeekable &&
+            player.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
+        ) {
+            player.seekTo(positionMs.coerceIn(0L, player.duration))
+        }
+    }
+
+    @MainThread
+    fun seekBy(storyId: Long, offsetMs: Long) {
+        val player = controller ?: return
+        seekTo(storyId, player.currentPosition + offsetMs)
+    }
+
+    private suspend fun connect(): Nothing = coroutineScope {
+        var progressJob: Job? = null
+        val future = MediaController.Builder(
+            context,
+            SessionToken(context, ComponentName(context, StoryPlaybackService::class.java)),
+        ).setApplicationLooper(Looper.getMainLooper())
+            .setListener(object : MediaController.Listener {
+                override fun onDisconnected(controller: MediaController) {
+                    progressJob?.cancel()
+                    if (this@StoryPlaybackController.controller === controller) disconnect()
+                }
+            }).buildAsync()
+        var player: MediaController? = null
+        var listener: Player.Listener? = null
+        try {
+            val connected = suspendCancellableCoroutine<MediaController> { continuation ->
+                future.addListener({
+                    if (continuation.isActive) {
+                        try {
+                            continuation.resume(future.get())
+                        } catch (error: Exception) {
+                            continuation.resumeWithException(error)
+                        }
+                    }
+                }, ContextCompat.getMainExecutor(context))
+            }
+            player = connected
+            controller = connected
+            var lastPositionMs = connected.currentPosition
+            var playedSinceDiscontinuity = false
+
+            fun publish(snapToPage: Boolean) {
+                val durationMs = connected.duration.coerceAtLeast(0L)
+                val positionMs = connected.currentPosition.coerceAtLeast(0L)
+                if (connected.playerError != null) playedSinceDiscontinuity = false
+                if (connected.isPlaying && positionMs > lastPositionMs && positionMs < durationMs) {
+                    playedSinceDiscontinuity = true
+                }
+                lastPositionMs = positionMs
+                mutableState.value = State(
+                    connected = true,
+                    storyId = connected.currentMediaItem.storyId(),
+                    positionMs = positionMs,
+                    durationMs = durationMs,
+                    snapToPage = snapToPage,
+                    playWhenReady = connected.playWhenReady && connected.playerError == null &&
+                        connected.playbackState != Player.STATE_ENDED,
+                    isBuffering = connected.playerError == null && connected.playbackState == Player.STATE_BUFFERING,
+                    canSeek = durationMs > 0L && connected.isCurrentMediaItemSeekable &&
+                        connected.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM),
+                )
+            }
+
+            fun synchronize(snapToPage: Boolean = false) {
+                progressJob?.cancel()
+                publish(snapToPage)
+                if (!connected.isPlaying) return
+                progressJob = launch {
+                    while (connected.isPlaying) {
+                        delay(250.milliseconds)
+                        if (connected.isPlaying) publish(snapToPage = false)
+                    }
+                }
+            }
+
+            listener = object : Player.Listener {
+                override fun onPositionDiscontinuity(
+                    oldPosition: Player.PositionInfo,
+                    newPosition: Player.PositionInfo,
+                    reason: Int,
+                ) {
+                    playedSinceDiscontinuity = false
+                    lastPositionMs = newPosition.positionMs
+                }
+
+                override fun onPlayerError(error: PlaybackException) {
+                    playedSinceDiscontinuity = false
+                    publish(snapToPage = false)
+                    mutableEvents.tryEmit(Event.Failed(connected.currentMediaItem.storyId()))
+                }
+
+                override fun onEvents(player: Player, events: Player.Events) {
+                    if (events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) &&
+                        player.playbackState == Player.STATE_ENDED
+                    ) {
+                        val storyId = player.currentMediaItem.storyId()
+                        if (playedSinceDiscontinuity && storyId != null && player.playWhenReady &&
+                            player.playerError == null && player.duration > 0L &&
+                            !events.contains(Player.EVENT_POSITION_DISCONTINUITY)
+                        ) {
+                            mutableEvents.tryEmit(Event.Completed(storyId))
+                        }
+                        playedSinceDiscontinuity = false
+                    }
+                    if (!events.containsAny(
+                        Player.EVENT_POSITION_DISCONTINUITY,
+                        Player.EVENT_MEDIA_ITEM_TRANSITION,
+                        Player.EVENT_TIMELINE_CHANGED,
+                        Player.EVENT_IS_PLAYING_CHANGED,
+                        Player.EVENT_PLAYBACK_STATE_CHANGED,
+                        Player.EVENT_PLAYBACK_PARAMETERS_CHANGED,
+                        Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                        Player.EVENT_AVAILABLE_COMMANDS_CHANGED,
+                    )) return
+                    synchronize(!player.isPlaying || events.contains(Player.EVENT_POSITION_DISCONTINUITY))
+                }
+            }
+            connected.addListener(listener)
+            synchronize(snapToPage = true)
+            awaitCancellation()
+        } finally {
+            progressJob?.cancel()
+            listener?.let { player?.removeListener(it) }
+            disconnect()
+            MediaController.releaseFuture(future)
+        }
+    }
+
+    private fun disconnect() {
+        controller = null
+        mutableState.value = mutableState.value.copy(
+            connected = false,
+            playWhenReady = false,
+            isBuffering = false,
+            canSeek = false,
+        )
+    }
+}
+
+private fun MediaItem?.storyId(): Long? {
+    val extras = this?.mediaMetadata?.extras
+    return if (extras?.containsKey(StoryPlaybackService.STORY_ID_EXTRA) == true) {
+        extras.getLong(StoryPlaybackService.STORY_ID_EXTRA)
+    } else this?.mediaId?.toLongOrNull()
+}
