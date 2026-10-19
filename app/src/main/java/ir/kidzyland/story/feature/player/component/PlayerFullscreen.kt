@@ -90,21 +90,26 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 internal fun PlayerFullscreenWindow(fullscreen: Boolean) {
     val activity = LocalActivity.current as? MainActivity ?: return
-    val originalOrientation = remember(activity) { activity.requestedOrientation }
     LifecycleResumeEffect(activity, fullscreen) {
-        activity.requestedOrientation =
-            if (fullscreen) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        val originalOrientation = activity.requestedOrientation
+        if (fullscreen && originalOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
+            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
         activity.updatePlayerFullscreen(fullscreen)
         onPauseOrDispose {
             activity.updatePlayerFullscreen(false)
-            activity.requestedOrientation = originalOrientation
+            if (fullscreen && activity.requestedOrientation != originalOrientation) {
+                activity.requestedOrientation = originalOrientation
+            }
         }
     }
 }
 
 @Preview(name = "قصه در حالت تمام‌صفحه", widthDp = 760, heightDp = 360)
 @Preview(name = "تمام‌صفحه در پنجره کوچک", widthDp = 600, heightDp = 300)
+@Preview(name = "تمام‌صفحه عمودی", widthDp = 360, heightDp = 760)
+@Preview(name = "تمام‌صفحه تبلت عمودی", widthDp = 800, heightDp = 1280)
+@Preview(name = "تمام‌صفحه تبلت افقی", widthDp = 1280, heightDp = 800)
 @Composable
 private fun PlayerFullscreenPreview() {
     var fullscreen by remember { mutableStateOf(true) }

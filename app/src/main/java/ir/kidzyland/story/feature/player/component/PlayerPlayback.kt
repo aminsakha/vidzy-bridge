@@ -31,6 +31,7 @@ import java.util.concurrent.ExecutionException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.ceil
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun rememberPlayerController(
@@ -113,8 +114,8 @@ internal fun rememberPlayerController(
                                 ceil((it - positionMs) / player.playbackParameters.speed.toDouble())
                                     .toLong().coerceAtLeast(1L)
                             } ?: 250L
-                            // One existing gallery job now also supplies seekbar progress.
-                            delay(minOf(250L, waitMs))
+
+                            delay(minOf(250L, waitMs).milliseconds)
                             if (player.isPlaying && player.isCurrentStory(storyId)) {
                                 publish(snapToPage = false)
                             }
@@ -128,7 +129,6 @@ internal fun rememberPlayerController(
                         newPosition: Player.PositionInfo,
                         reason: Int,
                     ) {
-                        // Seeking/repeating must be followed by actual playback, not just an ended position.
                         playedSinceDiscontinuity = false
                         lastPositionMs = newPosition.positionMs
                     }

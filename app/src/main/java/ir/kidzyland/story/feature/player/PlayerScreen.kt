@@ -236,6 +236,9 @@ private fun PlayerScreen(
 
 @Preview(name = "پخش قصه", showBackground = true, widthDp = 360, heightDp = 760)
 @Preview(name = "قصه‌های پیشنهادی در گوشی عریض", showBackground = true, widthDp = 448, heightDp = 920)
+@Preview(name = "پخش قصه افقی", showBackground = true, widthDp = 760, heightDp = 360)
+@Preview(name = "پخش قصه در تبلت عمودی", showBackground = true, widthDp = 800, heightDp = 1280)
+@Preview(name = "پخش قصه در تبلت افقی", showBackground = true, widthDp = 1280, heightDp = 800)
 @Composable
 private fun PlayerScreenPreview(
     @PreviewParameter(PlayerPreviewProvider::class) scenario: PlayerPreviewScenario,

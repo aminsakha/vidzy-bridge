@@ -222,7 +222,6 @@ private fun PlayerGalleryImage(imageUrl: String, title: String) {
     )
 }
 
-/** Playback boundaries between images; the final image stays visible until audio ends. */
 internal fun List<PlayerSlideUiModel>.playbackBoundaries(durationMs: Long): List<Long> {
     if (size < 2 || durationMs <= 0L) return emptyList()
 
