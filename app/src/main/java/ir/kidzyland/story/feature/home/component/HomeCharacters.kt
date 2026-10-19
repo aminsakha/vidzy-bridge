@@ -41,8 +41,8 @@ import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.rememberParandePressOffset
 import ir.kidzyland.core.ui.components.error.ParandeSectionError
 import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.domain.models.story.StoryCharacter
 import ir.kidzyland.story.feature.home.HomeContract
-import ir.kidzyland.story.feature.home.model.CharacterUiModel
 import kotlin.math.roundToInt
 
 @Composable
@@ -73,9 +73,9 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                items(state.characters, key = CharacterUiModel::id) { character ->
+                items(state.characters, key = StoryCharacter::entityId) { character ->
                     HomeCharacterCard(character, onClick = {
-                        onAction(HomeContract.Action.CharacterClicked(character.id, character.name))
+                        onAction(HomeContract.Action.CharacterClicked(character.entityId, character.name))
                     })
                 }
             }
@@ -85,7 +85,7 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
 
 @Composable
 private fun HomeCharacterCard(
-    character: CharacterUiModel? = null,
+    character: StoryCharacter? = null,
     isLoading: Boolean = false,
     onClick: () -> Unit = {},
 ) {

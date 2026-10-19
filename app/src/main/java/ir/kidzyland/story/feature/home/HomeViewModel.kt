@@ -6,8 +6,6 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
 import ir.kidzyland.domain.usecases.story.GetCharactersUseCase
-import ir.kidzyland.story.feature.allcategories.model.toPresentation
-import ir.kidzyland.story.feature.home.model.toPresentation
 import ir.kidzyland.story.mapper.toUiText
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -51,7 +49,7 @@ class HomeViewModel @Inject constructor(
             when (val result = getCharacters()) {
                 is Result.Success -> updateUiState {
                     copy(
-                        characters = result.data.map { it.toPresentation() },
+                        characters = result.data,
                         isCharactersLoading = false,
                     )
                 }
@@ -69,7 +67,7 @@ class HomeViewModel @Inject constructor(
             when (val result = getAllStoryCategories()) {
                 is Result.Success -> updateUiState {
                     copy(
-                        categories = result.data.take(7).map { it.toPresentation() },
+                        categories = result.data.take(7),
                         isCategoriesLoading = false,
                         hasCategoriesError = false,
                     )

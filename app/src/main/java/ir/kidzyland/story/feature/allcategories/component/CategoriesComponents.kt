@@ -41,12 +41,12 @@ import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
+import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
 
 @Composable
 internal fun CategoriesGrid(
-    categories: List<CategoryUiModel>,
+    categories: List<Category>,
     onCategoryClick: (Long) -> Unit,
 ) {
     LazyVerticalGrid(
@@ -56,7 +56,7 @@ internal fun CategoriesGrid(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        items(items = categories, key = CategoryUiModel::id) { category ->
+        items(items = categories, key = Category::id) { category ->
             CategoryItem(category = category, onClick = { onCategoryClick(category.id) })
         }
     }
@@ -64,7 +64,7 @@ internal fun CategoriesGrid(
 
 @Composable
 private fun CategoryItem(
-    category: CategoryUiModel,
+    category: Category,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(10.dp)
@@ -82,7 +82,7 @@ private fun CategoryItem(
                 Modifier.fillMaxSize().background(ParandeTheme.colors.borderDefault, shape),
         )
         SubcomposeAsyncImage(
-            model = category.imageUrl,
+            model = category.iconSquare,
             contentDescription = category.name,
             modifier =
                 Modifier.fillMaxSize().padding(bottom = 1.dp).clip(shape)
@@ -107,14 +107,14 @@ private fun CategoryItem(
                         Box(
                             modifier =
                                 Modifier.fillMaxSize().condition(!isInspection) { shimmer() }
-                                    .background(ParandeTheme.colors.primaryContainer),
+                                     .background(ParandeTheme.colors.primaryContainer),
                         )
 
                     CategoryImageState.Success ->
                         SubcomposeAsyncImageContent(modifier = Modifier.fillMaxSize())
 
                     CategoryImageState.Error ->
-                        CategoryImageFallback(name = category.name)
+                        CategoryImageFallback(name = category.name.orEmpty())
                 }
             }
         }

@@ -1,15 +1,15 @@
 package ir.kidzyland.story.feature.home
 
 import ir.kidzyland.core.ui.common.UiText
-import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
-import ir.kidzyland.story.feature.home.model.CharacterUiModel
+import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.models.story.StoryCharacter
 
 object HomeContract {
     data class State(
-        val categories: List<CategoryUiModel> = emptyList(),
+        val categories: List<Category> = emptyList(),
         val isCategoriesLoading: Boolean = false,
         val hasCategoriesError: Boolean = false,
-        val characters: List<CharacterUiModel> = emptyList(),
+        val characters: List<StoryCharacter> = emptyList(),
         val isCharactersLoading: Boolean = false,
         val charactersError: UiText? = null,
     )

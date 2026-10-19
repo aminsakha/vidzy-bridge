@@ -5,7 +5,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
-import ir.kidzyland.story.feature.allcategories.model.toPresentation
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -44,10 +43,9 @@ constructor(
         viewModelScope.launch {
             when (val result = getAllStoryCategoriesUseCase()) {
                 is Result.Success -> {
-                    val categories = result.data.map { category -> category.toPresentation() }
                     updateUiState {
                         copy(
-                            categories = categories,
+                            categories = result.data,
                             isLoading = false,
                             hasError = false,
                         )

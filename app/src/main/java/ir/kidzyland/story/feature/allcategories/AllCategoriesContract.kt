@@ -1,10 +1,10 @@
 package ir.kidzyland.story.feature.allcategories
 
-import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
+import ir.kidzyland.domain.models.story.Category
 
 object AllCategoriesContract {
     data class State(
-        val categories: List<CategoryUiModel> = emptyList(),
+        val categories: List<Category> = emptyList(),
         val isLoading: Boolean = false,
         val hasError: Boolean = false,
     )

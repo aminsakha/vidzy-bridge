@@ -2,9 +2,9 @@ package ir.kidzyland.story.feature.home
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.models.story.StoryCharacter
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
-import ir.kidzyland.story.feature.home.model.CharacterUiModel
 
 internal data class HomePreviewScenario(
     val name: String,
@@ -54,17 +54,28 @@ internal class HomePreviewProvider : PreviewParameterProvider<HomePreviewScenari
 }
 
 private val previewHomeCategories = listOf(
-    CategoryUiModel(id = 1L, name = "قصه‌های صوتی", imageUrl = null),
-    CategoryUiModel(id = 2L, name = "داستان‌های کهن", imageUrl = null),
-    CategoryUiModel(id = 3L, name = "قصه‌های خواب", imageUrl = null),
-    CategoryUiModel(id = 4L, name = "داستان‌های حیوانات", imageUrl = null),
-    CategoryUiModel(id = 5L, name = "آموزنده", imageUrl = null),
+    previewCategory(1L, "قصه‌های صوتی"),
+    previewCategory(2L, "داستان‌های کهن"),
+    previewCategory(3L, "قصه‌های خواب"),
+    previewCategory(4L, "داستان‌های حیوانات"),
+    previewCategory(5L, "آموزنده"),
+)
+
+private fun previewCategory(id: Long, name: String) = Category(
+    id = id,
+    name = name,
+    displayName = null,
+    image = null,
+    iconSquare = null,
+    children = null,
+    level = null,
+    order = null,
 )
 
 private val previewHomeCharacters = listOf(
-    CharacterUiModel(id = 1L, name = "شنگول", imageUrl = null),
-    CharacterUiModel(id = 2L, name = "منگول", imageUrl = null),
-    CharacterUiModel(id = 3L, name = "روباه مکار", imageUrl = null),
-    CharacterUiModel(id = 4L, name = "خرگوش باهوش", imageUrl = null),
-    CharacterUiModel(id = 5L, name = "جوجه طلایی", imageUrl = null),
+    StoryCharacter(entityId = 1L, name = "شنگول", imageUrl = null),
+    StoryCharacter(entityId = 2L, name = "منگول", imageUrl = null),
+    StoryCharacter(entityId = 3L, name = "روباه مکار", imageUrl = null),
+    StoryCharacter(entityId = 4L, name = "خرگوش باهوش", imageUrl = null),
+    StoryCharacter(entityId = 5L, name = "جوجه طلایی", imageUrl = null),
 )

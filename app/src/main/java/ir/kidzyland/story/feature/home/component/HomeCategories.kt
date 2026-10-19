@@ -48,8 +48,8 @@ import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.error.ParandeSectionError
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
 import ir.kidzyland.story.feature.home.HomeContract
 
 @Composable
@@ -138,7 +138,7 @@ private fun HomeCategoriesCard(state: HomeContract.State, onAction: (HomeContrac
 
 @Composable
 private fun HomeCategoryCard(
-    category: CategoryUiModel? = null,
+    category: Category? = null,
     isLoading: Boolean = false,
     hasShadow: Boolean = false,
     onClick: () -> Unit = {}
@@ -176,7 +176,7 @@ private fun HomeCategoryCard(
                         HomeCardShimmer()
                     } else {
                         SubcomposeAsyncImage(
-                            category?.imageUrl,
+                            category?.image,
                             category?.name,
                             Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,

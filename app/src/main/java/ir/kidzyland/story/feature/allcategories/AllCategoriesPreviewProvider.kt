@@ -1,7 +1,7 @@
 package ir.kidzyland.story.feature.allcategories
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import ir.kidzyland.story.feature.allcategories.model.CategoryUiModel
+import ir.kidzyland.domain.models.story.Category
 
 internal data class AllCategoriesPreviewScenario(
     val name: String,
@@ -15,10 +15,15 @@ internal class AllCategoriesPreviewProvider : PreviewParameterProvider<AllCatego
             state = AllCategoriesContract.State(
                 categories =
                     List(8) { index ->
-                        CategoryUiModel(
+                        Category(
                             id = index.toLong(),
                             name = "دسته‌بندی ${index + 1}",
-                            imageUrl = null,
+                            displayName = null,
+                            image = null,
+                            iconSquare = null,
+                            children = null,
+                            level = null,
+                            order = null,
                         )
                     },
                 isLoading = false,
