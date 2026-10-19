@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -58,9 +59,6 @@ import ir.kidzyland.story.feature.player.component.SuggestedStories
 import ir.kidzyland.story.feature.player.component.isCurrentStory
 import ir.kidzyland.story.feature.player.component.rememberPlayerController
 import ir.kidzyland.story.feature.player.component.shareStory
-import ir.kidzyland.story.feature.player.model.PlayerDetailsUiModel
-import ir.kidzyland.story.feature.player.model.PlayerSlideUiModel
-import ir.kidzyland.story.feature.player.model.SuggestedStoryUiModel
 import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 
 @Composable
@@ -236,61 +234,15 @@ private fun PlayerScreen(
     }
 }
 
-@Preview(name = "بارگذاری تصاویر قصه", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun PlayerLoadingPreview() {
-    ProvideParandeTheme {
-        PlayerScreen(state = PlayerContract.State(), onAction = {})
-    }
-}
-
-@Preview(name = "تصاویر و قصه‌های پیشنهادی", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(name = "پخش قصه", showBackground = true, widthDp = 360, heightDp = 760)
 @Preview(name = "قصه‌های پیشنهادی در گوشی عریض", showBackground = true, widthDp = 448, heightDp = 920)
 @Composable
-private fun PlayerContentPreview() {
+private fun PlayerScreenPreview(
+    @PreviewParameter(PlayerPreviewProvider::class) scenario: PlayerPreviewScenario,
+) {
     ProvideParandeTheme {
         PlayerScreen(
-            state = PlayerContract.State(
-                isGalleryLoading = false,
-                slides = listOf(PlayerSlideUiModel(imageUrl = "", durationSeconds = null)),
-                details = PlayerDetailsUiModel(
-                    favoritePostId = 1L,
-                    title = "قصه مردی که لب نداشت",
-                    episode = "قسمت ۱۲",
-                    duration = "۲۳:۰۷ دقیقه",
-                    description = "روباه نارنجی و دوستانش در جنگلی نزدیک برکه زندگی می‌کنند. این جنگل ماجراهای زیادی دارد.",
-                    rating = 3.1f,
-                    ratingCount = 45,
-                    isFavorite = false,
-                    artworkUrl = null,
-                ),
-                positionMs = 80_000L,
-                durationMs = 320_000L,
-                isControllerConnected = true,
-                canSeek = true,
-                suggestedStories = List(5) { index ->
-                    SuggestedStoryUiModel(
-                        entityId = index.toLong(),
-                        title = "قصه مردی که لب نداشت",
-                        episode = "قسمت ۱۲",
-                        imageUrl = null,
-                    )
-                },
-            ),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "خطای تصاویر قصه", showBackground = true, widthDp = 360, heightDp = 760)
-@Composable
-private fun PlayerErrorPreview() {
-    ProvideParandeTheme {
-        PlayerScreen(
-            state = PlayerContract.State(
-                isGalleryLoading = false,
-                galleryErrorMessage = UiText.StringResource(R.string.player_gallery_error),
-            ),
+            state = scenario.state,
             onAction = {},
         )
     }

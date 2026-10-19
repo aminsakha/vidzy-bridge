@@ -35,12 +35,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImageContent
+import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.components.button.ParandeButtonColor
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
@@ -51,6 +57,8 @@ import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.player.PlayerContract
+import ir.kidzyland.story.feature.player.model.PlayerSlideUiModel
+import java.util.concurrent.TimeUnit
 
 @Composable
 internal fun PlayerGallery(
@@ -190,3 +198,50 @@ internal fun PlayerGallery(
         }
     }
 }
+
+@Composable
+private fun PlayerGalleryImage(imageUrl: String, title: String) {
+    val isInspection = LocalInspectionMode.current
+    SubcomposeAsyncImage(
+        model = imageUrl,
+        contentDescription = title,
+        modifier = Modifier.fillMaxSize(),
+        contentScale = ContentScale.Crop,
+        loading = {
+            Box(
+                Modifier.fillMaxSize().condition(!isInspection) { shimmer() }
+                    .background(ParandeTheme.colors.primaryContainer),
+            )
+        },
+        success = {
+            SubcomposeAsyncImageContent(modifier = Modifier.graphicsLayer { alpha = 0.8f })
+        },
+        error = {
+            Box(Modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground))
+        },
+    )
+}
+
+/** Playback boundaries between images; the final image stays visible until audio ends. */
+internal fun List<PlayerSlideUiModel>.playbackBoundaries(durationMs: Long): List<Long> {
+    if (size < 2 || durationMs <= 0L) return emptyList()
+
+    var totalMs = 0L
+    val boundaries = mutableListOf<Long>()
+    for (slide in this) {
+        val seconds = slide.durationSeconds?.takeIf { it > 0 }
+        val imageDurationMs = seconds?.let { TimeUnit.SECONDS.toMillis(it.toLong()) }
+        if (imageDurationMs == null || imageDurationMs > durationMs - totalMs) {
+            return List(size - 1) { index ->
+                val step = index + 1L
+                durationMs / size * step + durationMs % size * step / size
+            }
+        }
+        totalMs += imageDurationMs
+        boundaries.add(totalMs)
+    }
+    return boundaries.dropLast(1)
+}
+
+private fun List<Long>.galleryPageAt(positionMs: Long): Int =
+    indexOfFirst { positionMs.coerceAtLeast(0L) < it }.takeIf { it >= 0 } ?: size

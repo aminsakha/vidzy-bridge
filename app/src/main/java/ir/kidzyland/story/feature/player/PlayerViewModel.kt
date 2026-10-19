@@ -19,7 +19,6 @@ import ir.kidzyland.domain.usecases.story.RateStoryUsecase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.di.ApplicationScope
 import ir.kidzyland.story.feature.player.model.toDetailsPresentation
-import ir.kidzyland.story.feature.player.model.toPresentation
 import ir.kidzyland.story.feature.player.model.toSlides
 import ir.kidzyland.story.mapper.toUiText
 import kotlinx.coroutines.CancellationException
@@ -310,10 +309,7 @@ constructor(
                 is Result.Success ->
                     updateUiState {
                         copy(
-                            suggestedStories =
-                                result.data
-                                    .take(MAX_SUGGESTED_STORIES)
-                                    .map { story -> story.toPresentation() },
+                            suggestedStories = result.data.take(MAX_SUGGESTED_STORIES),
                             isSuggestedStoriesLoading = false,
                         )
                     }

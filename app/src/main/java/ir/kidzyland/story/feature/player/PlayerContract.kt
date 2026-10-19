@@ -1,13 +1,13 @@
 package ir.kidzyland.story.feature.player
 
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.story.feature.player.model.PlayerDetailsUiModel
 import ir.kidzyland.story.feature.player.model.PlayerSlideUiModel
-import ir.kidzyland.story.feature.player.model.SuggestedStoryUiModel
 
 object PlayerContract {
     data class State(
-        val suggestedStories: List<SuggestedStoryUiModel> = emptyList(),
+        val suggestedStories: List<Story> = emptyList(),
         val isSuggestedStoriesLoading: Boolean = false,
         val errorMessage: UiText? = null,
         val slides: List<PlayerSlideUiModel> = emptyList(),
