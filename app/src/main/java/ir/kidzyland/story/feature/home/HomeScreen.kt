@@ -11,14 +11,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
-import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.home.component.HomeCategories
 import ir.kidzyland.story.feature.home.component.HomeCharacters
 import ir.kidzyland.story.feature.home.component.HomeHeader
@@ -90,27 +89,14 @@ private fun HomeScreen(
     }
 }
 
-@Preview(name = "خانه ـ بارگذاری", widthDp = 360, heightDp = 680, locale = "fa")
-@Preview(name = "خانه ـ صفحه بلند", widthDp = 412, heightDp = 900, locale = "fa")
+@Preview(name = "خانه", showBackground = true, widthDp = 360, heightDp = 760)
 @Composable
-private fun HomeScreenPreview() {
+private fun HomeScreenPreview(
+    @PreviewParameter(HomePreviewProvider::class) scenario: HomePreviewScenario,
+) {
     ProvideParandeTheme {
         HomeScreen(
-            state = HomeContract.State(isCategoriesLoading = true, isCharactersLoading = true),
-            onAction = {},
-        )
-    }
-}
-
-@Preview(name = "خانه ـ خطای هر دو بخش", widthDp = 360, heightDp = 680, locale = "fa")
-@Composable
-private fun HomeScreenErrorPreview() {
-    ProvideParandeTheme {
-        HomeScreen(
-            state = HomeContract.State(
-                hasCategoriesError = true,
-                charactersError = UiText.StringResource(R.string.error_server_unknown),
-            ),
+            state = scenario.state,
             onAction = {},
         )
     }
