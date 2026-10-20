@@ -11,8 +11,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
-import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
-import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
+import ir.kidzyland.domain.usecases.favorite.SetFavoriteUseCase
 import ir.kidzyland.domain.usecases.story.GetHLSUrlUsecase
 import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
@@ -41,8 +40,7 @@ constructor(
     private val getStoryUseCase: GetStoryUsecase,
     private val getHLSUrlUseCase: GetHLSUrlUsecase,
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
-    private val favoritePostUseCase: FavoritePostUseCase,
-    private val unFavoritePostUseCase: UnFavoritePostUseCase,
+    private val setFavoriteUseCase: SetFavoriteUseCase,
     private val rateStoryUseCase: RateStoryUsecase,
     private val playbackController: StoryPlaybackController,
     @ApplicationScope private val applicationScope: CoroutineScope,
@@ -236,8 +234,7 @@ constructor(
         updateUiState { copy(details = this.details?.copy(isFavorite = isFavorite)) }
         favoriteJob = applicationScope.launch {
             val result = try {
-                if (isFavorite) favoritePostUseCase(details.favoritePostId)
-                else unFavoritePostUseCase(details.favoritePostId)
+                setFavoriteUseCase(details.favoritePostId, isFavorite)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
