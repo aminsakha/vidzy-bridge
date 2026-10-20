@@ -31,8 +31,6 @@ internal class PlayerPreviewProvider : PreviewParameterProvider<PlayerPreviewSce
                     description = "روباه نارنجی و دوستانش در جنگلی نزدیک برکه زندگی می‌کنند. این جنگل ماجراهای زیادی دارد.",
                     rating = 3.1f,
                     ratingCount = 45,
-                    isFavorite = false,
-                    artworkUrl = null,
                 ),
                 positionMs = 80_000L,
                 durationMs = 320_000L,

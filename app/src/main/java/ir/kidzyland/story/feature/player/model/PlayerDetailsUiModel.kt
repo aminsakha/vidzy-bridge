@@ -3,15 +3,15 @@ package ir.kidzyland.story.feature.player.model
 import ir.kidzyland.domain.models.story.Story
 
 data class PlayerDetailsUiModel(
-    val favoritePostId: Long,
-    val title: String,
-    val episode: String?,
-    val duration: String?,
-    val description: String?,
-    val rating: Float,
-    val ratingCount: Int,
-    val isFavorite: Boolean,
-    val artworkUrl: String?,
+    val favoritePostId: Long = 0L,
+    val title: String = "",
+    val episode: String? = null,
+    val duration: String? = null,
+    val description: String? = null,
+    val rating: Float = 0f,
+    val ratingCount: Int = 0,
+    val isFavorite: Boolean = false,
+    val artworkUrl: String? = null,
     val author: String? = null,
     val collectionName: String? = null,
 )

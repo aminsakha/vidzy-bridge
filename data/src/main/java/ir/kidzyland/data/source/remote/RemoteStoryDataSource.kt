@@ -51,10 +51,7 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
         return storyApiService
             .registerStoryHLS(entityId = entityId)
             .mapEntityOrError(
-                getOne = {
-                    val hLSItemResponse = it.singleResult
-                    hLSItemResponse?.m3u8Link?.let { hLSItemResponse }
-                },
+                getOne = { it.singleResult },
                 mapOne = { it.toDomain() },
                 nullError = Error.EmptyResult,
             )

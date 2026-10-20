@@ -128,13 +128,6 @@ private fun PlayerFullscreenPreview() {
                 details = PlayerDetailsUiModel(
                     favoritePostId = 1L,
                     title = "قصه مردی که لب نداشت",
-                    episode = null,
-                    duration = null,
-                    description = null,
-                    rating = 0f,
-                    ratingCount = 0,
-                    isFavorite = false,
-                    artworkUrl = null,
                 ),
                 positionMs = 80_000L,
                 durationMs = 178_000L,

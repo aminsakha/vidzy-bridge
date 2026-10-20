@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.net.URI
 
 @HiltViewModel(assistedFactory = PlayerViewModel.Factory::class)
 class PlayerViewModel
@@ -45,7 +44,7 @@ constructor(
     private val favoritePostUseCase: FavoritePostUseCase,
     private val unFavoritePostUseCase: UnFavoritePostUseCase,
     private val rateStoryUseCase: RateStoryUsecase,
-    val playbackController: StoryPlaybackController,
+    private val playbackController: StoryPlaybackController,
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) : MviViewModel<PlayerContract.State, PlayerContract.Action, PlayerContract.Effect>(
     initialUiState = PlayerContract.State(),
@@ -60,8 +59,8 @@ constructor(
     private var confirmedFavorite = false
     private var playAfterRegistration = false
     private var hlsUrl: String? = null
-    private var ratingPostId: Int? = null
-    private var isStoryRated = false
+    private val ratingPostId: Int?
+        get() = story?.postId?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
     private var ratingPromptHandled = false
 
     init {
@@ -129,7 +128,7 @@ constructor(
     fun onPlaybackEvent(event: StoryPlaybackController.Event) {
         when (event) {
             is StoryPlaybackController.Event.Completed -> {
-                if (!ratingPromptHandled && !isStoryRated && ratingPostId != null && isUserLoggedInUseCase()) {
+                if (!ratingPromptHandled && story?.isRated == false && ratingPostId != null && isUserLoggedInUseCase()) {
                     ratingPromptHandled = true
                     updateUiState { copy(showRatingDialog = true) }
                 }
@@ -171,8 +170,6 @@ constructor(
                     story = result.data
                     val slides = result.data.toSlides()
                     confirmedFavorite = result.data.isFaved
-                    ratingPostId = result.data.postId?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
-                    isStoryRated = result.data.isRated
                     updateUiState {
                         copy(
                             slides = slides,
@@ -199,10 +196,6 @@ constructor(
         }
     }
 
-    private fun startPlayback(url: String?) {
-        story?.let { playbackController.play(it, url) }
-    }
-
     private fun registerHls(playOnSuccess: Boolean = false) {
         if (!isUserLoggedInUseCase()) {
             if (playOnSuccess) updateUiState { copy(showLoginRequiredDialog = true) }
@@ -219,31 +212,15 @@ constructor(
             } catch (_: Exception) {
                 Result.Error(Error.Unknown)
             }
-            val url = (result as? Result.Success)?.data?.m3U8Link?.takeIf { value ->
-                runCatching {
-                    URI(value).let {
-                        (it.scheme.equals("https", ignoreCase = true) || it.scheme.equals(
-                            "http",
-                            ignoreCase = true
-                        )) &&
-                                !it.host.isNullOrBlank()
-                    }
-                }
-                    .getOrDefault(false)
-            }
+            val url = (result as? Result.Success)?.data?.m3U8Link
             hlsUrl = url
             updateUiState { copy(isRegistering = false) }
             val shouldPlay = playAfterRegistration
             playAfterRegistration = false
             if (url != null) {
-                if (shouldPlay) startPlayback(url)
+                if (shouldPlay) story?.let { playbackController.play(it, url) }
             } else if (shouldPlay) {
-                val error = (result as? Result.Error)?.error ?: Error.Unknown
-                if (error == Error.NotLoggedIn) {
-                    updateUiState { copy(showLoginRequiredDialog = true) }
-                } else {
-                    emitSideEffect(PlayerContract.Effect.ShowMessage(error.toUiText()))
-                }
+                handleActionError((result as? Result.Error)?.error ?: Error.Unknown)
             }
         }
     }
@@ -272,14 +249,18 @@ constructor(
 
                     is Result.Error -> {
                         updateUiState { copy(details = this.details?.copy(isFavorite = confirmedFavorite)) }
-                        if (result.error == Error.NotLoggedIn) {
-                            updateUiState { copy(showLoginRequiredDialog = true) }
-                        } else {
-                            emitSideEffect(PlayerContract.Effect.ShowMessage(result.error.toUiText()))
-                        }
+                        handleActionError(result.error)
                     }
                 }
             }
+        }
+    }
+
+    private fun handleActionError(error: Error) {
+        if (error == Error.NotLoggedIn) {
+            updateUiState { copy(showLoginRequiredDialog = true) }
+        } else {
+            emitSideEffect(PlayerContract.Effect.ShowMessage(error.toUiText()))
         }
     }
 
@@ -296,7 +277,7 @@ constructor(
         viewModelScope.launch {
             try {
                 val result = rateStoryUseCase(postId, rating)
-                if (result is Result.Success && result.data) isStoryRated = true
+                if (result is Result.Success && result.data) story = story?.copy(isRated = true)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
