@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
-import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -24,6 +24,7 @@ internal fun StoriesContent(
     onRetryClick: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showBackButton: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     Box(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground)) {
@@ -42,8 +43,8 @@ internal fun StoriesContent(
         }
         ParandeTopBar(
             title = title,
-            actionOneIcon = R.drawable.ic_login_back,
-            onActionOneClick = rememberParandeClickAfterPress(onBackClick),
+            actionOneIcon = R.drawable.ic_login_back.takeIf { showBackButton },
+            onActionOneClick = if (showBackButton) rememberParandeClickAfterPress(onBackClick) else null,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
                 .condition(isLoading) { blur(3.dp) },
         )

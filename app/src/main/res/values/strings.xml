@@ -38,6 +38,7 @@
     <string name="info_about_title">درباره پرنده</string>
     <string name="info_privacy_title">حریم خصوصی</string>
     <string name="categories_title">دسته‌بندی‌ها</string>
+    <string name="categories_select_category">برای دیدن قصه‌ها، یک دسته‌بندی را انتخاب کنید</string>
     <string name="home_categories_more">نمایش همه دسته‌بندی‌ها</string>
     <string name="home_feature_stories">قصه‌ها</string>
     <string name="home_feature_characters">شخصیت‌ها</string>

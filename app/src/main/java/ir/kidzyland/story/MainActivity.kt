@@ -59,14 +59,10 @@ class MainActivity : ComponentActivity() {
                 val colors = ParandeTheme.colors
                 LaunchedEffect(colors.surfaceBackground, colors.borderDefault, playerFullscreen) {
                     configureSystemBars(
-                        if (playerFullscreen) Color.Black else colors.surfaceBackground,
-                        colors.borderDefault,
+                        backgroundColor = colors.surfaceBackground,
+                        borderColor = colors.borderDefault,
+                        fullscreen = playerFullscreen,
                     )
-                    WindowCompat.getInsetsController(window, window.decorView).apply {
-                        systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                        if (playerFullscreen) hide(WindowInsetsCompat.Type.systemBars())
-                        else show(WindowInsetsCompat.Type.systemBars())
-                    }
                 }
                 ParandeToastHost {
                     ParandeNavigation(
@@ -81,6 +77,15 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         splashExitAnimator.cancel()
         super.onStop()
+    }
+
+    private fun configureSystemBars(backgroundColor: Color, borderColor: Color, fullscreen: Boolean) {
+        configureSystemBars(if (fullscreen) Color.Black else backgroundColor, borderColor)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (fullscreen) hide(WindowInsetsCompat.Type.systemBars())
+            else show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 
     private fun configureSystemBars(backgroundColor: Color, borderColor: Color) {

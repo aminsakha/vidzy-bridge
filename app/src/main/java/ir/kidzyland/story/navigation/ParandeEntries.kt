@@ -1,0 +1,200 @@
+package ir.kidzyland.story.navigation
+
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.LocalListDetailSceneScope
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import ir.kidzyland.story.feature.allcategories.AllCategoriesScreenRoot
+import ir.kidzyland.story.feature.allcategories.component.CategoryStoriesPlaceholder
+import ir.kidzyland.story.feature.categorystories.CategoryStoriesScreenRoot
+import ir.kidzyland.story.feature.characterstories.CharacterStoriesScreenRoot
+import ir.kidzyland.story.feature.home.HomeScreenRoot
+import ir.kidzyland.story.feature.info.InfoPageType
+import ir.kidzyland.story.feature.info.InfoScreenRoot
+import ir.kidzyland.story.feature.interactivestories.InteractiveStoriesScreenRoot
+import ir.kidzyland.story.feature.interactivestories.web.InteractiveStoryWebScreenRoot
+import ir.kidzyland.story.feature.login.otp.OtpScreenRoot
+import ir.kidzyland.story.feature.login.phonenumber.PhoneNumberScreenRoot
+import ir.kidzyland.story.feature.login.selectchild.SelectChildScreenRoot
+import ir.kidzyland.story.feature.player.PlayerScreenRoot
+import ir.kidzyland.story.feature.profile.ProfileScreenRoot
+import ir.kidzyland.story.feature.search.SearchScreenRoot
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+internal fun parandeEntryProvider(
+    backStack: MutableList<NavKey>,
+    navigateToHome: () -> Unit,
+) = entryProvider {
+    val navigateToAboutUs: () -> Unit = { backStack.add(AboutUsRoute) }
+    val navigateToPrivacyPolicy: () -> Unit = { backStack.add(PrivacyPolicyRoute) }
+
+    entry<HomeRoute> {
+        HomeScreenRoot(
+            onNavigateToAllCategories = { backStack.pushFrom(HomeRoute, AllCategoriesRoute) },
+            onNavigateToCategoryStories = { categoryId ->
+                backStack.pushFrom(HomeRoute, CategoryStoriesRoute(categoryId))
+            },
+            onNavigateToSearch = { backStack.pushFrom(HomeRoute, SearchRoute) },
+            onNavigateToInteractiveStories = { backStack.pushFrom(HomeRoute, InteractiveStoriesRoute) },
+            onNavigateToCharacterStories = { characterId, characterName ->
+                backStack.pushFrom(HomeRoute, CharacterStoriesRoute(characterId, characterName))
+            },
+        )
+    }
+    entry<InteractiveStoriesRoute> {
+        InteractiveStoriesScreenRoot(
+            onNavigateToStory = { url, title ->
+                backStack.pushFrom(InteractiveStoriesRoute, InteractiveStoryWebRoute(url, title))
+            },
+            onNavigateBack = { backStack.popFrom(InteractiveStoriesRoute) },
+        )
+    }
+    entry<InteractiveStoryWebRoute> { route ->
+        InteractiveStoryWebScreenRoot(
+            url = route.url,
+            title = route.title,
+            onNavigateBack = { backStack.popFrom(route) },
+        )
+    }
+    entry<ProfileRoute> {
+        ProfileScreenRoot(
+            onNavigateToLogin = { backStack.pushFrom(ProfileRoute, PhoneNumberRoute) },
+        )
+    }
+    entry<SearchRoute> {
+        SearchScreenRoot(
+            onStoryClick = { storyId -> backStack.pushFrom(SearchRoute, PlayerRoute(storyId)) },
+        )
+    }
+    entry<PhoneNumberRoute> {
+        PhoneNumberScreenRoot(
+            onNavigateBack = { backStack.popFrom(PhoneNumberRoute) },
+            onNavigateToOtp = { phoneNumber, expiresInSeconds ->
+                backStack.pushFrom(PhoneNumberRoute, OtpRoute(phoneNumber, expiresInSeconds))
+            },
+            onNavigateToAboutUs = navigateToAboutUs,
+            onNavigateToPrivacyPolicy = navigateToPrivacyPolicy,
+        )
+    }
+    entry<OtpRoute> { route ->
+        OtpScreenRoot(
+            phoneNumber = route.phoneNumber,
+            expiresInSeconds = route.expiresInSeconds,
+            onNavigateToPhoneNumber = backStack::popToPhoneNumber,
+            onNavigateToSelectChild = { authorizedChildren ->
+                backStack.pushFrom(route, SelectChildRoute(authorizedChildren))
+            },
+            onFinishLogin = backStack::finishLogin,
+            onNavigateToAboutUs = navigateToAboutUs,
+            onNavigateToPrivacyPolicy = navigateToPrivacyPolicy,
+        )
+    }
+    entry<SelectChildRoute> { route ->
+        SelectChildScreenRoot(
+            authorizedChildren = route.authorizedChildren,
+            onNavigateToPhoneNumber = backStack::popToPhoneNumber,
+            onFinishLogin = backStack::finishLogin,
+            onNavigateToAboutUs = navigateToAboutUs,
+            onNavigateToPrivacyPolicy = navigateToPrivacyPolicy,
+        )
+    }
+    entry<AboutUsRoute> {
+        InfoScreenRoot(
+            pageType = InfoPageType.AboutUs,
+            onNavigateBack = { backStack.removeLastOrNull() },
+        )
+    }
+    entry<PrivacyPolicyRoute> {
+        InfoScreenRoot(
+            pageType = InfoPageType.PrivacyPolicy,
+            onNavigateBack = { backStack.removeLastOrNull() },
+        )
+    }
+    entry<AllCategoriesRoute>(
+        metadata = ListDetailSceneStrategy.listPane(
+            detailPlaceholder = { CategoryStoriesPlaceholder() },
+        ),
+    ) {
+        AllCategoriesScreenRoot(
+            onNavigateBack = {
+                if (backStack.lastOrNull() is CategoryStoriesRoute &&
+                    backStack.getOrNull(backStack.lastIndex - 1) is AllCategoriesRoute
+                ) {
+                    backStack.removeLastOrNull()
+                }
+                if (backStack.lastOrNull() is AllCategoriesRoute) {
+                    if (backStack.size > 1) backStack.removeLastOrNull()
+                    else navigateToHome()
+                }
+            },
+            onNavigateToCategoryStories = backStack::selectCategory,
+        )
+    }
+    entry<CategoryStoriesRoute>(metadata = ListDetailSceneStrategy.detailPane()) { route ->
+        CategoryStoriesScreenRoot(
+            parentCategoryId = route.parentCategoryId,
+            showBackButton = LocalListDetailSceneScope.current == null,
+            onNavigateBack = { backStack.popFrom(route, keepRoot = false) },
+            onNavigateToPlayer = { storyId -> backStack.pushFrom(route, PlayerRoute(storyId)) },
+        )
+    }
+    entry<CharacterStoriesRoute> { route ->
+        CharacterStoriesScreenRoot(
+            characterId = route.characterId,
+            characterName = route.characterName,
+            onNavigateBack = { backStack.popFrom(route, keepRoot = false) },
+            onNavigateToPlayer = { storyId -> backStack.pushFrom(route, PlayerRoute(storyId)) },
+        )
+    }
+    entry<PlayerRoute> { route ->
+        PlayerScreenRoot(
+            storyId = route.storyId,
+            onNavigateToLogin = { backStack.pushFrom(route, PhoneNumberRoute) },
+            onNavigateToStory = { storyId ->
+                if (storyId != route.storyId) backStack.pushFrom(route, PlayerRoute(storyId))
+            },
+            onNavigateBack = {
+                if (backStack.lastOrNull() == route) {
+                    if (backStack.size > 1) backStack.removeLastOrNull()
+                    else {
+                        backStack.clear()
+                        backStack.add(HomeRoute)
+                    }
+                }
+            },
+        )
+    }
+}
+
+private fun MutableList<NavKey>.pushFrom(source: NavKey, destination: NavKey) {
+    if (lastOrNull() == source) add(destination)
+}
+
+private fun MutableList<NavKey>.popFrom(source: NavKey, keepRoot: Boolean = true) {
+    if (lastOrNull() == source && (!keepRoot || size > 1)) removeLastOrNull()
+}
+
+internal fun MutableList<NavKey>.popToPhoneNumber() {
+    while (lastOrNull() !is PhoneNumberRoute && size > 1) {
+        removeLastOrNull()
+    }
+}
+
+private fun MutableList<NavKey>.finishLogin() {
+    val loginStart = indexOfLast { it is PhoneNumberRoute }
+    if (loginStart > 0) {
+        while (size > loginStart) removeLastOrNull()
+    }
+}
+
+internal fun MutableList<NavKey>.selectCategory(parentCategoryId: Long) {
+    val current = lastOrNull()
+    val destination = CategoryStoriesRoute(parentCategoryId)
+    if (current == destination) return
+    when (current) {
+        is AllCategoriesRoute -> add(destination)
+        is CategoryStoriesRoute if getOrNull(lastIndex - 1) is AllCategoriesRoute ->
+            this[lastIndex] = destination
+    }
+}

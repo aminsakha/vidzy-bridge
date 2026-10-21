@@ -42,6 +42,7 @@ dependencies {
     implementation(libs.paging.compose)
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
+    implementation(libs.material3.adaptive.navigation3)
     implementation(libs.hilt.lifecycle.viewmodel.compose)
     implementation(libs.coil3.compose)
     implementation(libs.coil3.network.okhttp)

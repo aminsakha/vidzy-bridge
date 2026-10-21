@@ -28,6 +28,7 @@ fun CategoryStoriesScreenRoot(
     onNavigateBack: () -> Unit,
     onNavigateToPlayer: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    showBackButton: Boolean = true,
     viewModel: CategoryStoriesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -60,6 +61,7 @@ fun CategoryStoriesScreenRoot(
         onAction = viewModel::onAction,
         onPagingRetry = stories::retry,
         modifier = modifier,
+        showBackButton = showBackButton,
     )
 }
 
@@ -71,6 +73,7 @@ private fun CategoryStoriesScreen(
     onAction: (CategoryStoriesContract.Action) -> Unit,
     onPagingRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    showBackButton: Boolean = true,
 ) {
     StoriesContent(
         title = state.categoryName.ifBlank { stringResource(R.string.categories_title) },
@@ -82,6 +85,7 @@ private fun CategoryStoriesScreen(
         },
         onBackClick = { onAction(CategoryStoriesContract.Action.BackClicked) },
         modifier = modifier,
+        showBackButton = showBackButton,
     ) {
         CategoryStoriesGrid(
             parentCategoryId = state.parentCategoryId,

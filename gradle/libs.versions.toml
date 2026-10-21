@@ -43,6 +43,7 @@ yoyo = "2.4"
 composeBom = "2026.07.01"
 activityCompose = "1.13.0"
 navigation3 = "1.2.0"
+material3Adaptive = "1.3.0"
 composeShimmer = "1.3.3"
 composePagerIndicator = "0.0.9"
 
@@ -131,6 +132,7 @@ compose-pager-indicator = { module = "mx.platacard:compose-pager-indicator", ver
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+material3-adaptive-navigation3 = { module = "androidx.compose.material3.adaptive:adaptive-navigation3", version.ref = "material3Adaptive" }
 
 # Networking & Serialization
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
