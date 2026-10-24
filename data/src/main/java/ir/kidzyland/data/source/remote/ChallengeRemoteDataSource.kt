@@ -1,10 +1,14 @@
 package ir.kidzyland.data.source.remote
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.ChallengeApiService
 import ir.kidzyland.data.models.body.toBody
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.response.challenge.toDomain
 import ir.kidzyland.data.podspace.PodSpaceRemoteDataSource
+import ir.kidzyland.data.source.paging.OffsetPagingSource
+import ir.kidzyland.data.util.mapEntitiesAllowEmpty
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.domain.base.Error
@@ -28,15 +32,33 @@ constructor(
     private val podSpaceRemoteDataSource: PodSpaceRemoteDataSource,
 ) {
 
-    suspend fun getActiveChallenge(): Result<Challenge> {
-        return challengeApiService
-            .getActiveChallenge()
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { it.toDomain() },
-                nullError = Error.EmptyResult,
-            )
-    }
+    fun getAllChallenges(pageSize: Int): Pager<Int, Challenge> =
+        Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                prefetchDistance = 2,
+                initialLoadSize = pageSize,
+                enablePlaceholders = false,
+            ),
+            pagingSourceFactory = {
+                OffsetPagingSource(
+                    loadPage = { offset, size ->
+                        val response = challengeApiService.getAllChallenges(
+                            offset = offset.toString(),
+                            size = size.toString(),
+                        )
+                        if (response is NetworkResponse.Success && response.body.hasError) {
+                            Result.Error(Error.ServerError(response.body.message.orEmpty()))
+                        } else {
+                            response.mapEntitiesAllowEmpty(
+                                getList = { it.result },
+                                mapItem = { it.toDomain() },
+                            )
+                        }
+                    },
+                )
+            },
+        )
 
     suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> {
         return challengeApiService

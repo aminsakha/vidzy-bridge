@@ -1,5 +1,6 @@
 package ir.kidzyland.data.repositories
 
+import androidx.paging.PagingData
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.ChallengeRemoteDataSource
 import ir.kidzyland.domain.base.Result
@@ -19,8 +20,8 @@ constructor(
     private val challengeRemoteDataSource: ChallengeRemoteDataSource,
 ) : BaseRepository, IChallengeRepository {
 
-    override suspend fun getActiveChallenge(): Result<Challenge> =
-        challengeRemoteDataSource.getActiveChallenge()
+    override suspend fun getAllChallenges(pageSize: Int): Flow<PagingData<Challenge>> =
+        challengeRemoteDataSource.getAllChallenges(pageSize).flow
 
     override suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> =
         challengeRemoteDataSource.getChallengeDetail(challengeId)

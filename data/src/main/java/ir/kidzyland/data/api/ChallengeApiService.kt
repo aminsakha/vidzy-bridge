@@ -9,10 +9,15 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ChallengeApiService {
 
-    @GET("api/challenge/last") suspend fun getActiveChallenge(): GenericResponse<ChallengeDTO>
+    @GET("api/challenge/all")
+    suspend fun getAllChallenges(
+        @Query("offset") offset: String,
+        @Query("size") size: String,
+    ): GenericResponse<ChallengeDTO>
 
     @GET("api/challenge/{id}")
     suspend fun getChallengeDetail(@Path("id") id: Long): GenericResponse<ChallengeDTO>

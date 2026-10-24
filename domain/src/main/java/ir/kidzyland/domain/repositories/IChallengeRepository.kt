@@ -1,5 +1,6 @@
 package ir.kidzyland.domain.repositories
 
+import androidx.paging.PagingData
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.PodSpaceUploadFile
 import ir.kidzyland.domain.models.challenge.Challenge
@@ -10,7 +11,7 @@ import java.io.File
 
 interface IChallengeRepository {
 
-    suspend fun getActiveChallenge(): Result<Challenge>
+    suspend fun getAllChallenges(pageSize: Int): Flow<PagingData<Challenge>>
 
     suspend fun getChallengeDetail(challengeId: Long): Result<Challenge>
 
