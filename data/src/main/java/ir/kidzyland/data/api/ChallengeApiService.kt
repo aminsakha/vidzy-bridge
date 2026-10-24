@@ -18,10 +18,6 @@ interface ChallengeApiService {
     suspend fun getChallengeDetail(@Path("id") id: Long): GenericResponse<ChallengeDTO>
 
     @NeedAuthentication
-    @POST("api/challenge/next/remind")
-    suspend fun remindNextChallenge(): GenericResponse<Unit>
-
-    @NeedAuthentication
     @GET("api/challenge/questions/{challengeId}")
     suspend fun getChallengeQuestions(
         @Path("challengeId") challengeId: Long

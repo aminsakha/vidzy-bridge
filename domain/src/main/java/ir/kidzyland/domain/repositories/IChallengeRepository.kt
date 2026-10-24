@@ -5,16 +5,14 @@ import ir.kidzyland.domain.models.PodSpaceUploadFile
 import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
-import java.io.File
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 
 interface IChallengeRepository {
 
     suspend fun getActiveChallenge(): Result<Challenge>
 
     suspend fun getChallengeDetail(challengeId: Long): Result<Challenge>
-
-    suspend fun remindNextChallenge(): Result<String>
 
     suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>>
 

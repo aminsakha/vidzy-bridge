@@ -14,11 +14,11 @@ import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import ir.kidzyland.domain.models.challenge.QuestionType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 
 @Singleton
 class ChallengeRemoteDataSource
@@ -46,12 +46,6 @@ constructor(
                 mapOne = { it.toDomain() },
                 nullError = Error.EmptyResult,
             )
-    }
-
-    suspend fun remindNextChallenge(): Result<String> {
-        return challengeApiService
-            .remindNextChallenge()
-            .mapEntityOrError(getOne = { it.message ?: "" }, mapOne = { it })
     }
 
     suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>> {

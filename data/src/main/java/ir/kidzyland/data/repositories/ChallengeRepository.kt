@@ -8,9 +8,9 @@ import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import ir.kidzyland.domain.repositories.IChallengeRepository
+import kotlinx.coroutines.flow.Flow
 import java.io.File
 import javax.inject.Inject
-import kotlinx.coroutines.flow.Flow
 
 class ChallengeRepository
 @Inject
@@ -24,10 +24,6 @@ constructor(
 
     override suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> =
         challengeRemoteDataSource.getChallengeDetail(challengeId)
-
-    override suspend fun remindNextChallenge(): Result<String> = requireLogin {
-        challengeRemoteDataSource.remindNextChallenge()
-    }
 
     override suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>> =
         requireLogin {
