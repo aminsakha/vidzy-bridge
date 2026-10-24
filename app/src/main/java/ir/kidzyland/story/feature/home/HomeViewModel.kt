@@ -35,6 +35,7 @@ class HomeViewModel @Inject constructor(
                 emitSideEffect(HomeContract.Effect.NavigateToAllCategories)
             HomeContract.Action.SearchClicked -> emitSideEffect(HomeContract.Effect.NavigateToSearch)
             HomeContract.Action.InteractiveStoriesClicked -> emitSideEffect(HomeContract.Effect.NavigateToInteractiveStories)
+            HomeContract.Action.ChallengeListClicked -> emitSideEffect(HomeContract.Effect.NavigateToChallengeList)
             is HomeContract.Action.CategoryClicked ->
                 emitSideEffect(HomeContract.Effect.NavigateToCategoryStories(action.categoryId))
             is HomeContract.Action.CharacterClicked ->

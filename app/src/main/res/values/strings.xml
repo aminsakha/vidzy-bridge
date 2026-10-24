@@ -87,4 +87,11 @@
     <string name="notification_permission_message">اعلان‌ها رو روشن کن تا پرنده از قصه‌های تازه برات خبر بیاره!</string>
     <string name="notification_permission_confirm">فعال کردن اعلان‌ها</string>
     <string name="notification_permission_dismiss">فعلاً نه</string>
+    <string name="challenge_list_title">مسابقه‌ها</string>
+    <string name="challenge_list_intro_title">وقت یه ماجرای تازه‌ست</string>
+    <string name="challenge_list_intro_description">پرنده با خودش مسابقه و جایزه آورده. آماده ای؟</string>
+    <string name="challenge_list_intro_footer">این برنامه‌ها برای دوستان زیپادی هست</string>
+    <string name="challenge_list_expired">تموم شده</string>
+    <string name="challenge_list_empty">هنوز مسابقه‌ای اینجا نیست؛ بعداً دوباره سر بزن!</string>
+    <string name="challenge_list_refresh_error">تازه‌سازی انجام نشد. دوباره امتحان کن.</string>
 </resources>

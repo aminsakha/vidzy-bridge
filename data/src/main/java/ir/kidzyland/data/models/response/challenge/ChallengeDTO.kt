@@ -7,7 +7,7 @@ data class ChallengeDTO(
     val entityId: Long,
     val name: String?,
     val termsAndConditions: String?,
-    @SerializedName("targetProducts") val storyDetails: List<ChallengeStoryDetailsDTO>,
+    @SerializedName("targetProducts") val storyItems: List<ChallengeStoryDetailsDTO>,
     val fromDateTime: Long,
     val toDateTime: Long,
     val winnersPageUrl: String?,
@@ -17,7 +17,7 @@ data class ChallengeDTO(
     val prize: String?,
 )
 
-internal fun ChallengeDTO.toDomain(): Challenge =
+internal fun ChallengeDTO.toDomain(imageBaseUrl: String): Challenge =
     Challenge(
         entityId = entityId,
         name = name,
@@ -25,9 +25,11 @@ internal fun ChallengeDTO.toDomain(): Challenge =
         fromDateTime = fromDateTime,
         toDateTime = toDateTime,
         winnersPageUrl = winnersPageUrl,
-        backgroundImage = backgroundImage,
+        backgroundImage = backgroundImage?.takeIf(String::isNotBlank)?.let { path ->
+            if (path.startsWith("https://") || path.startsWith("http://")) path else imageBaseUrl + path
+        },
         winnersAnnouncementDateTime = winnersAnnouncementDateTime,
         prize = prize,
-        challengeStoryDetails = storyDetails.map { it.toDomain() },
+        challengeStoryDetails = storyItems.map { it.toDomain() },
         expired = expired,
     )

@@ -29,6 +29,7 @@ fun HomeScreenRoot(
     onNavigateToCharacterStories: (Long, String) -> Unit,
     onNavigateToSearch: () -> Unit,
     onNavigateToInteractiveStories: () -> Unit,
+    onNavigateToChallengeList: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -39,6 +40,7 @@ fun HomeScreenRoot(
             HomeContract.Effect.NavigateToAllCategories -> onNavigateToAllCategories()
             HomeContract.Effect.NavigateToSearch -> onNavigateToSearch()
             HomeContract.Effect.NavigateToInteractiveStories -> onNavigateToInteractiveStories()
+            HomeContract.Effect.NavigateToChallengeList -> onNavigateToChallengeList()
             is HomeContract.Effect.NavigateToCategoryStories -> onNavigateToCategoryStories(effect.categoryId)
             is HomeContract.Effect.NavigateToCharacterStories ->
                 onNavigateToCharacterStories(effect.characterId, effect.characterName)
@@ -80,6 +82,7 @@ private fun HomeScreen(
                     HomeHeader(
                         onSearchClick = { onAction(HomeContract.Action.SearchClicked) },
                         onInteractiveStoriesClick = { onAction(HomeContract.Action.InteractiveStoriesClicked) },
+                        onChallengeListClick = { onAction(HomeContract.Action.ChallengeListClicked) },
                     )
                 }
                 HomeCategories(state, onAction)

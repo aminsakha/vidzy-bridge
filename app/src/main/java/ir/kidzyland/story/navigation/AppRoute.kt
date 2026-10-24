@@ -29,6 +29,9 @@ data object AllCategoriesRoute : NavKey
 data object InteractiveStoriesRoute : NavKey
 
 @Serializable
+data object ChallengeListRoute : NavKey
+
+@Serializable
 data class InteractiveStoryWebRoute(val url: String, val title: String) : NavKey
 
 @Serializable

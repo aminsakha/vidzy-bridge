@@ -21,6 +21,7 @@ object HomeContract {
         data object CategoriesMoreClicked : Action
         data object SearchClicked : Action
         data object InteractiveStoriesClicked : Action
+        data object ChallengeListClicked : Action
         data class CategoryClicked(val categoryId: Long) : Action
         data class CharacterClicked(val characterId: Long, val characterName: String) : Action
     }
@@ -29,6 +30,7 @@ object HomeContract {
         data object NavigateToAllCategories : Effect
         data object NavigateToSearch : Effect
         data object NavigateToInteractiveStories : Effect
+        data object NavigateToChallengeList : Effect
         data class NavigateToCategoryStories(val categoryId: Long) : Effect
         data class NavigateToCharacterStories(val characterId: Long, val characterName: String) : Effect
     }

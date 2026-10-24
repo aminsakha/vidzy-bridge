@@ -7,6 +7,7 @@ import ir.kidzyland.data.models.body.toBody
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.response.challenge.toDomain
 import ir.kidzyland.data.podspace.PodSpaceRemoteDataSource
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.data.source.paging.OffsetPagingSource
 import ir.kidzyland.data.util.mapEntitiesAllowEmpty
 import ir.kidzyland.data.util.mapEntitiesOrError
@@ -52,7 +53,7 @@ constructor(
                         } else {
                             response.mapEntitiesAllowEmpty(
                                 getList = { it.result },
-                                mapItem = { it.toDomain() },
+                                mapItem = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
                             )
                         }
                     },
@@ -65,7 +66,7 @@ constructor(
             .getChallengeDetail(challengeId)
             .mapEntityOrError(
                 getOne = { it.singleResult },
-                mapOne = { it.toDomain() },
+                mapOne = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
                 nullError = Error.EmptyResult,
             )
     }
