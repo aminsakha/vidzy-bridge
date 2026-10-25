@@ -18,7 +18,7 @@ import javax.inject.Singleton
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
+import retrofit2.converter.gson.GsonConverterFactory
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -55,7 +55,7 @@ object PodSpaceNetworkModule {
     @Named("podspace")
     fun providePodSpaceRetrofit(@Named("podspace") okHttpClient: OkHttpClient): Retrofit =
         Retrofit.Builder()
-            .addConverterFactory(MoshiConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create())
             .baseUrl(RuntimeConfig.env.podSpaceBaseUrl)
             .client(okHttpClient)
             .build()
