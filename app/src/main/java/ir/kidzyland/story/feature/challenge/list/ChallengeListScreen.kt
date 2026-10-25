@@ -11,10 +11,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -50,17 +47,13 @@ fun ChallengeListScreenRoot(
 ) {
     val challenges = viewModel.challenges.collectAsLazyPagingItems()
     val toastHost = LocalParandeToastHost.current
-    var isRefreshing by remember { mutableStateOf(false) }
     val refresh = challenges.loadState.refresh
     LaunchedEffect(refresh) {
-        if (refresh !is LoadState.Loading) {
-            if (isRefreshing && refresh is LoadState.Error && challenges.itemCount > 0) {
-                toastHost.show(
-                    UiText.StringResource(R.string.challenge_list_refresh_error),
-                    type = ParandeTopToastType.Error,
-                )
-            }
-            isRefreshing = false
+        if (refresh is LoadState.Error && challenges.itemCount > 0) {
+            toastHost.show(
+                UiText.StringResource(R.string.challenge_list_refresh_error),
+                type = ParandeTopToastType.Error,
+            )
         }
     }
     CollectSideEffect(viewModel.sideEffect) { effect ->
@@ -70,10 +63,8 @@ fun ChallengeListScreenRoot(
     }
     ChallengeListScreen(
         challenges = challenges,
-        isRefreshing = isRefreshing,
         onRefresh = {
-            if (refresh !is LoadState.Loading) {
-                isRefreshing = true
+            if (challenges.loadState.refresh !is LoadState.Loading) {
                 challenges.refresh()
             }
         },
@@ -87,15 +78,15 @@ fun ChallengeListScreenRoot(
 @Composable
 private fun ChallengeListScreen(
     challenges: LazyPagingItems<Challenge>,
-    isRefreshing: Boolean,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
     onAction: (ChallengeListContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val refresh = challenges.loadState.refresh
+    val isRefreshing = refresh is LoadState.Loading && challenges.itemCount > 0
     val contentState = when {
-        challenges.itemCount > 0 || isRefreshing -> ChallengeListContract.ContentState.Content
+        challenges.itemCount > 0 -> ChallengeListContract.ContentState.Content
         refresh is LoadState.Error -> ChallengeListContract.ContentState.Error
         refresh is LoadState.Loading || !challenges.loadState.append.endOfPaginationReached -> ChallengeListContract.ContentState.Loading
         else -> ChallengeListContract.ContentState.Content
@@ -161,6 +152,6 @@ private fun ChallengeListPreview(
         )
     }.collectAsLazyPagingItems()
     ProvideParandeTheme {
-        ChallengeListScreen(challenges, scenario.isRefreshing, {}, {}, {})
+        ChallengeListScreen(challenges, {}, {}, {})
     }
 }

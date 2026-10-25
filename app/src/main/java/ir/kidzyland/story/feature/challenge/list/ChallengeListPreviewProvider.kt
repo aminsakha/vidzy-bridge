@@ -9,7 +9,6 @@ internal data class ChallengeListPreviewScenario(
     val challenges: List<Challenge> = emptyList(),
     val refresh: LoadState = LoadState.NotLoading(false),
     val append: LoadState = LoadState.NotLoading(true),
-    val isRefreshing: Boolean = false,
 )
 
 internal class ChallengeListPreviewProvider : PreviewParameterProvider<ChallengeListPreviewScenario> {
@@ -37,7 +36,7 @@ internal class ChallengeListPreviewProvider : PreviewParameterProvider<Challenge
         ChallengeListPreviewScenario("فهرست خالی"),
         ChallengeListPreviewScenario("بارگذاری صفحه بعد", challenges, append = LoadState.Loading),
         ChallengeListPreviewScenario("خطای صفحه بعد", challenges, append = LoadState.Error(IllegalStateException())),
-        ChallengeListPreviewScenario("تازه‌سازی", challenges, refresh = LoadState.Loading, isRefreshing = true),
+        ChallengeListPreviewScenario("تازه‌سازی", challenges, refresh = LoadState.Loading),
     )
 
     override fun getDisplayName(index: Int): String = values.elementAt(index).name
