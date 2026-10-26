@@ -12,4 +12,7 @@ data class Challenge(
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
     val prize: String?,
+    val backgroundImageRectangular: String? = null,
+    val showWinners: Boolean = false,
+    val started: Boolean = false,
 )

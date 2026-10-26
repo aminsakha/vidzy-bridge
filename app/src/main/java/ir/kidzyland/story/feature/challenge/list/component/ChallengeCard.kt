@@ -48,7 +48,8 @@ internal fun ChallengeCard(challenge: Challenge) {
             .background(ParandeTheme.colors.borderDefault, shape),
     ) {
         SubcomposeAsyncImage(
-            model = challenge.backgroundImage,
+            model = if (challenge.expired) challenge.backgroundImage
+            else challenge.backgroundImageRectangular ?: challenge.backgroundImage,
             contentDescription = challenge.name,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().padding(bottom = if (challenge.expired) 0.dp else 1.dp)

@@ -15,6 +15,9 @@ data class ChallengeDTO(
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
     val prize: String?,
+    val backgroundImageRectangular: String? = null,
+    val showWinners: Boolean = false,
+    val started: Boolean = false,
 )
 
 internal fun ChallengeDTO.toDomain(imageBaseUrl: String): Challenge =
@@ -25,11 +28,17 @@ internal fun ChallengeDTO.toDomain(imageBaseUrl: String): Challenge =
         fromDateTime = fromDateTime,
         toDateTime = toDateTime,
         winnersPageUrl = winnersPageUrl,
-        backgroundImage = backgroundImage?.takeIf(String::isNotBlank)?.let { path ->
-            if (path.startsWith("https://") || path.startsWith("http://")) path else imageBaseUrl + path
-        },
+        backgroundImage = backgroundImage.toImageUrl(imageBaseUrl),
+        backgroundImageRectangular = backgroundImageRectangular.toImageUrl(imageBaseUrl),
         winnersAnnouncementDateTime = winnersAnnouncementDateTime,
         prize = prize,
         challengeStoryDetails = storyItems.map { it.toDomain() },
         expired = expired,
+        showWinners = showWinners,
+        started = started,
     )
+
+private fun String?.toImageUrl(imageBaseUrl: String): String? =
+    this?.takeIf(String::isNotBlank)?.let { path ->
+        if (path.startsWith("https://") || path.startsWith("http://")) path else imageBaseUrl + path
+    }
