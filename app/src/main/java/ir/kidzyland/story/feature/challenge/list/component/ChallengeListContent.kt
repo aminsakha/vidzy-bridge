@@ -35,7 +35,11 @@ import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.story.R
 
 @Composable
-internal fun ChallengeListContent(challenges: LazyPagingItems<Challenge>, onRetry: () -> Unit) {
+internal fun ChallengeListContent(
+    challenges: LazyPagingItems<Challenge>,
+    onRetry: () -> Unit,
+    onChallengeClick: (Long) -> Unit,
+) {
     val snapshot = challenges.itemSnapshotList
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -53,7 +57,9 @@ internal fun ChallengeListContent(challenges: LazyPagingItems<Challenge>, onRetr
             contentType = { index -> if (snapshot[index]?.expired == true) "expired" else "active" },
             span = { index -> GridItemSpan(if (snapshot[index]?.expired == true) 1 else maxLineSpan) },
         ) { index ->
-            if (index < challenges.itemCount) challenges[index]?.let { ChallengeCard(it) }
+            if (index < challenges.itemCount) challenges[index]?.let { challenge ->
+                ChallengeCard(challenge, onClick = { onChallengeClick(challenge.entityId) })
+            }
         }
         if (snapshot.isEmpty() && challenges.loadState.refresh is LoadState.NotLoading) {
             item(key = "empty", contentType = "empty", span = { GridItemSpan(maxLineSpan) }) {

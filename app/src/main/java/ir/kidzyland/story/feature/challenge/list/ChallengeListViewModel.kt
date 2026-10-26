@@ -20,6 +20,8 @@ class ChallengeListViewModel @Inject constructor(
     override fun onAction(action: ChallengeListContract.Action) {
         when (action) {
             ChallengeListContract.Action.BackClicked -> emitSideEffect(ChallengeListContract.Effect.NavigateBack)
+            is ChallengeListContract.Action.ChallengeClicked ->
+                emitSideEffect(ChallengeListContract.Effect.NavigateToChallenge(action.challengeId))
         }
     }
 }

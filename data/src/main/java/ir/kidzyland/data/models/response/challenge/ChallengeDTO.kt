@@ -32,13 +32,13 @@ internal fun ChallengeDTO.toDomain(imageBaseUrl: String): Challenge =
         backgroundImageRectangular = backgroundImageRectangular.toImageUrl(imageBaseUrl),
         winnersAnnouncementDateTime = winnersAnnouncementDateTime,
         prize = prize,
-        challengeStoryDetails = storyItems.map { it.toDomain() },
+        challengeStoryDetails = storyItems.map { it.toDomain(imageBaseUrl) },
         expired = expired,
         showWinners = showWinners,
         started = started,
     )
 
-private fun String?.toImageUrl(imageBaseUrl: String): String? =
+internal fun String?.toImageUrl(imageBaseUrl: String): String? =
     this?.takeIf(String::isNotBlank)?.let { path ->
         if (path.startsWith("https://") || path.startsWith("http://")) path else imageBaseUrl + path
     }

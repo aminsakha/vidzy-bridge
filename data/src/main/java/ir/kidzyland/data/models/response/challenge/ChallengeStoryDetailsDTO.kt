@@ -8,5 +8,5 @@ data class ChallengeStoryDetailsDTO(
     val previewImage: String?,
 )
 
-internal fun ChallengeStoryDetailsDTO.toDomain(): ChallengeStoryDetails =
-    ChallengeStoryDetails(entityId = entityId, name = name, imageHash = previewImage)
+internal fun ChallengeStoryDetailsDTO.toDomain(imageBaseUrl: String): ChallengeStoryDetails =
+    ChallengeStoryDetails(entityId = entityId, name = name, imageHash = previewImage.toImageUrl(imageBaseUrl))

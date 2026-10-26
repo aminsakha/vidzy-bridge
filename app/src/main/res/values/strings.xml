@@ -94,4 +94,21 @@
     <string name="challenge_list_expired">تموم شده</string>
     <string name="challenge_list_empty">هنوز مسابقه‌ای اینجا نیست؛ بعداً دوباره سر بزن!</string>
     <string name="challenge_list_refresh_error">تازه‌سازی انجام نشد. دوباره امتحان کن.</string>
+    <string name="challenge_detail_title">مسابقه</string>
+    <string name="challenge_detail_prize_deadline">%1$s تا %2$s</string>
+    <string name="challenge_detail_prize_upcoming">با %1$s منتظرتونیم!</string>
+    <string name="challenge_detail_ready">همسفر دوست‌داشتنیِ پرنده برای یک ماجراجویی تازه آماده‌ای؟</string>
+    <string name="challenge_detail_coming">همسفر دوست‌داشتنیِ پرنده یه ماجرای تازه در راهه!</string>
+    <string name="challenge_detail_countdown">شمارش معکوس تا شروع مسابقه</string>
+    <string name="challenge_detail_participated">قبلا توی این مسابقه شرکت کردی!</string>
+    <string name="challenge_detail_good_luck">امیدواریم یکی از برنده‌ها باشی.</string>
+    <string name="challenge_detail_announcement">اعلام برندگان:\n%1$s از طریق پیامک اطلاع‌رسانی می‌شه.</string>
+    <string name="challenge_detail_ended">مسابقه بعدی نزدیکه!\nمنتظرت هستیم</string>
+    <string name="challenge_detail_start">بزن بریم</string>
+    <string name="challenge_detail_winners">برنده‌ها</string>
+    <string name="challenge_detail_play_story">پخش قصه %1$s</string>
+    <string name="challenge_detail_days">روز</string>
+    <string name="challenge_detail_hours">ساعت</string>
+    <string name="challenge_detail_minutes">دقیقه</string>
+    <string name="challenge_detail_seconds">ثانیه</string>
 </resources>

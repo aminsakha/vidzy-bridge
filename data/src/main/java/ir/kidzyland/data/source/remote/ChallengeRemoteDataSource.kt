@@ -22,6 +22,7 @@ import ir.kidzyland.domain.models.challenge.QuestionType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,6 +33,7 @@ constructor(
     private val challengeApiService: ChallengeApiService,
     private val podSpaceRemoteDataSource: PodSpaceRemoteDataSource,
 ) {
+    private val challenges = ConcurrentHashMap<Long, Challenge>()
 
     fun getAllChallenges(pageSize: Int): Pager<Int, Challenge> =
         Pager(
@@ -54,7 +56,11 @@ constructor(
                             response.mapEntitiesAllowEmpty(
                                 getList = { it.result },
                                 mapItem = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
-                            )
+                            ).also { result ->
+                                if (result is Result.Success) {
+                                    result.data.forEach { challenges[it.entityId] = it }
+                                }
+                            }
                         }
                     },
                 )
@@ -62,13 +68,18 @@ constructor(
         )
 
     suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> {
-        return challengeApiService
-            .getChallengeDetail(challengeId)
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
-                nullError = Error.EmptyResult,
-            )
+        challenges[challengeId]?.let { return Result.Success(it) }
+        val response = challengeApiService.getChallengeDetail(challengeId)
+        if (response is NetworkResponse.Success && response.body.hasError) {
+            return Result.Error(Error.ServerError(response.body.message.orEmpty()))
+        }
+        return response.mapEntityOrError(
+            getOne = { it.singleResult },
+            mapOne = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
+            nullError = Error.EmptyResult,
+        ).also { result ->
+            if (result is Result.Success) challenges[challengeId] = result.data
+        }
     }
 
     suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>> {
@@ -103,9 +114,11 @@ constructor(
     }
 
     suspend fun hasUserParticipatedInChallenge(challengeId: Long): Result<Boolean> {
-        return challengeApiService
-            .hasUserParticipatedInChallenge(challengeId)
-            .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
+        val response = challengeApiService.hasUserParticipatedInChallenge(challengeId)
+        if (response is NetworkResponse.Success && response.body.hasError) {
+            return Result.Error(Error.ServerError(response.body.message.orEmpty()))
+        }
+        return response.mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
     }
 
     fun uploadAudioToPodSpace(video: File?): Flow<Result<PodSpaceUploadFile>> = flow {

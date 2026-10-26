@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.entryProvider
 import ir.kidzyland.story.feature.allcategories.AllCategoriesScreenRoot
 import ir.kidzyland.story.feature.allcategories.component.CategoryStoriesPlaceholder
 import ir.kidzyland.story.feature.categorystories.CategoryStoriesScreenRoot
+import ir.kidzyland.story.feature.challenge.detail.ChallengeDetailScreenRoot
 import ir.kidzyland.story.feature.challenge.list.ChallengeListScreenRoot
 import ir.kidzyland.story.feature.characterstories.CharacterStoriesScreenRoot
 import ir.kidzyland.story.feature.home.HomeScreenRoot
@@ -45,7 +46,17 @@ internal fun parandeEntryProvider(
         )
     }
     entry<ChallengeListRoute> {
-        ChallengeListScreenRoot(onNavigateBack = { backStack.popFrom(ChallengeListRoute) })
+        ChallengeListScreenRoot(
+            onNavigateBack = { backStack.popFrom(ChallengeListRoute) },
+            onNavigateToChallenge = { backStack.pushFrom(ChallengeListRoute, ChallengeDetailRoute(it)) },
+        )
+    }
+    entry<ChallengeDetailRoute> { route ->
+        ChallengeDetailScreenRoot(
+            challengeId = route.challengeId,
+            onNavigateBack = { backStack.popFrom(route) },
+            onNavigateToPlayer = { backStack.pushFrom(route, PlayerRoute(it)) },
+        )
     }
     entry<InteractiveStoriesRoute> {
         InteractiveStoriesScreenRoot(

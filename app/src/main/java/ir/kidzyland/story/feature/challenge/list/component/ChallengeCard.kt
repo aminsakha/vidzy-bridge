@@ -5,6 +5,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,19 +21,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.button.rememberParandePressOffset
 import ir.kidzyland.core.ui.components.chip.ParandeChip
 import ir.kidzyland.core.ui.components.chip.ParandeChipSize
 import ir.kidzyland.core.ui.extensions.condition
@@ -40,11 +47,21 @@ import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.story.R
 
 @Composable
-internal fun ChallengeCard(challenge: Challenge) {
+internal fun ChallengeCard(challenge: Challenge, onClick: () -> Unit) {
     val shape = RoundedCornerShape(if (challenge.expired) 10.dp else 12.dp)
     val isInspection = LocalInspectionMode.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressOffset = rememberParandePressOffset(interactionSource, 1.dp)
     Box(
         Modifier.fillMaxWidth().height(if (challenge.expired) 148.dp else 142.dp)
+            .graphicsLayer { translationY = pressOffset.value }
+            .clip(shape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = rememberParandeClickAfterPress(onClick),
+            )
             .background(ParandeTheme.colors.borderDefault, shape),
     ) {
         SubcomposeAsyncImage(

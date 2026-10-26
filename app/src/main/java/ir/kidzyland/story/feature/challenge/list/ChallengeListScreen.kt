@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.flowOf
 @Composable
 fun ChallengeListScreenRoot(
     onNavigateBack: () -> Unit,
+    onNavigateToChallenge: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ChallengeListViewModel = hiltViewModel(),
 ) {
@@ -59,6 +60,7 @@ fun ChallengeListScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             ChallengeListContract.Effect.NavigateBack -> onNavigateBack()
+            is ChallengeListContract.Effect.NavigateToChallenge -> onNavigateToChallenge(effect.challengeId)
         }
     }
     ChallengeListScreen(
@@ -125,8 +127,9 @@ private fun ChallengeListScreen(
                     ChallengeListContract.ContentState.Loading -> ChallengeListLoading(Modifier.fillMaxSize())
                     ChallengeListContract.ContentState.Error -> ParandeFullScreenError(onRetryClick = onRetry)
                     ChallengeListContract.ContentState.Content -> ChallengeListContent(
-                        challenges,
-                        onRetry
+                        challenges = challenges,
+                        onRetry = onRetry,
+                        onChallengeClick = { onAction(ChallengeListContract.Action.ChallengeClicked(it)) },
                     )
                 }
             }
