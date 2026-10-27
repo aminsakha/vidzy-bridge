@@ -33,6 +33,7 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
+import ir.kidzyland.story.feature.challenge.detail.component.ChallengeCelebration
 import ir.kidzyland.story.feature.challenge.detail.component.ChallengeDetailContent
 
 @Composable
@@ -64,34 +65,36 @@ private fun ChallengeDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
-    BoxWithConstraints(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceDim)) {
-        val viewportHeight = maxHeight
-        Crossfade(
-            targetState = state.isLoading to (state.errorMessage != null),
-            modifier = Modifier.fillMaxSize(),
-            label = "ChallengeDetailState",
-        ) { (isLoading, hasError) ->
-            Column(
-                Modifier.fillMaxSize().condition(!isLoading && !hasError) {
-                    verticalScroll(scrollState).heightIn(min = viewportHeight)
-                },
-            ) {
-                ParandeTopBar(
-                    title = state.detail?.title ?: stringResource(R.string.challenge_detail_title),
-                    actionOneIcon = R.drawable.ic_login_back,
-                    onActionOneClick = rememberParandeClickAfterPress({ onAction(ChallengeDetailContract.Action.BackClicked) }),
-                    modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp),
-                )
-                when {
-                    isLoading -> Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
-                        ParandeLoadingIndicator(Modifier.size(48.dp), showContainer = true)
-                    }
-                    hasError -> ParandeFullScreenError(
-                        onRetryClick = { onAction(ChallengeDetailContract.Action.RetryClicked) },
-                        modifier = Modifier.weight(1f),
-                        description = state.errorMessage ?: UiText.StringResource(ir.kidzyland.core.ui.R.string.full_screen_error_description),
+    ChallengeCelebration(modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(ParandeTheme.colors.surfaceDim)) {
+            val viewportHeight = maxHeight
+            Crossfade(
+                targetState = state.isLoading to (state.errorMessage != null),
+                modifier = Modifier.fillMaxSize(),
+                label = "ChallengeDetailState",
+            ) { (isLoading, hasError) ->
+                Column(
+                    Modifier.fillMaxSize().condition(!isLoading && !hasError) {
+                        verticalScroll(scrollState).heightIn(min = viewportHeight)
+                    },
+                ) {
+                    ParandeTopBar(
+                        title = state.detail?.title ?: stringResource(R.string.challenge_detail_title),
+                        actionOneIcon = R.drawable.ic_login_back,
+                        onActionOneClick = rememberParandeClickAfterPress({ onAction(ChallengeDetailContract.Action.BackClicked) }),
+                        modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp),
                     )
-                    else -> state.detail?.let { ChallengeDetailContent(it, onAction) }
+                    when {
+                        isLoading -> Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
+                            ParandeLoadingIndicator(Modifier.size(48.dp), showContainer = true)
+                        }
+                        hasError -> ParandeFullScreenError(
+                            onRetryClick = { onAction(ChallengeDetailContract.Action.RetryClicked) },
+                            modifier = Modifier.weight(1f),
+                            description = state.errorMessage ?: UiText.StringResource(ir.kidzyland.core.ui.R.string.full_screen_error_description),
+                        )
+                        else -> state.detail?.let { ChallengeDetailContent(it, onAction) }
+                    }
                 }
             }
         }

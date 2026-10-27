@@ -26,6 +26,7 @@ internal class ChallengeDetailPreviewProvider : PreviewParameterProvider<Challen
     )
 
     override val values = sequence {
+        yield(ChallengeDetailPreviewScenario("جشن تعاملی ـ روی صفحه بزن", ChallengeDetailContract.State(detail.copy(stories = stories))))
         yield(ChallengeDetailPreviewScenario("بارگذاری", ChallengeDetailContract.State(isLoading = true)))
         yield(ChallengeDetailPreviewScenario("خطا و تلاش دوباره", ChallengeDetailContract.State(errorMessage = UiText.DynamicString("ارتباط با اینترنت برقرار نیست."))))
         for (status in ChallengeDetailStatus.entries) {
