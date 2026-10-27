@@ -5,12 +5,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
@@ -32,7 +26,6 @@ fun ParandeIconButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     iconGlyphSize: Dp = size.iconGlyphSize,
-    animateIconChanges: Boolean = false,
 ) {
     val buttonColors = colors(style = style, color = color, enabled = enabled)
     val containerColor by animateColorAsState(buttonColors.container, label = "iconButtonContainer")
@@ -53,13 +46,7 @@ fun ParandeIconButton(
             modifier = Modifier.size(size.iconSize),
             contentAlignment = Alignment.Center,
             transitionSpec = {
-                if (animateIconChanges) {
-                    ((fadeIn(tween(180)) + scaleIn(tween(180, easing = FastOutSlowInEasing), initialScale = 0.9f))
-                        togetherWith
-                        (fadeOut(tween(100)) + scaleOut(tween(100), targetScale = 0.9f))).using(null)
-                } else {
-                    (EnterTransition.None togetherWith ExitTransition.None).using(null)
-                }
+                (EnterTransition.None togetherWith ExitTransition.None).using(null)
             },
             label = "ParandeIconButtonContent",
         ) { currentIcon ->
