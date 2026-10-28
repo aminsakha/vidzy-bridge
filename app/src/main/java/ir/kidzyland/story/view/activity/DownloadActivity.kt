@@ -221,7 +221,8 @@ class DownloadActivity : BaseActivity() {
     }
 
     private fun showStoryDetailActivity(story: StoryUiModel) {
-        StoryDetailsActivity.showStory(this@DownloadActivity, story, submitted = story.submitted)
+        StoryDetailsActivity.showStory(this@DownloadActivity, story, submitted = story.submitted,
+            sourceScreen = ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens.DOWNLOAD.raw)
     }
 
     /** download actions */

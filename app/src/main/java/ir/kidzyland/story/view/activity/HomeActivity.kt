@@ -129,7 +129,9 @@ class HomeActivity : BaseActivity() {
             onOpenCategory = { category ->
                 StoryListActivity.showList(context = this@HomeActivity, category = category)
             },
-            onShowChallengeList = { ChallengeActivity.showChallenge(this) },
+            onShowChallengeList = {
+                ChallengeActivity.showChallenge(this, isDeepLinkNavigation = true)
+            },
             onOpenBrowser = onOpenBrowser,
             isAppAccessEnabled = appAccessEnabled,
             isLoginEnabled = loginEnabled,

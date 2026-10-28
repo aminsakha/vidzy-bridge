@@ -1,6 +1,7 @@
 package ir.kidzyland.story.util.deeplink
 
 import android.app.Activity
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.view.activity.*
@@ -10,7 +11,9 @@ fun Activity.handleDeepLink(
     link: String,
     onEditProfile: () -> Unit = {},
     onOpenCategory: (CategoryUiModel) -> Unit = {},
-    onShowChallengeList: () -> Unit = { ChallengeActivity.showChallenge(this) },
+    onShowChallengeList: () -> Unit = {
+        ChallengeActivity.showChallenge(this, isDeepLinkNavigation = true)
+    },
     onOpenBrowser: (String) -> Unit = { openUrlInBrowser(it) },
     isAppAccessEnabled: Boolean = true,
     isLoginEnabled: Boolean = true,
@@ -33,7 +36,11 @@ fun Activity.handleDeepLink(
                 destination.exitRedirectUrl,
             )
         is DeepLinkDestination.StoryDetails ->
-            StoryDetailsActivity.showStory(this, destination.productId)
+            StoryDetailsActivity.showStory(
+                this,
+                destination.productId,
+                sourceScreen = AppAnalyticsEvents.SourceScreens.DEEPLINK.raw,
+            )
         is DeepLinkDestination.OpenCategory -> onOpenCategory(destination.toCategoryUiModel())
         DeepLinkDestination.EditProfile -> if (isLoginEnabled) onEditProfile() else onBlockedLogin()
         DeepLinkDestination.Favourites ->
