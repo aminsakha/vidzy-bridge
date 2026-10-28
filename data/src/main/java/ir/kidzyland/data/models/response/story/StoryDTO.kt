@@ -66,10 +66,7 @@ internal fun StoryDTO.toDomain(): Story {
         illustrator = customFields?.illustrator?.value,
         soundDesigner = customFields?.soundDesigner?.value,
         persianName = name.ifBlank { customFields?.persianName?.value },
-        previewImage = galleryImages?.firstOrNull()
-            ?: imageGalleryIds?.firstOrNull()
-            ?: customFields?.previewImage?.value
-            ?: customFields?.coverImage?.value,
+        previewImage = customFields?.previewImage?.value,
         price = customFields?.price?.value,
         studio = customFields?.studio?.value,
         summaryFile = customFields?.summaryFile?.value,
