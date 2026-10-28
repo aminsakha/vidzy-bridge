@@ -8,11 +8,15 @@ object ChallengeDetailContract {
         val detail: ChallengeDetailUiModel? = null,
         val isLoading: Boolean = false,
         val errorMessage: UiText? = null,
+        val dialog: Dialog? = null,
     )
 
     sealed interface Action {
         data object BackClicked : Action
         data object RetryClicked : Action
+        data object StartClicked : Action
+        data object LoginClicked : Action
+        data object DialogDismissed : Action
         data object CountdownFinished : Action
         data object WinnersClicked : Action
         data class StoryClicked(val storyId: Long) : Action
@@ -20,7 +24,11 @@ object ChallengeDetailContract {
 
     sealed interface Effect {
         data object NavigateBack : Effect
+        data object NavigateToLogin : Effect
+        data class NavigateToQuestions(val challengeId: Long) : Effect
         data class NavigateToPlayer(val storyId: Long) : Effect
         data class OpenWinners(val url: String) : Effect
     }
+
+    enum class Dialog { LoginRequired, ChildRequired }
 }

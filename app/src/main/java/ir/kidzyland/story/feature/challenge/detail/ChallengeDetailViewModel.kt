@@ -7,13 +7,17 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.profile.UserType
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.story.feature.challenge.detail.model.ChallengeDetailStatus
 import ir.kidzyland.story.feature.challenge.detail.model.toPresentation
 import ir.kidzyland.story.mapper.toUiText
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = ChallengeDetailViewModel.Factory::class)
@@ -22,9 +26,12 @@ class ChallengeDetailViewModel @AssistedInject constructor(
     private val getChallengeDetail: GetChallengeDetailUseCase,
     private val hasUserParticipated: HasUserParticipatedInChallengeUseCase,
     private val isUserLoggedIn: IsUserLoggedInUseCase,
+    private val getUserProfile: GetUserProfileUseCase,
 ) : MviViewModel<ChallengeDetailContract.State, ChallengeDetailContract.Action, ChallengeDetailContract.Effect>(
     ChallengeDetailContract.State(),
 ) {
+    private var startJob: Job? = null
+
     init {
         loadDetail()
     }
@@ -33,10 +40,32 @@ class ChallengeDetailViewModel @AssistedInject constructor(
         when (action) {
             ChallengeDetailContract.Action.BackClicked -> emitSideEffect(ChallengeDetailContract.Effect.NavigateBack)
             ChallengeDetailContract.Action.RetryClicked -> loadDetail()
+            ChallengeDetailContract.Action.StartClicked -> startChallenge()
+            ChallengeDetailContract.Action.LoginClicked -> openLogin()
+            ChallengeDetailContract.Action.DialogDismissed -> updateUiState { copy(dialog = null) }
             ChallengeDetailContract.Action.CountdownFinished -> finishCountdown()
             ChallengeDetailContract.Action.WinnersClicked -> openWinners()
             is ChallengeDetailContract.Action.StoryClicked -> openStory(action.storyId)
         }
+    }
+
+    private fun startChallenge() {
+        if (uiState.value.isLoading || uiState.value.detail?.status != ChallengeDetailStatus.Active || startJob?.isActive == true) return
+        if (!isUserLoggedIn()) {
+            updateUiState { copy(dialog = ChallengeDetailContract.Dialog.LoginRequired) }
+            return
+        }
+        startJob = viewModelScope.launch {
+            val user = getUserProfile().first()
+            if (user?.userType == UserType.CHILD && user.isAuthorized) {
+                emitSideEffect(ChallengeDetailContract.Effect.NavigateToQuestions(challengeId))
+            } else updateUiState { copy(dialog = ChallengeDetailContract.Dialog.ChildRequired) }
+        }
+    }
+
+    private fun openLogin() {
+        updateUiState { copy(dialog = null) }
+        emitSideEffect(ChallengeDetailContract.Effect.NavigateToLogin)
     }
 
     private fun finishCountdown() {

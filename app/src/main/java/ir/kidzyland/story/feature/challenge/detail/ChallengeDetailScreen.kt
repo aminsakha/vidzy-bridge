@@ -25,6 +25,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.dialog.ParandeConfirmationDialog
+import ir.kidzyland.core.ui.components.dialog.ParandeLoginRequiredDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
@@ -41,6 +43,8 @@ fun ChallengeDetailScreenRoot(
     challengeId: Long,
     onNavigateBack: () -> Unit,
     onNavigateToPlayer: (Long) -> Unit,
+    onNavigateToQuestions: (Long) -> Unit,
+    onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ChallengeDetailViewModel = hiltViewModel<ChallengeDetailViewModel, ChallengeDetailViewModel.Factory>(
         creationCallback = { it.create(challengeId) },
@@ -51,6 +55,8 @@ fun ChallengeDetailScreenRoot(
     CollectSideEffect(viewModel.sideEffect, minActiveState = Lifecycle.State.RESUMED) { effect ->
         when (effect) {
             ChallengeDetailContract.Effect.NavigateBack -> onNavigateBack()
+            ChallengeDetailContract.Effect.NavigateToLogin -> onNavigateToLogin()
+            is ChallengeDetailContract.Effect.NavigateToQuestions -> onNavigateToQuestions(effect.challengeId)
             is ChallengeDetailContract.Effect.NavigateToPlayer -> onNavigateToPlayer(effect.storyId)
             is ChallengeDetailContract.Effect.OpenWinners -> runCatching { uriHandler.openUri(effect.url) }
         }
@@ -102,6 +108,19 @@ private fun ChallengeDetailScreen(
                 }
             }
         }
+    }
+    when (state.dialog) {
+        ChallengeDetailContract.Dialog.LoginRequired -> ParandeLoginRequiredDialog(
+            onLoginClick = { onAction(ChallengeDetailContract.Action.LoginClicked) },
+            onDismissRequest = { onAction(ChallengeDetailContract.Action.DialogDismissed) },
+        )
+        ChallengeDetailContract.Dialog.ChildRequired -> ParandeConfirmationDialog(
+            message = stringResource(R.string.challenge_questions_child_required),
+            confirmText = stringResource(R.string.challenge_questions_understood),
+            onConfirm = { onAction(ChallengeDetailContract.Action.DialogDismissed) },
+            onDismissRequest = { onAction(ChallengeDetailContract.Action.DialogDismissed) },
+        )
+        null -> Unit
     }
 }
 

@@ -176,7 +176,7 @@ private fun ChallengeDetailActions(
         if (showStart) {
             ParandeButton(
                 text = stringResource(R.string.challenge_detail_start),
-                onClick = {},
+                onClick = rememberParandeClickAfterPress({ onAction(ChallengeDetailContract.Action.StartClicked) }),
                 enabled = detail.status == ChallengeDetailStatus.Active,
                 modifier = Modifier.weight(173f),
             )

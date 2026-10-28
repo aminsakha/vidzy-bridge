@@ -12,23 +12,24 @@ data class ChallengeQuestionDTO(
     val options: List<QuestionOptionDTO>? = null,
 )
 
-internal fun ChallengeQuestionDTO.toDomain(): ChallengeQuestion =
-    ChallengeQuestion(
+internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuestion {
+    val questionType = when (type) {
+        "TEXT_BOX" -> QuestionType.TEXT_BOX
+        "TEXT_AREA" -> QuestionType.TEXT_AREA
+        "RADIO" -> QuestionType.RADIO
+        "CHECK_BOX" -> QuestionType.CHECK_BOX
+        "IMAGE_CHOICE" -> QuestionType.IMAGE_CHOICE
+        "FILE" -> QuestionType.FILE
+        else -> QuestionType.NONE
+    }
+    return ChallengeQuestion(
         id = id,
         title = title,
-        type =
-            when (type) {
-                "TEXT_BOX" -> QuestionType.TEXT_BOX
-                "TEXT_AREA" -> QuestionType.TEXT_AREA
-                "RADIO" -> QuestionType.RADIO
-                "CHECK_BOX" -> QuestionType.CHECK_BOX
-                "IMAGE_CHOICE" -> QuestionType.IMAGE_CHOICE
-                "FILE" -> QuestionType.FILE
-                else -> QuestionType.NONE
-            },
-        imageUrl = config?.imageUrl,
+        type = questionType,
+        imageUrl = config?.imageUrl.toImageUrl(imageBaseUrl),
         maxFileSize = config?.maxFileSize,
         limitFileSize = config?.limitFileSize,
-        validator = validator?.toDomain(),
+        validator = validator.toDomain(questionType),
         options = options?.map { it.toDomain(id) },
     )
+}

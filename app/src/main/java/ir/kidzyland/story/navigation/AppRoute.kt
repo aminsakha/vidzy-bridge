@@ -35,6 +35,9 @@ data object ChallengeListRoute : NavKey
 data class ChallengeDetailRoute(val challengeId: Long) : NavKey
 
 @Serializable
+data class ChallengeQuestionsRoute(val challengeId: Long) : NavKey
+
+@Serializable
 data class InteractiveStoryWebRoute(val url: String, val title: String) : NavKey
 
 @Serializable

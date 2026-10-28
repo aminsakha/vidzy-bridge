@@ -10,6 +10,7 @@ import ir.kidzyland.story.feature.allcategories.component.CategoryStoriesPlaceho
 import ir.kidzyland.story.feature.categorystories.CategoryStoriesScreenRoot
 import ir.kidzyland.story.feature.challenge.detail.ChallengeDetailScreenRoot
 import ir.kidzyland.story.feature.challenge.list.ChallengeListScreenRoot
+import ir.kidzyland.story.feature.challenge.questions.ChallengeQuestionsScreenRoot
 import ir.kidzyland.story.feature.characterstories.CharacterStoriesScreenRoot
 import ir.kidzyland.story.feature.home.HomeScreenRoot
 import ir.kidzyland.story.feature.info.InfoPageType
@@ -56,6 +57,14 @@ internal fun parandeEntryProvider(
             challengeId = route.challengeId,
             onNavigateBack = { backStack.popFrom(route) },
             onNavigateToPlayer = { backStack.pushFrom(route, PlayerRoute(it)) },
+            onNavigateToQuestions = { backStack.pushFrom(route, ChallengeQuestionsRoute(it)) },
+            onNavigateToLogin = { backStack.pushFrom(route, PhoneNumberRoute) },
+        )
+    }
+    entry<ChallengeQuestionsRoute> { route ->
+        ChallengeQuestionsScreenRoot(
+            challengeId = route.challengeId,
+            onNavigateBack = { backStack.popFrom(route) },
         )
     }
     entry<InteractiveStoriesRoute> {

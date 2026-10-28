@@ -111,4 +111,19 @@
     <string name="challenge_detail_hours">ساعت</string>
     <string name="challenge_detail_minutes">دقیقه</string>
     <string name="challenge_detail_seconds">ثانیه</string>
+    <string name="challenge_questions_write">نوشتن</string>
+    <string name="challenge_questions_next">بعدی</string>
+    <string name="challenge_questions_previous">قبلی</string>
+    <string name="challenge_questions_back">برگشت</string>
+    <string name="challenge_questions_required">اول پاسخت رو بنویس.</string>
+    <string name="challenge_questions_min_length">پاسخت باید حداقل %1$d حرف داشته باشه.</string>
+    <string name="challenge_questions_invalid">پاسخت رو بررسی کن و دوباره بنویس.</string>
+    <string name="challenge_questions_empty">هنوز سوالی برای این مسابقه آماده نشده.</string>
+    <string name="challenge_questions_unavailable">این سوال‌ها هنوز در این نسخه قابل پاسخ‌دادن نیستن.</string>
+    <string name="challenge_questions_child_required">برای شرکت در مسابقه، باید با حساب کودک تأییدشده وارد شده باشی.</string>
+    <string name="challenge_questions_understood">متوجه شدم</string>
+    <string name="challenge_questions_exit_title">می‌خوای مسابقه رو نیمه‌کاره رها کنی؟</string>
+    <string name="challenge_questions_exit_description">اگه خارج بشی، باید سوال‌ها رو از اول جواب بدی.</string>
+    <string name="challenge_questions_exit">خروج</string>
+    <string name="challenge_questions_stay">فعلا نه</string>
 </resources>
