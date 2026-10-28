@@ -75,6 +75,13 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
             val detailResult = detailRequest.await()
             val error = (detailResult as? Result.Error)?.error ?: (questionsResult as? Result.Error)?.error
             if (error != null) {
+                if (detailResult is Result.Success && error == Error.WrongFormat) {
+                    updateUiState {
+                        copy(title = detailResult.data.name.orEmpty(), isQuestionsLoading = false,
+                            unavailableMessage = UiText.StringResource(R.string.challenge_questions_unavailable))
+                    }
+                    return@launch
+                }
                 updateUiState { copy(isQuestionsLoading = false, errorMessage = error.toUiText()) }
                 sendEvent(AppAnalyticsEvents.ChallengeError(error.message ?: error.javaClass.simpleName))
                 return@launch

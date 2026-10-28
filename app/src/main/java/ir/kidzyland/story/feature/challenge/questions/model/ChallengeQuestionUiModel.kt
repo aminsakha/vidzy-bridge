@@ -25,11 +25,8 @@ data class ChallengeQuestionUiModel(
 
 internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionUiModel? {
     val question = ChallengeQuestionUiModel(id, title, type, imageUrl, validator)
-    val maximum = question.maxLength
-    val minimum = validator?.minLength ?: 0
     if (id <= 0L || type !in setOf(QuestionType.TEXT_BOX, QuestionType.TEXT_AREA) ||
-        options.orEmpty().size > 1 || maximum <= 0 || minimum !in 0..maximum ||
-        validator?.regex?.takeIf(String::isNotBlank)?.let { runCatching { Regex(it) }.isFailure } == true
+        options.orEmpty().size > 1
     ) return null
 
     return question

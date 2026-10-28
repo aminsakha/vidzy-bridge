@@ -12,7 +12,7 @@ data class ChallengeQuestionDTO(
     val options: List<QuestionOptionDTO>? = null,
 )
 
-internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuestion {
+internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuestion? {
     val questionType = when (type) {
         "TEXT_BOX" -> QuestionType.TEXT_BOX
         "TEXT_AREA" -> QuestionType.TEXT_AREA
@@ -22,6 +22,14 @@ internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuest
         "FILE" -> QuestionType.FILE
         else -> QuestionType.NONE
     }
+    val rules = validator.toDomain(questionType)
+    if (questionType == QuestionType.TEXT_BOX || questionType == QuestionType.TEXT_AREA) {
+        val maximum = rules?.maxLength ?: return null
+        val minimum = rules.minLength ?: 0
+        if (maximum <= 0 || minimum !in 0..maximum ||
+            rules.regex?.takeIf(String::isNotBlank)?.let { runCatching { Regex(it) }.isFailure } == true
+        ) return null
+    }
     return ChallengeQuestion(
         id = id,
         title = title,
@@ -29,7 +37,7 @@ internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuest
         imageUrl = config?.imageUrl.toImageUrl(imageBaseUrl),
         maxFileSize = config?.maxFileSize,
         limitFileSize = config?.limitFileSize,
-        validator = validator.toDomain(questionType),
+        validator = rules,
         options = options?.map { it.toDomain(id) },
     )
 }
