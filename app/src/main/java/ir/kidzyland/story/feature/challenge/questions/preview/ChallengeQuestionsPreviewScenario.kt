@@ -51,7 +51,7 @@ internal fun textQuestionScenarios(question: ChallengeQuestionUiModel, answer: S
             questions = questions.map { it.copy(validator = ChallengeQuestionValidator(maxLength = 50)) },
             answers = mapOf(1L to AnswerDraft.Text(answer.take(50))),
         )),
-        ChallengeQuestionsPreviewScenario("بارگذاری", ChallengeQuestionsContract.State()),
+        ChallengeQuestionsPreviewScenario("بارگذاری", ChallengeQuestionsContract.State(isQuestionsLoading = true)),
         ChallengeQuestionsPreviewScenario("خطا و تلاش دوباره", ChallengeQuestionsContract.State(
             isQuestionsLoading = false,
             errorMessage = UiText.StringResource(R.string.error_no_network),

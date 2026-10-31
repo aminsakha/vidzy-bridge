@@ -33,10 +33,11 @@ import ir.kidzyland.story.feature.challenge.questions.component.ChallengeQuestio
 @Composable
 fun ChallengeQuestionsScreenRoot(
     challengeId: Long,
+    challengeTitle: String,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ChallengeQuestionsViewModel = hiltViewModel<ChallengeQuestionsViewModel, ChallengeQuestionsViewModel.Factory>(
-        creationCallback = { it.create(challengeId) },
+        creationCallback = { it.create(challengeId, challengeTitle) },
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

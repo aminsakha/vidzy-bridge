@@ -57,13 +57,14 @@ internal fun parandeEntryProvider(
             challengeId = route.challengeId,
             onNavigateBack = { backStack.popFrom(route) },
             onNavigateToPlayer = { backStack.pushFrom(route, PlayerRoute(it)) },
-            onNavigateToQuestions = { backStack.pushFrom(route, ChallengeQuestionsRoute(it)) },
+            onNavigateToQuestions = { id, title -> backStack.pushFrom(route, ChallengeQuestionsRoute(id, title)) },
             onNavigateToLogin = { backStack.pushFrom(route, PhoneNumberRoute) },
         )
     }
     entry<ChallengeQuestionsRoute> { route ->
         ChallengeQuestionsScreenRoot(
             challengeId = route.challengeId,
+            challengeTitle = route.challengeTitle,
             onNavigateBack = { backStack.popFrom(route) },
         )
     }

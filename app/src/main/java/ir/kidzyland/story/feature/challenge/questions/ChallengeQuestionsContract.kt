@@ -10,7 +10,7 @@ object ChallengeQuestionsContract {
         val questions: List<ChallengeQuestionUiModel> = emptyList(),
         val currentQuestionIndex: Int = 0,
         val answers: Map<Long, AnswerDraft> = emptyMap(),
-        val isQuestionsLoading: Boolean = true,
+        val isQuestionsLoading: Boolean = false,
         val errorMessage: UiText? = null,
         val unavailableMessage: UiText? = null,
         val validationError: UiText? = null,

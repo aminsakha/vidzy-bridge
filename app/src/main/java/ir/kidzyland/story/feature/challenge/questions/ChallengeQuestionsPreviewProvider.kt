@@ -36,7 +36,7 @@ internal class ChallengeQuestionsPreviewProvider : PreviewParameterProvider<Chal
         )),
         ChallengeQuestionsPreviewScenario("آخرین سوال ـ بدون ارسال", content.copy(currentQuestionIndex = 2)),
         ChallengeQuestionsPreviewScenario("یک سوال", content.copy(questions = questions.take(1))),
-        ChallengeQuestionsPreviewScenario("بارگذاری", ChallengeQuestionsContract.State()),
+        ChallengeQuestionsPreviewScenario("بارگذاری", ChallengeQuestionsContract.State(isQuestionsLoading = true)),
         ChallengeQuestionsPreviewScenario("خطا و تلاش دوباره", content.copy(errorMessage = UiText.StringResource(R.string.error_no_network))),
         ChallengeQuestionsPreviewScenario("بدون سوال", content.copy(questions = emptyList())),
         ChallengeQuestionsPreviewScenario("نوع سوال پشتیبانی‌نشده", content.copy(unavailableMessage = UiText.StringResource(R.string.challenge_questions_unavailable))),

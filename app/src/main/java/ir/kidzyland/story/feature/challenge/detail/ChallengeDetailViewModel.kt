@@ -48,7 +48,8 @@ class ChallengeDetailViewModel @AssistedInject constructor(
     }
 
     private fun startChallenge() {
-        if (uiState.value.isLoading || uiState.value.detail?.status != ChallengeDetailStatus.Active || startJob?.isActive == true) return
+        val detail = uiState.value.detail ?: return
+        if (uiState.value.isLoading || detail.status != ChallengeDetailStatus.Active || startJob?.isActive == true) return
         if (!isUserLoggedIn()) {
             updateUiState { copy(dialog = ChallengeDetailContract.Dialog.LoginRequired) }
             return
@@ -56,7 +57,7 @@ class ChallengeDetailViewModel @AssistedInject constructor(
         startJob = viewModelScope.launch {
 //            val user = getUserProfile().first()
 //            if (user?.userType == UserType.CHILD && user.isAuthorized) {
-                emitSideEffect(ChallengeDetailContract.Effect.NavigateToQuestions(challengeId))
+                emitSideEffect(ChallengeDetailContract.Effect.NavigateToQuestions(challengeId, detail.title))
 //            } else
               //  updateUiState { copy(dialog = ChallengeDetailContract.Dialog.ChildRequired) }
         }

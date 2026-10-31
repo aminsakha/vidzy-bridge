@@ -14,37 +14,29 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.challenge.QuestionType
-import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
 import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
 import ir.kidzyland.domain.usecases.challenge.ValidateChallengeAnswerUseCase
-import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.challenge.questions.model.AnswerDraft
 import ir.kidzyland.story.feature.challenge.questions.model.ChallengeQuestionUiModel
 import ir.kidzyland.story.feature.challenge.questions.model.toPresentation
 import ir.kidzyland.story.mapper.toUiText
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = ChallengeQuestionsViewModel.Factory::class)
 class ChallengeQuestionsViewModel @AssistedInject constructor(
     @Assisted private val challengeId: Long,
+    @Assisted challengeTitle: String,
     private val savedStateHandle: SavedStateHandle,
     private val getQuestions: GetChallengeQuestionsUseCase,
-    private val getDetail: GetChallengeDetailUseCase,
-    private val getUserProfile: GetUserProfileUseCase,
     private val validateAnswer: ValidateChallengeAnswerUseCase,
     private val submitAnswer: SubmitAnswerUseCase,
     private val sendEvent: ISendEventUseCase,
 ) : MviViewModel<ChallengeQuestionsContract.State, ChallengeQuestionsContract.Action, ChallengeQuestionsContract.Effect>(
-    ChallengeQuestionsContract.State(),
+    ChallengeQuestionsContract.State(title = challengeTitle),
 ) {
-    private var loadJob: Job? = null
-    private var userId: Long? = null
-
     init {
         loadQuestions()
     }
@@ -62,23 +54,15 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
     }
 
     private fun loadQuestions() {
-        if (loadJob?.isActive == true) return
+        if (uiState.value.isQuestionsLoading) return
         updateUiState { copy(isQuestionsLoading = true, errorMessage = null, unavailableMessage = null) }
-        loadJob = viewModelScope.launch {
-            val currentUserId = getUserProfile().first()?.ssoId
-            if (userId != null && userId != currentUserId) {
-                savedStateHandle.remove<Bundle>("answers")
-                updateUiState { copy(answers = emptyMap(), currentQuestionIndex = 0) }
-            }
-            userId = currentUserId
-            val detailRequest = async { getDetail(challengeId) }
+        viewModelScope.launch {
             val questionsResult = getQuestions(challengeId)
-            val detailResult = detailRequest.await()
-            val error = (detailResult as? Result.Error)?.error ?: (questionsResult as? Result.Error)?.error
+            val error = (questionsResult as? Result.Error)?.error
             if (error != null) {
-                if (detailResult is Result.Success && error == Error.WrongFormat) {
+                if (error == Error.WrongFormat) {
                     updateUiState {
-                        copy(title = detailResult.data.name.orEmpty(), isQuestionsLoading = false,
+                        copy(isQuestionsLoading = false,
                             unavailableMessage = UiText.StringResource(R.string.challenge_questions_unavailable))
                     }
                     return@launch
@@ -87,37 +71,38 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
                 sendEvent(AppAnalyticsEvents.ChallengeError(error.message ?: error.javaClass.simpleName))
                 return@launch
             }
-            val detail = (detailResult as Result.Success).data
             val questions = (questionsResult as Result.Success).data.map { it.toPresentation() }
-            if (detail.expired || (!detail.started && (detail.fromDateTime <= 0 || System.currentTimeMillis() < detail.fromDateTime)) ||
-                questions.any { it.type != QuestionType.TEXT_BOX && it.type != QuestionType.TEXT_AREA }
-            ) {
+            if (questions.any { it.type !in QuestionType.entries }) {
                 updateUiState {
-                    copy(title = detail.name.orEmpty(), isQuestionsLoading = false,
+                    copy(isQuestionsLoading = false,
                         unavailableMessage = UiText.StringResource(R.string.challenge_questions_unavailable))
                 }
                 return@launch
             }
-            val restored = savedStateHandle.get<Bundle>("answers")?.takeIf {
-                currentUserId != null && it.getLong("userId") == currentUserId && it.getLong("challengeId") == challengeId
-            }
-            val answers = questions.mapNotNull { question ->
-                val answer = restored?.getBundle(question.id.toString())
-                answer?.getString("value")?.takeIf { answer.getString("type") == question.type.name }?.let {
-                    question.id to AnswerDraft.Text(it.take(question.maxLength))
-                }
-            }.toMap()
-            val index = questions.indexOfFirst { it.id == restored?.getLong("questionId") }.coerceAtLeast(0)
-            updateUiState {
-                copy(title = detail.name.orEmpty(), questions = questions, answers = answers,
-                    currentQuestionIndex = index, isQuestionsLoading = false,
-                    validationError = questions.getOrNull(index)?.let { question ->
-                        answers[question.id]?.let { validationError(question, it.value) }
-                    })
-            }
-            saveAnswers()
-            if (restored == null) sendQuestionEvent()
+            restoreAnswers(questions)
         }
+    }
+
+    private fun restoreAnswers(questions: List<ChallengeQuestionUiModel>) {
+        val restored = savedStateHandle.get<Bundle>("answers")?.takeIf {
+            it.getLong("challengeId") == challengeId
+        }
+        val answers = questions.mapNotNull { question ->
+            val answer = restored?.getBundle(question.id.toString())
+            answer?.getString("value")?.takeIf { answer.getString("type") == question.type.name }?.let {
+                question.id to AnswerDraft.Text(it.take(question.maxLength))
+            }
+        }.toMap()
+        val index = questions.indexOfFirst { it.id == restored?.getLong("questionId") }.coerceAtLeast(0)
+        updateUiState {
+            copy(questions = questions, answers = answers,
+                currentQuestionIndex = index, isQuestionsLoading = false,
+                validationError = questions.getOrNull(index)?.let { question ->
+                    answers[question.id]?.let { validationError(question, it.value) }
+                })
+        }
+        saveAnswers()
+        if (restored == null) sendQuestionEvent()
     }
 
     private fun changeText(questionId: Long, value: String) {
@@ -167,7 +152,6 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
     private fun saveAnswers() {
         val state = uiState.value
         savedStateHandle["answers"] = Bundle().apply {
-            putLong("userId", userId ?: return)
             putLong("challengeId", challengeId)
             state.currentQuestion?.id?.let { putLong("questionId", it) }
             state.answers.forEach { (id, draft) ->
@@ -188,7 +172,7 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
     }
 
     private fun exit() {
-        loadJob?.cancel()
+        viewModelScope.coroutineContext.cancelChildren()
         savedStateHandle.remove<Bundle>("answers")
         updateUiState { copy(answers = emptyMap(), showExitConfirmation = false) }
         emitSideEffect(ChallengeQuestionsContract.Effect.NavigateBack)
@@ -202,6 +186,6 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(challengeId: Long): ChallengeQuestionsViewModel
+        fun create(challengeId: Long, challengeTitle: String): ChallengeQuestionsViewModel
     }
 }

@@ -43,7 +43,7 @@ fun ChallengeDetailScreenRoot(
     challengeId: Long,
     onNavigateBack: () -> Unit,
     onNavigateToPlayer: (Long) -> Unit,
-    onNavigateToQuestions: (Long) -> Unit,
+    onNavigateToQuestions: (Long, String) -> Unit,
     onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ChallengeDetailViewModel = hiltViewModel<ChallengeDetailViewModel, ChallengeDetailViewModel.Factory>(
@@ -56,7 +56,7 @@ fun ChallengeDetailScreenRoot(
         when (effect) {
             ChallengeDetailContract.Effect.NavigateBack -> onNavigateBack()
             ChallengeDetailContract.Effect.NavigateToLogin -> onNavigateToLogin()
-            is ChallengeDetailContract.Effect.NavigateToQuestions -> onNavigateToQuestions(effect.challengeId)
+            is ChallengeDetailContract.Effect.NavigateToQuestions -> onNavigateToQuestions(effect.challengeId, effect.challengeTitle)
             is ChallengeDetailContract.Effect.NavigateToPlayer -> onNavigateToPlayer(effect.storyId)
             is ChallengeDetailContract.Effect.OpenWinners -> runCatching { uriHandler.openUri(effect.url) }
         }

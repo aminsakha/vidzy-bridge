@@ -25,7 +25,7 @@ object ChallengeDetailContract {
     sealed interface Effect {
         data object NavigateBack : Effect
         data object NavigateToLogin : Effect
-        data class NavigateToQuestions(val challengeId: Long) : Effect
+        data class NavigateToQuestions(val challengeId: Long, val challengeTitle: String) : Effect
         data class NavigateToPlayer(val storyId: Long) : Effect
         data class OpenWinners(val url: String) : Effect
     }
