@@ -13,8 +13,8 @@ internal data class ChallengeQuestionsPreviewScenario(val name: String, val stat
 internal class ChallengeQuestionsPreviewProvider : PreviewParameterProvider<ChallengeQuestionsPreviewScenario> {
     private val questions = listOf(
         ChallengeQuestionUiModel(1, "او کیست و چه کرد؟", QuestionType.TEXT_BOX, validator = ChallengeQuestionValidator(maxLength = 50)),
-        ChallengeQuestionUiModel(2, "اگه جای شخصیت قصه بودی، چیکار می‌کردی؟", QuestionType.TEXT_AREA),
-        ChallengeQuestionUiModel(3, "کدوم بخش قصه رو بیشتر دوست داشتی؟", QuestionType.TEXT_BOX),
+        ChallengeQuestionUiModel(2, "اگه جای شخصیت قصه بودی، چیکار می‌کردی؟", QuestionType.TEXT_AREA, validator = ChallengeQuestionValidator(maxLength = 500)),
+        ChallengeQuestionUiModel(3, "کدوم بخش قصه رو بیشتر دوست داشتی؟", QuestionType.TEXT_BOX, validator = ChallengeQuestionValidator(maxLength = 45)),
     )
     private val content = ChallengeQuestionsContract.State(
         title = "مسابقه قصه‌گویی",

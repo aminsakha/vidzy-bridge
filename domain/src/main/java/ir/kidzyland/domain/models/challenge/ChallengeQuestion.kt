@@ -9,4 +9,15 @@ data class ChallengeQuestion(
     val limitFileSize: Boolean? = null,
     val validator: ChallengeQuestionValidator? = null,
     val options: List<QuestionOption>? = null,
-)
+) {
+    val maxLength: Int get() = validator?.maxLength ?: 0
+
+    val isValid: Boolean
+        get() = id > 0L && when (type) {
+            QuestionType.TEXT_BOX, QuestionType.TEXT_AREA ->
+                options.orEmpty().size <= 1 && maxLength > 0 &&
+                    (validator?.minLength ?: 0) in 0..maxLength &&
+                    validator?.regex?.takeIf(String::isNotBlank)?.let { runCatching { Regex(it) }.isSuccess } != false
+            else -> true
+        }
+}

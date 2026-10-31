@@ -13,6 +13,7 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.challenge.QuestionType
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
 import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
@@ -89,7 +90,7 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
             val detail = (detailResult as Result.Success).data
             val questions = (questionsResult as Result.Success).data.map { it.toPresentation() }
             if (detail.expired || (!detail.started && (detail.fromDateTime <= 0 || System.currentTimeMillis() < detail.fromDateTime)) ||
-                questions.any { it == null } || questions.map { it?.id }.distinct().size != questions.size
+                questions.any { it.type != QuestionType.TEXT_BOX && it.type != QuestionType.TEXT_AREA }
             ) {
                 updateUiState {
                     copy(title = detail.name.orEmpty(), isQuestionsLoading = false,
@@ -97,21 +98,20 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
                 }
                 return@launch
             }
-            val available = questions.filterNotNull()
             val restored = savedStateHandle.get<Bundle>("answers")?.takeIf {
                 currentUserId != null && it.getLong("userId") == currentUserId && it.getLong("challengeId") == challengeId
             }
-            val answers = available.mapNotNull { question ->
+            val answers = questions.mapNotNull { question ->
                 val answer = restored?.getBundle(question.id.toString())
                 answer?.getString("value")?.takeIf { answer.getString("type") == question.type.name }?.let {
                     question.id to AnswerDraft.Text(it.take(question.maxLength))
                 }
             }.toMap()
-            val index = available.indexOfFirst { it.id == restored?.getLong("questionId") }.coerceAtLeast(0)
+            val index = questions.indexOfFirst { it.id == restored?.getLong("questionId") }.coerceAtLeast(0)
             updateUiState {
-                copy(title = detail.name.orEmpty(), questions = available, answers = answers,
+                copy(title = detail.name.orEmpty(), questions = questions, answers = answers,
                     currentQuestionIndex = index, isQuestionsLoading = false,
-                    validationError = available.getOrNull(index)?.let { question ->
+                    validationError = questions.getOrNull(index)?.let { question ->
                         answers[question.id]?.let { validationError(question, it.value) }
                     })
             }

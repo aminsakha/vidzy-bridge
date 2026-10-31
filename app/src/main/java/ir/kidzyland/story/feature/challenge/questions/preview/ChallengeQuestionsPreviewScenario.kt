@@ -35,12 +35,12 @@ internal fun textQuestionScenarios(question: ChallengeQuestionUiModel, answer: S
             validationError = UiText.StringResource(R.string.challenge_questions_required),
         )),
         ChallengeQuestionsPreviewScenario("کمتر از حداقل مجاز", content.copy(
-            questions = questions.map { it.copy(validator = ChallengeQuestionValidator(minLength = 5)) },
+            questions = questions.map { it.copy(validator = ChallengeQuestionValidator(minLength = 5, maxLength = question.maxLength)) },
             answers = mapOf(1L to AnswerDraft.Text("من")),
             validationError = UiText.StringResource(R.string.challenge_questions_min_length, 5),
         )),
         ChallengeQuestionsPreviewScenario("قالب پاسخ نامعتبر", content.copy(
-            questions = questions.map { it.copy(validator = ChallengeQuestionValidator(regex = "[آ-ی ]+")) },
+            questions = questions.map { it.copy(validator = ChallengeQuestionValidator(regex = "[آ-ی ]+", maxLength = question.maxLength)) },
             answers = mapOf(1L to AnswerDraft.Text("۱۲۳")),
             validationError = UiText.StringResource(R.string.challenge_questions_invalid),
         )),

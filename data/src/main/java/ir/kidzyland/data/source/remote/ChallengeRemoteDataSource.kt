@@ -87,16 +87,10 @@ constructor(
             if (response.body.result == null) return Result.Error(Error.Unknown)
         }
         if (response is NetworkResponse.SuccessWithOutBody) return Result.Error(Error.Unknown)
-        val result = response.mapEntitiesAllowEmpty(
+        return response.mapEntitiesAllowEmpty(
             getList = { it.result },
             mapItem = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
         )
-        return when (result) {
-            is Result.Success -> if (result.data.any { it == null }) {
-                Result.Error(Error.WrongFormat)
-            } else Result.Success(result.data.filterNotNull())
-            is Result.Error -> result
-        }
     }
 
     suspend fun submitAnswers(answers: ChallengeAnswer): Result<String> {
