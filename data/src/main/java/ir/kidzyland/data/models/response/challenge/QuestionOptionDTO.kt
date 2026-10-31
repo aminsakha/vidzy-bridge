@@ -10,13 +10,18 @@ data class QuestionOptionDTO(
     val config: ConfigDTO? = null,
 )
 
-internal fun QuestionOptionDTO.toDomain(questionId: Long): QuestionOption =
+internal fun QuestionOptionDTO.toDomain(
+    questionId: Long,
+    imageBaseUrl: String? = null,
+): QuestionOption =
     QuestionOption(
         id = id,
         title = title,
         type = type,
         order = order,
-        imageUrl = config?.imageUrl,
+        imageUrl =
+            if (imageBaseUrl != null) config?.imageUrl.toImageUrl(imageBaseUrl)
+            else config?.imageUrl,
         maxFileSize = config?.maxFileSize,
         limitFileSize = config?.limitFileSize,
         questionId = questionId,

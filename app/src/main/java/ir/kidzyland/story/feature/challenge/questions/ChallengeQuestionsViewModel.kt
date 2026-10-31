@@ -38,10 +38,10 @@ constructor(
     private val sendEvent: ISendEventUseCase,
 ) :
     MviViewModel<
-            ChallengeQuestionsContract.State,
-            ChallengeQuestionsContract.Action,
-            ChallengeQuestionsContract.Effect,
-            >(ChallengeQuestionsContract.State(title = challengeTitle)) {
+        ChallengeQuestionsContract.State,
+        ChallengeQuestionsContract.Action,
+        ChallengeQuestionsContract.Effect,
+    >(ChallengeQuestionsContract.State(title = challengeTitle)) {
     init {
         loadQuestions()
     }
@@ -125,12 +125,13 @@ constructor(
                                 }
 
                             QuestionType.RADIO,
-                            QuestionType.CHECK_BOX -> {
+                            QuestionType.CHECK_BOX,
+                            QuestionType.IMAGE_CHOICE -> {
                                 val ids = answer.getLongArray("options")?.toSet().orEmpty()
                                 val validIds = question.options.map { it.id }.filter { it in ids }
                                 AnswerDraft.Choice(
                                     (if (question.type == QuestionType.RADIO) validIds.take(1)
-                                    else validIds)
+                                        else validIds)
                                         .toSet()
                                 )
                             }
@@ -175,13 +176,18 @@ constructor(
         val state = uiState.value
         val question = state.currentQuestion?.takeIf { it.id == questionId } ?: return
         if (state.isQuestionsLoading || question.options.none { it.id == optionId }) return
-        if (question.type != QuestionType.RADIO && question.type != QuestionType.CHECK_BOX) return
+        if (
+            question.type !in
+                listOf(QuestionType.RADIO, QuestionType.CHECK_BOX, QuestionType.IMAGE_CHOICE)
+        )
+            return
         val selectedIds = (state.answers[questionId] as? AnswerDraft.Choice)?.optionIds.orEmpty()
-        val updatedIds = when {
-            question.type == QuestionType.RADIO -> setOf(optionId)
-            optionId in selectedIds -> selectedIds - optionId
-            else -> selectedIds + optionId
-        }
+        val updatedIds =
+            when {
+                question.type == QuestionType.RADIO -> setOf(optionId)
+                optionId in selectedIds -> selectedIds - optionId
+                else -> selectedIds + optionId
+            }
         val draft = AnswerDraft.Choice(updatedIds)
         updateUiState {
             copy(
@@ -207,8 +213,8 @@ constructor(
         val state = uiState.value
         if (
             state.isQuestionsLoading ||
-            state.currentQuestion?.id != questionId ||
-            state.currentQuestionIndex <= 0
+                state.currentQuestion?.id != questionId ||
+                state.currentQuestionIndex <= 0
         )
             return
         selectQuestion(state.currentQuestionIndex - 1)
@@ -288,7 +294,8 @@ constructor(
         val type =
             when (state.currentQuestion?.type) {
                 QuestionType.RADIO,
-                QuestionType.CHECK_BOX -> "multiple_choice"
+                QuestionType.CHECK_BOX,
+                QuestionType.IMAGE_CHOICE -> "multiple_choice"
 
                 else -> "text"
             }

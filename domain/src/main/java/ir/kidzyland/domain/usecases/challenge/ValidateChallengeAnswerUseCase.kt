@@ -31,7 +31,8 @@ class ValidateChallengeAnswerUseCase @Inject constructor() {
                 }
             }
             QuestionType.RADIO,
-            QuestionType.CHECK_BOX ->
+            QuestionType.CHECK_BOX,
+            QuestionType.IMAGE_CHOICE ->
                 when {
                     selectedOptionIds.isEmpty() -> Error.Empty
                     type == QuestionType.RADIO && selectedOptionIds.size != 1 -> Error.WrongFormat

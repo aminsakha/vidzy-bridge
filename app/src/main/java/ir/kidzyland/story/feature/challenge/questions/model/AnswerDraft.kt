@@ -7,3 +7,9 @@ sealed interface AnswerDraft {
 
     data class Choice(val optionIds: Set<Long>) : AnswerDraft
 }
+
+internal fun AnswerDraft.toDomain(questionId: Long): List<ChallengeAnswerItem> =
+    when (this) {
+        is AnswerDraft.Text -> listOf(value)
+        is AnswerDraft.Choice -> optionIds.map(Long::toString)
+    }.map { ChallengeAnswerItem(questionId, it) }

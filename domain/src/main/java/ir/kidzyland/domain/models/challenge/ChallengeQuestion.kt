@@ -26,7 +26,8 @@ data class ChallengeQuestion(
                                 runCatching { Regex(it) }.isSuccess
                             } != false
                     QuestionType.RADIO,
-                    QuestionType.CHECK_BOX ->
+                    QuestionType.CHECK_BOX,
+                    QuestionType.IMAGE_CHOICE ->
                         !options.isNullOrEmpty() &&
                             options.map { it.id }.distinct().size == options.size
                     else -> true

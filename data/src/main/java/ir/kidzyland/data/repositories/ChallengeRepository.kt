@@ -1,7 +1,7 @@
 package ir.kidzyland.data.repositories
 
-import androidx.paging.PagingData
 import android.content.Context
+import androidx.paging.PagingData
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.ChallengeRemoteDataSource
@@ -10,9 +10,8 @@ import ir.kidzyland.domain.models.PodSpaceUploadFile
 import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
-import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator
-import ir.kidzyland.domain.models.challenge.QuestionType
 import ir.kidzyland.domain.models.challenge.QuestionOption
+import ir.kidzyland.domain.models.challenge.QuestionType
 import ir.kidzyland.domain.repositories.IChallengeRepository
 import kotlinx.coroutines.flow.Flow
 import java.io.File
@@ -64,7 +63,6 @@ constructor(
             type = QuestionType.TEXT_AREA,
             validator = ChallengeQuestionValidator(minLength = 20, maxLength = 500),
         ),
-        */
         ChallengeQuestion(
             id = 5L,
             title = "دال برای پیدا کردن راه خانه بهتره اول چه کار کنه؟ یک جواب رو انتخاب کن.",
@@ -79,7 +77,6 @@ constructor(
                 QuestionOption(id = 501L + index, questionId = 5L, title = title, type = "RADIO", order = index)
             },
         ),
-        /*
         ChallengeQuestion(
             id = 6L,
             title = "کدوم کارها به دوستی دال و درناها کمک می‌کنه؟ می‌تونی چند جواب رو انتخاب کنی.",
@@ -96,6 +93,21 @@ constructor(
             },
         ),
         */
+        ChallengeQuestion(
+            id = 7L,
+            title = "دوست داری قصه بعدی توی کدوم تصویر اتفاق بیفته؟ می‌تونی چند تصویر رو انتخاب کنی.",
+            type = QuestionType.IMAGE_CHOICE,
+            options = listOf("parande1", "parande2", "parande3", "parande4").mapIndexed { index, seed ->
+                QuestionOption(
+                    id = 701L + index,
+                    questionId = 7L,
+                    title = "تصویر ${index + 1}",
+                    type = "IMAGE_CHOICE",
+                    order = index,
+                    imageUrl = "https://api.dicebear.com/9.x/bottts/png?seed=$seed&size=512",
+                )
+            },
+        ),
     )
 
     override suspend fun submitAnswers(answers: ChallengeAnswer): Result<String> = requireLogin {

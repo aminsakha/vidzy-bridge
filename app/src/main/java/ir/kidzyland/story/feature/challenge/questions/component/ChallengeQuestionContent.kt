@@ -173,6 +173,26 @@ internal fun ChallengeQuestionContent(
                                         )
                                     },
                                 )
+                            QuestionType.IMAGE_CHOICE ->
+                                ChallengeImageChoiceAnswer(
+                                    options = question.options,
+                                    selectedIds =
+                                        (state.answers[question.id] as? AnswerDraft.Choice)
+                                            ?.optionIds
+                                            .orEmpty(),
+                                    error =
+                                        state.validationError.takeIf {
+                                            state.currentQuestion?.id == question.id
+                                        },
+                                    onOptionClick = {
+                                        onAction(
+                                            ChallengeQuestionsContract.Action.OptionClicked(
+                                                question.id,
+                                                it,
+                                            )
+                                        )
+                                    },
+                                )
                             else -> Unit
                         }
                     }

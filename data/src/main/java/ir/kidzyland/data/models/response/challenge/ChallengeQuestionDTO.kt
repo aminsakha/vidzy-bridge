@@ -13,15 +13,16 @@ data class ChallengeQuestionDTO(
 )
 
 internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuestion {
-    val questionType = when (type) {
-        "TEXT_BOX" -> QuestionType.TEXT_BOX
-        "TEXT_AREA" -> QuestionType.TEXT_AREA
-        "RADIO" -> QuestionType.RADIO
-        "CHECK_BOX" -> QuestionType.CHECK_BOX
-        "IMAGE_CHOICE" -> QuestionType.IMAGE_CHOICE
-        "FILE" -> QuestionType.FILE
-        else -> QuestionType.NONE
-    }
+    val questionType =
+        when (type) {
+            "TEXT_BOX" -> QuestionType.TEXT_BOX
+            "TEXT_AREA" -> QuestionType.TEXT_AREA
+            "RADIO" -> QuestionType.RADIO
+            "CHECK_BOX" -> QuestionType.CHECK_BOX
+            "IMAGE_CHOICE" -> QuestionType.IMAGE_CHOICE
+            "FILE" -> QuestionType.FILE
+            else -> QuestionType.NONE
+        }
     val rules = validator.toDomain(questionType)
     return ChallengeQuestion(
         id = id,
@@ -31,6 +32,9 @@ internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuest
         maxFileSize = config?.maxFileSize,
         limitFileSize = config?.limitFileSize,
         validator = rules,
-        options = options?.map { it.toDomain(id) },
+        options =
+            options?.map {
+                it.toDomain(id, imageBaseUrl.takeIf { questionType == QuestionType.IMAGE_CHOICE })
+            },
     )
 }
