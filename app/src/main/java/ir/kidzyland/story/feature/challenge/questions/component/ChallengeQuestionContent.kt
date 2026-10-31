@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,18 +70,25 @@ internal fun ChallengeQuestionContent(
     Column(Modifier.fillMaxSize().verticalScroll(scrollState).padding(horizontal = 24.dp)) {
         ParandeProgress(
             progress = state.currentQuestionIndex.toFloat() / state.questions.size,
-            modifier = Modifier.padding(top = 16.dp).fillMaxWidth().height(24.dp).padding(horizontal = 8.dp),
+            modifier =
+                Modifier.padding(top = 16.dp)
+                    .fillMaxWidth()
+                    .height(24.dp)
+                    .padding(horizontal = 8.dp),
         )
         Spacer(Modifier.height(25.dp))
         AnimatedContent(
             targetState = state.currentQuestionIndex,
             transitionSpec = {
-                val direction = if ((targetState > initialState) == (layoutDirection == LayoutDirection.Ltr)) 1 else -1
+                val direction =
+                    if ((targetState > initialState) == (layoutDirection == LayoutDirection.Ltr)) 1
+                    else -1
                 (slideInHorizontally(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioLowBouncy,
-                        stiffness = Spring.StiffnessMediumLow,
-                    ),
+                    animationSpec =
+                        spring(
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
                     initialOffsetX = { direction * it / 10 },
                 ) + fadeIn(tween(300))) togetherWith
                     fadeOut(tween(220)) using
@@ -91,29 +99,80 @@ internal fun ChallengeQuestionContent(
             val question = state.questions.getOrNull(questionIndex)
             if (question != null) {
                 key(question.id) {
-                    val exitTranslation by transition.animateFloat(
-                        transitionSpec = { tween(220) },
-                        label = "QuestionExitTranslation",
-                    ) { visibility ->
-                        if (visibility == EnterExitState.PostExit) {
-                            if ((state.currentQuestionIndex > questionIndex) == (layoutDirection == LayoutDirection.Ltr)) -0.1f else 0.1f
-                        } else 0f
-                    }
+                    val exitTranslation by
+                        transition.animateFloat(
+                            transitionSpec = { tween(220) },
+                            label = "QuestionExitTranslation",
+                        ) { visibility ->
+                            if (visibility == EnterExitState.PostExit) {
+                                if (
+                                    (state.currentQuestionIndex > questionIndex) ==
+                                        (layoutDirection == LayoutDirection.Ltr)
+                                )
+                                    -0.1f
+                                else 0.1f
+                            } else 0f
+                        }
                     Column(
-                        modifier = Modifier.fillMaxWidth().graphicsLayer {
-                            translationX = size.width * exitTranslation
-                        },
+                        modifier =
+                            Modifier.fillMaxWidth().graphicsLayer {
+                                translationX = size.width * exitTranslation
+                            },
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Text(question.title, style = ParandeTheme.typography.bodyLarge, color = ParandeTheme.colors.textOnSurface)
-                        question.imageUrl?.let { QuestionImage(it) }
+                        Text(
+                            question.title,
+                            style = ParandeTheme.typography.bodyLarge,
+                            color = ParandeTheme.colors.textOnSurface,
+                        )
+                        val isChoice =
+                            question.type == QuestionType.RADIO ||
+                                question.type == QuestionType.CHECK_BOX
+                        question.imageUrl?.let { QuestionImage(it, isChoice) }
                         when (question.type) {
-                            QuestionType.TEXT_BOX, QuestionType.TEXT_AREA -> ChallengeTextAnswer(
-                                question = question,
-                                value = (state.answers[question.id] as? AnswerDraft.Text)?.value.orEmpty(),
-                                error = state.validationError.takeIf { state.currentQuestion?.id == question.id },
-                                onValueChange = { onAction(ChallengeQuestionsContract.Action.TextChanged(question.id, it)) },
-                            )
+                            QuestionType.TEXT_BOX,
+                            QuestionType.TEXT_AREA ->
+                                ChallengeTextAnswer(
+                                    question = question,
+                                    value =
+                                        (state.answers[question.id] as? AnswerDraft.Text)
+                                            ?.value
+                                            .orEmpty(),
+                                    error =
+                                        state.validationError.takeIf {
+                                            state.currentQuestion?.id == question.id
+                                        },
+                                    onValueChange = {
+                                        onAction(
+                                            ChallengeQuestionsContract.Action.TextChanged(
+                                                question.id,
+                                                it,
+                                            )
+                                        )
+                                    },
+                                )
+                            QuestionType.RADIO,
+                            QuestionType.CHECK_BOX ->
+                                ChallengeChoiceAnswer(
+                                    options = question.options,
+                                    selectedIds =
+                                        (state.answers[question.id] as? AnswerDraft.Choice)
+                                            ?.optionIds
+                                            .orEmpty(),
+                                    multiple = question.type == QuestionType.CHECK_BOX,
+                                    error =
+                                        state.validationError.takeIf {
+                                            state.currentQuestion?.id == question.id
+                                        },
+                                    onOptionClick = {
+                                        onAction(
+                                            ChallengeQuestionsContract.Action.OptionClicked(
+                                                question.id,
+                                                it,
+                                            )
+                                        )
+                                    },
+                                )
                             else -> Unit
                         }
                     }
@@ -126,10 +185,11 @@ internal fun ChallengeQuestionContent(
                 if (state.currentQuestionIndex < state.questions.lastIndex) {
                     ParandeButton(
                         text = stringResource(R.string.challenge_questions_next),
-                        onClick = rememberParandeClickAfterPress({
-                            focusManager.clearFocus()
-                            onAction(ChallengeQuestionsContract.Action.NextClicked(questionId))
-                        }),
+                        onClick =
+                            rememberParandeClickAfterPress({
+                                focusManager.clearFocus()
+                                onAction(ChallengeQuestionsContract.Action.NextClicked(questionId))
+                            }),
                         leadingIcon = R.drawable.ic_challenge_next,
                         enabled = state.canGoNext,
                         modifier = Modifier.weight(1f),
@@ -137,10 +197,11 @@ internal fun ChallengeQuestionContent(
                 } else Spacer(Modifier.weight(1f))
                 ParandeButton(
                     text = stringResource(R.string.challenge_questions_previous),
-                    onClick = rememberParandeClickAfterPress({
-                        focusManager.clearFocus()
-                        onAction(ChallengeQuestionsContract.Action.PreviousClicked(questionId))
-                    }),
+                    onClick =
+                        rememberParandeClickAfterPress({
+                            focusManager.clearFocus()
+                            onAction(ChallengeQuestionsContract.Action.PreviousClicked(questionId))
+                        }),
                     trailingIcon = R.drawable.ic_login_back,
                     color = ParandeButtonColor.Secondary,
                     enabled = state.currentQuestionIndex > 0,
@@ -153,19 +214,31 @@ internal fun ChallengeQuestionContent(
 }
 
 @Composable
-private fun QuestionImage(url: String) {
+private fun QuestionImage(url: String, isChoice: Boolean) {
     val isInspection = LocalInspectionMode.current
     SubcomposeAsyncImage(
         model = url,
         contentDescription = null,
-        modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(6.dp)),
+        modifier =
+            Modifier.fillMaxWidth()
+                .aspectRatio(if (isChoice) 2f else 16f / 9f)
+                .clip(RoundedCornerShape(if (isChoice) 4.dp else 6.dp))
+                .condition(isChoice) {
+                    border(1.dp, ParandeTheme.colors.borderDivider, RoundedCornerShape(4.dp))
+                },
         contentScale = ContentScale.Crop,
     ) {
         val state by painter.state.collectAsState()
         when (state) {
             is AsyncImagePainter.State.Success -> SubcomposeAsyncImageContent()
-            is AsyncImagePainter.State.Error -> Box(Modifier.fillMaxSize().background(ParandeTheme.colors.primaryContainer))
-            else -> Box(Modifier.fillMaxSize().condition(!isInspection) { shimmer() }.background(ParandeTheme.colors.primaryContainer))
+            is AsyncImagePainter.State.Error ->
+                Box(Modifier.fillMaxSize().background(ParandeTheme.colors.primaryContainer))
+            else ->
+                Box(
+                    Modifier.fillMaxSize()
+                        .condition(!isInspection) { shimmer() }
+                        .background(ParandeTheme.colors.primaryContainer)
+                )
         }
     }
 }

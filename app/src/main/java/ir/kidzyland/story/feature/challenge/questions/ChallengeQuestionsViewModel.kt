@@ -26,7 +26,9 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = ChallengeQuestionsViewModel.Factory::class)
-class ChallengeQuestionsViewModel @AssistedInject constructor(
+class ChallengeQuestionsViewModel
+@AssistedInject
+constructor(
     @Assisted private val challengeId: Long,
     @Assisted challengeTitle: String,
     private val savedStateHandle: SavedStateHandle,
@@ -34,48 +36,69 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
     private val validateAnswer: ValidateChallengeAnswerUseCase,
     private val submitAnswer: SubmitAnswerUseCase,
     private val sendEvent: ISendEventUseCase,
-) : MviViewModel<ChallengeQuestionsContract.State, ChallengeQuestionsContract.Action, ChallengeQuestionsContract.Effect>(
-    ChallengeQuestionsContract.State(title = challengeTitle),
-) {
+) :
+    MviViewModel<
+            ChallengeQuestionsContract.State,
+            ChallengeQuestionsContract.Action,
+            ChallengeQuestionsContract.Effect,
+            >(ChallengeQuestionsContract.State(title = challengeTitle)) {
     init {
         loadQuestions()
     }
 
     override fun onAction(action: ChallengeQuestionsContract.Action) {
         when (action) {
-            is ChallengeQuestionsContract.Action.TextChanged -> changeText(action.questionId, action.value)
+            is ChallengeQuestionsContract.Action.OptionClicked ->
+                selectOption(action.questionId, action.optionId)
+
+            is ChallengeQuestionsContract.Action.TextChanged ->
+                changeText(action.questionId, action.value)
+
             is ChallengeQuestionsContract.Action.NextClicked -> nextQuestion(action.questionId)
-            is ChallengeQuestionsContract.Action.PreviousClicked -> previousQuestion(action.questionId)
+            is ChallengeQuestionsContract.Action.PreviousClicked ->
+                previousQuestion(action.questionId)
+
             ChallengeQuestionsContract.Action.RetryClicked -> loadQuestions()
             ChallengeQuestionsContract.Action.BackClicked -> requestBack()
             ChallengeQuestionsContract.Action.ExitConfirmed -> exit()
-            ChallengeQuestionsContract.Action.ExitDismissed -> updateUiState { copy(showExitConfirmation = false) }
+            ChallengeQuestionsContract.Action.ExitDismissed ->
+                updateUiState { copy(showExitConfirmation = false) }
         }
     }
 
     private fun loadQuestions() {
         if (uiState.value.isQuestionsLoading) return
-        updateUiState { copy(isQuestionsLoading = true, errorMessage = null, unavailableMessage = null) }
+        updateUiState {
+            copy(isQuestionsLoading = true, errorMessage = null, unavailableMessage = null)
+        }
         viewModelScope.launch {
             val questionsResult = getQuestions(challengeId)
             val error = (questionsResult as? Result.Error)?.error
             if (error != null) {
                 if (error == Error.WrongFormat) {
                     updateUiState {
-                        copy(isQuestionsLoading = false,
-                            unavailableMessage = UiText.StringResource(R.string.challenge_questions_unavailable))
+                        copy(
+                            isQuestionsLoading = false,
+                            unavailableMessage =
+                                UiText.StringResource(R.string.challenge_questions_unavailable),
+                        )
                     }
                     return@launch
                 }
                 updateUiState { copy(isQuestionsLoading = false, errorMessage = error.toUiText()) }
-                sendEvent(AppAnalyticsEvents.ChallengeError(error.message ?: error.javaClass.simpleName))
+                sendEvent(
+                    AppAnalyticsEvents.ChallengeError(error.message ?: error.javaClass.simpleName)
+                )
                 return@launch
             }
             val questions = (questionsResult as Result.Success).data.map { it.toPresentation() }
             if (questions.any { it.type !in QuestionType.entries }) {
                 updateUiState {
-                    copy(isQuestionsLoading = false,
-                        unavailableMessage = UiText.StringResource(R.string.challenge_questions_unavailable))
+                    copy(
+                        isQuestionsLoading = false,
+                        unavailableMessage =
+                            UiText.StringResource(R.string.challenge_questions_unavailable),
+                    )
                 }
                 return@launch
             }
@@ -84,22 +107,52 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
     }
 
     private fun restoreAnswers(questions: List<ChallengeQuestionUiModel>) {
-        val restored = savedStateHandle.get<Bundle>("answers")?.takeIf {
-            it.getLong("challengeId") == challengeId
-        }
-        val answers = questions.mapNotNull { question ->
-            val answer = restored?.getBundle(question.id.toString())
-            answer?.getString("value")?.takeIf { answer.getString("type") == question.type.name }?.let {
-                question.id to AnswerDraft.Text(it.take(question.maxLength))
+        val restored =
+            savedStateHandle.get<Bundle>("answers")?.takeIf {
+                it.getLong("challengeId") == challengeId
             }
-        }.toMap()
-        val index = questions.indexOfFirst { it.id == restored?.getLong("questionId") }.coerceAtLeast(0)
+        val answers =
+            questions
+                .mapNotNull { question ->
+                    val answer = restored?.getBundle(question.id.toString())
+                    if (answer?.getString("type") != question.type.name) return@mapNotNull null
+                    val draft =
+                        when (question.type) {
+                            QuestionType.TEXT_BOX,
+                            QuestionType.TEXT_AREA ->
+                                answer.getString("value")?.let {
+                                    AnswerDraft.Text(it.take(question.maxLength))
+                                }
+
+                            QuestionType.RADIO,
+                            QuestionType.CHECK_BOX -> {
+                                val ids = answer.getLongArray("options")?.toSet().orEmpty()
+                                val validIds = question.options.map { it.id }.filter { it in ids }
+                                AnswerDraft.Choice(
+                                    (if (question.type == QuestionType.RADIO) validIds.take(1)
+                                    else validIds)
+                                        .toSet()
+                                )
+                            }
+
+                            else -> null
+                        }
+                    draft?.let { question.id to it }
+                }
+                .toMap()
+        val index =
+            questions.indexOfFirst { it.id == restored?.getLong("questionId") }.coerceAtLeast(0)
         updateUiState {
-            copy(questions = questions, answers = answers,
-                currentQuestionIndex = index, isQuestionsLoading = false,
-                validationError = questions.getOrNull(index)?.let { question ->
-                    answers[question.id]?.let { validationError(question, it.value) }
-                })
+            copy(
+                questions = questions,
+                answers = answers,
+                currentQuestionIndex = index,
+                isQuestionsLoading = false,
+                validationError =
+                    questions.getOrNull(index)?.let { question ->
+                        answers[question.id]?.let { validationError(question, it) }
+                    },
+            )
         }
         saveAnswers()
         if (restored == null) sendQuestionEvent()
@@ -110,7 +163,31 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
         val question = uiState.value.currentQuestion?.takeIf { it.id == questionId } ?: return
         val text = value.take(question.maxLength)
         updateUiState {
-            copy(answers = answers + (questionId to AnswerDraft.Text(text)), validationError = validationError(question, text))
+            copy(
+                answers = answers + (questionId to AnswerDraft.Text(text)),
+                validationError = validationError(question, AnswerDraft.Text(text)),
+            )
+        }
+        saveAnswers()
+    }
+
+    private fun selectOption(questionId: Long, optionId: Long) {
+        val state = uiState.value
+        val question = state.currentQuestion?.takeIf { it.id == questionId } ?: return
+        if (state.isQuestionsLoading || question.options.none { it.id == optionId }) return
+        if (question.type != QuestionType.RADIO && question.type != QuestionType.CHECK_BOX) return
+        val selectedIds = (state.answers[questionId] as? AnswerDraft.Choice)?.optionIds.orEmpty()
+        val updatedIds = when {
+            question.type == QuestionType.RADIO -> setOf(optionId)
+            optionId in selectedIds -> selectedIds - optionId
+            else -> selectedIds + optionId
+        }
+        val draft = AnswerDraft.Choice(updatedIds)
+        updateUiState {
+            copy(
+                answers = answers + (questionId to draft),
+                validationError = validationError(question, draft),
+            )
         }
         saveAnswers()
     }
@@ -119,7 +196,7 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
         val state = uiState.value
         if (state.isQuestionsLoading) return
         val question = state.currentQuestion?.takeIf { it.id == questionId } ?: return
-        val error = validationError(question, state.currentAnswer)
+        val error = validationError(question, state.answers[question.id])
         updateUiState { copy(validationError = error) }
         if (error != null || state.currentQuestionIndex >= state.questions.lastIndex) return
         selectQuestion(state.currentQuestionIndex + 1)
@@ -128,42 +205,69 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
 
     private fun previousQuestion(questionId: Long) {
         val state = uiState.value
-        if (state.isQuestionsLoading || state.currentQuestion?.id != questionId || state.currentQuestionIndex <= 0) return
+        if (
+            state.isQuestionsLoading ||
+            state.currentQuestion?.id != questionId ||
+            state.currentQuestionIndex <= 0
+        )
+            return
         selectQuestion(state.currentQuestionIndex - 1)
     }
 
     private fun selectQuestion(index: Int) {
         updateUiState {
             val question = questions[index]
-            val answer = answers[question.id] as? AnswerDraft.Text
-            copy(currentQuestionIndex = index, validationError = answer?.let { validationError(question, it.value) })
+            val answer = answers[question.id]
+            copy(
+                currentQuestionIndex = index,
+                validationError = answer?.let { validationError(question, it) },
+            )
         }
         saveAnswers()
     }
 
-    private fun validationError(question: ChallengeQuestionUiModel, value: String): UiText? =
-        when (validateAnswer(question.type, value, question.validator)) {
+    private fun validationError(question: ChallengeQuestionUiModel, answer: AnswerDraft?): UiText? =
+        when (
+            validateAnswer(
+                type = question.type,
+                value = (answer as? AnswerDraft.Text)?.value.orEmpty(),
+                validator = question.validator,
+                selectedOptionIds = (answer as? AnswerDraft.Choice)?.optionIds.orEmpty(),
+                options = question.options,
+            )
+        ) {
             null -> null
             Error.Empty -> UiText.StringResource(R.string.challenge_questions_required)
-            Error.NotEnough -> UiText.StringResource(R.string.challenge_questions_min_length, question.validator?.minLength ?: 0)
+            Error.NotEnough ->
+                UiText.StringResource(
+                    R.string.challenge_questions_min_length,
+                    question.validator?.minLength ?: 0,
+                )
+
             else -> UiText.StringResource(R.string.challenge_questions_invalid)
         }
 
     private fun saveAnswers() {
         val state = uiState.value
-        savedStateHandle["answers"] = Bundle().apply {
-            putLong("challengeId", challengeId)
-            state.currentQuestion?.id?.let { putLong("questionId", it) }
-            state.answers.forEach { (id, draft) ->
-                val question = state.questions.firstOrNull { it.id == id } ?: return@forEach
-                when (draft) {
-                    is AnswerDraft.Text -> putBundle(id.toString(), Bundle().apply {
-                        putString("type", question.type.name)
-                        putString("value", draft.value)
-                    })
+        savedStateHandle["answers"] =
+            Bundle().apply {
+                putLong("challengeId", challengeId)
+                state.currentQuestion?.id?.let { putLong("questionId", it) }
+                state.answers.forEach { (id, draft) ->
+                    val question = state.questions.firstOrNull { it.id == id } ?: return@forEach
+                    putBundle(
+                        id.toString(),
+                        Bundle().apply {
+                            putString("type", question.type.name)
+                            when (draft) {
+                                is AnswerDraft.Text -> putString("value", draft.value)
+                                is AnswerDraft.Choice ->
+                                    putLongArray("options", draft.optionIds.toLongArray())
+                            }
+                        },
+                    )
                 }
             }
-        }
     }
 
     private fun requestBack() {
@@ -181,7 +285,16 @@ class ChallengeQuestionsViewModel @AssistedInject constructor(
     private fun sendQuestionEvent() {
         val state = uiState.value
         if (state.currentQuestion == null) return
-        sendEvent(AppAnalyticsEvents.ChallengeStart(state.title, "text", state.currentQuestionIndex + 1))
+        val type =
+            when (state.currentQuestion?.type) {
+                QuestionType.RADIO,
+                QuestionType.CHECK_BOX -> "multiple_choice"
+
+                else -> "text"
+            }
+        sendEvent(
+            AppAnalyticsEvents.ChallengeStart(state.title, type, state.currentQuestionIndex + 1)
+        )
     }
 
     @AssistedFactory

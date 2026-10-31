@@ -1,0 +1,12 @@
+package ir.kidzyland.story.feature.challenge.questions.preview.radio
+
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import ir.kidzyland.domain.models.challenge.QuestionType
+import ir.kidzyland.story.feature.challenge.questions.preview.scenario.ChallengeQuestionsPreviewScenario
+import ir.kidzyland.story.feature.challenge.questions.preview.scenario.choiceQuestionScenarios
+
+internal class RadioPreviewProvider : PreviewParameterProvider<ChallengeQuestionsPreviewScenario> {
+    override val values = choiceQuestionScenarios(QuestionType.RADIO)
+
+    override fun getDisplayName(index: Int): String = values.elementAt(index).name
+}

@@ -2,6 +2,7 @@ package ir.kidzyland.core.ui.components.button
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -58,8 +59,16 @@ fun ParandeButton(
     loading: Boolean = false,
     @DrawableRes leadingIcon: Int? = null,
     @DrawableRes trailingIcon: Int? = null,
+    animateColors: Boolean = false,
 ) {
-    val buttonColors = colors(style = style, color = color, enabled = enabled)
+    val targetColors = colors(style = style, color = color, enabled = enabled)
+    val buttonColors = if (animateColors) {
+        ResolvedParandeButtonColors(
+            container = animateColorAsState(targetColors.container, tween(200), label = "ButtonContainer").value,
+            content = animateColorAsState(targetColors.content, tween(200), label = "ButtonContent").value,
+            border = animateColorAsState(targetColors.border, tween(200), label = "ButtonBorder").value,
+        )
+    } else targetColors
 
     ParandeButtonSurface(
         modifier = modifier,

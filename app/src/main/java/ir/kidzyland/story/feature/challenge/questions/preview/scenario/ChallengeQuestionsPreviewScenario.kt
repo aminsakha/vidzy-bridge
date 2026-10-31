@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.challenge.questions.preview
+package ir.kidzyland.story.feature.challenge.questions.preview.scenario
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator

@@ -10,6 +10,7 @@ import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator
 import ir.kidzyland.domain.models.challenge.QuestionType
+import ir.kidzyland.domain.models.challenge.QuestionOption
 import ir.kidzyland.domain.repositories.IChallengeRepository
 import kotlinx.coroutines.flow.Flow
 import java.io.File
@@ -58,6 +59,34 @@ constructor(
             title = "برای قصه «دال دال و کوه الوند» یه پایان تازه بساز. دال چطور می‌تونه به دوستش کمک کنه؟",
             type = QuestionType.TEXT_AREA,
             validator = ChallengeQuestionValidator(minLength = 20, maxLength = 500),
+        ),
+        ChallengeQuestion(
+            id = 5L,
+            title = "دال برای پیدا کردن راه خانه بهتره اول چه کار کنه؟ یک جواب رو انتخاب کن.",
+            type = QuestionType.RADIO,
+            options = listOf(
+                "از دوستش کمک بخواد",
+                "بدون فکر به راهش ادامه بده",
+                "تنهایی توی جنگل پنهان بشه",
+                "همون‌جا منتظر بمونه",
+            ).mapIndexed { index, title ->
+                QuestionOption(id = 501L + index, questionId = 5L, title = title, type = "RADIO", order = index)
+            },
+        ),
+        ChallengeQuestion(
+            id = 6L,
+            title = "کدوم کارها به دوستی دال و درناها کمک می‌کنه؟ می‌تونی چند جواب رو انتخاب کنی.",
+            type = QuestionType.CHECK_BOX,
+            options = listOf(
+                "گوش دادن به حرف همدیگه",
+                "کمک کردن به دوست‌ها",
+                "مهربون بودن",
+                "تقسیم کردن خوراکی‌ها",
+                "راست گفتن",
+                "بازی کردن با همدیگه",
+            ).mapIndexed { index, title ->
+                QuestionOption(id = 601L + index, questionId = 6L, title = title, type = "CHECK_BOX", order = index)
+            },
         ),
     )
 

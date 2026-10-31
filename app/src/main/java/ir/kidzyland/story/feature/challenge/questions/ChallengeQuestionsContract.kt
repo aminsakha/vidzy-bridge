@@ -16,19 +16,36 @@ object ChallengeQuestionsContract {
         val validationError: UiText? = null,
         val showExitConfirmation: Boolean = false,
     ) {
-        val currentQuestion: ChallengeQuestionUiModel? get() = questions.getOrNull(currentQuestionIndex)
-        val currentAnswer: String get() = (answers[currentQuestion?.id] as? AnswerDraft.Text)?.value.orEmpty()
-        val canGoNext: Boolean get() = !isQuestionsLoading && currentQuestionIndex < questions.lastIndex &&
-            currentAnswer.isNotBlank() && validationError == null
+        val currentQuestion: ChallengeQuestionUiModel?
+            get() = questions.getOrNull(currentQuestionIndex)
+
+        val canGoNext: Boolean
+            get() =
+                !isQuestionsLoading &&
+                    currentQuestionIndex < questions.lastIndex &&
+                    when (val answer = answers[currentQuestion?.id]) {
+                        is AnswerDraft.Text -> answer.value.isNotBlank()
+                        is AnswerDraft.Choice -> answer.optionIds.isNotEmpty()
+                        null -> false
+                    } &&
+                    validationError == null
     }
 
     sealed interface Action {
+        data class OptionClicked(val questionId: Long, val optionId: Long) : Action
+
         data class TextChanged(val questionId: Long, val value: String) : Action
+
         data class NextClicked(val questionId: Long) : Action
+
         data class PreviousClicked(val questionId: Long) : Action
+
         data object RetryClicked : Action
+
         data object BackClicked : Action
+
         data object ExitConfirmed : Action
+
         data object ExitDismissed : Action
     }
 
