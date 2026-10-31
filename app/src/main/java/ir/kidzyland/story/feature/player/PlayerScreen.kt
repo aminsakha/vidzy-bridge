@@ -137,12 +137,6 @@ private fun PlayerScreen(
                                         ir.kidzyland.core.ui.R.string.full_screen_error_description
                                     ),
                         )
-                        ParandeTopBar(
-                            style = ParandeTopBarStyle.Clear,
-                            actionOneIcon = R.drawable.ic_login_back,
-                            onActionOneClick = rememberParandeClickAfterPress({ onAction(PlayerContract.Action.BackClicked) }),
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
-                        )
                     }
                 else ->
                     Column(
@@ -172,6 +166,15 @@ private fun PlayerScreen(
                         }
                     }
             }
+        }
+        if (state.isGalleryLoading || state.galleryErrorMessage != null) {
+            ParandeTopBar(
+                isLoading = state.isGalleryLoading,
+                style = ParandeTopBarStyle.Clear,
+                actionOneIcon = R.drawable.ic_login_back,
+                onActionOneClick = rememberParandeClickAfterPress({ onAction(PlayerContract.Action.BackClicked) }),
+                modifier = Modifier.statusBarsPadding().padding(horizontal = 24.dp, vertical = 24.dp),
+            )
         }
     }
 }

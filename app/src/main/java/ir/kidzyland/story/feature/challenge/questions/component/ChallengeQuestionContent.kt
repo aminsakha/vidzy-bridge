@@ -68,15 +68,19 @@ internal fun ChallengeQuestionContent(
     val scrollState = rememberScrollState()
     LaunchedEffect(questionId) { scrollState.animateScrollTo(0) }
     Column(Modifier.fillMaxSize().verticalScroll(scrollState).padding(horizontal = 24.dp)) {
-        ParandeProgress(
-            progress = state.currentQuestionIndex.toFloat() / state.questions.size,
-            modifier =
-                Modifier.padding(top = 16.dp)
-                    .fillMaxWidth()
-                    .height(24.dp)
-                    .padding(horizontal = 8.dp),
-        )
-        Spacer(Modifier.height(25.dp))
+        if (state.questions.size > 1) {
+            ParandeProgress(
+                progress = state.currentQuestionIndex.toFloat() / state.questions.size,
+                modifier =
+                    Modifier.padding(top = 16.dp)
+                        .fillMaxWidth()
+                        .height(24.dp)
+                        .padding(horizontal = 8.dp),
+            )
+            Spacer(Modifier.height(25.dp))
+        } else {
+            Spacer(Modifier.height(16.dp))
+        }
         AnimatedContent(
             targetState = state.currentQuestionIndex,
             transitionSpec = {
@@ -125,10 +129,7 @@ internal fun ChallengeQuestionContent(
                             style = ParandeTheme.typography.bodyLarge,
                             color = ParandeTheme.colors.textOnSurface,
                         )
-                        val isChoice =
-                            question.type == QuestionType.RADIO ||
-                                question.type == QuestionType.CHECK_BOX
-                        question.imageUrl?.let { QuestionImage(it, isChoice) }
+                        question.imageUrl?.let { QuestionImage(it) }
                         when (question.type) {
                             QuestionType.TEXT_BOX,
                             QuestionType.TEXT_AREA ->
@@ -214,18 +215,16 @@ internal fun ChallengeQuestionContent(
 }
 
 @Composable
-private fun QuestionImage(url: String, isChoice: Boolean) {
+private fun QuestionImage(url: String) {
     val isInspection = LocalInspectionMode.current
     SubcomposeAsyncImage(
         model = url,
         contentDescription = null,
         modifier =
             Modifier.fillMaxWidth()
-                .aspectRatio(if (isChoice) 2f else 16f / 9f)
-                .clip(RoundedCornerShape(if (isChoice) 4.dp else 6.dp))
-                .condition(isChoice) {
-                    border(1.dp, ParandeTheme.colors.borderDivider, RoundedCornerShape(4.dp))
-                },
+                .aspectRatio(2f)
+                .clip(RoundedCornerShape(8.dp))
+                .border(1.dp, ParandeTheme.colors.borderDivider, RoundedCornerShape(8.dp)),
         contentScale = ContentScale.Crop,
     ) {
         val state by painter.state.collectAsState()

@@ -133,6 +133,7 @@ private fun InfoScreen(
                 }
             }
             ParandeTopBar(
+                isLoading = state.isLoading,
                 title = title,
                 actionOneIcon = R.drawable.ic_login_back,
                 onActionOneClick = rememberParandeClickAfterPress({ onAction(InfoContract.Action.BackClicked) }),

@@ -56,6 +56,7 @@ private fun InteractiveStoriesScreen(
 ) {
     Column(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceDim)) {
         ParandeTopBar(
+            isLoading = state.isLoading,
             title = stringResource(R.string.interactive_stories_title),
             actionOneIcon = R.drawable.ic_login_back,
             onActionOneClick = rememberParandeClickAfterPress({ onAction(InteractiveStoriesContract.Action.BackClicked) }),

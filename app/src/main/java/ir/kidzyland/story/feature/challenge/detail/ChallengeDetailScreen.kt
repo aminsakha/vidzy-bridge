@@ -84,6 +84,7 @@ private fun ChallengeDetailScreen(
                 },
             ) {
                 ParandeTopBar(
+                    isLoading = isLoading,
                     title = state.detail?.title ?: stringResource(R.string.challenge_detail_title),
                     actionOneIcon = R.drawable.ic_login_back,
                     onActionOneClick = rememberParandeClickAfterPress({ onAction(ChallengeDetailContract.Action.BackClicked) }),

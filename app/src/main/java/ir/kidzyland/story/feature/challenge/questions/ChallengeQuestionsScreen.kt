@@ -58,6 +58,7 @@ internal fun ChallengeQuestionsScreen(
 ) {
     Column(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceDim).imePadding()) {
         ParandeTopBar(
+            isLoading = state.isQuestionsLoading,
             title = state.title.ifBlank { stringResource(R.string.challenge_detail_title) },
             actionOneIcon = R.drawable.ic_login_back,
             onActionOneClick = rememberParandeClickAfterPress({ onAction(ChallengeQuestionsContract.Action.BackClicked) }),

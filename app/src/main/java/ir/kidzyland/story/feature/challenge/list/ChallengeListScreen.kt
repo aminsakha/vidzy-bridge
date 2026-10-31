@@ -98,6 +98,7 @@ private fun ChallengeListScreen(
         .fillMaxSize()
         .background(ParandeTheme.colors.surfaceDim)) {
         ParandeTopBar(
+            isLoading = contentState == ChallengeListContract.ContentState.Loading,
             title = stringResource(R.string.challenge_list_title),
             actionOneIcon = R.drawable.ic_login_back,
             onActionOneClick = rememberParandeClickAfterPress({ onAction(ChallengeListContract.Action.BackClicked) }),

@@ -1,6 +1,8 @@
 package ir.kidzyland.data.repositories
 
 import androidx.paging.PagingData
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.ChallengeRemoteDataSource
 import ir.kidzyland.domain.base.Result
@@ -21,6 +23,7 @@ class ChallengeRepository
 constructor(
     override val storyPreferences: StoryPreferences,
     private val challengeRemoteDataSource: ChallengeRemoteDataSource,
+    @ApplicationContext private val context: Context,
 ) : BaseRepository, IChallengeRepository {
 
     override suspend fun getAllChallenges(pageSize: Int): Flow<PagingData<Challenge>> =
@@ -36,6 +39,7 @@ constructor(
         }
 
     private fun temporaryQuestions(): List<ChallengeQuestion> = listOf(
+        /*
         ChallengeQuestion(
             id = 1L,
             title = "در قصه «دال و دوستی درناها»، اسم شخصیت اصلی چی بود؟ فقط اسمش رو بنویس.",
@@ -60,10 +64,12 @@ constructor(
             type = QuestionType.TEXT_AREA,
             validator = ChallengeQuestionValidator(minLength = 20, maxLength = 500),
         ),
+        */
         ChallengeQuestion(
             id = 5L,
             title = "دال برای پیدا کردن راه خانه بهتره اول چه کار کنه؟ یک جواب رو انتخاب کن.",
             type = QuestionType.RADIO,
+            imageUrl = "android.resource://${context.packageName}/${context.resources.getIdentifier("challenge_detail_footer", "drawable", context.packageName)}",
             options = listOf(
                 "از دوستش کمک بخواد",
                 "بدون فکر به راهش ادامه بده",
@@ -73,6 +79,7 @@ constructor(
                 QuestionOption(id = 501L + index, questionId = 5L, title = title, type = "RADIO", order = index)
             },
         ),
+        /*
         ChallengeQuestion(
             id = 6L,
             title = "کدوم کارها به دوستی دال و درناها کمک می‌کنه؟ می‌تونی چند جواب رو انتخاب کنی.",
@@ -88,6 +95,7 @@ constructor(
                 QuestionOption(id = 601L + index, questionId = 6L, title = title, type = "CHECK_BOX", order = index)
             },
         ),
+        */
     )
 
     override suspend fun submitAnswers(answers: ChallengeAnswer): Result<String> = requireLogin {
