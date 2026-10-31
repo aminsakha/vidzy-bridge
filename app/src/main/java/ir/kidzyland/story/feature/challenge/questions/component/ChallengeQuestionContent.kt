@@ -1,7 +1,16 @@
 package ir.kidzyland.story.feature.challenge.questions.component
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,10 +33,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
@@ -49,19 +61,50 @@ internal fun ChallengeQuestionContent(
     state: ChallengeQuestionsContract.State,
     onAction: (ChallengeQuestionsContract.Action) -> Unit,
 ) {
+    val questionId = state.currentQuestion?.id ?: return
     val focusManager = LocalFocusManager.current
+    val layoutDirection = LocalLayoutDirection.current
     val scrollState = rememberScrollState()
-    LaunchedEffect(state.currentQuestion?.id) { scrollState.scrollTo(0) }
+    LaunchedEffect(questionId) { scrollState.animateScrollTo(0) }
     Column(Modifier.fillMaxSize().verticalScroll(scrollState).padding(horizontal = 24.dp)) {
         ParandeProgress(
             progress = state.currentQuestionIndex.toFloat() / state.questions.size,
             modifier = Modifier.padding(top = 16.dp).fillMaxWidth().height(24.dp).padding(horizontal = 8.dp),
         )
         Spacer(Modifier.height(25.dp))
-        Crossfade(targetState = state.currentQuestion, animationSpec = tween(160), label = "ChallengeQuestion") { question ->
+        AnimatedContent(
+            targetState = state.currentQuestionIndex,
+            transitionSpec = {
+                val direction = if ((targetState > initialState) == (layoutDirection == LayoutDirection.Ltr)) 1 else -1
+                (slideInHorizontally(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+                    initialOffsetX = { direction * it / 10 },
+                ) + fadeIn(tween(300))) togetherWith
+                    fadeOut(tween(220)) using
+                    SizeTransform(clip = false, sizeAnimationSpec = { _, _ -> tween(220) })
+            },
+            label = "ChallengeQuestion",
+        ) { questionIndex ->
+            val question = state.questions.getOrNull(questionIndex)
             if (question != null) {
                 key(question.id) {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    val exitTranslation by transition.animateFloat(
+                        transitionSpec = { tween(220) },
+                        label = "QuestionExitTranslation",
+                    ) { visibility ->
+                        if (visibility == EnterExitState.PostExit) {
+                            if ((state.currentQuestionIndex > questionIndex) == (layoutDirection == LayoutDirection.Ltr)) -0.1f else 0.1f
+                        } else 0f
+                    }
+                    Column(
+                        modifier = Modifier.fillMaxWidth().graphicsLayer {
+                            translationX = size.width * exitTranslation
+                        },
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
                         Text(question.title, style = ParandeTheme.typography.bodyLarge, color = ParandeTheme.colors.textOnSurface)
                         question.imageUrl?.let { QuestionImage(it) }
                         when (question.type) {
@@ -73,35 +116,36 @@ internal fun ChallengeQuestionContent(
                             )
                             else -> Unit
                         }
-                        if (state.questions.size > 1) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                if (state.currentQuestionIndex < state.questions.lastIndex) {
-                                    ParandeButton(
-                                        text = stringResource(R.string.challenge_questions_next),
-                                        onClick = rememberParandeClickAfterPress({
-                                            focusManager.clearFocus()
-                                            onAction(ChallengeQuestionsContract.Action.NextClicked(question.id))
-                                        }),
-                                        leadingIcon = R.drawable.ic_challenge_next,
-                                        enabled = state.canGoNext,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                } else Spacer(Modifier.weight(1f))
-                                ParandeButton(
-                                    text = stringResource(R.string.challenge_questions_previous),
-                                    onClick = rememberParandeClickAfterPress({
-                                        focusManager.clearFocus()
-                                        onAction(ChallengeQuestionsContract.Action.PreviousClicked(question.id))
-                                    }),
-                                    trailingIcon = R.drawable.ic_login_back,
-                                    color = ParandeButtonColor.Secondary,
-                                    enabled = state.currentQuestionIndex > 0,
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                        }
                     }
                 }
+            }
+        }
+        if (state.questions.size > 1) {
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (state.currentQuestionIndex < state.questions.lastIndex) {
+                    ParandeButton(
+                        text = stringResource(R.string.challenge_questions_next),
+                        onClick = rememberParandeClickAfterPress({
+                            focusManager.clearFocus()
+                            onAction(ChallengeQuestionsContract.Action.NextClicked(questionId))
+                        }),
+                        leadingIcon = R.drawable.ic_challenge_next,
+                        enabled = state.canGoNext,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else Spacer(Modifier.weight(1f))
+                ParandeButton(
+                    text = stringResource(R.string.challenge_questions_previous),
+                    onClick = rememberParandeClickAfterPress({
+                        focusManager.clearFocus()
+                        onAction(ChallengeQuestionsContract.Action.PreviousClicked(questionId))
+                    }),
+                    trailingIcon = R.drawable.ic_login_back,
+                    color = ParandeButtonColor.Secondary,
+                    enabled = state.currentQuestionIndex > 0,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
         Spacer(Modifier.height(24.dp))

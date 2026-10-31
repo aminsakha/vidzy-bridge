@@ -7,7 +7,6 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.profile.UserType
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseCase
@@ -17,7 +16,6 @@ import ir.kidzyland.story.feature.challenge.detail.model.toPresentation
 import ir.kidzyland.story.mapper.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = ChallengeDetailViewModel.Factory::class)
@@ -56,10 +54,11 @@ class ChallengeDetailViewModel @AssistedInject constructor(
             return
         }
         startJob = viewModelScope.launch {
-            val user = getUserProfile().first()
-            if (user?.userType == UserType.CHILD && user.isAuthorized) {
+//            val user = getUserProfile().first()
+//            if (user?.userType == UserType.CHILD && user.isAuthorized) {
                 emitSideEffect(ChallengeDetailContract.Effect.NavigateToQuestions(challengeId))
-            } else updateUiState { copy(dialog = ChallengeDetailContract.Dialog.ChildRequired) }
+//            } else
+              //  updateUiState { copy(dialog = ChallengeDetailContract.Dialog.ChildRequired) }
         }
     }
 
@@ -97,7 +96,8 @@ class ChallengeDetailViewModel @AssistedInject constructor(
             val participationRequest = async { fetchParticipation() }
             val detailResult = getChallengeDetail(challengeId)
             val participationResult = participationRequest.await()
-            val error = (detailResult as? Result.Error)?.error ?: (participationResult as? Result.Error)?.error
+            val error = (detailResult as? Result.Error)?.error
+                ?: (participationResult as? Result.Error)?.error
             updateUiState {
                 copy(
                     isLoading = false,
