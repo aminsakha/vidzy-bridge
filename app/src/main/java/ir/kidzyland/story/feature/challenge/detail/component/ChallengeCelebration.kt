@@ -89,8 +89,12 @@ internal fun ChallengeCelebration(
             val presses = mutableMapOf<PointerId, PointerInputChange>()
             awaitPointerEventScope {
                 while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val event = awaitPointerEvent(PointerEventPass.Final)
                     for (change in event.changes) {
+                        if (change.isConsumed) {
+                            presses.remove(change.id)
+                            continue
+                        }
                         if (change.changedToDownIgnoreConsumed()) presses[change.id] = change
                         val down = presses[change.id] ?: continue
                         if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) {

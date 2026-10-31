@@ -94,7 +94,8 @@
     <string name="challenge_list_expired">تموم شده</string>
     <string name="challenge_list_empty">هنوز مسابقه‌ای اینجا نیست؛ بعداً دوباره سر بزن!</string>
     <string name="challenge_list_refresh_error">تازه‌سازی انجام نشد. دوباره امتحان کن.</string>
-    <string name="challenge_detail_title">مسابقه</string>
+    <string name="challenge_detail_title">جزییات مسابقه </string>
+    <string name="challenge_questions_title">سوال ها</string>
     <string name="challenge_detail_prize_deadline">%1$s تا %2$s</string>
     <string name="challenge_detail_prize_upcoming">با %1$s منتظرتونیم!</string>
     <string name="challenge_detail_ready">همسفر دوست‌داشتنیِ پرنده برای یک ماجراجویی تازه آماده‌ای؟</string>
