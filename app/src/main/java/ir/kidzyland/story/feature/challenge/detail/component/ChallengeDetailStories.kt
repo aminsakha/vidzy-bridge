@@ -18,9 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.valentinilk.shimmer.shimmer
@@ -54,7 +51,6 @@ internal fun ChallengeDetailStories(
             key = { index -> "${stories[index].id}-$index" },
         ) { page ->
             val story = stories[page]
-            val playLabel = stringResource(R.string.challenge_detail_play_story, story.title)
             Box(
                 Modifier.fillMaxWidth().height(154.dp).background(ParandeTheme.colors.borderDefault, shape)
                     .padding(bottom = 1.dp).clip(shape).border(1.dp, ParandeTheme.colors.borderDefault, shape),
@@ -62,7 +58,7 @@ internal fun ChallengeDetailStories(
             ) {
                 SubcomposeAsyncImage(
                     model = story.imageUrl,
-                    contentDescription = story.title,
+                    contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                     loading = {
@@ -71,7 +67,6 @@ internal fun ChallengeDetailStories(
                 )
                 ParandeIconButton(
                     icon = R.drawable.ic_player_play,
-                    modifier = Modifier.semantics { contentDescription = playLabel },
                     onClick = rememberParandeClickAfterPress({ onAction(ChallengeDetailContract.Action.StoryClicked(story.id)) }),
                     size = ParandeButtonSize.Large,
                     iconGlyphSize = 32.dp,

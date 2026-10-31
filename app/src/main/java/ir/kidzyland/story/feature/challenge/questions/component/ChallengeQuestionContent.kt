@@ -160,7 +160,6 @@ internal fun ChallengeQuestionContent(
                                         (state.answers[question.id] as? AnswerDraft.Choice)
                                             ?.optionIds
                                             .orEmpty(),
-                                    multiple = question.type == QuestionType.CHECK_BOX,
                                     error =
                                         state.validationError.takeIf {
                                             state.currentQuestion?.id == question.id

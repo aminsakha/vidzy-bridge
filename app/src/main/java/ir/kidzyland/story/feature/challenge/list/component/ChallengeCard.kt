@@ -30,7 +30,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
@@ -59,7 +58,6 @@ internal fun ChallengeCard(challenge: Challenge, onClick: () -> Unit) {
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                role = Role.Button,
                 onClick = rememberParandeClickAfterPress(onClick),
             )
             .background(ParandeTheme.colors.borderDefault, shape),
@@ -67,7 +65,7 @@ internal fun ChallengeCard(challenge: Challenge, onClick: () -> Unit) {
         SubcomposeAsyncImage(
             model = if (challenge.expired) challenge.backgroundImage
             else challenge.backgroundImageRectangular ?: challenge.backgroundImage,
-            contentDescription = challenge.name,
+            contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().padding(bottom = if (challenge.expired) 0.dp else 1.dp)
                 .clip(shape).border(1.dp, ParandeTheme.colors.borderDefault, shape),
