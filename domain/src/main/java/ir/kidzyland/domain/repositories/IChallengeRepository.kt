@@ -7,7 +7,6 @@ import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import kotlinx.coroutines.flow.Flow
-import java.io.File
 
 interface IChallengeRepository {
 
@@ -21,5 +20,5 @@ interface IChallengeRepository {
 
     suspend fun hasUserParticipatedInChallenge(challengeId: Long): Result<Boolean>
 
-    suspend fun uploadAudio(file: File): Flow<Result<PodSpaceUploadFile>>
+    fun uploadFile(uri: String, maxSizeBytes: Long, mimeTypes: List<String>): Flow<Result<PodSpaceUploadFile>>
 }

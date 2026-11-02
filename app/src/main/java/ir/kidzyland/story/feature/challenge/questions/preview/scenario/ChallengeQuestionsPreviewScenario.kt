@@ -1,13 +1,19 @@
 package ir.kidzyland.story.feature.challenge.questions.preview.scenario
 
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.challenge.questions.ChallengeQuestionsContract
 import ir.kidzyland.story.feature.challenge.questions.model.AnswerDraft
 import ir.kidzyland.story.feature.challenge.questions.model.ChallengeQuestionUiModel
 
-internal data class ChallengeQuestionsPreviewScenario(val name: String, val state: ChallengeQuestionsContract.State)
+internal data class ChallengeQuestionsPreviewScenario(
+    val name: String,
+    val state: ChallengeQuestionsContract.State,
+    val toastMessage: UiText? = null,
+    val toastType: ParandeTopToastType = ParandeTopToastType.Error,
+)
 
 internal fun textQuestionScenarios(question: ChallengeQuestionUiModel, answer: String): Sequence<ChallengeQuestionsPreviewScenario> {
     val questions = (1L..3L).map { question.copy(id = it) }
@@ -24,7 +30,7 @@ internal fun textQuestionScenarios(question: ChallengeQuestionUiModel, answer: S
             currentQuestionIndex = 1,
             answers = filled.answers + (2L to AnswerDraft.Text(answer)),
         )),
-        ChallengeQuestionsPreviewScenario("آخرین سوال ـ بدون ارسال", filled.copy(
+        ChallengeQuestionsPreviewScenario("آخرین سوال ـ ارسال پاسخ‌ها", filled.copy(
             currentQuestionIndex = 2,
             answers = questions.associate { it.id to AnswerDraft.Text(answer) },
         )),

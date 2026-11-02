@@ -4,21 +4,18 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import io.tus.android.client.TusPreferencesURLStore
-import io.tus.java.client.TusClient
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.middleware.HeaderInterceptor
-import ir.kidzyland.data.api.middleware.TokenAuthenticator
 import ir.kidzyland.data.podspace.PodSpaceApiService
-import ir.kidzyland.data.preferences.TusPreferences
 import ir.kidzyland.data.runtime.RuntimeConfig
-import java.net.URL
-import javax.inject.Named
-import javax.inject.Singleton
+import ir.kidzyland.data.util.TokenRefresher
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
-import retrofit2.converter.moshi.MoshiConverterFactory
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+import javax.inject.Named
+import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -30,7 +27,7 @@ object PodSpaceNetworkModule {
         HttpLoggingInterceptor().apply {
             level =
                 if (BuildConfig.DEBUG) {
-                    HttpLoggingInterceptor.Level.BODY
+                    HttpLoggingInterceptor.Level.BASIC
                 } else {
                     HttpLoggingInterceptor.Level.NONE
                 }
@@ -41,13 +38,23 @@ object PodSpaceNetworkModule {
     @Named("podspace")
     fun providePodSpaceOkHttpClient(
         headerInterceptor: HeaderInterceptor,
-        tokenAuthenticator: TokenAuthenticator,
+        tokenRefresher: TokenRefresher,
         loggingInterceptor: HttpLoggingInterceptor,
     ): OkHttpClient =
         OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
             .addInterceptor(loggingInterceptor)
-            .authenticator(tokenAuthenticator)
+            .authenticator { _, response ->
+                if (response.priorResponse != null) null
+                else tokenRefresher.refreshToken()?.let { token ->
+                    response.request.newBuilder()
+                        .header(BuildConfig.AUTH_KEY, "${BuildConfig.AUTH_VALUE} $token")
+                        .build()
+                }
+            }
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(120, TimeUnit.SECONDS)
+            .writeTimeout(120, TimeUnit.SECONDS)
             .build()
 
     @Provides
@@ -55,29 +62,13 @@ object PodSpaceNetworkModule {
     @Named("podspace")
     fun providePodSpaceRetrofit(@Named("podspace") okHttpClient: OkHttpClient): Retrofit =
         Retrofit.Builder()
-            .addConverterFactory(MoshiConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create())
             .baseUrl(RuntimeConfig.env.podSpaceBaseUrl)
             .client(okHttpClient)
             .build()
 
     @Provides
     @Singleton
-    fun provideTusPreferencesURLStore(tusPreferences: TusPreferences): TusPreferencesURLStore {
-        return TusPreferencesURLStore(tusPreferences)
-    }
-
-    @Provides
-    @Singleton
-    fun provideTusClient(tusPreferencesURLStore: TusPreferencesURLStore): TusClient =
-        TusClient().apply {
-            uploadCreationURL =
-                URL(RuntimeConfig.env.podSpaceBaseUrl + "api/files/resumable_upload")
-            enableResuming(tusPreferencesURLStore)
-            connectTimeout = 10000
-        }
-
-    @Provides
-    @Singleton
-    fun providePodSpaceApiServices(@Named("podspace") retrofit: Retrofit) =
+    fun providePodSpaceApiServices(@Named("podspace") retrofit: Retrofit): PodSpaceApiService =
         retrofit.create(PodSpaceApiService::class.java)
 }

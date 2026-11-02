@@ -35,7 +35,6 @@ dependencies {
 
     // Networking
     implementation(libs.retrofit)
-    implementation(libs.retrofit.converter.moshi)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp.logging)
     implementation(libs.gson)
@@ -50,10 +49,6 @@ dependencies {
 
     // Testing
     testImplementation(libs.junit)
-
-    // Upload
-    implementation(libs.resumable.upload.java)
-    implementation(libs.resumable.upload.android)
 
     constraints {
         val coreVersion = "1.15.0"

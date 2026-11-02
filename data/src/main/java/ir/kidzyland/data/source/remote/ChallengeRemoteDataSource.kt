@@ -19,7 +19,6 @@ import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -95,9 +94,11 @@ constructor(
 
     suspend fun submitAnswers(answers: ChallengeAnswer): Result<String> {
         val data = answers.toBody()
-        return challengeApiService
-            .submitChallengeAnswer(data)
-            .mapEntityOrError(getOne = { it.message ?: "" }, mapOne = { it })
+        val response = challengeApiService.submitChallengeAnswer(data)
+        if (response is NetworkResponse.Success && response.body.hasError) {
+            return Result.Error(Error.ServerError(response.body.message))
+        }
+        return response.mapEntityOrError(getOne = { it.message ?: "" }, mapOne = { it })
     }
 
     suspend fun hasUserParticipatedInChallenge(challengeId: Long): Result<Boolean> {
@@ -108,22 +109,15 @@ constructor(
         return response.mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
     }
 
-    fun uploadAudioToPodSpace(video: File?): Flow<Result<PodSpaceUploadFile>> = flow {
-        val userGroupHashResult = challengeApiService.getVerificationFolderHash()
-        val userGroupHash =
-            if (userGroupHashResult is NetworkResponse.Success) {
-                userGroupHashResult.body.singleResult
-            } else {
-                null
-            }
-
-        if (userGroupHash.isNullOrEmpty()) {
-            emit(Result.Error(Error.UploadFileError(500, "UploadUserGroupHashNotFound")))
+    fun uploadFileToPodSpace(uri: String, maxSizeBytes: Long, mimeTypes: List<String>): Flow<Result<PodSpaceUploadFile>> = flow {
+        val response = challengeApiService.getVerificationFolderHash()
+        if (response is NetworkResponse.Success && response.body.hasError) {
+            emit(Result.Error(Error.ServerError(response.body.message)))
             return@flow
         }
-
-        podSpaceRemoteDataSource.uploadFileToPodSpace(video, userGroupHash).collect { result ->
-            emit(result)
+        when (val permission = response.mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })) {
+            is Result.Error -> emit(permission)
+            is Result.Success -> podSpaceRemoteDataSource.uploadFileToPodSpace(uri, permission.data, maxSizeBytes, mimeTypes).collect { emit(it) }
         }
     }
 }

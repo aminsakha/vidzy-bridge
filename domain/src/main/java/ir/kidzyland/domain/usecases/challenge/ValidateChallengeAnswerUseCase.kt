@@ -13,6 +13,7 @@ class ValidateChallengeAnswerUseCase @Inject constructor() {
         validator: ChallengeQuestionValidator? = null,
         selectedOptionIds: Set<Long> = emptySet(),
         options: List<QuestionOption> = emptyList(),
+        fileHash: String? = null,
     ): Error? =
         when (type) {
             QuestionType.TEXT_BOX,
@@ -40,6 +41,7 @@ class ValidateChallengeAnswerUseCase @Inject constructor() {
                         Error.WrongFormat
                     else -> null
                 }
+            QuestionType.FILE -> if (fileHash.isNullOrBlank()) Error.Empty else null
             else -> Error.WrongFormat
         }
 }

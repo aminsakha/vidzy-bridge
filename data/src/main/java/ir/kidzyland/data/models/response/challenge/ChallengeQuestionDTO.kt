@@ -27,10 +27,11 @@ internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuest
     return ChallengeQuestion(
         id = id,
         title = title,
-        type = questionType,
+        questionType = questionType,
         imageUrl = config?.imageUrl.toImageUrl(imageBaseUrl),
         maxFileSize = config?.maxFileSize,
         limitFileSize = config?.limitFileSize,
+        fileType = config?.acceptType?.uppercase(java.util.Locale.ROOT) ?: "ALL",
         validator = rules,
         options =
             options?.map {

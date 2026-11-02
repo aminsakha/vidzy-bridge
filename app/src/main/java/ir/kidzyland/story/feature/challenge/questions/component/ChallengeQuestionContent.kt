@@ -3,6 +3,7 @@ package ir.kidzyland.story.feature.challenge.questions.component
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
@@ -81,151 +82,185 @@ internal fun ChallengeQuestionContent(
         } else {
             Spacer(Modifier.height(16.dp))
         }
-        AnimatedContent(
-            targetState = state.currentQuestionIndex,
-            transitionSpec = {
-                val direction =
-                    if ((targetState > initialState) == (layoutDirection == LayoutDirection.Ltr)) 1
-                    else -1
-                (slideInHorizontally(
-                    animationSpec =
-                        spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
-                    initialOffsetX = { direction * it / 10 },
-                ) + fadeIn(tween(300))) togetherWith
-                    fadeOut(tween(220)) using
-                    SizeTransform(clip = false, sizeAnimationSpec = { _, _ -> tween(220) })
+        Column(
+            Modifier.fillMaxWidth().condition(state.currentQuestion?.type == QuestionType.FILE) {
+                background(ParandeTheme.colors.surfaceContainer, RoundedCornerShape(10.dp))
+                    .border(1.dp, ParandeTheme.colors.borderDefault, RoundedCornerShape(10.dp))
+                    .animateContentSize(tween(250))
+                    .padding(24.dp)
             },
-            label = "ChallengeQuestion",
-        ) { questionIndex ->
-            val question = state.questions.getOrNull(questionIndex)
-            if (question != null) {
-                key(question.id) {
-                    val exitTranslation by
-                        transition.animateFloat(
-                            transitionSpec = { tween(220) },
-                            label = "QuestionExitTranslation",
-                        ) { visibility ->
-                            if (visibility == EnterExitState.PostExit) {
-                                if (
-                                    (state.currentQuestionIndex > questionIndex) ==
-                                        (layoutDirection == LayoutDirection.Ltr)
+        ) {
+            AnimatedContent(
+                targetState = state.currentQuestionIndex,
+                transitionSpec = {
+                    val direction =
+                        if ((targetState > initialState) == (layoutDirection == LayoutDirection.Ltr)) 1
+                        else -1
+                    (slideInHorizontally(
+                        animationSpec =
+                            spring(
+                                dampingRatio = Spring.DampingRatioLowBouncy,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
+                        initialOffsetX = { direction * it / 10 },
+                    ) + fadeIn(tween(300))) togetherWith
+                        fadeOut(tween(220)) using
+                        SizeTransform(clip = false, sizeAnimationSpec = { _, _ -> tween(220) })
+                },
+                label = "ChallengeQuestion",
+            ) { questionIndex ->
+                val question = state.questions.getOrNull(questionIndex)
+                if (question != null) {
+                    key(question.id) {
+                        val exitTranslation by
+                            transition.animateFloat(
+                                transitionSpec = { tween(220) },
+                                label = "QuestionExitTranslation",
+                            ) { visibility ->
+                                if (visibility == EnterExitState.PostExit) {
+                                    if (
+                                        (state.currentQuestionIndex > questionIndex) ==
+                                            (layoutDirection == LayoutDirection.Ltr)
+                                    )
+                                        -0.1f
+                                    else 0.1f
+                                } else 0f
+                            }
+                        Column(
+                            modifier =
+                                Modifier.fillMaxWidth().graphicsLayer {
+                                    translationX = size.width * exitTranslation
+                                },
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            if (question.type != QuestionType.FILE) {
+                                Text(
+                                    question.title,
+                                    style = ParandeTheme.typography.bodyLarge,
+                                    color = ParandeTheme.colors.textOnSurface,
                                 )
-                                    -0.1f
-                                else 0.1f
-                            } else 0f
-                        }
-                    Column(
-                        modifier =
-                            Modifier.fillMaxWidth().graphicsLayer {
-                                translationX = size.width * exitTranslation
-                            },
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Text(
-                            question.title,
-                            style = ParandeTheme.typography.bodyLarge,
-                            color = ParandeTheme.colors.textOnSurface,
-                        )
-                        question.imageUrl?.let { QuestionImage(it) }
-                        when (question.type) {
-                            QuestionType.TEXT_BOX,
-                            QuestionType.TEXT_AREA ->
-                                ChallengeTextAnswer(
+                            }
+                            question.imageUrl?.let { QuestionImage(it) }
+                            when (question.type) {
+                                QuestionType.TEXT_BOX,
+                                QuestionType.TEXT_AREA ->
+                                    ChallengeTextAnswer(
+                                        question = question,
+                                        value =
+                                            (state.answers[question.id] as? AnswerDraft.Text)
+                                                ?.value
+                                                .orEmpty(),
+                                        error =
+                                            state.validationError.takeIf {
+                                                state.currentQuestion?.id == question.id
+                                            },
+                                        onValueChange = {
+                                            onAction(
+                                                ChallengeQuestionsContract.Action.TextChanged(
+                                                    question.id,
+                                                    it,
+                                                )
+                                            )
+                                        },
+                                    )
+                                QuestionType.RADIO,
+                                QuestionType.CHECK_BOX ->
+                                    ChallengeChoiceAnswer(
+                                        options = question.options,
+                                        selectedIds =
+                                            (state.answers[question.id] as? AnswerDraft.Choice)
+                                                ?.optionIds
+                                                .orEmpty(),
+                                        error =
+                                            state.validationError.takeIf {
+                                                state.currentQuestion?.id == question.id
+                                            },
+                                        onOptionClick = {
+                                            onAction(
+                                                ChallengeQuestionsContract.Action.OptionClicked(
+                                                    question.id,
+                                                    it,
+                                                )
+                                            )
+                                        },
+                                    )
+                                QuestionType.IMAGE_CHOICE ->
+                                    ChallengeImageChoiceAnswer(
+                                        options = question.options,
+                                        selectedIds =
+                                            (state.answers[question.id] as? AnswerDraft.Choice)
+                                                ?.optionIds
+                                                .orEmpty(),
+                                        error =
+                                            state.validationError.takeIf {
+                                                state.currentQuestion?.id == question.id
+                                            },
+                                        onOptionClick = {
+                                            onAction(
+                                                ChallengeQuestionsContract.Action.OptionClicked(
+                                                    question.id,
+                                                    it,
+                                                )
+                                            )
+                                        },
+                                    )
+                                QuestionType.FILE -> ChallengeFileAnswer(
                                     question = question,
-                                    value =
-                                        (state.answers[question.id] as? AnswerDraft.Text)
-                                            ?.value
-                                            .orEmpty(),
-                                    error =
-                                        state.validationError.takeIf {
-                                            state.currentQuestion?.id == question.id
-                                        },
-                                    onValueChange = {
-                                        onAction(
-                                            ChallengeQuestionsContract.Action.TextChanged(
-                                                question.id,
-                                                it,
-                                            )
-                                        )
-                                    },
+                                    state = state,
+                                    onAction = onAction,
                                 )
-                            QuestionType.RADIO,
-                            QuestionType.CHECK_BOX ->
-                                ChallengeChoiceAnswer(
-                                    options = question.options,
-                                    selectedIds =
-                                        (state.answers[question.id] as? AnswerDraft.Choice)
-                                            ?.optionIds
-                                            .orEmpty(),
-                                    error =
-                                        state.validationError.takeIf {
-                                            state.currentQuestion?.id == question.id
-                                        },
-                                    onOptionClick = {
-                                        onAction(
-                                            ChallengeQuestionsContract.Action.OptionClicked(
-                                                question.id,
-                                                it,
-                                            )
-                                        )
-                                    },
-                                )
-                            QuestionType.IMAGE_CHOICE ->
-                                ChallengeImageChoiceAnswer(
-                                    options = question.options,
-                                    selectedIds =
-                                        (state.answers[question.id] as? AnswerDraft.Choice)
-                                            ?.optionIds
-                                            .orEmpty(),
-                                    error =
-                                        state.validationError.takeIf {
-                                            state.currentQuestion?.id == question.id
-                                        },
-                                    onOptionClick = {
-                                        onAction(
-                                            ChallengeQuestionsContract.Action.OptionClicked(
-                                                question.id,
-                                                it,
-                                            )
-                                        )
-                                    },
-                                )
-                            else -> Unit
+                                else -> Unit
+                            }
                         }
                     }
                 }
             }
-        }
-        if (state.questions.size > 1) {
-            Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                if (state.currentQuestionIndex < state.questions.lastIndex) {
+            if (state.questions.size > 1) {
+                Spacer(Modifier.height(16.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (state.currentQuestionIndex < state.questions.lastIndex) {
+                        ParandeButton(
+                            text = stringResource(R.string.challenge_questions_next),
+                            onClick =
+                                rememberParandeClickAfterPress({
+                                    focusManager.clearFocus()
+                                    onAction(ChallengeQuestionsContract.Action.NextClicked(questionId))
+                                }),
+                            leadingIcon = R.drawable.ic_challenge_next,
+                            enabled = state.canGoNext,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else Spacer(Modifier.weight(1f))
                     ParandeButton(
-                        text = stringResource(R.string.challenge_questions_next),
+                        text = stringResource(R.string.challenge_questions_previous),
                         onClick =
                             rememberParandeClickAfterPress({
                                 focusManager.clearFocus()
-                                onAction(ChallengeQuestionsContract.Action.NextClicked(questionId))
+                                onAction(ChallengeQuestionsContract.Action.PreviousClicked(questionId))
                             }),
-                        leadingIcon = R.drawable.ic_challenge_next,
-                        enabled = state.canGoNext,
+                        trailingIcon = R.drawable.ic_login_back,
+                        color = ParandeButtonColor.Secondary,
+                        enabled = state.currentQuestionIndex > 0 && !state.isSubmitting,
                         modifier = Modifier.weight(1f),
                     )
-                } else Spacer(Modifier.weight(1f))
+                }
+            }
+            if (state.currentQuestionIndex == state.questions.lastIndex &&
+                !(state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE)) {
+                Spacer(Modifier.height(16.dp))
+                state.submissionError?.let {
+                    Text(it.asString(), style = ParandeTheme.typography.bodySmall, color = ParandeTheme.colors.error)
+                    Spacer(Modifier.height(8.dp))
+                }
                 ParandeButton(
-                    text = stringResource(R.string.challenge_questions_previous),
-                    onClick =
-                        rememberParandeClickAfterPress({
-                            focusManager.clearFocus()
-                            onAction(ChallengeQuestionsContract.Action.PreviousClicked(questionId))
-                        }),
-                    trailingIcon = R.drawable.ic_login_back,
-                    color = ParandeButtonColor.Secondary,
-                    enabled = state.currentQuestionIndex > 0,
-                    modifier = Modifier.weight(1f),
+                    text = stringResource(
+                        if (state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE)
+                            R.string.challenge_file_submit else R.string.challenge_questions_submit,
+                    ),
+                    onClick = { onAction(ChallengeQuestionsContract.Action.SubmitClicked) },
+                    loading = state.isSubmitting,
+                    enabled = state.canSubmit,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

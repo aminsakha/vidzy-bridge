@@ -40,4 +40,6 @@ sealed class Error : Exception() {
     class UploadFileError(val statusCode: Int?, val refNumber: String?) : Error()
 
     object NoFile : Error()
+
+    object FileTooLarge : Error()
 }

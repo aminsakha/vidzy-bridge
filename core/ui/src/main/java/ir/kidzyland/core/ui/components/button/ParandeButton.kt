@@ -60,6 +60,7 @@ fun ParandeButton(
     @DrawableRes leadingIcon: Int? = null,
     @DrawableRes trailingIcon: Int? = null,
     animateColors: Boolean = false,
+    iconSize: Dp = size.iconGlyphSize,
 ) {
     val targetColors = colors(style = style, color = color, enabled = enabled)
     val buttonColors = if (animateColors) {
@@ -94,7 +95,7 @@ fun ParandeButton(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         leadingIcon?.let { icon ->
-                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content, glyphSize = iconSize)
                         }
 
                         BasicText(
@@ -104,7 +105,7 @@ fun ParandeButton(
                         )
 
                         trailingIcon?.let { icon ->
-                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content, glyphSize = iconSize)
                         }
                     }
                 }
