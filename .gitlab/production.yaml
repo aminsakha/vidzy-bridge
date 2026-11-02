@@ -40,10 +40,6 @@ stages:
 .prod_upload_base:
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
-  cache:
-    key: "no-cache"
-    paths: [ ]
-    policy: pull-push
   retry:
     max: 1
     when:
