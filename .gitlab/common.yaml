@@ -3,37 +3,37 @@ variables:
   # Set to "--offline" in job variables for offline flavors (bazaar, myket).
   GRADLE_OFFLINE: ""
 
-# ── JVM / Gradle tuning ───────────────────────────────────────────────────────
-# Runner spec: 8 GB RAM, 4-core CPU. Build bases pick one of these via `extends`
-# (`!reference [..., script]` copies only the script, never the variables).
-#
-# jvmargs MUST stay quoted: gradlew word-splits GRADLE_OPTS, so an unquoted
-# value hands only the first flag to the daemon and it falls back to 25% of RAM.
-
-# Debug: parallel, 4 GB heap, Kotlin daemon allowed.
-.debug_gradle_env:
-  variables:
-    GRADLE_JVM_ARGS: "-Xms1g -Xmx4g -XX:MaxMetaspaceSize=768m -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8"
-    GRADLE_OPTS: >-
-      -Dorg.gradle.daemon=false
-      -Dorg.gradle.parallel=true
-      -Dorg.gradle.workers.max=2
-      -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
-
-# Release: R8 is the memory peak, so run serially and
-# compile Kotlin in-process (no second JVM competing for RAM). In-process Kotlin
-# + R8 + lint all load classes into this daemon: 512m metaspace OOMs in lint.
-# .build_release therefore compiles and runs R8 in separate Gradle invocations;
-# a single invocation got the daemon OOM-killed mid-R8 on the 8 GB runner.
-.release_gradle_env:
-  variables:
-    GRADLE_JVM_ARGS: "-Xms1g -Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8"
-    GRADLE_OPTS: >-
-      -Dorg.gradle.daemon=false
-      -Dorg.gradle.parallel=false
-      -Dorg.gradle.workers.max=1
-      -Dkotlin.compiler.execution.strategy=in-process
-      -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
+  # ── JVM / Gradle tuning ─────────────────────────────────────────────────────
+  # Runner spec: dedicated, one job at a time, 8 GB RAM, 4-core CPU. Used by
+  # every build job (debug, RC, production); child pipelines must not override
+  # these, since a top-level variable in the child file silently wins.
+  #
+  # Heap for the single Gradle JVM: 6 GB leaves ~2 GB for the OS, aapt2 and R8
+  # native memory. 1 GB metaspace: in-process Kotlin + R8 + lint all load
+  # classes into this JVM (512m OOMed in lint).
+  GRADLE_JVM_ARGS: >-
+    -Xms2g -Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC
+    -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8
+  # daemon=false        — single-use JVM per invocation, nothing outlives the job.
+  # parallel/workers=4  — one worker per core.
+  # kotlin...strategy   — compile Kotlin inside the Gradle JVM. Otherwise the
+  #                       Kotlin daemon inherits the same 6 GB jvmargs and stays
+  #                       alive all build; during R8 two 6 GB JVMs share 8 GB,
+  #                       the kernel OOM-kills the Gradle daemon and the log
+  #                       only says "Gradle build daemon disappeared
+  #                       unexpectedly". Passed as a project property
+  #                       (org.gradle.project.*): KGP 2.x ignores the plain
+  #                       -Dkotlin.compiler.execution.strategy system property.
+  # jvmargs (quoted)    — gradle/gradlew run `eval set -- $GRADLE_OPTS`;
+  #                       unquoted, only -Xms2g reaches org.gradle.jvmargs, the
+  #                       daemon falls back to a 2 GB heap and R8 fails with
+  #                       "OutOfMemoryError: Java heap space".
+  GRADLE_OPTS: >-
+    -Dorg.gradle.daemon=false
+    -Dorg.gradle.parallel=true
+    -Dorg.gradle.workers.max=4
+    -Dorg.gradle.project.kotlin.compiler.execution.strategy=in-process
+    "-Dorg.gradle.jvmargs=${GRADLE_JVM_ARGS}"
 
 # ── Reusable script fragments ─────────────────────────────────────────────────
 

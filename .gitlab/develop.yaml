@@ -20,7 +20,7 @@ cache:
 # ── Build base ────────────────────────────────────────────────────────────────
 
 .build_base:
-  extends: .debug_gradle_env
+  # JVM/Gradle tuning (GRADLE_OPTS) comes from common.yaml.
   stage: build
   resource_group: android-build
   tags:

@@ -6,7 +6,7 @@ stages:
   - upload
 
 .rc_build_base:
-  extends: .release_gradle_env
+  # JVM/Gradle tuning (GRADLE_OPTS) comes from common.yaml.
   stage: build
   resource_group: android-build
   tags:

@@ -12,7 +12,7 @@ stages:
   - upload_tv
 
 .prod_build_base:
-  extends: .release_gradle_env
+  # JVM/Gradle tuning (GRADLE_OPTS) comes from common.yaml.
   # Shared with develop/RC build bases: one Gradle build at a time on the 8 GB
   # runner, across all pipelines of this project (two parallel builds OOM-kill).
   resource_group: android-build
