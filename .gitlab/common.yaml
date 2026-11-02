@@ -50,6 +50,16 @@ variables:
   script:
     - echo "$KEYSTORE_FILE" | base64 -d > vidzy.keystore
 
+# Fails fast when the builder image's Gradle differs from the wrapper's.
+# CI runs the image's `gradle` instead of ./gradlew so the wrapper never
+# downloads a second distribution into GRADLE_USER_HOME; this guard keeps the
+# two versions from drifting silently. Fix by rebuilding the CI image.
+.check_gradle_version:
+  script:
+    - WRAPPER_GRADLE=$(grep -oP "distributionUrl=.*gradle-\K[0-9.]+(?=-(bin|all)\.zip)" gradle/wrapper/gradle-wrapper.properties)
+    - IMAGE_GRADLE=$(gradle --version | grep -oP "^Gradle \K[0-9.]+")
+    - if [ -z "$WRAPPER_GRADLE" ] || [ "$WRAPPER_GRADLE" != "$IMAGE_GRADLE" ]; then echo "Image Gradle (${IMAGE_GRADLE}) does not match wrapper (${WRAPPER_GRADLE}). Rebuild the CI image." && exit 1; fi
+
 # Builds a debug APK for the given BUILD_FLAVOR and writes build.env
 # with APK_FILENAME, BUILD_FLAVOR, and VERSION_CODE.
 #
@@ -61,13 +71,14 @@ variables:
 #   APK_PREFIX     — Filename prefix (defaults to "Vidzy")
 .build_debug:
   script:
+    - !reference [.check_gradle_version, script]
     - if [ -z "$BUILD_FLAVOR" ]; then echo "BUILD_FLAVOR is not set. Aborting." && exit 1; fi
     - MODULE=${BUILD_MODULE:-app}
     - VERSION_FILE=${VERSION_FILE:-gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt}
     - APK_PREFIX=${APK_PREFIX:-Vidzy}
     - FLAVOR_CAP=$(echo "$BUILD_FLAVOR" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
     - echo "Assembling :${MODULE}:assemble${FLAVOR_CAP}Debug"
-    - ./gradlew --no-build-cache --stacktrace :${MODULE}:assemble${FLAVOR_CAP}Debug
+    - gradle --no-build-cache --stacktrace :${MODULE}:assemble${FLAVOR_CAP}Debug
     - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
@@ -92,6 +103,7 @@ variables:
 #   VERSION_FILE   — Path to Version.kt (defaults to app version)
 .build_release:
   script:
+    - !reference [.check_gradle_version, script]
     - if [ -z "$BUILD_FLAVOR" ]; then echo "BUILD_FLAVOR is not set." && exit 1; fi
     - if [ -z "$BUILD_TYPE" ]; then echo "BUILD_TYPE is not set." && exit 1; fi
     - MODULE=${BUILD_MODULE:-app}
@@ -103,9 +115,9 @@ variables:
     # in the second start from a clean heap/metaspace. Compile outputs stay in
     # build/, so the second invocation sees those tasks as UP-TO-DATE.
     - echo "Compiling :${MODULE}:compile${FLAVOR_CAP}ReleaseSources"
-    - ./gradlew --no-build-cache --stacktrace :${MODULE}:compile${FLAVOR_CAP}ReleaseSources
+    - gradle --no-build-cache --stacktrace :${MODULE}:compile${FLAVOR_CAP}ReleaseSources
     - echo "Running task ${GRADLE_TASK}"
-    - ./gradlew --no-build-cache --stacktrace $GRADLE_TASK
+    - gradle --no-build-cache --stacktrace $GRADLE_TASK
     - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
