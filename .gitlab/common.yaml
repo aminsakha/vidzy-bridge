@@ -23,6 +23,8 @@ variables:
 # Release: R8 is the memory peak, so run serially and
 # compile Kotlin in-process (no second JVM competing for RAM). In-process Kotlin
 # + R8 + lint all load classes into this daemon: 512m metaspace OOMs in lint.
+# .build_release therefore compiles and runs R8 in separate Gradle invocations;
+# a single invocation got the daemon OOM-killed mid-R8 on the 8 GB runner.
 .release_gradle_env:
   variables:
     GRADLE_JVM_ARGS: "-Xms1g -Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8"
@@ -92,6 +94,12 @@ variables:
     - VERSION_FILE=${VERSION_FILE:-gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt}
     - FLAVOR_CAP=$(echo "$BUILD_FLAVOR" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
     - GRADLE_TASK=$([ "$BUILD_TYPE" == "bundle" ] && echo ":${MODULE}:bundle${FLAVOR_CAP}Release" || echo ":${MODULE}:assemble${FLAVOR_CAP}Release")
+    # Two Gradle invocations, each in its own single-use daemon: the in-process
+    # Kotlin compiler's classes and caches die with the first JVM, so R8 + lint
+    # in the second start from a clean heap/metaspace. Compile outputs stay in
+    # build/, so the second invocation sees those tasks as UP-TO-DATE.
+    - echo "Compiling :${MODULE}:compile${FLAVOR_CAP}ReleaseSources  offline=${GRADLE_OFFLINE:-no}"
+    - ./gradlew $GRADLE_OFFLINE --no-build-cache --stacktrace :${MODULE}:compile${FLAVOR_CAP}ReleaseSources
     - echo "Running task ${GRADLE_TASK}  offline=${GRADLE_OFFLINE:-no}"
     - ./gradlew $GRADLE_OFFLINE --no-build-cache --stacktrace $GRADLE_TASK
     - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")

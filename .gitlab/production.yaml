@@ -4,15 +4,18 @@ include:
 stages:
   - build_direct
   - upload_direct
-  - build_tv
-  - upload_tv
   - build_myket
   - upload_myket
   - build_bazaar
   - upload_bazaar
+  - build_tv
+  - upload_tv
 
 .prod_build_base:
   extends: .release_gradle_env
+  # Shared with develop/RC build bases: one Gradle build at a time on the 8 GB
+  # runner, across all pipelines of this project (two parallel builds OOM-kill).
+  resource_group: android-build
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   before_script:
@@ -72,16 +75,13 @@ uploadDirectProd:
   script:
     - !reference [ .upload_release, script ]
 
-# ── 2. TV (APK) ──
+# ── TV (APK) — separate flow, only from `tv-*` tags (TARGET=tv) ──
 buildTvProd:
   extends: .prod_build_base
   stage: build_tv
   rules:
     - if: '$TARGET == "tv"'
-  needs:
-    - job: uploadDirectProd
-      artifacts: true
-      optional: true
+  needs: []
   variables:
     BUILD_MODULE: "tv"
     BUILD_FLAVOR: "tv"
@@ -103,16 +103,18 @@ uploadTvProd:
   script:
     - !reference [ .upload_release, script ]
 
-# ── 3. Myket (Bundle) ──
+# ── 2. Myket (Bundle) ──
 buildMyketProd:
   extends: .prod_build_base
   stage: build_myket
   rules:
     - if: '$TARGET != "tv"'
+  # Must chain on Direct: app and TV flows never coexist (TARGET), so an
+  # optional need on uploadTvProd resolves to `needs: []` and starts this
+  # job immediately, in parallel with buildDirectProd.
   needs:
-    - job: uploadTvProd
+    - job: uploadDirectProd
       artifacts: true
-      optional: true
   variables:
     BUILD_TYPE: "bundle"
     BUILD_FLAVOR: "myket"
@@ -132,7 +134,7 @@ uploadMyketProd:
   script:
     - !reference [ .upload_release, script ]
 
-# ── 4. Bazaar (APK) ──
+# ── 3. Bazaar (APK) ──
 buildBazaarProd:
   extends: .prod_build_base
   stage: build_bazaar

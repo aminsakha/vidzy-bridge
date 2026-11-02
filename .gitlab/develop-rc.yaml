@@ -8,6 +8,7 @@ stages:
 .rc_build_base:
   extends: .release_gradle_env
   stage: build
+  resource_group: android-build
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   artifacts:

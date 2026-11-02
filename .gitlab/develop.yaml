@@ -22,6 +22,7 @@ cache:
 .build_base:
   extends: .debug_gradle_env
   stage: build
+  resource_group: android-build
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   artifacts:
