@@ -78,7 +78,9 @@ variables:
     - APK_PREFIX=${APK_PREFIX:-Vidzy}
     - FLAVOR_CAP=$(echo "$BUILD_FLAVOR" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
     - echo "Assembling :${MODULE}:assemble${FLAVOR_CAP}Debug"
-    - gradle --no-build-cache --stacktrace :${MODULE}:assemble${FLAVOR_CAP}Debug
+    # Debug reuses task outputs from GRADLE_USER_HOME/caches/build-cache-1 on
+    # the persistent volume; release builds stay --no-build-cache (see below).
+    - gradle --build-cache --stacktrace :${MODULE}:assemble${FLAVOR_CAP}Debug
     - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
@@ -110,6 +112,7 @@ variables:
     - VERSION_FILE=${VERSION_FILE:-gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt}
     - FLAVOR_CAP=$(echo "$BUILD_FLAVOR" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
     - GRADLE_TASK=$([ "$BUILD_TYPE" == "bundle" ] && echo ":${MODULE}:bundle${FLAVOR_CAP}Release" || echo ":${MODULE}:assemble${FLAVOR_CAP}Release")
+    # --no-build-cache: shipped artifacts are always built from scratch.
     # Two Gradle invocations, each in its own single-use daemon: the in-process
     # Kotlin compiler's classes and caches die with the first JVM, so R8 + lint
     # in the second start from a clean heap/metaspace. Compile outputs stay in
