@@ -7,6 +7,12 @@ variables:
   GRADLE_USER_HOME: "/opt/gradle-cache"
   GRADLE_RO_DEP_CACHE: "/root/.gradle/caches"
 
+  # ── Maven repositories ──────────────────────────────────────────────────────
+  # Repository order is controlled by the CI_MAVEN_REPOS CI/CD variable (set at
+  # group/project level, not here): settings.gradle.kts and
+  # gradle/build-logic/settings.gradle.kts try those URLs, in order, before
+  # google()/mavenCentral()/…; when it is unset (local builds) Myket comes first.
+
   # ── JVM / Gradle tuning ─────────────────────────────────────────────────────
   # Runner spec: dedicated, one job at a time, 8 GB RAM, 4-core CPU. Used by
   # every build job (debug, RC, production); child pipelines must not override
