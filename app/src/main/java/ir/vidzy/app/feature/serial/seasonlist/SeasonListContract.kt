@@ -1,9 +1,7 @@
 package ir.vidzy.app.feature.serial.seasonlist
 
 import ir.kidzyland.core.ui.common.UiText
-import ir.vidzy.app.model.ActivityInfoUiModel
-import ir.vidzy.app.model.SeasonUiModel
-import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.*
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -28,6 +26,8 @@ object SeasonListContract {
     }
 
     sealed interface Action {
+        data object DismissDialog : Action
+        data object OnLoginClicked : Action
         data class OnLaunch(val serialId: Long) : Action
         data object OnLikeOrRemoveClicked : Action
         data object OnDisLikeOrRemoveClicked : Action

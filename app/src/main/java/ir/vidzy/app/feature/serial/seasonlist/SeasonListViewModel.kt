@@ -11,18 +11,12 @@ import ir.vidzy.app.model.toPresentation
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.Internet
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
 import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
 import ir.vidzy.domain.usecase.serial.GetSeasonsOfSerialWithEpisodesUseCase
-import ir.vidzy.domain.usecase.video.DislikeProductToggleActionUseCase
-import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
-import ir.vidzy.domain.usecase.video.GetVideoUseCase
-import ir.vidzy.domain.usecase.video.LikeProductToggleActionUseCase
+import ir.vidzy.domain.usecase.video.*
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import javax.inject.Inject
 
 @HiltViewModel
@@ -33,6 +27,7 @@ class SeasonListViewModel @Inject constructor(
     private val likeProductToggleActionUseCase: LikeProductToggleActionUseCase,
     private val dislikeProductToggleActionUseCase: DislikeProductToggleActionUseCase,
     private val getVideoUseCase: GetVideoUseCase,
+    private val isUserLogInUseCase: IsUserLogInUseCase,
     private val sendEventUseCase: ISendEventUseCase
 ) : MviViewModel<SeasonListContract.State, SeasonListContract.Action, SeasonListContract.Effect>(
     SeasonListContract.State()
@@ -43,6 +38,13 @@ class SeasonListViewModel @Inject constructor(
 
     override fun onAction(action: SeasonListContract.Action) {
         when (action) {
+            SeasonListContract.Action.DismissDialog ->
+                updateUiState { copy(showLoginDialog = false) }
+            SeasonListContract.Action.OnLoginClicked -> {
+                updateUiState { copy(showLoginDialog = false) }
+                emitSideEffect(SeasonListContract.Effect.NavigateToLogin)
+            }
+
             is SeasonListContract.Action.OnLaunch -> onLaunch(action.serialId)
             SeasonListContract.Action.OnDisLikeOrRemoveClicked -> dislikeOrRemoveProduct()
             SeasonListContract.Action.OnLikeOrRemoveClicked -> likeOrRemoveProduct()
@@ -146,6 +148,11 @@ class SeasonListViewModel @Inject constructor(
 
     /** Like or dislike */
     private fun likeOrRemoveProduct() {
+        if (!isUserLogInUseCase()) {
+            handleError(Error.NotLoggedIn)
+            return
+        }
+
         val serialInfo = uiState.value.serialInfo ?: return
         val updatedInfo = if (serialInfo.liked) serialInfo.removeLike() else serialInfo.like()
         updateUiState { copy(serialInfo = updatedInfo) }
@@ -163,6 +170,11 @@ class SeasonListViewModel @Inject constructor(
     }
 
     private fun dislikeOrRemoveProduct() {
+        if (!isUserLogInUseCase()) {
+            handleError(Error.NotLoggedIn)
+            return
+        }
+
         val serialInfo = uiState.value.serialInfo ?: return
         val updatedInfo = if (serialInfo.disliked) serialInfo.removeDisLike() else serialInfo.disLike()
         updateUiState { copy(serialInfo = updatedInfo) }
