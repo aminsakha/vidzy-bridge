@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ir.kidzyland.core.ui.components.dialog.LoginDialog
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
@@ -225,6 +226,13 @@ private fun SeasonListScreen(
 
         if (state.isLoading) {
             VidzyLoadingOverlay()
+        }
+
+        if (state.showLoginDialog) {
+            LoginDialog(
+                onLoginClick = { onAction(SeasonListContract.Action.OnLoginClicked) },
+                onDismissRequest = { onAction(SeasonListContract.Action.DismissDialog) },
+            )
         }
     }
 }
