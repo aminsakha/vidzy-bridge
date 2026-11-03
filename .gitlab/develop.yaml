@@ -30,9 +30,12 @@ stages:
 
 # ── Build jobs ────────────────────────────────────────────────────────────────
 
-# Direct is the default integration flavor; it runs automatically on every push.
+# Bazaar is the default integration flavor; it runs automatically on every
+# push. Direct, TV and Myket are manual (job-level `when: manual`, so they are
+# optional and never block the pipeline).
 buildDirect:
   extends: .build_base
+  when: manual
   variables:
     BUILD_FLAVOR: "direct"
   script:
@@ -55,7 +58,6 @@ buildTv:
 
 buildBazaar:
   extends: .build_base
-  when: manual
   variables:
     BUILD_FLAVOR: "bazaar"
   script:
