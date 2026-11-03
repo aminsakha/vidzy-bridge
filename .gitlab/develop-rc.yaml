@@ -90,6 +90,10 @@ uploadTvRC:
   rules:
     - if: '$TARGET != "tv"'
       when: manual
+      # A manual job from `rules:` defaults to allow_failure: false, which
+      # blocks the child pipeline (and the parent's `strategy: depend` trigger)
+      # until it is played. Keep it optional so the pipeline can finish.
+      allow_failure: true
 
 buildBazaarRC:
   extends: .manual_rc_build_base
