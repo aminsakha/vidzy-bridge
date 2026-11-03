@@ -98,7 +98,9 @@ androidComponents {
         variant.outputs.forEach { output ->
             val versionName = output.versionName.orNull ?: variant.name
             val versionCode = output.versionCode.orNull ?: 0
-            output.outputFileName.set("${versionName}_${versionCode}.apk")
+            // CI only: ".<ref-slug>" so APKs from different branches/tags are told apart.
+            val refSlug = System.getenv("CI_COMMIT_REF_SLUG")?.let { ".$it" } ?: ""
+            output.outputFileName.set("${versionName}_${versionCode}${refSlug}.apk")
         }
     }
 }

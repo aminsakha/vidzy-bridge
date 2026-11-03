@@ -1,37 +1,49 @@
 variables:
-  # Default to empty so online builds work without setting this explicitly.
-  # Set to "--offline" in job variables for offline flavors (bazaar, myket).
-  GRADLE_OFFLINE: ""
+  # ── Gradle caches (replace GitLab `cache:`) ─────────────────────────────────
+  # GRADLE_USER_HOME: persistent volume the runner mounts; survives between
+  #   jobs. Dependencies missing from the image, and the build cache, land here.
+  # GRADLE_RO_DEP_CACHE: dependency cache baked into the builder image,
+  #   read-only. Gradle looks here first, so warm builds download nothing.
+  GRADLE_USER_HOME: "/opt/gradle-cache"
+  GRADLE_RO_DEP_CACHE: "/root/.gradle/caches"
 
-# ── JVM / Gradle tuning ───────────────────────────────────────────────────────
-# Runner spec: 8 GB RAM, 4-core CPU. Build bases pick one of these via `extends`
-# (`!reference [..., script]` copies only the script, never the variables).
-#
-# jvmargs MUST stay quoted: gradlew word-splits GRADLE_OPTS, so an unquoted
-# value hands only the first flag to the daemon and it falls back to 25% of RAM.
+  # ── Maven repositories ──────────────────────────────────────────────────────
+  # Repository order is controlled by the CI_MAVEN_REPOS CI/CD variable (set at
+  # group/project level, not here): settings.gradle.kts and
+  # gradle/build-logic/settings.gradle.kts try those URLs, in order, before
+  # google()/mavenCentral()/…; when it is unset (local builds) Myket comes first.
 
-# Debug: parallel, 4 GB heap, Kotlin daemon allowed.
-.debug_gradle_env:
-  variables:
-    GRADLE_JVM_ARGS: "-Xms1g -Xmx4g -XX:MaxMetaspaceSize=768m -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8"
-    GRADLE_OPTS: >-
-      -Dorg.gradle.daemon=false
-      -Dorg.gradle.parallel=true
-      -Dorg.gradle.workers.max=2
-      -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
-
-# Release: R8 is the memory peak, so run serially and
-# compile Kotlin in-process (no second JVM competing for RAM). In-process Kotlin
-# + R8 + lint all load classes into this daemon: 512m metaspace OOMs in lint.
-.release_gradle_env:
-  variables:
-    GRADLE_JVM_ARGS: "-Xms1g -Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8"
-    GRADLE_OPTS: >-
-      -Dorg.gradle.daemon=false
-      -Dorg.gradle.parallel=false
-      -Dorg.gradle.workers.max=1
-      -Dkotlin.compiler.execution.strategy=in-process
-      -Dorg.gradle.jvmargs="${GRADLE_JVM_ARGS}"
+  # ── JVM / Gradle tuning ─────────────────────────────────────────────────────
+  # Runner spec: dedicated, one job at a time, 8 GB RAM, 4-core CPU. Used by
+  # every build job (debug, RC, production); child pipelines must not override
+  # these, since a top-level variable in the child file silently wins.
+  #
+  # Heap for the single Gradle JVM: 6 GB leaves ~2 GB for the OS, aapt2 and R8
+  # native memory. 1 GB metaspace: in-process Kotlin + R8 + lint all load
+  # classes into this JVM (512m OOMed in lint).
+  GRADLE_JVM_ARGS: >-
+    -Xms2g -Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC
+    -XX:SoftRefLRUPolicyMSPerMB=1 -Dfile.encoding=UTF-8
+  # daemon=false        — single-use JVM per invocation, nothing outlives the job.
+  # parallel/workers=4  — one worker per core.
+  # kotlin...strategy   — compile Kotlin inside the Gradle JVM. Otherwise the
+  #                       Kotlin daemon inherits the same 6 GB jvmargs and stays
+  #                       alive all build; during R8 two 6 GB JVMs share 8 GB,
+  #                       the kernel OOM-kills the Gradle daemon and the log
+  #                       only says "Gradle build daemon disappeared
+  #                       unexpectedly". Passed as a project property
+  #                       (org.gradle.project.*): KGP 2.x ignores the plain
+  #                       -Dkotlin.compiler.execution.strategy system property.
+  # jvmargs (quoted)    — gradle/gradlew run `eval set -- $GRADLE_OPTS`;
+  #                       unquoted, only -Xms2g reaches org.gradle.jvmargs, the
+  #                       daemon falls back to a 2 GB heap and R8 fails with
+  #                       "OutOfMemoryError: Java heap space".
+  GRADLE_OPTS: >-
+    -Dorg.gradle.daemon=false
+    -Dorg.gradle.parallel=true
+    -Dorg.gradle.workers.max=4
+    -Dorg.gradle.project.kotlin.compiler.execution.strategy=in-process
+    "-Dorg.gradle.jvmargs=${GRADLE_JVM_ARGS}"
 
 # ── Reusable script fragments ─────────────────────────────────────────────────
 
@@ -44,6 +56,16 @@ variables:
   script:
     - echo "$KEYSTORE_FILE" | base64 -d > vidzy.keystore
 
+# Fails fast when the builder image's Gradle differs from the wrapper's.
+# CI runs the image's `gradle` instead of ./gradlew so the wrapper never
+# downloads a second distribution into GRADLE_USER_HOME; this guard keeps the
+# two versions from drifting silently. Fix by rebuilding the CI image.
+.check_gradle_version:
+  script:
+    - WRAPPER_GRADLE=$(grep -oP "distributionUrl=.*gradle-\K[0-9.]+(?=-(bin|all)\.zip)" gradle/wrapper/gradle-wrapper.properties)
+    - IMAGE_GRADLE=$(gradle --version | grep -oP "^Gradle \K[0-9.]+")
+    - if [ -z "$WRAPPER_GRADLE" ] || [ "$WRAPPER_GRADLE" != "$IMAGE_GRADLE" ]; then echo "Image Gradle (${IMAGE_GRADLE}) does not match wrapper (${WRAPPER_GRADLE}). Rebuild the CI image." && exit 1; fi
+
 # Builds a debug APK for the given BUILD_FLAVOR and writes build.env
 # with APK_FILENAME, BUILD_FLAVOR, and VERSION_CODE.
 #
@@ -55,13 +77,16 @@ variables:
 #   APK_PREFIX     — Filename prefix (defaults to "Vidzy")
 .build_debug:
   script:
+    - !reference [.check_gradle_version, script]
     - if [ -z "$BUILD_FLAVOR" ]; then echo "BUILD_FLAVOR is not set. Aborting." && exit 1; fi
     - MODULE=${BUILD_MODULE:-app}
     - VERSION_FILE=${VERSION_FILE:-gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt}
     - APK_PREFIX=${APK_PREFIX:-Vidzy}
     - FLAVOR_CAP=$(echo "$BUILD_FLAVOR" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
-    - echo "Assembling :${MODULE}:assemble${FLAVOR_CAP}Debug  offline=${GRADLE_OFFLINE:-no}"
-    - ./gradlew $GRADLE_OFFLINE --no-build-cache --stacktrace :${MODULE}:assemble${FLAVOR_CAP}Debug
+    - echo "Assembling :${MODULE}:assemble${FLAVOR_CAP}Debug"
+    # Debug reuses task outputs from GRADLE_USER_HOME/caches/build-cache-1 on
+    # the persistent volume; release builds stay --no-build-cache (see below).
+    - gradle --build-cache --stacktrace :${MODULE}:assemble${FLAVOR_CAP}Debug
     - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
@@ -69,7 +94,7 @@ variables:
     - if [ -z "$VERSION_MAJOR" ] || [ -z "$VERSION_MINOR" ] || [ -z "$VERSION_PATCH" ] || [ -z "$VERSION_DEBUG" ]; then echo "Failed to extract version" && exit 1; fi
     - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
     - FLAVOR_SEGMENT=$([ "$BUILD_FLAVOR" = "tv" ] && echo "" || echo ".${BUILD_FLAVOR}")
-    - APK_FILENAME="${APK_PREFIX}_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}${FLAVOR_SEGMENT}.${VERSION_DEBUG}.debug_${VERSION_CODE}.apk"
+    - APK_FILENAME="${APK_PREFIX}_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}${FLAVOR_SEGMENT}.${VERSION_DEBUG}.debug_${VERSION_CODE}${CI_COMMIT_REF_SLUG:+.${CI_COMMIT_REF_SLUG}}.apk"
     - echo "BUILD_MODULE=${MODULE}" > build.env
     - echo "BUILD_FLAVOR=${BUILD_FLAVOR}" >> build.env
     - echo "APK_FILENAME=${APK_FILENAME}" >> build.env
@@ -86,14 +111,22 @@ variables:
 #   VERSION_FILE   — Path to Version.kt (defaults to app version)
 .build_release:
   script:
+    - !reference [.check_gradle_version, script]
     - if [ -z "$BUILD_FLAVOR" ]; then echo "BUILD_FLAVOR is not set." && exit 1; fi
     - if [ -z "$BUILD_TYPE" ]; then echo "BUILD_TYPE is not set." && exit 1; fi
     - MODULE=${BUILD_MODULE:-app}
     - VERSION_FILE=${VERSION_FILE:-gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt}
     - FLAVOR_CAP=$(echo "$BUILD_FLAVOR" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
     - GRADLE_TASK=$([ "$BUILD_TYPE" == "bundle" ] && echo ":${MODULE}:bundle${FLAVOR_CAP}Release" || echo ":${MODULE}:assemble${FLAVOR_CAP}Release")
-    - echo "Running task ${GRADLE_TASK}  offline=${GRADLE_OFFLINE:-no}"
-    - ./gradlew $GRADLE_OFFLINE --no-build-cache --stacktrace $GRADLE_TASK
+    # --no-build-cache: shipped artifacts are always built from scratch.
+    # Two Gradle invocations, each in its own single-use daemon: the in-process
+    # Kotlin compiler's classes and caches die with the first JVM, so R8 + lint
+    # in the second start from a clean heap/metaspace. Compile outputs stay in
+    # build/, so the second invocation sees those tasks as UP-TO-DATE.
+    - echo "Compiling :${MODULE}:compile${FLAVOR_CAP}ReleaseSources"
+    - gradle --no-build-cache --stacktrace :${MODULE}:compile${FLAVOR_CAP}ReleaseSources
+    - echo "Running task ${GRADLE_TASK}"
+    - gradle --no-build-cache --stacktrace $GRADLE_TASK
     - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
     - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "$VERSION_FILE" | grep -oP "=\s*\K[0-9]+")
@@ -110,6 +143,8 @@ variables:
     - echo "VERSION_CODE=$VERSION_CODE" >> build.env
 
 # Uploads a debug APK to Podspace.
+# --max-time 900: ~120 MB files outlast shorter limits; --retry covers
+# transient connection failures.
 # Required variables: BUILD_FLAVOR, APK_FILENAME (from build.env dotenv)
 .upload_apk:
   script:
@@ -118,13 +153,15 @@ variables:
     - APK_PATH="${MODULE}/build/outputs/apk/${BUILD_FLAVOR}/debug/${APK_FILENAME}"
     - if [ ! -f "$APK_PATH" ]; then echo "APK not found at $APK_PATH" && find ${MODULE}/build/outputs/apk/ -name "*.apk" && exit 1; fi
     - echo "Uploading $APK_PATH"
-    - 'HTTP_STATUS=$(curl --silent --show-error --max-time 360 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_DEBUG}" -H "Content-Type: multipart/form-data" -F "file=@${APK_PATH}")'
+    - 'HTTP_STATUS=$(curl --silent --show-error --connect-timeout 30 --max-time 900 --retry 3 --retry-delay 5 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_DEBUG}" -H "Content-Type: multipart/form-data" -F "file=@${APK_PATH}")'
     - echo "HTTP status $HTTP_STATUS"
     - cat upload_response.json
     - if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then echo "Upload failed with HTTP $HTTP_STATUS" && exit 1; fi
     - echo "Upload succeeded"
 
 # Uploads a release APK or AAB to Podspace.
+# --max-time 900: ~120 MB files outlast shorter limits; --retry covers
+# transient connection failures.
 # Required variables: BUILD_FLAVOR, BUILD_TYPE, REL_FILENAME (from build.env dotenv)
 .upload_release:
   script:
@@ -133,7 +170,7 @@ variables:
     - if [ "$BUILD_TYPE" == "bundle" ]; then FILE_PATH="${MODULE}/build/outputs/bundle/${BUILD_FLAVOR}Release/${REL_FILENAME}"; else FILE_PATH="${MODULE}/build/outputs/apk/${BUILD_FLAVOR}/release/${REL_FILENAME}"; fi
     - if [ ! -f "$FILE_PATH" ]; then echo "File not found at $FILE_PATH" && exit 1; fi
     - echo "Uploading $FILE_PATH"
-    - 'HTTP_STATUS=$(curl --silent --show-error --max-time 360 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_RELEASE}" -H "Content-Type: multipart/form-data" -F "file=@${FILE_PATH}")'
+    - 'HTTP_STATUS=$(curl --silent --show-error --connect-timeout 30 --max-time 900 --retry 3 --retry-delay 5 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_RELEASE}" -H "Content-Type: multipart/form-data" -F "file=@${FILE_PATH}")'
     - echo "HTTP status $HTTP_STATUS"
     - cat upload_response.json
     - if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then echo "Upload failed with HTTP $HTTP_STATUS" && exit 1; fi

@@ -5,23 +5,12 @@ stages:
   - build
   - upload
 
-# Cache scope: the Docker image already contains ~99% of dependencies.
-# The only job that ever downloads anything new is buildDirect (online),
-# which may occasionally fetch a single updated library version.
-# Bazaar/Myket run --offline so they never download; their cache policy is
-# overridden to "none" below. Upload jobs also override to "none".
-cache:
-  key: "${CI_PROJECT_ID}-deps"
-  paths:
-    - .gradle/caches/modules-2/files-2.1
-  policy: pull-push
-
-
 # ── Build base ────────────────────────────────────────────────────────────────
 
 .build_base:
-  extends: .debug_gradle_env
+  # JVM/Gradle tuning (GRADLE_OPTS) comes from common.yaml.
   stage: build
+  resource_group: android-build
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   artifacts:
@@ -67,10 +56,6 @@ buildTv:
 buildBazaar:
   extends: .build_base
   when: manual
-  cache:
-    key: "no-cache"
-    paths: []
-    policy: pull-push
   variables:
     BUILD_FLAVOR: "bazaar"
   script:
@@ -81,10 +66,6 @@ buildBazaar:
 buildMyket:
   extends: .build_base
   when: manual
-  cache:
-    key: "no-cache"
-    paths: []
-    policy: pull-push
   variables:
     BUILD_FLAVOR: "myket"
   script:
@@ -99,10 +80,6 @@ buildMyket:
   stage: upload
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
-  cache:
-    key: "no-cache"
-    paths: []
-    policy: pull-push
   retry:
     max: 1
     when:
