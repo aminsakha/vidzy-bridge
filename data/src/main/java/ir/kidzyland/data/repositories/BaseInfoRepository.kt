@@ -51,6 +51,8 @@ constructor(
         return result
     }
 
+    override fun isLoginEnabled(): Boolean = cachedRemoteConfig?.loginEnable ?: true
+
     override fun getUserChangedSliderTimerCount(): Int =
         cachedRemoteConfig?.userChangedSliderTimerCount ?: 0
 }
