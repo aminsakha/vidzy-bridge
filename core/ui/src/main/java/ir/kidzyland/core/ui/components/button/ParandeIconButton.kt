@@ -26,11 +26,11 @@ fun ParandeIconButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     iconGlyphSize: Dp = size.iconGlyphSize,
+    iconContent: (@Composable () -> Unit)? = null,
 ) {
     val buttonColors = colors(style = style, color = color, enabled = enabled)
     val containerColor by animateColorAsState(buttonColors.container, label = "iconButtonContainer")
 
-    // Removed direct read of `contentDescription` property getter inside semantics block which caused UnsupportedOperationException at runtime
     ParandeButtonSurface(
         modifier = modifier.size(size.height),
         style = style,
@@ -52,8 +52,15 @@ fun ParandeIconButton(
         ) { currentIcon ->
             if (currentIcon == null) {
                 ParandeButtonLoadingIndicator(size = size, color = buttonColors.content)
+            } else if (iconContent != null) {
+                iconContent()
             } else {
-                ParandeButtonIcon(icon = currentIcon, size = size, tint = buttonColors.content, glyphSize = iconGlyphSize)
+                ParandeButtonIcon(
+                    icon = currentIcon,
+                    size = size,
+                    tint = buttonColors.content,
+                    iconSize = iconGlyphSize
+                )
             }
         }
     }

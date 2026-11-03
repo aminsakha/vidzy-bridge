@@ -30,6 +30,10 @@ class StoryPreferences(private val sharedPreferences: SharedPreferences) {
         private const val EXPIRE_TIME_INTERVAL = 870
     }
 
+    var microphonePermissionRequested: Boolean
+        get() = sharedPreferences.getBoolean("microphone_permission_requested", false)
+        set(value) = sharedPreferences.edit { it.putBoolean("microphone_permission_requested", value) }
+
     /** Authentication */
     var keyId: String?
         get() = sharedPreferences.getString(PREF_KEY_ID, null)

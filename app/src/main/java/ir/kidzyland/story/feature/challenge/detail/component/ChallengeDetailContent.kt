@@ -40,7 +40,7 @@ internal fun ColumnScope.ChallengeDetailContent(
     onAction: (ChallengeDetailContract.Action) -> Unit,
 ) {
     Column(
-        Modifier.fillMaxWidth().padding(start = 24.dp, top = 24.dp, end = 24.dp).animateContentSize(),
+        Modifier.fillMaxWidth().padding(top = 24.dp).animateContentSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ChallengeDetailHeader(detail)
@@ -52,7 +52,7 @@ internal fun ColumnScope.ChallengeDetailContent(
             if (detail.rules.isNotBlank()) {
                 Text(
                     detail.rules,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                     style = ParandeTheme.typography.bodyMedium,
                     color = ParandeTheme.colors.textOnSurface,
                     textAlign = TextAlign.Center,
@@ -63,7 +63,7 @@ internal fun ColumnScope.ChallengeDetailContent(
             }
         }
         Column(
-            modifier = Modifier.padding(top = 24.dp),
+            modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -103,6 +103,7 @@ private fun ChallengeDetailHeader(detail: ChallengeDetailUiModel) {
     val shape = RoundedCornerShape(10.dp)
     when (detail.status) {
         ChallengeDetailStatus.Upcoming, ChallengeDetailStatus.Active -> Column(
+            modifier = Modifier.padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -130,6 +131,7 @@ private fun ChallengeDetailHeader(detail: ChallengeDetailUiModel) {
             }
         }
         ChallengeDetailStatus.Participated, ChallengeDetailStatus.Ended -> Column(
+            modifier = Modifier.padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {

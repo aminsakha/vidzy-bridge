@@ -87,7 +87,7 @@ internal fun ChallengeQuestionContent(
                 background(ParandeTheme.colors.surfaceContainer, RoundedCornerShape(10.dp))
                     .border(1.dp, ParandeTheme.colors.borderDefault, RoundedCornerShape(10.dp))
                     .animateContentSize(tween(250))
-                    .padding(24.dp)
+                    .padding(vertical = 24.dp)
             },
         ) {
             AnimatedContent(
@@ -140,7 +140,13 @@ internal fun ChallengeQuestionContent(
                                     color = ParandeTheme.colors.textOnSurface,
                                 )
                             }
-                            question.imageUrl?.let { QuestionImage(it) }
+                            question.imageUrl?.let { imageUrl ->
+                                Box(Modifier.condition(question.type == QuestionType.FILE) {
+                                    padding(horizontal = 24.dp)
+                                }) {
+                                    QuestionImage(imageUrl)
+                                }
+                            }
                             when (question.type) {
                                 QuestionType.TEXT_BOX,
                                 QuestionType.TEXT_AREA ->

@@ -19,8 +19,10 @@ import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
 import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
 import ir.kidzyland.domain.usecases.challenge.UploadChallengeFileUseCase
 import ir.kidzyland.domain.usecases.challenge.ValidateChallengeAnswerUseCase
+import ir.kidzyland.domain.usecases.challenge.ValidateChallengeRecordingUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.challenge.questions.model.AnswerDraft
+import ir.kidzyland.story.feature.challenge.questions.model.AudioRecording
 import ir.kidzyland.story.feature.challenge.questions.model.ChallengeQuestionUiModel
 import ir.kidzyland.story.feature.challenge.questions.model.formatFileSizeMegabytes
 import ir.kidzyland.story.feature.challenge.questions.model.toDomain
@@ -43,6 +45,8 @@ constructor(
     private val validateAnswer: ValidateChallengeAnswerUseCase,
     private val submitAnswer: SubmitAnswerUseCase,
     private val uploadFile: UploadChallengeFileUseCase,
+    private val audioSession: ChallengeAudioSession,
+    private val validateRecording: ValidateChallengeRecordingUseCase,
     private val getMobileNumber: GetSavesMobileNumberUseCase,
     private val sendEvent: ISendEventUseCase,
 ) :
@@ -54,12 +58,74 @@ constructor(
     private val answersStateStore = ChallengeAnswersStateStore(savedStateHandle)
     private val uploadJobs = mutableMapOf<Long, Job>()
 
+    private var submitRecordingId: Long? = null
+
     init {
+        audioSession.initialize(
+            scope = viewModelScope,
+            readAudio = { uiState.value.recordings[it] },
+            setAudio = ::setAudio,
+            onRecorded = { questionId ->
+                submitRecordingId = null
+                updateUiState {
+                    copy(
+                        answers = answers - questionId,
+                        validationError = null,
+                        submissionError = null
+                    )
+                }
+                saveAnswers()
+            },
+            onError = ::audioError,
+        )
         loadQuestions()
     }
 
     override fun onAction(action: ChallengeQuestionsContract.Action) {
         when (action) {
+            is ChallengeQuestionsContract.Action.RecordClicked -> requestRecording(
+                action.questionId,
+                action.startImmediately
+            )
+
+            is ChallengeQuestionsContract.Action.MicrophoneGranted -> microphoneGranted(
+                action.questionId,
+                action.startImmediately
+            )
+
+            ChallengeQuestionsContract.Action.MicrophoneDenied -> audioSession.permissionRequested =
+                true
+
+            ChallengeQuestionsContract.Action.MicrophoneBlocked -> updateUiState {
+                copy(
+                    showMicrophoneDialog = true
+                )
+            }
+
+            ChallengeQuestionsContract.Action.MicrophoneDialogDismissed -> updateUiState {
+                copy(
+                    showMicrophoneDialog = false
+                )
+            }
+
+            ChallengeQuestionsContract.Action.MicrophoneSettingsClicked -> {
+                updateUiState { copy(showMicrophoneDialog = false) }
+                emitSideEffect(ChallengeQuestionsContract.Effect.OpenMicrophoneSettings)
+            }
+
+            is ChallengeQuestionsContract.Action.RecordingControlClicked -> {
+                if (uiState.value.recordings[action.questionId]?.phase == AudioRecording.Phase.Recording) audioSession.stopRecording(
+                    action.questionId
+                )
+                else requestRecording(action.questionId, true)
+            }
+
+            is ChallengeQuestionsContract.Action.AudioPlaybackClicked -> toggleAudioPlayback(action.questionId)
+            is ChallengeQuestionsContract.Action.AudioSendClicked -> sendAudio(action.questionId)
+            is ChallengeQuestionsContract.Action.AudioScreenActiveChanged -> audioSession.setScreenActive(
+                action.active
+            )
+
             is ChallengeQuestionsContract.Action.OptionClicked ->
                 selectOption(action.questionId, action.optionId)
 
@@ -232,6 +298,7 @@ constructor(
     }
 
     private fun selectQuestion(index: Int) {
+        audioSession.interrupt()
         updateUiState {
             val question = questions[index]
             val answer = answers[question.id]
@@ -281,20 +348,26 @@ constructor(
 
     private fun retryUpload(questionId: Long) {
         val draft = uiState.value.answers[questionId] as? AnswerDraft.File ?: return
-        if (uploadJobs[questionId]?.isActive != true) startUpload(questionId, draft.uri)
+        if (uploadJobs[questionId]?.isActive != true) startUpload(
+            questionId,
+            draft.uri,
+            draft.isRecordedAudio
+        )
     }
 
-    private fun startUpload(questionId: Long, uri: String) {
+    private fun startUpload(questionId: Long, uri: String, isRecordedAudio: Boolean = false) {
         val state = uiState.value
         val question =
             state.questions.firstOrNull { it.id == questionId && it.type == QuestionType.FILE }
                 ?: return
         if (state.isSubmitting) return
+        if (!isRecordedAudio) submitRecordingId = null
         uploadJobs.remove(questionId)?.cancel()
         updateUiState {
             copy(
                 answers = answers + (questionId to AnswerDraft.File(
                     uri,
+                    isRecordedAudio = isRecordedAudio,
                     status = AnswerDraft.UploadStatus.Loading
                 )),
                 validationError = if (currentQuestion?.id == questionId) null else validationError,
@@ -339,6 +412,10 @@ constructor(
                         )
                     }
                     if (result is Result.Success && (result.data.progress == 0 || !result.data.hash.isNullOrBlank())) saveAnswers()
+                    if (result is Result.Success && !result.data.hash.isNullOrBlank() && submitRecordingId == questionId) {
+                        submitRecordingId = null
+                        if (uiState.value.currentQuestion?.id == questionId) submitAnswers()
+                    }
                 }
             } catch (error: CancellationException) {
                 throw error
@@ -395,6 +472,7 @@ constructor(
 
     private fun removeFile(questionId: Long) {
         if (uiState.value.isSubmitting) return
+        if (submitRecordingId == questionId) submitRecordingId = null
         uploadJobs.remove(questionId)?.cancel()
         updateUiState {
             copy(
@@ -409,7 +487,9 @@ constructor(
     private fun requestSubmit() {
         val state = uiState.value
         if (!state.canSubmit) return
-        if (state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE) {
+        if ((state.answers[state.currentQuestion?.id] as? AnswerDraft.File)?.isRecordedAudio == true) {
+            submitAnswers()
+        } else if (state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE) {
             updateUiState { copy(showSubmitConfirmation = true) }
         } else submitAnswers()
     }
@@ -448,7 +528,9 @@ constructor(
                         emitSideEffect(
                             ChallengeQuestionsContract.Effect.ShowMessage(
                                 UiText.StringResource(
-                                    if (state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE)
+                                    if ((state.answers[state.currentQuestion?.id] as? AnswerDraft.File)?.isRecordedAudio == true)
+                                        R.string.challenge_audio_submitted
+                                    else if (state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE)
                                         R.string.challenge_file_submitted else R.string.challenge_questions_submitted,
                                 )
                             )
@@ -498,15 +580,115 @@ constructor(
     private fun saveAnswers() = answersStateStore.save(challengeId, uiState.value)
 
     private fun requestBack() {
-        if (uiState.value.answers.isEmpty()) exit()
+        val state = uiState.value
+        val id = state.currentQuestion?.id
+        if (id != null && state.recordings[id]?.let { it.phase == AudioRecording.Phase.Ready && it.uri == null && !it.isBusy } == true) {
+            updateUiState { copy(recordings = recordings - id) }
+            return
+        }
+        audioSession.interrupt()
+        if (uiState.value.answers.isEmpty() && uiState.value.recordings.values.none { it.uri != null || it.phase == AudioRecording.Phase.Recording || it.isBusy }) exit()
         else updateUiState { copy(showExitConfirmation = true) }
     }
 
     private fun exit() {
         viewModelScope.coroutineContext.cancelChildren()
+        audioSession.close()
         answersStateStore.clear()
-        updateUiState { copy(answers = emptyMap(), showExitConfirmation = false) }
+        updateUiState {
+            copy(
+                answers = emptyMap(),
+                recordings = emptyMap(),
+                showExitConfirmation = false
+            )
+        }
         emitSideEffect(ChallengeQuestionsContract.Effect.NavigateBack)
+    }
+
+    private fun requestRecording(questionId: Long, startImmediately: Boolean) {
+        val state = uiState.value
+        if (state.currentQuestion?.id != questionId || state.currentQuestion?.fileType != "MEDIA") return
+        if (state.isSubmitting || state.recordings.values.any { it.isBusy || it.phase == AudioRecording.Phase.Recording } || uploadJobs[questionId]?.isActive == true) return
+        emitSideEffect(
+            ChallengeQuestionsContract.Effect.RequestMicrophone(
+                questionId,
+                startImmediately,
+                audioSession.permissionRequested
+            )
+        )
+    }
+
+    private fun microphoneGranted(questionId: Long, startImmediately: Boolean) {
+        if (!audioSession.isScreenActive || uiState.value.currentQuestion?.id != questionId || uiState.value.isSubmitting) return
+        audioSession.permissionRequested = false
+        if (startImmediately) {
+            if (uiState.value.recordings.values.none { it.isBusy || it.phase == AudioRecording.Phase.Recording }) {
+                audioSession.startRecording(questionId)
+            }
+        } else {
+            audioSession.interrupt()
+            val current = uiState.value.recordings[questionId] ?: AudioRecording()
+            setAudio(
+                questionId,
+                current.copy(
+                    phase = AudioRecording.Phase.Ready,
+                    isPlaying = false,
+                    isBusy = false,
+                    positionMs = 0
+                )
+            )
+        }
+    }
+
+    private fun setAudio(questionId: Long, audio: AudioRecording) {
+        updateUiState { copy(recordings = recordings + (questionId to audio)) }
+    }
+
+    private fun audioError(message: Int) {
+        emitSideEffect(
+            ChallengeQuestionsContract.Effect.ShowMessage(
+                UiText.StringResource(message),
+                isError = true
+            )
+        )
+    }
+
+    private fun toggleAudioPlayback(questionId: Long) {
+        val state = uiState.value
+        if (!audioSession.isScreenActive || state.currentQuestion?.id != questionId || state.isSubmitting) return
+        audioSession.togglePlayback(questionId)
+    }
+
+    private fun sendAudio(questionId: Long) {
+        val state = uiState.value
+        val audio = state.recordings[questionId] ?: return
+        val uri = audio.uri ?: return
+        if (state.currentQuestion?.id != questionId || audio.isBusy || audio.phase != AudioRecording.Phase.Review || state.isSubmitting || uploadJobs[questionId]?.isActive == true) return
+        val error = validateRecording(audio.durationMs, audioSession.sizeBytes(uri))
+        if (error != null) {
+            audioError(
+                when (error) {
+                    Error.FileTooLarge -> R.string.challenge_audio_too_large
+                    Error.WrongFormat -> R.string.challenge_audio_too_long
+                    else -> R.string.challenge_audio_record_error
+                }
+            )
+            return
+        }
+        audioSession.interrupt()
+        val existing = state.answers[questionId] as? AnswerDraft.File
+        if (existing?.uri == uri && !existing.hash.isNullOrBlank()) {
+            if (state.currentQuestionIndex == state.questions.lastIndex) submitAnswers()
+            return
+        }
+        submitRecordingId =
+            questionId.takeIf { state.currentQuestionIndex == state.questions.lastIndex }
+        startUpload(questionId, uri, isRecordedAudio = true)
+    }
+
+    override fun onCleared() {
+        audioSession.close()
+        super.onCleared()
     }
 
     private fun sendQuestionEvent() {

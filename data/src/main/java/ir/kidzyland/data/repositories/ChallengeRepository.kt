@@ -10,6 +10,8 @@ import ir.kidzyland.domain.models.PodSpaceUploadFile
 import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
+import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator
+import ir.kidzyland.domain.models.challenge.QuestionOption
 import ir.kidzyland.domain.models.challenge.QuestionType
 import ir.kidzyland.domain.repositories.IChallengeRepository
 import kotlinx.coroutines.flow.Flow
@@ -36,7 +38,6 @@ constructor(
         }
 
     private fun temporaryQuestions(): List<ChallengeQuestion> = listOf(
-        /*
         ChallengeQuestion(
             id = 1L,
             title = "در قصه «دال و دوستی درناها»، اسم شخصیت اصلی چی بود؟ فقط اسمش رو بنویس.",
@@ -65,14 +66,14 @@ constructor(
             id = 5L,
             title = "دال برای پیدا کردن راه خانه بهتره اول چه کار کنه؟ یک جواب رو انتخاب کن.",
             questionType = QuestionType.RADIO,
-            imageUrl = "android.resource://${context.packageName}/${context.resources.getIdentifier("challenge_detail_footer", "drawable", context.packageName)}",
+            imageUrl = "android.resource://${context.packageName}/drawable/challenge_detail_footer",
             options = listOf(
                 "از دوستش کمک بخواد",
                 "بدون فکر به راهش ادامه بده",
                 "تنهایی توی جنگل پنهان بشه",
                 "همون‌جا منتظر بمونه",
             ).mapIndexed { index, title ->
-                QuestionOption(id = 501L + index, questionId = 5L, title = title, questionType = "RADIO", order = index)
+                QuestionOption(id = 501L + index, questionId = 5L, title = title, type = "RADIO", order = index)
             },
         ),
         ChallengeQuestion(
@@ -87,15 +88,58 @@ constructor(
                 "راست گفتن",
                 "بازی کردن با همدیگه",
             ).mapIndexed { index, title ->
-                QuestionOption(id = 601L + index, questionId = 6L, title = title, questionType = "CHECK_BOX", order = index)
+                QuestionOption(id = 601L + index, questionId = 6L, title = title, type = "CHECK_BOX", order = index)
             },
         ),
-        */
+        ChallengeQuestion(
+            id = 7L,
+            title = "کدوم تصویرها رو بیشتر دوست داری؟ می‌تونی چند تصویر رو انتخاب کنی.",
+            questionType = QuestionType.IMAGE_CHOICE,
+            options = listOf(
+                "challenge_detail_footer" to "هدیه‌ها",
+                "hands" to "دست‌های مهربون",
+                "search_no_results" to "پرنده کنجکاو",
+                "notif_small_icon" to "پرنده",
+            ).mapIndexed { index, (image, title) ->
+                QuestionOption(
+                    id = 701L + index,
+                    questionId = 7L,
+                    title = title,
+                    type = "IMAGE_CHOICE",
+                    order = index,
+                    imageUrl = "android.resource://${context.packageName}/drawable/$image",
+                )
+            },
+        ),
         ChallengeQuestion(
             id = 8L,
-            title = "نقاشی قشنگی که کشیدی رو برامون بفرست.",
+            title = "یه پایان تازه برای قصه بنویس و فایلش رو برامون بفرست.",
             questionType = QuestionType.FILE,
             fileType = "DOCUMENT",
+            maxFileSize = 15L * 1024,
+            limitFileSize = true,
+        ),
+        ChallengeQuestion(
+            id = 9L,
+            title = "قصه‌ای که شنیدی رو با صدای قشنگ خودت برامون بفرست.",
+            questionType = QuestionType.FILE,
+            fileType = "MEDIA",
+            maxFileSize = 15L * 1024,
+            limitFileSize = true,
+        ),
+        ChallengeQuestion(
+            id = 10L,
+            title = "نقاشی شخصیت مورد علاقه‌ات رو بکش و عکسش رو برامون بفرست.",
+            questionType = QuestionType.FILE,
+            fileType = "IMAGE",
+            maxFileSize = 15L * 1024,
+            limitFileSize = true,
+        ),
+        ChallengeQuestion(
+            id = 11L,
+            title = "هر فایلی که برای این قصه آماده کردی رو برامون بفرست.",
+            questionType = QuestionType.FILE,
+            fileType = "ALL",
             maxFileSize = 15L * 1024,
             limitFileSize = true,
         ),

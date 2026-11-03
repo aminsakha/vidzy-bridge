@@ -151,4 +151,21 @@
     <string name="challenge_file_network_error">متاسفانه مشکلی پیش اومده، دوباره امتحان کن</string>
     <string name="challenge_file_confirmation_title">آماده‌ای فایلت رو بفرستی؟</string>
     <string name="challenge_file_confirmation_description">بعد ار ارسال فایل امکان ویرایشش رو نداری!</string>
+    <string-array name="challenge_audio_rules">
+        <item>موقع ضبط صدا این چند نکته رو یادت باشه</item>
+        <item>۱. اطرافت خلوت باشه و با صدای بلند قصه بخونی</item>
+        <item>۲. زمان صدای ضبط شده کمتر از ۵ دقیقه باشه</item>
+        <item>۳. حجم فایلت کمتر از ۱۵ مگابایت باشه</item>
+    </string-array>
+    <string name="challenge_audio_send">ارسال صدا</string>
+    <string name="challenge_audio_listen">شنیدن صدا</string>
+    <string name="challenge_audio_rerecord">ضبط دوباره</string>
+    <string name="challenge_audio_permission_title">برای ضبط صدات، میکروفون لازمه 🎤</string>
+    <string name="challenge_audio_permission_message">می‌تونی از تنظیمات اجازهٔ میکروفون رو روشن کنی، یا یه فایل صدا انتخاب کنی.</string>
+    <string name="challenge_audio_settings">تنظیمات</string>
+    <string name="challenge_audio_record_error">نتونستیم صداتو ضبط کنیم. دوباره امتحان کن.</string>
+    <string name="challenge_audio_play_error">صدات پخش نشد. دوباره امتحان کن.</string>
+    <string name="challenge_audio_too_long">صدات باید کمتر از ۵ دقیقه باشه. دوباره ضبط کن.</string>
+    <string name="challenge_audio_too_large">حجم صدات باید کمتر از ۱۵ مگابایت باشه. دوباره ضبط کن.</string>
+    <string name="challenge_audio_submitted">صدای قشنگت با موفقیت ارسال شد.</string>
 </resources>

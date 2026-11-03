@@ -30,12 +30,11 @@ internal fun ChallengeChoiceAnswer(
     ) {
         options.forEach { option ->
             key(option.id) {
-                val isSelected = option.id in selectedIds
                 ParandeButton(
                     text = option.title,
                     onClick = { onOptionClick(option.id) },
                     style =
-                        if (isSelected) ParandeButtonStyle.Filled else ParandeButtonStyle.Outline,
+                        if (option.id in selectedIds) ParandeButtonStyle.Filled else ParandeButtonStyle.Outline,
                     color = ParandeButtonColor.Tertiary,
                     animateColors = true,
                     modifier = Modifier.fillMaxWidth(),

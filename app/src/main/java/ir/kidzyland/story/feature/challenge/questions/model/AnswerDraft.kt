@@ -10,6 +10,7 @@ sealed interface AnswerDraft {
 
     data class File(
         val uri: String,
+        val isRecordedAudio: Boolean = false,
         val name: String = "",
         val hash: String? = null,
         val status: UploadStatus = UploadStatus.Cancelled,
@@ -26,3 +27,15 @@ internal fun AnswerDraft.toDomain(questionId: Long): List<ChallengeAnswerItem> =
         is AnswerDraft.Choice -> optionIds.map(Long::toString)
         is AnswerDraft.File -> listOfNotNull(hash?.takeIf(String::isNotBlank))
     }.map { ChallengeAnswerItem(questionId, it) }
+
+data class AudioRecording(
+    val phase: Phase = Phase.Ready,
+    val uri: String? = null,
+    val durationMs: Long = 0L,
+    val positionMs: Long = 0L,
+    val amplitudes: List<Float> = emptyList(),
+    val isPlaying: Boolean = false,
+    val isBusy: Boolean = false,
+) {
+    enum class Phase { Ready, Recording, Review }
+}

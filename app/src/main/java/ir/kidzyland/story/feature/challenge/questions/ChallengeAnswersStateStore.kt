@@ -12,6 +12,7 @@ internal class ChallengeAnswersStateStore(private val savedStateHandle: SavedSta
             putLong("challengeId", challengeId)
             state.currentQuestion?.id?.let { putLong("questionId", it) }
             state.answers.forEach { (id, draft) ->
+                if (draft is AnswerDraft.File && draft.isRecordedAudio) return@forEach
                 val question = state.questions.firstOrNull { it.id == id } ?: return@forEach
                 putBundle(id.toString(), Bundle().apply {
                     putString("type", question.type.name)
