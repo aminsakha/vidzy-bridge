@@ -44,7 +44,7 @@ data class DownloadMetadata(
                 val titleValue = json.optString(KEY_TITLE, "").takeIf { it.isNotBlank() }
                 val thumbnailValue = json.optString(KEY_THUMBNAIL, "").takeIf { it.isNotBlank() }
                 DownloadMetadata(
-                    entityId = json.optLong(KEY_ENTITY_ID, 0L),
+                    entityId = json.getLong(KEY_ENTITY_ID),
                     audioHash = json.optString(KEY_AUDIO_HASH, ""),
                     title = titleValue,
                     thumbnail = thumbnailValue,

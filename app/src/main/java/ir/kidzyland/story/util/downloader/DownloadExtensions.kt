@@ -9,11 +9,7 @@ import kotlin.math.roundToInt
 
 fun Download.getMetadata(): DownloadMetadata? = DownloadMetadata.fromRequestData(request.data)
 
-fun Download.getEntityId(): Long {
-    val metadata = getMetadata()
-    if (metadata != null && metadata.entityId != 0L) return metadata.entityId
-    return request.id.toLongOrNull() ?: 0L
-}
+fun Download.getEntityId(): Long? = getMetadata()?.entityId ?: request.id.toLongOrNull()
 
 fun Download.getAudioHash(): String {
     val metadata = getMetadata()

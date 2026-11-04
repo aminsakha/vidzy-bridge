@@ -172,7 +172,7 @@ class StoryPlaybackService : MediaSessionService() {
     private fun initializePlaybackStats(storyId: Long?) {
         currentStatsListener?.let { player.removeAnalyticsListener(it) }
         currentStoryId = storyId
-        currentPlaybackSessionId = storyId?.takeIf { it > 0L }?.let { UUID.randomUUID().toString() }
+        currentPlaybackSessionId = storyId?.let { UUID.randomUUID().toString() }
         currentPlaybackSessionReported = false
         lastReportedPlaybackError = null
         currentStatsListener =
@@ -202,7 +202,7 @@ class StoryPlaybackService : MediaSessionService() {
         playbackPositionSeconds: Int,
         totalDurationSeconds: Int,
     ) {
-        val resolvedStoryId = storyId?.takeIf { it > 0L } ?: return
+        val resolvedStoryId = storyId ?: return
         val resolvedListenDuration = listenDurationSeconds?.takeIf { it > 0 } ?: return
         val storyMutex = storySendMutexes.computeIfAbsent(resolvedStoryId) { Mutex() }
 
@@ -227,7 +227,7 @@ class StoryPlaybackService : MediaSessionService() {
     }
 
     private fun reportPlaybackStatsIfNeeded() {
-        val storyId = currentStoryId?.takeIf { it > 0L } ?: return
+        val storyId = currentStoryId ?: return
         val sessionId = currentPlaybackSessionId ?: return
         val playbackStats = currentStatsListener?.combinedPlaybackStats ?: return
         if (currentPlaybackSessionReported) return
@@ -276,7 +276,7 @@ class StoryPlaybackService : MediaSessionService() {
         val storyId = currentStoryId ?: player.currentMediaItem.storyId()
         val sessionId =
             currentPlaybackSessionId
-                ?: storyId?.takeIf { it > 0L }?.let {
+                ?: storyId?.let {
                     UUID.randomUUID().toString().also { currentPlaybackSessionId = it }
                 }
         val cause = error.cause

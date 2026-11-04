@@ -51,7 +51,7 @@ internal fun Challenge.toPresentation(hasParticipated: Boolean): ChallengeDetail
             }.getOrNull()
         },
         stories = challengeStoryDetails.mapNotNull { story ->
-            story.entityId.toLongOrNull()?.takeIf { it > 0L }?.let { id ->
+            story.entityId.toLongOrNull()?.let { id ->
                 ChallengeStoryUiModel(id, story.name.orEmpty(), story.imageHash)
             }
         },
