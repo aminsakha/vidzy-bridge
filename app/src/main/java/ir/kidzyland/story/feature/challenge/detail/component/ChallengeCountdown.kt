@@ -41,8 +41,8 @@ internal fun ChallengeCountdown(startsAt: Long, onFinished: () -> Unit) {
     var remainingSeconds by remember(startsAt) {
         mutableLongStateOf(((startsAt - System.currentTimeMillis() + 999L) / 1000L).coerceAtLeast(0L))
     }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentOnFinished by rememberUpdatedState(onFinished)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val isInspection = LocalInspectionMode.current
     LaunchedEffect(startsAt, lifecycle, isInspection) {
         if (isInspection) return@LaunchedEffect

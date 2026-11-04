@@ -50,10 +50,10 @@ constructor(
                         if (response is NetworkResponse.Success && response.body.hasError) {
                             Result.Error(Error.ServerError(response.body.message.orEmpty()))
                         } else {
-                            response.mapEntitiesAllowEmpty(
+                            mapChallengeResponse { response.mapEntitiesAllowEmpty(
                                 getList = { it.result },
                                 mapItem = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
-                            ).also { result ->
+                            ) }.also { result ->
                                 if (result is Result.Success) {
                                     result.data.forEach { challenges[it.entityId] = it }
                                 }
@@ -70,11 +70,11 @@ constructor(
         if (response is NetworkResponse.Success && response.body.hasError) {
             return Result.Error(Error.ServerError(response.body.message.orEmpty()))
         }
-        return response.mapEntityOrError(
+        return mapChallengeResponse { response.mapEntityOrError(
             getOne = { it.singleResult },
             mapOne = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
             nullError = Error.EmptyResult,
-        ).also { result ->
+        ) }.also { result ->
             if (result is Result.Success) challenges[challengeId] = result.data
         }
     }
@@ -86,10 +86,10 @@ constructor(
             if (response.body.result == null) return Result.Error(Error.Unknown)
         }
         if (response is NetworkResponse.SuccessWithOutBody) return Result.Error(Error.Unknown)
-        return response.mapEntitiesAllowEmpty(
+        return mapChallengeResponse { response.mapEntitiesAllowEmpty(
             getList = { it.result },
             mapItem = { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
-        )
+        ) }
     }
 
     suspend fun submitAnswers(answers: ChallengeAnswer): Result<String> {
@@ -121,3 +121,12 @@ constructor(
         }
     }
 }
+
+private inline fun <T : Any> mapChallengeResponse(map: () -> Result<T>): Result<T> =
+    try {
+        map()
+    } catch (_: IllegalArgumentException) {
+        Result.Error(Error.WrongFormat)
+    } catch (_: NullPointerException) {
+        Result.Error(Error.WrongFormat)
+    }

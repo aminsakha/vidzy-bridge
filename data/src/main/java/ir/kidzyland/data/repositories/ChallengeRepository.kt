@@ -115,21 +115,10 @@ constructor(
 //            limitFileSize = true,
 //        ),
         ChallengeQuestion(
-            id = 11L,
-            title = "هر فایلی که برای این قصه آماده کردی رو برامون بفرست.",
-            questionType = QuestionType.FILE,
-            fileType = "ALL",
-            maxFileSize = 15L * 1024,
-            limitFileSize = true,
-        ),
-        ChallengeQuestion(
-            id = 9L,
-            title = "قصه‌ای که شنیدی رو با صدای قشنگ خودت برامون بفرست.",
-            questionType = QuestionType.FILE,
-            fileType = "MEDIA",
-            maxFileSize = 15L * 1024,
-            limitFileSize = true,
-        ),
+            id = 99L,
+            title = "سؤال آزمایشی با نوع پشتیبانی‌نشده",
+            questionType = QuestionType.NONE,
+        )
 //        ChallengeQuestion(
 //            id = 10L,
 //            title = "نقاشی شخصیت مورد علاقه‌ات رو بکش و عکسش رو برامون بفرست.",

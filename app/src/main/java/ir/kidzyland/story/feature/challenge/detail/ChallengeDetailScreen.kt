@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -41,6 +42,8 @@ import ir.kidzyland.story.feature.challenge.detail.component.ChallengeDetailCont
 @Composable
 fun ChallengeDetailScreenRoot(
     challengeId: Long,
+    participationConfirmed: Boolean,
+    onParticipationConsumed: () -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToPlayer: (Long) -> Unit,
     onNavigateToQuestions: (Long, String) -> Unit,
@@ -51,6 +54,12 @@ fun ChallengeDetailScreenRoot(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(participationConfirmed, state.isLoading, state.detail != null) {
+        if (participationConfirmed && !state.isLoading && state.detail != null) {
+            viewModel.onAction(ChallengeDetailContract.Action.ParticipationConfirmed)
+            onParticipationConsumed()
+        }
+    }
     val uriHandler = LocalUriHandler.current
     CollectSideEffect(viewModel.sideEffect, minActiveState = Lifecycle.State.RESUMED) { effect ->
         when (effect) {
@@ -70,6 +79,7 @@ private fun ChallengeDetailScreen(
     onAction: (ChallengeDetailContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val uriHandler = LocalUriHandler.current
     val scrollState = rememberScrollState()
     BoxWithConstraints(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceDim)) {
         val viewportHeight = maxHeight
@@ -118,7 +128,10 @@ private fun ChallengeDetailScreen(
         ChallengeDetailContract.Dialog.ChildRequired -> ParandeConfirmationDialog(
             message = stringResource(R.string.challenge_questions_child_required),
             confirmText = stringResource(R.string.challenge_questions_understood),
-            onConfirm = { onAction(ChallengeDetailContract.Action.DialogDismissed) },
+            onConfirm = {
+                onAction(ChallengeDetailContract.Action.DialogDismissed)
+                runCatching { uriHandler.openUri("https://zypod.ir/") }
+            },
             onDismissRequest = { onAction(ChallengeDetailContract.Action.DialogDismissed) },
         )
         null -> Unit

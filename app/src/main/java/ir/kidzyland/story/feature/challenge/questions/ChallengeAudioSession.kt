@@ -12,6 +12,7 @@ import android.os.SystemClock
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.story.di.ApplicationScope
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.challenge.questions.model.AudioRecording
 import kotlinx.coroutines.CancellationException
@@ -30,6 +31,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class ChallengeAudioSession @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferences: StoryPreferences,
+    @ApplicationScope private val applicationScope: CoroutineScope,
 ) {
     private lateinit var scope: CoroutineScope
     private lateinit var readAudio: (Long) -> AudioRecording?
@@ -398,17 +400,27 @@ class ChallengeAudioSession @Inject constructor(
     }
 
     fun close() {
+        if (closed) return
         closed = true
         audioJob?.cancel()
         onInterrupted = null
-        stopPlayback()
-        synchronized(lock) {
-            runCatching { recorder?.release() }
-            recorder = null
-            recordingFile = null
-            files.forEach { it.delete() }
-            files.clear()
+        val oldPlayer = player
+        player = null
+        prepared = false
+        playerUri = null
+        oldPlayer?.setOnPreparedListener(null)
+        oldPlayer?.setOnCompletionListener(null)
+        oldPlayer?.setOnErrorListener(null)
+        applicationScope.launch {
+            runCatching { oldPlayer?.release() }
+            synchronized(lock) {
+                runCatching { recorder?.release() }
+                recorder = null
+                recordingFile = null
+                files.forEach { it.delete() }
+                files.clear()
+            }
+            abandonFocus()
         }
-        abandonFocus()
     }
 }

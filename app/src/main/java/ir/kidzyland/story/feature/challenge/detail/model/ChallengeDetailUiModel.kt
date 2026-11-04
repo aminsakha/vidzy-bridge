@@ -37,7 +37,7 @@ internal fun Challenge.toPresentation(hasParticipated: Boolean): ChallengeDetail
         status = when {
             expired -> ChallengeDetailStatus.Ended
             hasParticipated -> ChallengeDetailStatus.Participated
-            started || (fromDateTime > 0L && System.currentTimeMillis() >= fromDateTime) -> ChallengeDetailStatus.Active
+            started -> ChallengeDetailStatus.Active
             else -> ChallengeDetailStatus.Upcoming
         },
         showWinners = showWinners,

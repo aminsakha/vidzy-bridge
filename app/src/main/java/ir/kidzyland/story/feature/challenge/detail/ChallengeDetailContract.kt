@@ -18,6 +18,7 @@ object ChallengeDetailContract {
         data object LoginClicked : Action
         data object DialogDismissed : Action
         data object CountdownFinished : Action
+        data object ParticipationConfirmed : Action
         data object WinnersClicked : Action
         data class StoryClicked(val storyId: Long) : Action
     }

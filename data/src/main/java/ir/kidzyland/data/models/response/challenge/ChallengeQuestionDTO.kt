@@ -4,15 +4,17 @@ import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import ir.kidzyland.domain.models.challenge.QuestionType
 
 data class ChallengeQuestionDTO(
-    val id: Long,
-    val title: String,
-    val type: String,
+    val id: Long?,
+    val title: String?,
+    val type: String?,
     val config: ConfigDTO? = null,
     val validator: ValidatorDTO? = null,
-    val options: List<QuestionOptionDTO>? = null,
+    val options: List<QuestionOptionDTO?>? = null,
 )
 
 internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuestion {
+    val questionId = requireNotNull(id)
+    require(!title.isNullOrBlank())
     val questionType =
         when (type) {
             "TEXT_BOX" -> QuestionType.TEXT_BOX
@@ -25,8 +27,8 @@ internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuest
         }
     val rules = validator.toDomain(questionType)
     return ChallengeQuestion(
-        id = id,
-        title = title,
+        id = questionId,
+        title = requireNotNull(title),
         questionType = questionType,
         imageUrl = config?.imageUrl.toImageUrl(imageBaseUrl),
         maxFileSize = config?.maxFileSize,
@@ -35,7 +37,7 @@ internal fun ChallengeQuestionDTO.toDomain(imageBaseUrl: String): ChallengeQuest
         validator = rules,
         options =
             options?.map {
-                it.toDomain(id, imageBaseUrl.takeIf { questionType == QuestionType.IMAGE_CHOICE })
+                requireNotNull(it).toDomain(questionId, imageBaseUrl.takeIf { questionType == QuestionType.IMAGE_CHOICE })
             },
     )
 }

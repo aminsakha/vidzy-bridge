@@ -3,6 +3,7 @@ package ir.kidzyland.story.navigation
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.LocalListDetailSceneScope
+import androidx.compose.runtime.MutableState
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import ir.kidzyland.story.feature.allcategories.AllCategoriesScreenRoot
@@ -28,6 +29,7 @@ import ir.kidzyland.story.feature.search.SearchScreenRoot
 internal fun parandeEntryProvider(
     backStack: MutableList<NavKey>,
     navigateToHome: () -> Unit,
+    challengeResult: MutableState<Long?>,
 ) = entryProvider {
     val navigateToAboutUs: () -> Unit = { backStack.add(AboutUsRoute) }
     val navigateToPrivacyPolicy: () -> Unit = { backStack.add(PrivacyPolicyRoute) }
@@ -55,6 +57,8 @@ internal fun parandeEntryProvider(
     entry<ChallengeDetailRoute> { route ->
         ChallengeDetailScreenRoot(
             challengeId = route.challengeId,
+            participationConfirmed = challengeResult.value == route.challengeId,
+            onParticipationConsumed = { challengeResult.value = null },
             onNavigateBack = { backStack.popFrom(route) },
             onNavigateToPlayer = { backStack.pushFrom(route, PlayerRoute(it)) },
             onNavigateToQuestions = { id, title -> backStack.pushFrom(route, ChallengeQuestionsRoute(id, title)) },
@@ -66,6 +70,12 @@ internal fun parandeEntryProvider(
             challengeId = route.challengeId,
             challengeTitle = route.challengeTitle,
             onNavigateBack = { backStack.popFrom(route) },
+            onSubmitted = {
+                if (backStack.lastOrNull() == route) {
+                    challengeResult.value = route.challengeId
+                    backStack.popFrom(route)
+                }
+            },
         )
     }
     entry<InteractiveStoriesRoute> {

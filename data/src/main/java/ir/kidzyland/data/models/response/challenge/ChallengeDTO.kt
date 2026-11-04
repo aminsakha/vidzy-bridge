@@ -4,10 +4,10 @@ import com.google.gson.annotations.SerializedName
 import ir.kidzyland.domain.models.challenge.Challenge
 
 data class ChallengeDTO(
-    val entityId: Long,
+    val entityId: Long?,
     val name: String?,
     val termsAndConditions: String?,
-    @SerializedName("targetProducts") val storyItems: List<ChallengeStoryDetailsDTO>,
+    @SerializedName("targetProducts") val storyItems: List<ChallengeStoryDetailsDTO?>? = null,
     val fromDateTime: Long,
     val toDateTime: Long,
     val winnersPageUrl: String?,
@@ -20,9 +20,9 @@ data class ChallengeDTO(
     val started: Boolean = false,
 )
 
-internal fun ChallengeDTO.toDomain(imageBaseUrl: String): Challenge =
-    Challenge(
-        entityId = entityId,
+internal fun ChallengeDTO.toDomain(imageBaseUrl: String): Challenge {
+    return Challenge(
+        entityId = entityId ?: 0,
         name = name,
         termsAndConditions = termsAndConditions,
         fromDateTime = fromDateTime,
@@ -32,11 +32,12 @@ internal fun ChallengeDTO.toDomain(imageBaseUrl: String): Challenge =
         backgroundImageRectangular = backgroundImageRectangular.toImageUrl(imageBaseUrl),
         winnersAnnouncementDateTime = winnersAnnouncementDateTime,
         prize = prize,
-        challengeStoryDetails = storyItems.map { it.toDomain(imageBaseUrl) },
+        challengeStoryDetails = storyItems.orEmpty().mapNotNull { it?.toDomain(imageBaseUrl) },
         expired = expired,
         showWinners = showWinners,
         started = started,
     )
+}
 
 internal fun String?.toImageUrl(imageBaseUrl: String): String? =
     this?.takeIf(String::isNotBlank)?.let { path ->

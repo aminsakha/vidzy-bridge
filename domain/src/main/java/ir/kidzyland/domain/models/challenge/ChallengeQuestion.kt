@@ -32,10 +32,11 @@ data class ChallengeQuestion(
                 QuestionType.CHECK_BOX,
                 QuestionType.IMAGE_CHOICE ->
                     !options.isNullOrEmpty() &&
+                            options.all { questionType == QuestionType.IMAGE_CHOICE || it.title.isNotBlank() } &&
                             options.map { it.id }.distinct().size == options.size
 
                 QuestionType.FILE -> fileType in listOf("IMAGE", "MEDIA", "DOCUMENT", "ALL")
-                else -> true
+                QuestionType.NONE -> false
             }
     companion object {
         const val DEFAULT_MAX_FILE_SIZE_BYTES = 15L * 1024 * 1024

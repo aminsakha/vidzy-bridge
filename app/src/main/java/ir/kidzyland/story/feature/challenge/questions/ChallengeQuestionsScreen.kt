@@ -57,6 +57,7 @@ fun ChallengeQuestionsScreenRoot(
     challengeId: Long,
     challengeTitle: String,
     onNavigateBack: () -> Unit,
+    onSubmitted: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ChallengeQuestionsViewModel = hiltViewModel<ChallengeQuestionsViewModel, ChallengeQuestionsViewModel.Factory>(
         creationCallback = { it.create(challengeId, challengeTitle) },
@@ -165,6 +166,7 @@ fun ChallengeQuestionsScreenRoot(
                     }
                 }
 
+                ChallengeQuestionsContract.Effect.AnswersSubmitted -> onSubmitted()
                 ChallengeQuestionsContract.Effect.NavigateBack -> onNavigateBack()
                 is ChallengeQuestionsContract.Effect.ShowMessage -> toastHost.show(
                     effect.message,

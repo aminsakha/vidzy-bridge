@@ -187,16 +187,6 @@ constructor(
                 return@launch
             }
             val questions = (questionsResult as Result.Success).data.map { it.toPresentation() }
-            if (questions.any { it.type !in QuestionType.entries }) {
-                updateUiState {
-                    copy(
-                        isQuestionsLoading = false,
-                        unavailableMessage =
-                            UiText.StringResource(R.string.challenge_questions_unavailable),
-                    )
-                }
-                return@launch
-            }
             restoreAnswers(questions)
         }
     }
@@ -535,7 +525,7 @@ constructor(
                                 )
                             )
                         )
-                        emitSideEffect(ChallengeQuestionsContract.Effect.NavigateBack)
+                        emitSideEffect(ChallengeQuestionsContract.Effect.AnswersSubmitted)
                     }
 
                     is Result.Error -> {

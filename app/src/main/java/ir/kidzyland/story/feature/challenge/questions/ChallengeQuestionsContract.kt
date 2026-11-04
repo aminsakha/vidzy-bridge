@@ -95,6 +95,7 @@ object ChallengeQuestionsContract {
         data class RequestMicrophone(val questionId: Long, val startImmediately: Boolean, val previouslyRequested: Boolean) : Effect
         data object OpenMicrophoneSettings : Effect
 
+        data object AnswersSubmitted : Effect
         data object NavigateBack : Effect
 
         data class PickFile(val questionId: Long, val mimeTypes: List<String>) : Effect

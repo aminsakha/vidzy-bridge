@@ -3,9 +3,9 @@ package ir.kidzyland.data.models.response.challenge
 import ir.kidzyland.domain.models.challenge.QuestionOption
 
 data class QuestionOptionDTO(
-    val id: Long,
-    val title: String,
-    val type: String,
+    val id: Long?,
+    val title: String?,
+    val type: String?,
     val order: Int,
     val config: ConfigDTO? = null,
 )
@@ -13,11 +13,11 @@ data class QuestionOptionDTO(
 internal fun QuestionOptionDTO.toDomain(
     questionId: Long,
     imageBaseUrl: String? = null,
-): QuestionOption =
-    QuestionOption(
-        id = id,
-        title = title,
-        type = type,
+): QuestionOption {
+    return QuestionOption(
+        id = requireNotNull(id),
+        title = title.orEmpty(),
+        type = type.orEmpty(),
         order = order,
         imageUrl =
             if (imageBaseUrl != null) config?.imageUrl.toImageUrl(imageBaseUrl)
@@ -26,3 +26,4 @@ internal fun QuestionOptionDTO.toDomain(
         limitFileSize = config?.limitFileSize,
         questionId = questionId,
     )
+}
