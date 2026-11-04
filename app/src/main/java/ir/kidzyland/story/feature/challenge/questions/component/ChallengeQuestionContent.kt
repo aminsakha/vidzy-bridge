@@ -223,7 +223,12 @@ internal fun ChallengeQuestionContent(
             }
             if (state.questions.size > 1) {
                 Spacer(Modifier.height(16.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().condition(state.currentQuestion?.type == QuestionType.FILE) {
+                        padding(horizontal = 24.dp)
+                    },
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
                     if (state.currentQuestionIndex < state.questions.lastIndex) {
                         ParandeButton(
                             text = stringResource(R.string.challenge_questions_next),
@@ -255,7 +260,14 @@ internal fun ChallengeQuestionContent(
                 !(state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE)) {
                 Spacer(Modifier.height(16.dp))
                 state.submissionError?.let {
-                    Text(it.asString(), style = ParandeTheme.typography.bodySmall, color = ParandeTheme.colors.error)
+                    Text(
+                        it.asString(),
+                        modifier = Modifier.condition(state.currentQuestion?.type == QuestionType.FILE) {
+                            padding(horizontal = 24.dp)
+                        },
+                        style = ParandeTheme.typography.bodySmall,
+                        color = ParandeTheme.colors.error,
+                    )
                     Spacer(Modifier.height(8.dp))
                 }
                 ParandeButton(
@@ -266,7 +278,9 @@ internal fun ChallengeQuestionContent(
                     onClick = { onAction(ChallengeQuestionsContract.Action.SubmitClicked) },
                     loading = state.isSubmitting,
                     enabled = state.canSubmit,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().condition(state.currentQuestion?.type == QuestionType.FILE) {
+                        padding(horizontal = 24.dp)
+                    },
                 )
             }
         }

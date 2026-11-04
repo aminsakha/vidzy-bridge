@@ -102,7 +102,7 @@ internal fun ChallengeAudioAnswer(
                                 modifier = Modifier.weight(1f, fill = false).width(174.dp).height(23.16065.dp),
                             )
                             Text(audioTime(if (audio.isPlaying || audio.positionMs > 0) audio.positionMs else audio.durationMs),
-                                modifier = Modifier.width(35.dp), textAlign = TextAlign.Center,
+                                maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
                                 style = ParandeTheme.typography.labelSmall, color = colors.textBrand)
                         }
                     }
