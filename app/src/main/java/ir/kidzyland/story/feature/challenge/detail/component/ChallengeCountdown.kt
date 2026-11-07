@@ -1,18 +1,24 @@
 package ir.kidzyland.story.feature.challenge.detail.component
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -21,10 +27,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -80,24 +93,44 @@ internal fun ChallengeCountdown(startsAt: Long, onFinished: () -> Unit) {
 @Composable
 private fun CountdownUnit(value: Long, label: String) {
     val colors = ParandeTheme.colors
+    val number = remember(value) { String.format(Locale.forLanguageTag("fa"), "%02d", value) }
+    val digitSlots = remember { number.length }
+    val digits = number.padStart(digitSlots)
+    val digitStyle = ParandeTheme.typography.bodyLarge.copy(fontSize = (48f / digits.length).sp)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(44.11.dp, 34.57.dp), contentAlignment = Alignment.Center) {
-            Column(Modifier.size(39.81.dp, 34.57.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                repeat(2) {
-                    Box(Modifier.fillMaxWidth().height(16.82.dp).background(colors.onSurfaceBackground, RoundedCornerShape(2.42.dp)))
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(
+                    Modifier.size(39.81.dp, 34.57.dp)
+                        .clip(RoundedCornerShape(2.42.dp))
+                        .background(colors.onSurfaceBackground)
+                        .padding(horizontal = 3.dp, vertical = 2.dp)
+                        .clearAndSetSemantics { text = AnnotatedString(number) },
+                ) {
+                    digits.forEach { digit ->
+                        AnimatedContent(
+                            targetState = digit,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            transitionSpec = {
+                                val timing = tween<IntOffset>(260)
+                                (slideInVertically(timing) { -it } togetherWith
+                                    slideOutVertically(timing) { it }).using(null)
+                            },
+                            label = "CountdownDigit",
+                        ) { shownDigit ->
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text(
+                                    shownDigit.toString(),
+                                    style = digitStyle,
+                                    color = colors.surfaceContainer,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                        }
+                    }
                 }
             }
-            Text(
-                String.format(Locale.forLanguageTag("fa"), "%02d", value),
-                style = ParandeTheme.typography.bodyLarge.copy(fontSize = 32.sp),
-                color = colors.surfaceContainer,
-            )
-            Image(
-                painterResource(R.drawable.challenge_countdown_hinge),
-                contentDescription = null,
-                modifier = Modifier.size(44.11.dp, 4.3.dp),
-                colorFilter = ColorFilter.tint(colors.onSurfaceCard),
-            )
         }
         Text(label, style = ParandeTheme.typography.overlineSmall, color = colors.onSurfaceBackground)
     }
