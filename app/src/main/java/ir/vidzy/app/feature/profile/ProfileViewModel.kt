@@ -267,8 +267,10 @@ constructor(
                             children = emptyList(),
                         )
                     }
-                    if (result.error != Error.EmptyResult) {
-                        emitSideEffect(Effect.ShowError(result.error.toUiText()))
+                    when (result.error) {
+                        Error.EmptyResult -> Unit
+                        Error.NotLoggedIn -> Unit // Parent session unavailable
+                        else -> emitSideEffect(Effect.ShowError(result.error.toUiText()))
                     }
                 }
             }

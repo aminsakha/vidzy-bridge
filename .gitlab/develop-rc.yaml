@@ -6,8 +6,9 @@ stages:
   - upload
 
 .rc_build_base:
-  extends: .release_gradle_env
+  # JVM/Gradle tuning (GRADLE_OPTS) comes from common.yaml.
   stage: build
+  resource_group: android-build
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   artifacts:
@@ -29,21 +30,15 @@ stages:
   stage: upload
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
-  cache:
-    key: "no-cache"
-    paths: []
-    policy: pull-push
   retry:
     max: 1
     when:
       - runner_system_failure
       - stuck_or_timeout_failure
 
-# --- Direct (Auto) ---
+# --- Direct (Manual) ---
 buildDirectRC:
-  extends: .rc_build_base
-  rules:
-    - if: '$TARGET != "tv"'
+  extends: .manual_rc_build_base
   variables:
     BUILD_TYPE: "apk"
     BUILD_FLAVOR: "direct"
@@ -87,15 +82,22 @@ uploadTvRC:
   script:
     - !reference [ .upload_release, script ]
 
-# --- Bazaar/Myket (Manual) ---
+# --- Base for manual app flavors (Direct, Myket) ---
 .manual_rc_build_base:
   extends: .rc_build_base
   rules:
     - if: '$TARGET != "tv"'
       when: manual
+      # A manual job from `rules:` defaults to allow_failure: false, which
+      # blocks the child pipeline (and the parent's `strategy: depend` trigger)
+      # until it is played. Keep it optional so the pipeline can finish.
+      allow_failure: true
 
+# --- Bazaar (Auto, default flavor) ---
 buildBazaarRC:
-  extends: .manual_rc_build_base
+  extends: .rc_build_base
+  rules:
+    - if: '$TARGET != "tv"'
   variables:
     BUILD_TYPE: "apk"
     BUILD_FLAVOR: "bazaar"
@@ -114,6 +116,7 @@ uploadBazaarRC:
   script:
     - !reference [ .upload_release, script ]
 
+# --- Myket (Manual) ---
 buildMyketRC:
   extends: .manual_rc_build_base
   variables:

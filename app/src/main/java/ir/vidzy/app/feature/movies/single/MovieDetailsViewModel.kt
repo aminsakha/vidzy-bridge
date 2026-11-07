@@ -16,39 +16,24 @@ import ir.vidzy.app.feature.download.model.DownloadStateUiModel
 import ir.vidzy.app.feature.download.model.toDownloadUiModel
 import ir.vidzy.app.feature.movies.single.MovieDetailsContract.Effect.ShareMovie
 import ir.vidzy.app.mapper.toUiText
-import ir.vidzy.app.model.toDomain
-import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.model.toVideoUiModel
+import ir.vidzy.app.model.*
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
-import ir.vidzy.domain.usecase.favorite.IsFavUseCase
-import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.*
+import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.DislikeProductToggleActionUseCase
-import ir.vidzy.domain.usecase.video.GetRelatedVideosUseCase
-import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
-import ir.vidzy.domain.usecase.video.GetVideoUseCase
-import ir.vidzy.domain.usecase.video.LikeProductToggleActionUseCase
-import ir.vidzy.domain.usecase.video.UserCanWatchUseCase
-import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
-import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
-import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
-import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
+import ir.vidzy.domain.usecase.video.*
+import ir.vidzy.downloader.domain.usecase.*
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import javax.inject.Inject
 
 @HiltViewModel
 class MovieDetailsViewModel @Inject constructor(
     private val getVideoUseCase: GetVideoUseCase,
+    private val isUserLogInUseCase: IsUserLogInUseCase,
     private val getRelatedVideosUseCase: GetRelatedVideosUseCase,
     private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
     private val userCanWatchUseCase: UserCanWatchUseCase,
@@ -216,6 +201,11 @@ class MovieDetailsViewModel @Inject constructor(
 
     /** Like or dislike */
     private fun likeOrRemoveProduct() {
+        if (!isUserLogInUseCase()) {
+            handleError(Error.NotLoggedIn)
+            return
+        }
+
         val movieInfo = uiState.value.movieInfo ?: return
         val updatedInfo = if (movieInfo.liked) movieInfo.removeLike() else movieInfo.like()
         updateUiState { copy(movieInfo = updatedInfo) }
@@ -233,6 +223,11 @@ class MovieDetailsViewModel @Inject constructor(
     }
 
     private fun dislikeOrRemoveProduct() {
+        if (!isUserLogInUseCase()) {
+            handleError(Error.NotLoggedIn)
+            return
+        }
+
         val movieInfo = uiState.value.movieInfo ?: return
         val updatedInfo = if (movieInfo.disliked) movieInfo.removeDisLike() else movieInfo.disLike()
         updateUiState { copy(movieInfo = updatedInfo) }
@@ -259,6 +254,11 @@ class MovieDetailsViewModel @Inject constructor(
     }
 
     private fun switchFavStatus() {
+        if (!isUserLogInUseCase()) {
+            handleError(Error.NotLoggedIn)
+            return
+        }
+
         if (uiState.value.isFave) removeFromFavourites()
         else addToFavourites()
     }
