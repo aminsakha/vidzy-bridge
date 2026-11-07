@@ -10,14 +10,18 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.feature.home.HomeContract.Action
 import ir.vidzy.app.feature.home.HomeContract.Effect
 import ir.vidzy.app.feature.home.HomeContract.State
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.core.domain.DataError
 import ir.vidzy.domain.model.HomeProduct
 import ir.vidzy.domain.model.home.*
 import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
 import ir.vidzy.domain.usecase.home.GetHomeBannersUseCase
 import ir.vidzy.domain.usecase.home.GetHomeSectionsUseCase
-import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import javax.inject.Inject
 import ir.vidzy.core.domain.Result as CoreResult
 import ir.vidzy.domain.base.Error as LegacyError
@@ -30,11 +34,13 @@ constructor(
     private val getHomeBannersUseCase: GetHomeBannersUseCase,
     private val getHomeSectionsUseCase: GetHomeSectionsUseCase,
     private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
-    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : MviViewModel<State, Action, Effect>(initialUiState = State()) {
 
     private var contentJob: Job? = null
+    private var subscriptionJob: Job? = null
 
     init {
         loadContent(LoadType.INITIAL)
@@ -146,18 +152,24 @@ constructor(
     }
 
     private fun loadSubscriptionStatus() {
-        viewModelScope.launch {
-            val showBuySubscriptionButton =
-                when (val result = updateSubscriptionStatusUseCase()) {
-                    is LegacyResult.Success ->
-                        result.data - System.currentTimeMillis() <= 0
-
-                    is LegacyResult.Error -> true
+        subscriptionJob?.cancel()
+        updateUiState { copy(showBuySubscriptionButton = false) }
+        subscriptionJob = viewModelScope.launch {
+            getUserProfileUseCase()
+                .distinctUntilChangedBy { user -> user?.let { it.ssoId to it.isAuthorized } }
+                .collectLatest { user ->
+                    updateUiState { copy(showBuySubscriptionButton = false) }
+                    val showBuyButton = when {
+                        user == null -> true
+                        user.isAuthorized -> false
+                        else -> when (val result = getActiveSubscriptionOfUserInfoUseCase()) {
+                            is LegacyResult.Success -> !result.data.toPresentation().hasSubscription()
+                            is LegacyResult.Error ->
+                                result.error == LegacyError.EmptyResult || result.error == LegacyError.Unknown
+                        }
+                    }
+                    updateUiState { copy(showBuySubscriptionButton = showBuyButton) }
                 }
-
-            updateUiState {
-                copy(showBuySubscriptionButton = showBuySubscriptionButton)
-            }
         }
     }
 
