@@ -25,35 +25,57 @@ import ir.kidzyland.story.R
 import ir.kidzyland.core.ui.R as CoreR
 
 @Composable
-internal fun HomeHeader(onSearchClick: () -> Unit, onInteractiveStoriesClick: () -> Unit) {
+internal fun HomeHeader(
+    onSearchClick: () -> Unit,
+    onInteractiveStoriesClick: () -> Unit,
+    onChallengeListClick: () -> Unit,
+) {
     Box(Modifier.fillMaxWidth()) {
         // Reserved banner space; no banner UI or API yet.
-        Spacer(Modifier.fillMaxWidth().height(183.dp))
+        Spacer(Modifier
+            .fillMaxWidth()
+            .height(183.dp))
         val searchDescription = stringResource(R.string.search_action)
         ParandeIconButton(
             icon = CoreR.drawable.ic_parande_search,
             onClick = rememberParandeClickAfterPress(onSearchClick),
-            modifier = Modifier.align(Alignment.TopEnd).padding(end = 23.dp, top = 24.dp)
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = 23.dp, top = 24.dp)
                 .semantics { contentDescription = searchDescription },
         )
     }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 13.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
         Image(
             painterResource(R.drawable.home_feature_characters),
             stringResource(R.string.home_feature_characters),
-            Modifier.weight(1f).height(116.dp).width(168.dp).clickable(role = Role.Button, onClick = {}),
+            Modifier
+                .weight(1f)
+                .height(116.dp)
+                .width(168.dp)
+                .clickable(
+                    role = Role.Button,
+                    onClick = rememberParandeClickAfterPress(onChallengeListClick)
+                ),
             contentScale = ContentScale.Fit,
         )
+
         Image(
             painterResource(R.drawable.home_feature_stories),
             stringResource(R.string.interactive_stories_title),
-            Modifier.weight(1f).height(111.dp).width(168.dp).clickable(
-                role = Role.Button,
-                onClick = rememberParandeClickAfterPress(onInteractiveStoriesClick),
-            ),
+            Modifier
+                .weight(1f)
+                .height(111.dp)
+                .width(168.dp)
+                .clickable(
+                    role = Role.Button,
+                    onClick = rememberParandeClickAfterPress(onInteractiveStoriesClick),
+                ),
             contentScale = ContentScale.Fit,
         )
     }

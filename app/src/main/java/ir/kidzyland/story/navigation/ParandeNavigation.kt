@@ -81,13 +81,14 @@ fun ParandeNavigation(
         },
     ) { contentPadding ->
         val entriesByTab = listOf(homeBackStack, profileBackStack).map { tabBackStack ->
+            val challengeResult = rememberSaveable { mutableStateOf<Long?>(null) }
             rememberDecoratedNavEntries(
                 backStack = tabBackStack,
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
                 ),
-                entryProvider = parandeEntryProvider(tabBackStack, navigateToHome),
+                entryProvider = parandeEntryProvider(tabBackStack, navigateToHome, challengeResult),
             )
         }
         NavDisplay(

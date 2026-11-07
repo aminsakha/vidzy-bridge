@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
@@ -42,11 +41,11 @@ internal fun StoriesContent(
             }
         }
         ParandeTopBar(
+            isLoading = isLoading,
             title = title,
             actionOneIcon = R.drawable.ic_login_back.takeIf { showBackButton },
             onActionOneClick = if (showBackButton) rememberParandeClickAfterPress(onBackClick) else null,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
-                .condition(isLoading) { blur(3.dp) },
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
         )
     }
 }

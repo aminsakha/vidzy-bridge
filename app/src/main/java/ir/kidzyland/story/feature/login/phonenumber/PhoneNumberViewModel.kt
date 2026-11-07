@@ -9,12 +9,9 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetSavesMobileNumberUseCase
 import ir.kidzyland.domain.usecases.auth.RequestOTPForParentUseCase
-import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
-import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.domain.usecases.base_info.IsLoginEnabledUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mapper.toUiText
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -25,7 +22,7 @@ class PhoneNumberViewModel
 @Inject
 constructor(
     private val getSavedMobileNumberUseCase: GetSavesMobileNumberUseCase,
-    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
+    private val isLoginEnabledUseCase: IsLoginEnabledUseCase,
     private val requestOtpForParentUseCase: RequestOTPForParentUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) :
@@ -35,6 +32,7 @@ constructor(
             PhoneNumberContract.Effect,
             >(initialUiState = PhoneNumberContract.State()) {
 
+    private var hasEditedMobileNumber = false
     private var hasRequestedInitialData = false
     private var lastRequestedMobileNumber: String? = null
     private var otpSessionExpiresAtNanos = 0L
@@ -63,23 +61,15 @@ constructor(
         sendEventUseCase(AppAnalyticsEvents.StartLogin(AppAnalyticsEvents.LoginType.MANUAL))
 
         viewModelScope.launch {
-            val (savedMobileNumber, isLoginEnabled) = coroutineScope {
-                val savedMobileDeferred = async { getSavedMobileNumberUseCase() }
-                val remoteConfigDeferred =
-                    async { getRemoteConfigUseCase(BuildConfig.VERSION_CODE) }
-                val remoteConfigResult = remoteConfigDeferred.await()
-                val loginEnabled =
-                    (remoteConfigResult as? Result.Success)?.data?.loginEnable ?: true
-                savedMobileDeferred.await().orEmpty() to loginEnabled
-            }
-
-            val mobileNumber = savedMobileNumber.take(PHONE_NUMBER_LENGTH)
+            val savedMobileNumber = getSavedMobileNumberUseCase().orEmpty().take(PHONE_NUMBER_LENGTH)
+            val isLoginEnabled = isLoginEnabledUseCase()
             updateUiState {
+                val initialMobileNumber = if (hasEditedMobileNumber) mobileNumber else savedMobileNumber
                 copy(
-                    mobileNumber = mobileNumber,
+                    mobileNumber = initialMobileNumber,
                     isLoginEnabled = isLoginEnabled,
                     isInitialLoading = false,
-                    canSubmit = isLoginEnabled && isPhoneNumberValid(mobileNumber),
+                    canSubmit = isLoginEnabled && isPhoneNumberValid(initialMobileNumber),
                 )
             }
 
@@ -96,6 +86,7 @@ constructor(
 
     private fun updateMobileNumber(mobileNumber: String) {
         if (uiState.value.isLoading) return
+        hasEditedMobileNumber = true
         val currentState = uiState.value
         val normalizedMobileNumber = mobileNumber.take(PHONE_NUMBER_LENGTH)
         updateUiState {

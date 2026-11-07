@@ -8,7 +8,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.preferences.EnvironmentPreferences
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.preferences.TusPreferences
 import javax.inject.Singleton
 
 @Module
@@ -17,7 +16,6 @@ object PreferencesModule {
     // FIXME: Rename sharedPreferences name
     const val STORY_PREFERENCES_NAME = "parentPreferences"
     const val ENVIRONMENT_PREFERENCES_NAME = "environment_preferences"
-    const val TUS_PREFERENCES_NAME = "tus_preferences"
 
     @Singleton
     @Provides
@@ -37,11 +35,4 @@ object PreferencesModule {
         return EnvironmentPreferences(sharedPreferences)
     }
 
-    @Singleton
-    @Provides
-    fun provideTusSharedPreferences(@ApplicationContext appContext: Context): TusPreferences {
-        val sharedPreferences =
-            appContext.getSharedPreferences(TUS_PREFERENCES_NAME, Context.MODE_PRIVATE)
-        return TusPreferences(sharedPreferences)
-    }
 }

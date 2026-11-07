@@ -39,6 +39,7 @@ import ir.kidzyland.core.ui.components.button.ParandeButtonColor
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
+import ir.kidzyland.core.ui.components.button.ParandePlayPauseButton
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
@@ -132,8 +133,8 @@ internal fun PlayerPlaybackButtons(
                 enabled = state.canSeek,
                 iconGlyphSize = 24.dp,
             )
-            ParandeIconButton(
-                icon = if (state.playWhenReady) R.drawable.ic_player_pause else R.drawable.ic_player_play_control,
+            ParandePlayPauseButton(
+                isPlaying = state.playWhenReady,
                 onClick = { onAction(PlayerContract.Action.PlayClicked) },
                 modifier = Modifier.semantics { contentDescription = playLabel },
                 color = ParandeButtonColor.Tertiary,
@@ -141,7 +142,6 @@ internal fun PlayerPlaybackButtons(
                 enabled = state.isControllerConnected,
                 loading = state.isRegistering || state.isBuffering,
                 iconGlyphSize = if (compact) 24.dp else 32.dp,
-                animateIconChanges = true,
             )
             ParandeIconButton(
                 icon = R.drawable.ic_player_forward,

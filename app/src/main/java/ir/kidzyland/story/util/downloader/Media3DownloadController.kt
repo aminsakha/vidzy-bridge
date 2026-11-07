@@ -295,7 +295,10 @@ constructor(
     }
 
     private fun retryDownloadAfterGate(download: Download) {
-        val entityId = download.getEntityId()
+        val entityId = download.getEntityId() ?: run {
+            notificationHelper.notifyError(download, null)
+            return
+        }
         scope.launch {
             when (downloadUseCase(entityId)) {
                 is Result.Success<*> -> {
@@ -333,8 +336,8 @@ constructor(
         )
     }
 
-    private fun sendDownloaded(entityId: Long) {
-        if (entityId <= 0L) return
+    private fun sendDownloaded(entityId: Long?) {
+        if (entityId == null) return
 
         scope.launch { runCatching { sendStoryDownloadedUseCase(entityId) } }
     }

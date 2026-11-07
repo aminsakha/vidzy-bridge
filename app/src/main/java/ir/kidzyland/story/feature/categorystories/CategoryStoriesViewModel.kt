@@ -90,13 +90,6 @@ constructor(
     }
 
     private fun loadCategoryMetadata(parentCategoryId: Long) {
-        if (parentCategoryId <= 0L) {
-            updateUiState {
-                copy(categoryDetailsLoadState = CategoryStoriesContract.CategoryDetailsLoadState.Error)
-            }
-            return
-        }
-
         viewModelScope.launch {
             when (val result = getCategoryByIdUseCase(parentCategoryId)) {
                 is Result.Success ->

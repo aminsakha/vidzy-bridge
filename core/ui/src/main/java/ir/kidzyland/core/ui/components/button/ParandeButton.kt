@@ -2,6 +2,7 @@ package ir.kidzyland.core.ui.components.button
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -58,8 +59,17 @@ fun ParandeButton(
     loading: Boolean = false,
     @DrawableRes leadingIcon: Int? = null,
     @DrawableRes trailingIcon: Int? = null,
+    animateColors: Boolean = false,
+    iconSize: Dp = size.iconGlyphSize,
 ) {
-    val buttonColors = colors(style = style, color = color, enabled = enabled)
+    val targetColors = colors(style = style, color = color, enabled = enabled)
+    val buttonColors = if (animateColors) {
+        ResolvedParandeButtonColors(
+            container = animateColorAsState(targetColors.container, tween(200), label = "ButtonContainer").value,
+            content = animateColorAsState(targetColors.content, tween(200), label = "ButtonContent").value,
+            border = animateColorAsState(targetColors.border, tween(200), label = "ButtonBorder").value,
+        )
+    } else targetColors
 
     ParandeButtonSurface(
         modifier = modifier,
@@ -85,7 +95,7 @@ fun ParandeButton(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         leadingIcon?.let { icon ->
-                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content, iconSize = iconSize)
                         }
 
                         BasicText(
@@ -95,7 +105,7 @@ fun ParandeButton(
                         )
 
                         trailingIcon?.let { icon ->
-                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content)
+                            ParandeButtonIcon(icon = icon, size = size, tint = buttonColors.content, iconSize = iconSize)
                         }
                     }
                 }
@@ -117,16 +127,15 @@ internal fun ParandeButtonSurface(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val canClick = enabled && !loading
     val hasBorder = style != ParandeButtonStyle.Text
-    val pressDepth = if (hasBorder) BUTTON_BORDER_DEPTH else 0.dp
+    val pressDepth = if (hasBorder) 1.dp else 0.dp
     val frontOffset = rememberParandePressOffset(interactionSource, pressDepth)
     val shape = RoundedCornerShape(size.cornerRadius)
 
     Box(
         modifier =
             modifier.height(size.height).clickable(
-                enabled = canClick,
+                enabled = enabled && !loading,
                 interactionSource = interactionSource,
                 indication = null,
                 role = Role.Button,
@@ -162,7 +171,7 @@ internal fun ParandeButtonContainer(
     modifier: Modifier = Modifier,
     frontOffset: () -> IntOffset = { IntOffset.Zero },
 ) {
-    val borderDepth = if (hasBorder) BUTTON_BORDER_DEPTH else 0.dp
+    val borderDepth = if (hasBorder) 1.dp else 0.dp
 
     Box(modifier = modifier) {
         if (hasBorder) {
@@ -184,7 +193,7 @@ internal fun ParandeButtonContainer(
                     .offset { frontOffset() }
                     .then(
                         if (hasBorder) {
-                            Modifier.border(BorderStroke(BUTTON_BORDER_WIDTH, colors.border), shape)
+                            Modifier.border(BorderStroke(1.dp, colors.border), shape)
                         } else {
                             Modifier
                         },
@@ -233,7 +242,7 @@ internal fun ParandeButtonIcon(
     size: ParandeButtonSize,
     tint: Color,
     modifier: Modifier = Modifier,
-    glyphSize: Dp = size.iconGlyphSize,
+    iconSize: Dp = size.iconGlyphSize,
 ) {
     Box(
         modifier = modifier.size(size.iconSize),
@@ -242,13 +251,11 @@ internal fun ParandeButtonIcon(
         Image(
             painter = painterResource(icon),
             contentDescription = null,
-            modifier = Modifier.size(glyphSize),
+            modifier = Modifier.size(iconSize),
             colorFilter = ColorFilter.tint(tint),
         )
     }
 }
 
-private val BUTTON_BORDER_WIDTH = 1.dp
-private val BUTTON_BORDER_DEPTH = 1.dp
 private const val LOADING_INDICATOR_INSET_FRACTION = 0.2083f
 private const val LOADING_INDICATOR_SWEEP = 270f

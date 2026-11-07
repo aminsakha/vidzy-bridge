@@ -30,7 +30,7 @@ class ProfileViewModel @Inject constructor(
                             user?.name?.takeIf { it.isNotBlank() }
                                 ?: user?.phoneNumber.orEmpty()
                         },
-                        ssoId = if (isGuest) null else user?.ssoId?.takeIf { it > 0 },
+                        ssoId = if (isGuest) null else user?.ssoId,
                     )
                 }
             }

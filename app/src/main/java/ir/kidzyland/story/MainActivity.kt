@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject lateinit var preferences: StoryPreferences
 
+    private val viewModel: MainViewModel by viewModels()
     private val splashExitAnimator = SplashExitAnimator()
     private var playerFullscreen by mutableStateOf(false)
 
@@ -42,6 +44,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        viewModel.initialize()
+        splashScreen.setKeepOnScreenCondition { viewModel.isInitializing }
         splashScreen.setOnExitAnimationListener { splash ->
             configureSystemBars(
                 Color(getColor(R.color.splash_background)),

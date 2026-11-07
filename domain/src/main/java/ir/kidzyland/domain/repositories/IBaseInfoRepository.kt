@@ -19,5 +19,7 @@ interface IBaseInfoRepository {
 
     suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig>
 
+    fun isLoginEnabled(): Boolean
+
     fun getUserChangedSliderTimerCount(): Int
 }

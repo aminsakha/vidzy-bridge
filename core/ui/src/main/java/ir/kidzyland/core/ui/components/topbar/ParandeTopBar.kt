@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.*
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
+import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.R
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -42,12 +44,13 @@ fun ParandeTopBar(
     onActionTwoClick: (() -> Unit)? = null,
     imageModel: Any? = null,
     onImageClick: (() -> Unit)? = null,
+    isLoading: Boolean = false,
 ) {
     val shape = RoundedCornerShape(8.dp)
 
     Box(modifier = modifier
         .fillMaxWidth()
-        .height(48.dp)) {
+        .height(48.dp).condition(isLoading) { blur(3.dp) }) {
         if (style == ParandeTopBarStyle.Default) {
             Box(
                 modifier =

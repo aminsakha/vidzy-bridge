@@ -1,119 +1,151 @@
 package ir.kidzyland.data.podspace
 
-import io.tus.java.client.TusClient
-import io.tus.java.client.TusUpload
-import ir.kidzyland.data.BuildConfig
-import ir.kidzyland.data.models.response.PodSpaceUploadFileResultDTO
+import android.content.Context
+import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
+import androidx.core.net.toUri
+import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.models.response.toDomain
-import ir.kidzyland.data.util.CheckConnectivityUtil
 import ir.kidzyland.data.util.TokenRefresher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.PodSpaceUploadFile
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.job
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
+import java.io.FileNotFoundException
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.*
 
 @Singleton
-class PodSpaceRemoteDataSource
-@Inject
-constructor(
+class PodSpaceRemoteDataSource @Inject constructor(
     private val podSpaceApiService: PodSpaceApiService,
-    private val tusClient: TusClient,
     private val tokenRefresher: TokenRefresher,
+    @ApplicationContext private val context: Context,
 ) {
-
     fun uploadFileToPodSpace(file: File?, folderHash: String?): Flow<Result<PodSpaceUploadFile>> =
-        flow {
-                if (file == null) {
-                    emit(Result.Error(Error.NoFile))
-                    return@flow
-                }
+        uploadFileToPodSpace(
+            file?.toURI()?.toString().orEmpty(),
+            folderHash,
+            Long.MAX_VALUE,
+            listOf("*/*")
+        )
 
-                val accessToken = tokenRefresher.refreshToken()
-
-                if (folderHash.isNullOrEmpty()) {
-                    emit(Result.Error(Error.UploadFileError(500, "UploadUserGroupHashNotFound")))
-                    return@flow
-                }
-
-                val totalBytes: Long
-                val uploader =
-                    try {
-                        tusClient.headers =
-                            mapOf(
-                                Pair(BuildConfig.AUTH_KEY, "${BuildConfig.AUTH_VALUE} $accessToken")
-                            )
-
-                        val tusUpload =
-                            TusUpload(file).apply {
-                                // add needed metadata
-                                metadata["fileFullName"] = file.name
-                                metadata["userGroupHash"] = folderHash
-                            }
-
-                        totalBytes = tusUpload.size
-
-                        tusClient.resumeOrCreateUpload(tusUpload).apply { chunkSize = 10 * 1024 }
-                    } catch (e: Exception) {
-                        emit(Result.Error(Error.Internet))
-                        return@flow
+    fun uploadFileToPodSpace(
+        uriString: String,
+        groupHash: String?,
+        maxSizeBytes: Long,
+        mimeTypes: List<String>,
+    ): Flow<Result<PodSpaceUploadFile>> = channelFlow {
+        try {
+            if (groupHash.isNullOrBlank()) throw Error.UploadFileError(
+                500,
+                "UploadUserGroupHashNotFound"
+            )
+            val uri = uriString.toUri()
+            val resolver = context.contentResolver
+            var name = uri.lastPathSegment.orEmpty().substringAfterLast('/')
+            var size = -1L
+            when (uri.scheme) {
+                "content" -> {
+                    resolver.query(
+                        uri,
+                        arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                        null,
+                        null,
+                        null
+                    )?.use {
+                        if (it.moveToFirst()) {
+                            val nameIndex = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                            val sizeIndex = it.getColumnIndex(OpenableColumns.SIZE)
+                            if (nameIndex >= 0) name = it.getString(nameIndex) ?: name
+                            if (sizeIndex >= 0 && !it.isNull(sizeIndex)) size = it.getLong(sizeIndex)
+                        }
                     }
-
-                try {
-                    while (uploader.uploadChunk() > -1) {
-                        val bytesUploaded = uploader.offset
-                        val progress = (bytesUploaded.toDouble() / totalBytes) * 100
-
-                        emit(
-                            Result.Success(
-                                PodSpaceUploadFileResultDTO(
-                                        name = file.name,
-                                        progress = progress.toInt(),
-                                    )
-                                    .toDomain()
-                            )
-                        )
-                    }
-                } catch (e: Exception) {
-                    if (
-                        CheckConnectivityUtil.checkHasConnectionAndInternet() ==
-                            CheckConnectivityUtil.ConnectivityState.HASINTERNET
-                    ) {
-                        emit(Result.Error(Error.UploadFileError(500, "UploadTimeOut")))
-                    } else {
-                        emit(Result.Error(Error.Internet))
-                    }
-                    return@flow
                 }
-
-                try {
-                    uploader.finish(true)
-
-                    emit(getUploadedFileHash(uploader.uploadURL))
-                } catch (e: Exception) {
-                    emit(Result.Error(Error.UploadFileError(502, "UploadNotFinished")))
+                "file" -> {
+                    size = File(uri.path ?: throw Error.NoFile).length()
+                }
+                else -> throw Error.NoFile
+            }
+            val extensionType = MimeTypeMap.getSingleton()
+                .getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase())
+            val mime = resolver.getType(uri)?.takeUnless { it == "application/octet-stream" }
+                ?: extensionType ?: "application/octet-stream"
+            if (mimeTypes.none {
+                    it == "*/*" || it == mime || (it.endsWith("/*") && mime.startsWith(
+                        it.substringBefore('/') + "/"
+                    ))
+                }) {
+                throw Error.WrongFormat
+            }
+            if (size > maxSizeBytes) throw Error.FileTooLarge
+            if (size < 0L) {
+                size = 0L
+                (resolver.openInputStream(uri) ?: throw Error.NoFile).use {
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val count = it.read(buffer)
+                        if (count == -1) break
+                        size += count
+                        if (size > maxSizeBytes) throw Error.FileTooLarge
+                    }
                 }
             }
-            .flowOn(Dispatchers.IO)
-
-    private suspend fun getUploadedFileHash(uploadedFileUrl: URL): Result<PodSpaceUploadFile> {
-        val fingerprint = uploadedFileUrl.toString().split("/").last()
-        val response = podSpaceApiService.getUploadedFileData(fingerprint)
-
-        val headers = response.headers()
-
-        return if (
-            response.code() == HttpURLConnection.HTTP_OK &&
-                !response.body()?.result?.hash.isNullOrEmpty()
-        ) {
-            Result.Success(response.body()!!.result!!.toDomain())
-        } else {
-            Result.Error(Error.UploadFileError(response.code(), headers.get("reference-id")))
+            if (size == 0L) throw Error.NoFile
+            if (tokenRefresher.refreshToken().isNullOrBlank()) throw Error.NotLoggedIn
+            send(Result.Success(PodSpaceUploadFile(name = name, progress = 0)))
+            val request = ContentUriRequestBody(
+                resolver,
+                uri,
+                mime.toMediaTypeOrNull(),
+                size,
+                maxSizeBytes,
+                currentCoroutineContext().job
+            ) {
+                trySend(Result.Success(PodSpaceUploadFile(name = name, progress = it)))
+            }
+            val response = podSpaceApiService.uploadChallengeFile(
+                groupHash,
+                MultipartBody.Part.createFormData("file", name, request),
+            )
+            val result = response.body()?.result
+            if (response.isSuccessful && response.body()?.status == 200 && !result?.hash.isNullOrBlank()) {
+                send(Result.Success(result.toDomain()))
+            } else {
+                send(
+                    Result.Error(
+                        Error.UploadFileError(
+                            response.code(),
+                            response.headers()["reference-id"]
+                        )
+                    )
+                )
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            currentCoroutineContext().ensureActive()
+            send(
+                Result.Error(
+                    when (error) {
+                        is Error -> error
+                        is FileNotFoundException, is SecurityException -> Error.NoFile
+                        is IOException -> (error.cause as? Error) ?: Error.Internet
+                        else -> Error.Unknown
+                    }
+                )
+            )
         }
-    }
+    }.flowOn(Dispatchers.IO)
 }

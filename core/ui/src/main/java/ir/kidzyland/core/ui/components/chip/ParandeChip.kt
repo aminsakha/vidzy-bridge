@@ -1,8 +1,18 @@
 package ir.kidzyland.core.ui.components.chip
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -12,11 +22,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.R
-import ir.kidzyland.core.ui.components.button.*
+import ir.kidzyland.core.ui.components.button.ParandeButtonColor
+import ir.kidzyland.core.ui.components.button.ParandeButtonContainer
+import ir.kidzyland.core.ui.components.button.ParandeButtonDefaults
+import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
@@ -78,10 +90,9 @@ fun ParandeChip(
             }
             BasicText(
                 text = text,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f, fill = false).basicMarquee(),
                 style = textStyle.copy(color = colors.content),
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             trailingIcon?.let {
                 ParandeChipIcon(it, size, colors.content, onTrailingIconClick)

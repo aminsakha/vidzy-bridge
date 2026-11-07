@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -22,7 +21,6 @@ import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
-import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
@@ -103,15 +101,11 @@ private fun AllCategoriesScreen(
                 }
             }
             ParandeTopBar(
+                isLoading = state.isLoading,
                 title = stringResource(R.string.categories_title),
                 actionOneIcon = R.drawable.ic_login_back,
                 onActionOneClick = rememberParandeClickAfterPress({ onAction(AllCategoriesContract.Action.BackClicked) }),
-                modifier =
-                    Modifier.padding(horizontal = 24.dp, vertical = 24.dp).condition(
-                        state.isLoading
-                    ) {
-                        blur(3.dp)
-                    },
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
             )
         }
     }

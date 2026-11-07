@@ -3,8 +3,10 @@ package ir.kidzyland.story.feature.home
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -12,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
@@ -29,6 +32,7 @@ fun HomeScreenRoot(
     onNavigateToCharacterStories: (Long, String) -> Unit,
     onNavigateToSearch: () -> Unit,
     onNavigateToInteractiveStories: () -> Unit,
+    onNavigateToChallengeList: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -39,6 +43,7 @@ fun HomeScreenRoot(
             HomeContract.Effect.NavigateToAllCategories -> onNavigateToAllCategories()
             HomeContract.Effect.NavigateToSearch -> onNavigateToSearch()
             HomeContract.Effect.NavigateToInteractiveStories -> onNavigateToInteractiveStories()
+            HomeContract.Effect.NavigateToChallengeList -> onNavigateToChallengeList()
             is HomeContract.Effect.NavigateToCategoryStories -> onNavigateToCategoryStories(effect.categoryId)
             is HomeContract.Effect.NavigateToCharacterStories ->
                 onNavigateToCharacterStories(effect.characterId, effect.characterName)
@@ -73,17 +78,25 @@ private fun HomeScreen(
             )
         } else {
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.SpaceEvenly,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column {
                     HomeHeader(
                         onSearchClick = { onAction(HomeContract.Action.SearchClicked) },
                         onInteractiveStoriesClick = { onAction(HomeContract.Action.InteractiveStoriesClicked) },
+                        onChallengeListClick = { onAction(HomeContract.Action.ChallengeListClicked) },
                     )
                 }
-                HomeCategories(state, onAction)
-                HomeCharacters(state, onAction)
+                Box(Modifier.padding(top = 16.dp)) {
+                    HomeCategories(state, onAction)
+                }
+                Box(Modifier.padding(top = 16.dp)) {
+                    HomeCharacters(state, onAction)
+                }
             }
         }
     }
