@@ -168,4 +168,10 @@
     <string name="challenge_audio_too_long">صدات باید کمتر از ۵ دقیقه باشه. دوباره ضبط کن.</string>
     <string name="challenge_audio_too_large">حجم صدات باید کمتر از ۱۵ مگابایت باشه. دوباره ضبط کن.</string>
     <string name="challenge_audio_submitted">صدای قشنگت با موفقیت ارسال شد.</string>
+    <string name="favorites_title">قصه‌های محبوب</string>
+    <string name="favorites_empty">هنوز قصه‌ای به محبوب‌ها اضافه نکردی.</string>
+    <string name="favorites_remove_confirmation_title">میخوای این قصه رو پاک کنی؟</string>
+    <string name="favorites_remove_confirm">پاک کن</string>
+    <string name="favorites_remove_cancel">فعلا نه</string>
+    <string name="favorites_remove_success">قصه پاک شد.</string>
 </resources>

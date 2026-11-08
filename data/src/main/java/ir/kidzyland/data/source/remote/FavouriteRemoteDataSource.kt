@@ -4,6 +4,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.FavoriteApiService
 import ir.kidzyland.data.models.response.story.toDomain
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.data.source.paging.OffsetPagingSource
 import ir.kidzyland.data.util.mapEntitiesAllowEmpty
 import ir.kidzyland.data.util.mapSuccessOrError
@@ -22,7 +23,9 @@ constructor(private val favoriteApiService: FavoriteApiService) {
             .getMyFavoriteStories()
             .mapEntitiesAllowEmpty(
                 getList = { response -> response.result },
-                mapItem = { favouriteStoryDto -> favouriteStoryDto.toDomain() },
+                mapItem = { favouriteStoryDto ->
+                    favouriteStoryDto.toDomain(RuntimeConfig.env.imageBaseUrl)
+                },
             )
     }
 

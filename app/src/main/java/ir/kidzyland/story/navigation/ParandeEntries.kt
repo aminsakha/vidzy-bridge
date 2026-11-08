@@ -13,6 +13,7 @@ import ir.kidzyland.story.feature.challenge.detail.ChallengeDetailScreenRoot
 import ir.kidzyland.story.feature.challenge.list.ChallengeListScreenRoot
 import ir.kidzyland.story.feature.challenge.questions.ChallengeQuestionsScreenRoot
 import ir.kidzyland.story.feature.characterstories.CharacterStoriesScreenRoot
+import ir.kidzyland.story.feature.favorites.FavoritesScreenRoot
 import ir.kidzyland.story.feature.home.HomeScreenRoot
 import ir.kidzyland.story.feature.info.InfoPageType
 import ir.kidzyland.story.feature.info.InfoScreenRoot
@@ -41,7 +42,9 @@ internal fun parandeEntryProvider(
                 backStack.pushFrom(HomeRoute, CategoryStoriesRoute(categoryId))
             },
             onNavigateToSearch = { backStack.pushFrom(HomeRoute, SearchRoute) },
-            onNavigateToInteractiveStories = { backStack.pushFrom(HomeRoute, InteractiveStoriesRoute) },
+            onNavigateToInteractiveStories = {
+                backStack.pushFrom(HomeRoute, InteractiveStoriesRoute)
+            },
             onNavigateToChallengeList = { backStack.pushFrom(HomeRoute, ChallengeListRoute) },
             onNavigateToCharacterStories = { characterId, characterName ->
                 backStack.pushFrom(HomeRoute, CharacterStoriesRoute(characterId, characterName))
@@ -51,7 +54,9 @@ internal fun parandeEntryProvider(
     entry<ChallengeListRoute> {
         ChallengeListScreenRoot(
             onNavigateBack = { backStack.popFrom(ChallengeListRoute) },
-            onNavigateToChallenge = { backStack.pushFrom(ChallengeListRoute, ChallengeDetailRoute(it)) },
+            onNavigateToChallenge = {
+                backStack.pushFrom(ChallengeListRoute, ChallengeDetailRoute(it))
+            },
         )
     }
     entry<ChallengeDetailRoute> { route ->
@@ -61,7 +66,9 @@ internal fun parandeEntryProvider(
             onParticipationConsumed = { challengeResult.value = null },
             onNavigateBack = { backStack.popFrom(route) },
             onNavigateToPlayer = { backStack.pushFrom(route, PlayerRoute(it)) },
-            onNavigateToQuestions = { id, title -> backStack.pushFrom(route, ChallengeQuestionsRoute(id, title)) },
+            onNavigateToQuestions = { id, title ->
+                backStack.pushFrom(route, ChallengeQuestionsRoute(id, title))
+            },
             onNavigateToLogin = { backStack.pushFrom(route, PhoneNumberRoute) },
         )
     }
@@ -95,12 +102,20 @@ internal fun parandeEntryProvider(
     }
     entry<ProfileRoute> {
         ProfileScreenRoot(
-            onNavigateToLogin = { backStack.pushFrom(ProfileRoute, PhoneNumberRoute) },
+            onNavigateToLogin = { backStack.pushFrom(ProfileRoute, PhoneNumberRoute) }
         )
     }
     entry<SearchRoute> {
         SearchScreenRoot(
-            onStoryClick = { storyId -> backStack.pushFrom(SearchRoute, PlayerRoute(storyId)) },
+            onStoryClick = { storyId -> backStack.pushFrom(SearchRoute, PlayerRoute(storyId)) }
+        )
+    }
+    entry<FavoritesRoute> {
+        FavoritesScreenRoot(
+            onNavigateBack = { backStack.removeLastOrNull() },
+            onNavigateToPlayer = { storyId ->
+                backStack.pushFrom(FavoritesRoute, PlayerRoute(storyId))
+            },
         )
     }
     entry<PhoneNumberRoute> {
@@ -148,20 +163,19 @@ internal fun parandeEntryProvider(
         )
     }
     entry<AllCategoriesRoute>(
-        metadata = ListDetailSceneStrategy.listPane(
-            detailPlaceholder = { CategoryStoriesPlaceholder() },
-        ),
+        metadata =
+            ListDetailSceneStrategy.listPane(detailPlaceholder = { CategoryStoriesPlaceholder() })
     ) {
         AllCategoriesScreenRoot(
             onNavigateBack = {
-                if (backStack.lastOrNull() is CategoryStoriesRoute &&
-                    backStack.getOrNull(backStack.lastIndex - 1) is AllCategoriesRoute
+                if (
+                    backStack.lastOrNull() is CategoryStoriesRoute &&
+                        backStack.getOrNull(backStack.lastIndex - 1) is AllCategoriesRoute
                 ) {
                     backStack.removeLastOrNull()
                 }
                 if (backStack.lastOrNull() is AllCategoriesRoute) {
-                    if (backStack.size > 1) backStack.removeLastOrNull()
-                    else navigateToHome()
+                    if (backStack.size > 1) backStack.removeLastOrNull() else navigateToHome()
                 }
             },
             onNavigateToCategoryStories = backStack::selectCategory,
