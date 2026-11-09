@@ -299,6 +299,10 @@ constructor(
                     !isUserLoggedInUseCase() ->
                         updateUiState { copy(showLoginRequiredDialog = true) }
                     hasRemoteStory -> updateUiState { copy(showDownloadConfirmation = true) }
+                    else ->
+                        emitSideEffect(
+                            PlayerContract.Effect.ShowMessage(Error.Unknown.toUiText())
+                        )
                 }
         }
     }

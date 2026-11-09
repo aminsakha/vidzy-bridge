@@ -37,6 +37,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.milliseconds
@@ -56,11 +57,11 @@ class Media3DownloadController @Inject constructor(
 
     private val refreshLock = Mutex()
     private val initialized = MutableStateFlow(downloadManager.isInitialized)
-    private val pendingCommands = mutableSetOf<String>()
-    private val pendingRemovals = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-    private val confirmations = mutableMapOf<String, (Download?) -> Unit>()
-    private val automaticRetries = mutableMapOf<String, Job>()
-    private val retried = mutableSetOf<String>()
+    private val pendingCommands = ConcurrentHashMap.newKeySet<String>()
+    private val pendingRemovals = ConcurrentHashMap.newKeySet<String>()
+    private val confirmations = ConcurrentHashMap<String, (Download?) -> Unit>()
+    private val automaticRetries = ConcurrentHashMap<String, Job>()
+    private val retried = ConcurrentHashMap.newKeySet<String>()
     private var polling: Job? = null
     private val notifications = DownloadNotificationHelper(context, notificationManager)
 

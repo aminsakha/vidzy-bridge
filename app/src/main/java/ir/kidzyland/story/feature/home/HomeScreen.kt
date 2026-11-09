@@ -81,7 +81,7 @@ private fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = 16.dp),
+                    .padding(bottom = 80.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column {

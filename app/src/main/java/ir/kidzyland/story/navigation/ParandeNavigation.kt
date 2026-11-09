@@ -1,15 +1,16 @@
 package ir.kidzyland.story.navigation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,27 +59,6 @@ fun ParandeNavigation(
         } else {
             WindowInsets.safeDrawing
         },
-        bottomBar = {
-            if (currentRoute is HomeRoute || currentRoute is ProfileRoute) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .windowInsetsPadding(
-                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                        )
-                        .padding(horizontal = 24.dp, vertical = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ParandeBottomNavBar(
-                        selectedItem = if (isProfileSelected) ParandeBottomNavItem.Profile else ParandeBottomNavItem.Home,
-                        onHomeClick = { isProfileSelected = false },
-                        onProfileClick = { isProfileSelected = true },
-                        onGardenClick = null,
-                        onMarketClick = null,
-                    )
-                }
-            }
-        },
     ) { contentPadding ->
         val entriesByTab = listOf(homeBackStack, profileBackStack).map { tabBackStack ->
             val challengeResult = rememberSaveable { mutableStateOf<Long?>(null) }
@@ -91,24 +71,49 @@ fun ParandeNavigation(
                 entryProvider = parandeEntryProvider(tabBackStack, navigateToHome, challengeResult),
             )
         }
-        NavDisplay(
-            entries = entriesByTab[if (isProfileSelected) 1 else 0],
-            sceneStrategies = sceneStrategies,
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(contentPadding)
                 .consumeWindowInsets(contentPadding),
-            onBack = {
-                if (backStack.lastOrNull() is SelectChildRoute) {
-                    backStack.popToPhoneNumber()
-                } else if (backStack.size > 1) {
-                    backStack.removeLastOrNull()
+        ) {
+            NavDisplay(
+                entries = entriesByTab[if (isProfileSelected) 1 else 0],
+                sceneStrategies = sceneStrategies,
+                modifier = Modifier.fillMaxSize(),
+                onBack = {
+                    if (backStack.lastOrNull() is SelectChildRoute) {
+                        backStack.popToPhoneNumber()
+                    } else if (backStack.size > 1) {
+                        backStack.removeLastOrNull()
+                    }
+                },
+                transitionSpec = { navigationTransition(forwardDirection) },
+                popTransitionSpec = { navigationTransition(-forwardDirection) },
+                predictivePopTransitionSpec = { navigationTransition(-forwardDirection) },
+            )
+            AnimatedVisibility(
+                visible = currentRoute is HomeRoute || currentRoute is ProfileRoute,
+                enter = fadeIn(tween(150)),
+                exit = fadeOut(tween(150)),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ParandeBottomNavBar(
+                        selectedItem = if (isProfileSelected) ParandeBottomNavItem.Profile else ParandeBottomNavItem.Home,
+                        onHomeClick = { isProfileSelected = false },
+                        onProfileClick = { isProfileSelected = true },
+                        onGardenClick = null,
+                        onMarketClick = null,
+                    )
                 }
-            },
-            transitionSpec = { navigationTransition(forwardDirection) },
-            popTransitionSpec = { navigationTransition(-forwardDirection) },
-            predictivePopTransitionSpec = { navigationTransition(-forwardDirection) },
-        )
+            }
+        }
     }
     NotificationPermissionPrompt(
         preferences = preferences,

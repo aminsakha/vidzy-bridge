@@ -24,12 +24,17 @@ internal fun AnimatedContentTransitionScope<Scene<NavKey>>.navigationTransition(
 ): ContentTransform {
     val initialContentKey = initialState.entries.lastOrNull()?.contentKey
     val targetContentKey = targetState.entries.lastOrNull()?.contentKey
-    return if (initialContentKey in tabContentKeys && targetContentKey in tabContentKeys) {
+    return if (isTabKey(initialContentKey) && isTabKey(targetContentKey)) {
         fadeIn(tween(TAB_TRANSITION_DURATION_MILLIS)) togetherWith
             fadeOut(tween(TAB_TRANSITION_DURATION_MILLIS))
     } else {
         horizontalSlideTransition(direction)
     }
+}
+
+internal fun isTabKey(contentKey: Any?): Boolean {
+    val key = contentKey?.toString() ?: return false
+    return tabNames.any { name -> key == name || key.startsWith("$name:") }
 }
 
 private fun horizontalSlideTransition(direction: Int) =
@@ -42,6 +47,6 @@ private fun horizontalSlideTransition(direction: Int) =
             animationSpec = tween(NAV_TRANSITION_DURATION_MILLIS, easing = FastOutSlowInEasing),
         )
 
-private val tabContentKeys = setOf(HomeRoute.toString(), ProfileRoute.toString())
+private val tabNames = listOf(HomeRoute.toString(), ProfileRoute.toString())
 private const val NAV_TRANSITION_DURATION_MILLIS = 300
 private const val TAB_TRANSITION_DURATION_MILLIS = 200

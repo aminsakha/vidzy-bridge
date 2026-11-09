@@ -51,7 +51,8 @@ private fun ProfileScreen(
     ) {
         Box(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight).padding(24.dp),
+                .heightIn(min = maxHeight)
+                .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 88.dp),
             contentAlignment = Alignment.Center,
         ) {
             if (state.isGuest) {

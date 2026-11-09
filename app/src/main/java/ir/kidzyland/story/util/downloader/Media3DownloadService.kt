@@ -23,8 +23,6 @@ class Media3DownloadService :
         private const val FOREGROUND_NOTIFICATION_ID = 1
     }
 
-    @Inject lateinit var downloadController: DownloadController
-
     @Inject lateinit var downloadManagerInstance: DownloadManager
 
     @Inject lateinit var notificationManager: NotificationManager
