@@ -26,6 +26,7 @@ import ir.kidzyland.story.feature.profile.component.UserProfileCard
 @Composable
 fun ProfileScreenRoot(
     onNavigateToLogin: () -> Unit,
+    onNavigateToDownloads: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
@@ -33,6 +34,7 @@ fun ProfileScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             ProfileContract.Effect.NavigateToLogin -> onNavigateToLogin()
+            ProfileContract.Effect.NavigateToDownloads -> onNavigateToDownloads()
         }
     }
     ProfileScreen(state = state, onAction = viewModel::onAction, modifier = modifier)
@@ -57,6 +59,7 @@ private fun ProfileScreen(
             } else {
                 UserProfileCard(
                     state = state,
+                    onDownloadsClick = { onAction(ProfileContract.Action.DownloadsClicked) },
                 )
             }
         }

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package ir.kidzyland.story.playback
 
 import android.content.ComponentName
@@ -5,6 +7,7 @@ import android.content.Context
 import android.os.Bundle
 import android.os.Looper
 import androidx.annotation.MainThread
+import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
@@ -12,6 +15,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -91,7 +95,7 @@ class StoryPlaybackController @Inject constructor(
     fun isCurrentStory(storyId: Long): Boolean = controller?.currentMediaItem.storyId() == storyId
 
     @MainThread
-    fun togglePlayback(story: Story, url: String?) {
+    fun togglePlayback(story: Story, url: String?, download: DownloadRequest? = null) {
         val player = controller ?: return
         if (mutableState.subscriptionCount.value == 0) return
         if (isCurrentStory(story.entityId) && player.playWhenReady && player.playerError == null &&
@@ -99,21 +103,22 @@ class StoryPlaybackController @Inject constructor(
         ) {
             player.pause()
         } else {
-            play(story, url)
+            play(story, url, download)
         }
     }
 
     @MainThread
-    fun play(story: Story, url: String?) {
+    fun play(story: Story, url: String?, download: DownloadRequest? = null) {
         val player = controller ?: return
         if (mutableState.subscriptionCount.value == 0) return
-        if (!isCurrentStory(story.entityId)) {
-            if (url == null) return
+        if (!isCurrentStory(story.entityId) ||
+            (download != null && player.currentMediaItem?.localConfiguration?.uri != download.uri)
+        ) {
+            val mediaItem = download?.toMediaItem()?.buildUpon()
+                ?: MediaItem.Builder().setUri(url ?: return).setMimeType(MimeTypes.APPLICATION_M3U8)
             player.setMediaItem(
-                MediaItem.Builder()
+                mediaItem
                     .setMediaId(story.entityId.toString())
-                    .setUri(url)
-                    .setMimeType(MimeTypes.APPLICATION_M3U8)
                     .setMediaMetadata(
                         MediaMetadata.Builder()
                             .setTitle(story.persianName.orEmpty())

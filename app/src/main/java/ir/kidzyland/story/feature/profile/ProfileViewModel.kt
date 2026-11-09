@@ -39,6 +39,9 @@ class ProfileViewModel @Inject constructor(
 
     override fun onAction(action: ProfileContract.Action) {
         when (action) {
+            ProfileContract.Action.DownloadsClicked -> if (!uiState.value.isGuest) {
+                emitSideEffect(ProfileContract.Effect.NavigateToDownloads)
+            }
             ProfileContract.Action.LoginClicked -> if (uiState.value.isGuest) {
                 emitSideEffect(ProfileContract.Effect.NavigateToLogin)
             }

@@ -1,6 +1,10 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package ir.kidzyland.story.feature.player
 
+import androidx.annotation.OptIn
 import androidx.lifecycle.viewModelScope
+import androidx.media3.exoplayer.offline.DownloadRequest
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -9,6 +13,7 @@ import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.story.DownloadEntry.Status
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
 import ir.kidzyland.domain.usecases.favorite.SetFavoriteUseCase
@@ -22,6 +27,9 @@ import ir.kidzyland.story.feature.player.model.toDetailsPresentation
 import ir.kidzyland.story.feature.player.model.toSlides
 import ir.kidzyland.story.mapper.toUiText
 import ir.kidzyland.story.playback.StoryPlaybackController
+import ir.kidzyland.story.util.downloader.DownloadController
+import ir.kidzyland.story.util.downloader.DownloadMetadata
+import ir.kidzyland.story.util.downloader.resolveDownloadThumbnail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,46 +51,62 @@ constructor(
     private val setFavoriteUseCase: SetFavoriteUseCase,
     private val rateStoryUseCase: RateStoryUsecase,
     private val playbackController: StoryPlaybackController,
+    private val downloads: DownloadController,
     @ApplicationScope private val applicationScope: CoroutineScope,
-) : MviViewModel<PlayerContract.State, PlayerContract.Action, PlayerContract.Effect>(
-    initialUiState = PlayerContract.State(),
-) {
-    val playbackEvents = playbackController.events
-        .filter { it.storyId == null || it.storyId == storyId }
-        .onCompletion { playAfterRegistration = false }
+) :
+    MviViewModel<PlayerContract.State, PlayerContract.Action, PlayerContract.Effect>(
+        initialUiState = PlayerContract.State()
+    ) {
+    val playbackEvents =
+        playbackController.events
+            .filter { it.storyId == null || it.storyId == storyId }
+            .onCompletion { playAfterRegistration = false }
 
     private var story: Story? = null
+    private var hasRemoteStory = false
+    private var playJob: Job? = null
     private var registerJob: Job? = null
     private var favoriteJob: Job? = null
     private var confirmedFavorite = false
     private var playAfterRegistration = false
     private var hlsUrl: String? = null
+    private var completedDownload: DownloadRequest? = null
     private val ratingPostId: Int?
         get() = story?.postId?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
+
     private var ratingPromptHandled = false
 
     init {
+        viewModelScope.launch { playbackController.state.collect(::updatePlaybackState) }
         viewModelScope.launch {
-            playbackController.state.collect(::updatePlaybackState)
+            downloads.downloads.collect { result ->
+                val entries = result?.getOrNull() ?: return@collect
+                val status = entries.firstOrNull { it.entityId == storyId }?.status
+                if (status != Status.Completed) {
+                    completedDownload = null
+                } else if (completedDownload == null) {
+                    completedDownload = downloads.completedRequest(storyId)
+                }
+                updateUiState { copy(downloadStatus = status) }
+            }
         }
         loadStory()
         loadSuggestedStories()
-        if (isUserLoggedInUseCase()) registerHls()
     }
 
     override fun onAction(action: PlayerContract.Action) {
         when (action) {
-            PlayerContract.Action.RetryClicked ->
-                if (!uiState.value.isGalleryLoading) loadStory()
+            PlayerContract.Action.RetryClicked -> if (!uiState.value.isGalleryLoading) loadStory()
 
             PlayerContract.Action.SuggestedStoriesRetryClicked ->
                 if (!uiState.value.isSuggestedStoriesLoading) loadSuggestedStories()
 
-            is PlayerContract.Action.StoryClicked -> if (action.storyId != storyId) {
-                playAfterRegistration = false
-                updateUiState { copy(showRatingDialog = false) }
-                emitSideEffect(PlayerContract.Effect.NavigateToStory(action.storyId))
-            }
+            is PlayerContract.Action.StoryClicked ->
+                if (action.storyId != storyId) {
+                    playAfterRegistration = false
+                    updateUiState { copy(showRatingDialog = false) }
+                    emitSideEffect(PlayerContract.Effect.NavigateToStory(action.storyId))
+                }
 
             PlayerContract.Action.BackClicked -> {
                 playAfterRegistration = false
@@ -91,8 +115,14 @@ constructor(
             }
 
             PlayerContract.Action.PlayClicked -> play()
-            is PlayerContract.Action.SeekChanged -> playbackController.seekTo(storyId, action.positionMs)
-            is PlayerContract.Action.SeekByClicked -> playbackController.seekBy(storyId, action.offsetMs)
+            PlayerContract.Action.DownloadClicked -> handleDownloadClick()
+            PlayerContract.Action.DownloadConfirmed -> startDownload()
+            PlayerContract.Action.DownloadDismissed ->
+                updateUiState { copy(showDownloadConfirmation = false) }
+            is PlayerContract.Action.SeekChanged ->
+                playbackController.seekTo(storyId, action.positionMs)
+            is PlayerContract.Action.SeekByClicked ->
+                playbackController.seekBy(storyId, action.offsetMs)
 
             PlayerContract.Action.FavoriteClicked -> toggleFavorite()
             PlayerContract.Action.LoginClicked -> {
@@ -101,24 +131,24 @@ constructor(
                 emitSideEffect(PlayerContract.Effect.NavigateToLogin)
             }
 
-            PlayerContract.Action.LoginDialogDismissed -> updateUiState {
-                copy(showLoginRequiredDialog = false)
-            }
+            PlayerContract.Action.LoginDialogDismissed ->
+                updateUiState { copy(showLoginRequiredDialog = false) }
 
-            PlayerContract.Action.ShareClicked -> uiState.value.details?.let { details ->
-                emitSideEffect(
-                    PlayerContract.Effect.ShareStory(
-                        storyId,
-                        UiText.StringResource(R.string.story_share_description, details.title),
+            PlayerContract.Action.ShareClicked ->
+                uiState.value.details?.let { details ->
+                    emitSideEffect(
+                        PlayerContract.Effect.ShareStory(
+                            storyId,
+                            UiText.StringResource(R.string.story_share_description, details.title),
+                        )
                     )
-                )
-            }
+                }
 
-            PlayerContract.Action.DescriptionToggleClicked -> updateUiState {
-                copy(isDescriptionExpanded = !isDescriptionExpanded)
-            }
+            PlayerContract.Action.DescriptionToggleClicked ->
+                updateUiState { copy(isDescriptionExpanded = !isDescriptionExpanded) }
 
-            PlayerContract.Action.RatingDialogDismissed -> updateUiState { copy(showRatingDialog = false) }
+            PlayerContract.Action.RatingDialogDismissed ->
+                updateUiState { copy(showRatingDialog = false) }
             is PlayerContract.Action.RatingSubmitted -> submitRating(action.rating)
         }
     }
@@ -126,13 +156,20 @@ constructor(
     fun onPlaybackEvent(event: StoryPlaybackController.Event) {
         when (event) {
             is StoryPlaybackController.Event.Completed -> {
-                if (!ratingPromptHandled && story?.isRated == false && ratingPostId != null && isUserLoggedInUseCase()) {
+                if (
+                    !ratingPromptHandled &&
+                        story?.isRated == false &&
+                        ratingPostId != null &&
+                        isUserLoggedInUseCase()
+                ) {
                     ratingPromptHandled = true
                     updateUiState { copy(showRatingDialog = true) }
                 }
             }
             is StoryPlaybackController.Event.Failed -> {
-                updateUiState { copy(playWhenReady = false, isBuffering = false, showRatingDialog = false) }
+                updateUiState {
+                    copy(playWhenReady = false, isBuffering = false, showRatingDialog = false)
+                }
                 emitSideEffect(PlayerContract.Effect.ShowMessage(Error.Unknown.toUiText()))
             }
         }
@@ -142,7 +179,12 @@ constructor(
         val current = playback.storyId == storyId
         updateUiState {
             if (!playback.connected) {
-                copy(isControllerConnected = false, playWhenReady = false, isBuffering = false, canSeek = false)
+                copy(
+                    isControllerConnected = false,
+                    playWhenReady = false,
+                    isBuffering = false,
+                    canSeek = false,
+                )
             } else {
                 val duration = if (current) playback.durationMs else 0L
                 val playing = current && playback.playWhenReady
@@ -163,34 +205,117 @@ constructor(
     private fun loadStory() {
         updateUiState { copy(isGalleryLoading = true, galleryErrorMessage = null) }
         viewModelScope.launch {
-            when (val result = getStoryUseCase(storyId)) {
+            val offline =
+                completedDownload
+                    ?: downloads.completedRequest(storyId).also { completedDownload = it }
+            if (offline != null && story == null) {
+                val metadata = DownloadMetadata.fromRequestData(offline.data)
+                showStory(
+                    Story(
+                        id = storyId,
+                        entityId = storyId,
+                        persianName = metadata?.title ?: "",
+                        previewImage = metadata?.thumbnail.resolveDownloadThumbnail(),
+                        episode = metadata?.episode,
+                        rate = metadata?.rate ?: 0f,
+                        rateCount = metadata?.rateCount ?: 0,
+                    )
+                )
+            } else if (offline == null && isUserLoggedInUseCase()) {
+                registerHls()
+            }
+            val result =
+                try {
+                    getStoryUseCase(storyId)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    Result.Error(Error.Unknown)
+                }
+            when (result) {
                 is Result.Success -> {
-                    story = result.data
-                    val slides = result.data.toSlides()
+                    hasRemoteStory = true
                     confirmedFavorite = result.data.isFaved
+                    showStory(result.data)
+                }
+                is Result.Error ->
                     updateUiState {
                         copy(
-                            slides = slides,
-                            details = result.data.toDetailsPresentation(),
                             isGalleryLoading = false,
-                            galleryErrorMessage = null,
+                            galleryErrorMessage = result.error.toUiText().takeIf { story == null },
                         )
                     }
-                }
-
-                is Result.Error -> updateUiState {
-                    copy(isGalleryLoading = false, galleryErrorMessage = result.error.toUiText())
-                }
             }
         }
     }
 
+    private fun showStory(value: Story) {
+        story = value
+        updateUiState {
+            copy(
+                slides = value.toSlides(),
+                details = value.toDetailsPresentation(),
+                isGalleryLoading = false,
+                galleryErrorMessage = null,
+            )
+        }
+    }
+
     private fun play() {
-        val url = hlsUrl
-        if (!playbackController.isCurrentStory(storyId) && url == null) {
-            registerHls(playOnSuccess = true)
-        } else {
-            story?.let { playbackController.togglePlayback(it, url) }
+        if (playJob?.isActive == true) return
+        playJob = viewModelScope.launch {
+            val selectedStory = story ?: return@launch
+            val download =
+                if (uiState.value.downloadStatus == Status.Completed) {
+                    completedDownload
+                        ?: downloads.completedRequest(storyId).also { completedDownload = it }
+                } else {
+                    null
+                }
+            val url = hlsUrl
+            if (download == null && !playbackController.isCurrentStory(storyId) && url == null) {
+                registerHls(playOnSuccess = true)
+            } else {
+                playbackController.togglePlayback(selectedStory, url, download)
+            }
+        }
+    }
+
+    private fun handleDownloadClick() {
+        if (uiState.value.isDownloadStarting) return
+        when (uiState.value.downloadStatus) {
+            Status.Queued,
+            Status.Downloading ->
+                emitSideEffect(
+                    PlayerContract.Effect.ShowDownloadInfo(
+                        UiText.StringResource(R.string.downloads_in_progress)
+                    )
+                )
+            Status.Completed,
+            Status.Paused,
+            Status.Failed -> emitSideEffect(PlayerContract.Effect.NavigateToDownloads)
+            null ->
+                when {
+                    !isUserLoggedInUseCase() ->
+                        updateUiState { copy(showLoginRequiredDialog = true) }
+                    hasRemoteStory -> updateUiState { copy(showDownloadConfirmation = true) }
+                }
+        }
+    }
+
+    private fun startDownload() {
+        val selectedStory = story ?: return
+        if (!uiState.value.showDownloadConfirmation || uiState.value.isDownloadStarting) return
+        updateUiState { copy(showDownloadConfirmation = false, isDownloadStarting = true) }
+        viewModelScope.launch {
+            try {
+                when (val result = downloads.startDownload(selectedStory)) {
+                    is Result.Success -> emitSideEffect(PlayerContract.Effect.NavigateToDownloads)
+                    is Result.Error -> handleActionError(result.error)
+                }
+            } finally {
+                updateUiState { copy(isDownloadStarting = false) }
+            }
         }
     }
 
@@ -203,13 +328,14 @@ constructor(
         if (registerJob?.isActive == true) return
         updateUiState { copy(isRegistering = true) }
         registerJob = viewModelScope.launch {
-            val result = try {
-                getHLSUrlUseCase(storyId)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                Result.Error(Error.Unknown)
-            }
+            val result =
+                try {
+                    getHLSUrlUseCase(storyId)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    Result.Error(Error.Unknown)
+                }
             val url = (result as? Result.Success)?.data?.m3U8Link
             hlsUrl = url
             updateUiState { copy(isRegistering = false) }
@@ -225,6 +351,7 @@ constructor(
 
     private fun toggleFavorite() {
         val details = uiState.value.details ?: return
+        if (!hasRemoteStory) return
         if (!isUserLoggedInUseCase()) {
             updateUiState { copy(showLoginRequiredDialog = true) }
             return
@@ -233,19 +360,22 @@ constructor(
         favoriteJob?.cancel()
         updateUiState { copy(details = this.details?.copy(isFavorite = isFavorite)) }
         favoriteJob = applicationScope.launch {
-            val result = try {
-                setFavoriteUseCase(details.favoritePostId, isFavorite)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                Result.Error(Error.Unknown)
-            }
+            val result =
+                try {
+                    setFavoriteUseCase(details.favoritePostId, isFavorite)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    Result.Error(Error.Unknown)
+                }
             withContext(Dispatchers.Main.immediate) {
                 when (result) {
                     is Result.Success -> confirmedFavorite = isFavorite
 
                     is Result.Error -> {
-                        updateUiState { copy(details = this.details?.copy(isFavorite = confirmedFavorite)) }
+                        updateUiState {
+                            copy(details = this.details?.copy(isFavorite = confirmedFavorite))
+                        }
                         handleActionError(result.error)
                     }
                 }
@@ -269,7 +399,7 @@ constructor(
             PlayerContract.Effect.ShowMessage(
                 UiText.StringResource(R.string.player_rating_submitted),
                 isError = false,
-            ),
+            )
         )
         viewModelScope.launch {
             try {
@@ -277,18 +407,12 @@ constructor(
                 if (result is Result.Success && result.data) story = story?.copy(isRated = true)
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
-            }
+            } catch (_: Exception) {}
         }
     }
 
     private fun loadSuggestedStories() {
-        updateUiState {
-            copy(
-                isSuggestedStoriesLoading = true,
-                errorMessage = null,
-            )
-        }
+        updateUiState { copy(isSuggestedStoriesLoading = true, errorMessage = null) }
         viewModelScope.launch {
             when (val result = getSuggestedStoriesUseCase(storyId)) {
                 is Result.Success ->

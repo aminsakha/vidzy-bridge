@@ -13,6 +13,7 @@ import ir.kidzyland.story.feature.challenge.detail.ChallengeDetailScreenRoot
 import ir.kidzyland.story.feature.challenge.list.ChallengeListScreenRoot
 import ir.kidzyland.story.feature.challenge.questions.ChallengeQuestionsScreenRoot
 import ir.kidzyland.story.feature.characterstories.CharacterStoriesScreenRoot
+import ir.kidzyland.story.feature.downloads.DownloadsScreenRoot
 import ir.kidzyland.story.feature.favorites.FavoritesScreenRoot
 import ir.kidzyland.story.feature.home.HomeScreenRoot
 import ir.kidzyland.story.feature.info.InfoPageType
@@ -102,7 +103,14 @@ internal fun parandeEntryProvider(
     }
     entry<ProfileRoute> {
         ProfileScreenRoot(
-            onNavigateToLogin = { backStack.pushFrom(ProfileRoute, PhoneNumberRoute) }
+            onNavigateToLogin = { backStack.pushFrom(ProfileRoute, PhoneNumberRoute) },
+            onNavigateToDownloads = { backStack.pushFrom(ProfileRoute, DownloadsRoute) },
+        )
+    }
+    entry<DownloadsRoute> {
+        DownloadsScreenRoot(
+            onNavigateBack = { backStack.popFrom(DownloadsRoute) },
+            onOpenStory = { backStack.pushFrom(DownloadsRoute, PlayerRoute(it)) },
         )
     }
     entry<SearchRoute> {
@@ -200,6 +208,13 @@ internal fun parandeEntryProvider(
     entry<PlayerRoute> { route ->
         PlayerScreenRoot(
             storyId = route.storyId,
+            onNavigateToDownloads = {
+                if (backStack.lastOrNull() == route) {
+                    val downloadsIndex = backStack.indexOfLast { it == DownloadsRoute }
+                    if (downloadsIndex < 0) backStack.add(DownloadsRoute)
+                    else while (backStack.lastIndex > downloadsIndex) backStack.removeLastOrNull()
+                }
+            },
             onNavigateToLogin = { backStack.pushFrom(route, PhoneNumberRoute) },
             onNavigateToStory = { storyId ->
                 if (storyId != route.storyId) backStack.pushFrom(route, PlayerRoute(storyId))

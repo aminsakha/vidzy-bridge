@@ -10,9 +10,11 @@ object ProfileContract {
 
     sealed interface Action {
         data object LoginClicked : Action
+        data object DownloadsClicked : Action
     }
 
     sealed interface Effect {
         data object NavigateToLogin : Effect
+        data object NavigateToDownloads : Effect
     }
 }

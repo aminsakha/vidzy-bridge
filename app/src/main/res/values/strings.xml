@@ -174,4 +174,21 @@
     <string name="favorites_remove_confirm">پاک کن</string>
     <string name="favorites_remove_cancel">فعلا نه</string>
     <string name="favorites_remove_success">قصه پاک شد.</string>
+    <string name="downloads_title">قصه‌های دانلودشده</string>
+    <string name="downloads_empty">هنوز قصه‌ای دانلود نکردی.</string>
+    <string name="downloads_untitled">قصه</string>
+    <string name="downloads_queued">در صف دانلود</string>
+    <string name="downloads_paused">متوقف شده</string>
+    <string name="downloads_removing">در حال پاک کردن…</string>
+    <string name="downloads_item_failed">مشکلی پیش اومده! لطفاً دوباره امتحان کن.</string>
+    <string name="downloads_refresh_failed">بارگذاری دوباره دانلودها</string>
+    <string name="downloads_delete">پاک کردن قصه</string>
+    <string name="downloads_play">باز کردن قصه</string>
+    <string name="downloads_pause">توقف دانلود</string>
+    <string name="downloads_resume">ادامه دانلود</string>
+    <string name="downloads_retry">تلاش دوباره برای دانلود</string>
+    <string name="downloads_delete_confirmation">می‌خوای این قصه رو پاک کنی؟</string>
+    <string name="downloads_deleted">قصه پاک شد.</string>
+    <string name="downloads_in_progress">دانلود این قصه هنوز تموم نشده.</string>
+    <string name="downloads_start_confirmation">می‌خوای این قصه رو دانلود کنی؟</string>
 </resources>

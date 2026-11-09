@@ -22,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
@@ -31,6 +32,7 @@ import ir.kidzyland.core.ui.R as CoreR
 @Composable
 internal fun UserProfileCard(
     state: ProfileContract.State,
+    onDownloadsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = ParandeTheme.colors
@@ -59,6 +61,11 @@ internal fun UserProfileCard(
                 textAlign = TextAlign.Center,
             )
         }
+        ParandeButton(
+            text = stringResource(R.string.downloads_title),
+            onClick = onDownloadsClick,
+            leadingIcon = R.drawable.ic_player_download,
+        )
         state.ssoId?.let { ssoId ->
             HorizontalDivider(color = colors.borderVariant)
             ProfileDetailRow(

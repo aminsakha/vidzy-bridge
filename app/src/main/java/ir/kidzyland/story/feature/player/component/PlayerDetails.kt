@@ -57,6 +57,7 @@ import ir.kidzyland.core.ui.components.chip.ParandeChipSize
 import ir.kidzyland.core.ui.components.rating.ParandeRatingStar
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
+import ir.kidzyland.domain.models.story.DownloadEntry.Status
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.player.PlayerContract
 import kotlinx.coroutines.launch
@@ -122,10 +123,14 @@ internal fun PlayerDetailsCard(
                         isFavorite = details.isFavorite,
                         onClick = { onAction(PlayerContract.Action.FavoriteClicked) },
                     )
-                    val downloadLabel = stringResource(R.string.player_download)
+                    val downloadLabel = stringResource(
+                            if (state.downloadStatus == Status.Completed) R.string.downloads_title else R.string.player_download
+                        )
                     ParandeIconButton(
                         icon = R.drawable.ic_player_download,
-                        onClick = {},
+                        onClick = { onAction(PlayerContract.Action.DownloadClicked) },
+                        loading = state.isDownloadStarting,
+                        color = if (state.downloadStatus == Status.Completed) ParandeButtonColor.Success else ParandeButtonColor.Primary,
                         modifier = Modifier.semantics { contentDescription = downloadLabel },
                         style = ParandeButtonStyle.Outline,
                         size = ParandeButtonSize.Small,

@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -32,6 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.dialog.ParandeConfirmationDialog
 import ir.kidzyland.core.ui.components.dialog.ParandeLoginRequiredDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
@@ -57,6 +59,7 @@ fun PlayerScreenRoot(
     onNavigateBack: () -> Unit,
     onNavigateToStory: (Long) -> Unit,
     onNavigateToLogin: () -> Unit,
+    onNavigateToDownloads: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlayerViewModel = hiltViewModel<PlayerViewModel, PlayerViewModel.Factory>(
         creationCallback = { factory -> factory.create(storyId) },
@@ -66,6 +69,15 @@ fun PlayerScreenRoot(
     var isFullscreen by rememberSaveable { mutableStateOf(false) }
     PlayerFullscreenWindow(isFullscreen)
     BackHandler(enabled = isFullscreen) { isFullscreen = false }
+    if (state.showDownloadConfirmation) {
+        ParandeConfirmationDialog(
+            title = stringResource(R.string.downloads_start_confirmation),
+            confirmText = stringResource(R.string.player_download),
+            dismissText = stringResource(R.string.favorites_remove_cancel),
+            onConfirm = { viewModel.onAction(PlayerContract.Action.DownloadConfirmed) },
+            onDismissRequest = { viewModel.onAction(PlayerContract.Action.DownloadDismissed) },
+        )
+    }
     val context = LocalContext.current
     val toastHost = LocalParandeToastHost.current
     CollectSideEffect(viewModel.playbackEvents, minActiveState = Lifecycle.State.RESUMED) { event ->
@@ -75,6 +87,12 @@ fun PlayerScreenRoot(
         when (effect) {
             PlayerContract.Effect.NavigateBack -> onNavigateBack()
             PlayerContract.Effect.NavigateToLogin -> onNavigateToLogin()
+            PlayerContract.Effect.NavigateToDownloads -> {
+                isFullscreen = false
+                onNavigateToDownloads()
+            }
+            is PlayerContract.Effect.ShowDownloadInfo ->
+                toastHost.show(effect.message, type = ParandeTopToastType.Info)
             is PlayerContract.Effect.NavigateToStory -> onNavigateToStory(effect.storyId)
             is PlayerContract.Effect.ShowMessage -> toastHost.show(
                 effect.message,

@@ -1,7 +1,9 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package ir.kidzyland.story.util.downloader
 
 import android.content.Context
-import androidx.media3.common.util.UnstableApi
+import androidx.annotation.OptIn
 import androidx.media3.exoplayer.offline.Download
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationType
@@ -9,7 +11,6 @@ import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.notification.NotificationManager
 import java.util.Collections
 
-@UnstableApi
 class DownloadNotificationHelper(
     private val context: Context,
     private val notificationManager: NotificationManager,

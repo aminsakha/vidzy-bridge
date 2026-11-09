@@ -12,6 +12,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object FavoritesRoute : NavKey
 
+@Serializable data object DownloadsRoute : NavKey
+
 @Serializable data object PhoneNumberRoute : NavKey
 
 @Serializable data object AboutUsRoute : NavKey

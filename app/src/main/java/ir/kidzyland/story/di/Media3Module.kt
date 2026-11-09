@@ -1,10 +1,13 @@
-@file:Suppress("UnstableApiUsage")
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
 
 package ir.kidzyland.story.di
 
 import android.content.Context
+import androidx.annotation.OptIn
 import androidx.media3.database.StandaloneDatabaseProvider
-import androidx.media3.datasource.*
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.offline.DownloadManager

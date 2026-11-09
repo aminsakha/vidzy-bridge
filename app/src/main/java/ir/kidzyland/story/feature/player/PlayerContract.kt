@@ -1,6 +1,7 @@
 package ir.kidzyland.story.feature.player
 
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.domain.models.story.DownloadEntry
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.story.feature.player.model.PlayerDetailsUiModel
 import ir.kidzyland.story.feature.player.model.PlayerSlideUiModel
@@ -25,6 +26,9 @@ object PlayerContract {
         val canSeek: Boolean = false,
         val showLoginRequiredDialog: Boolean = false,
         val showRatingDialog: Boolean = false,
+        val downloadStatus: DownloadEntry.Status? = null,
+        val isDownloadStarting: Boolean = false,
+        val showDownloadConfirmation: Boolean = false,
     )
 
     sealed interface Action {
@@ -33,6 +37,9 @@ object PlayerContract {
         data class StoryClicked(val storyId: Long) : Action
         data object BackClicked : Action
         data object PlayClicked : Action
+        data object DownloadClicked : Action
+        data object DownloadConfirmed : Action
+        data object DownloadDismissed : Action
         data class SeekChanged(val positionMs: Long) : Action
         data class SeekByClicked(val offsetMs: Long) : Action
         data object FavoriteClicked : Action
@@ -47,8 +54,10 @@ object PlayerContract {
     sealed interface Effect {
         data object NavigateBack : Effect
         data object NavigateToLogin : Effect
+        data object NavigateToDownloads : Effect
         data class NavigateToStory(val storyId: Long) : Effect
         data class ShareStory(val storyId: Long, val message: UiText) : Effect
+        data class ShowDownloadInfo(val message: UiText) : Effect
         data class ShowMessage(val message: UiText, val isError: Boolean = true) : Effect
     }
 }

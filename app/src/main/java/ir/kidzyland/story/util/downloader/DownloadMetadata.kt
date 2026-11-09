@@ -9,6 +9,7 @@ private const val KEY_THUMBNAIL = "thumbnail"
 private const val KEY_SUBMITTED = "submitted"
 private const val KEY_RATE = "rate"
 private const val KEY_RATE_COUNT = "rateCount"
+private const val KEY_EPISODE = "episode"
 private const val KEY_CATEGORY_NAME = "categoryName"
 
 data class DownloadMetadata(
@@ -20,6 +21,7 @@ data class DownloadMetadata(
     val rate: Float,
     val rateCount: Int,
     val categoryName: String? = null,
+    val episode: String? = null,
 ) {
 
     fun toByteArray(): ByteArray {
@@ -33,6 +35,7 @@ data class DownloadMetadata(
                 .put(KEY_RATE, rate)
                 .put(KEY_RATE_COUNT, rateCount)
                 .put(KEY_CATEGORY_NAME, categoryName)
+                .put(KEY_EPISODE, episode)
         return json.toString().toByteArray(Charsets.UTF_8)
     }
 
@@ -53,6 +56,7 @@ data class DownloadMetadata(
                     rate = json.optDouble(KEY_RATE, 0.0).toFloat(),
                     rateCount = json.optInt(KEY_RATE_COUNT, 0),
                     categoryName = json.optString(KEY_CATEGORY_NAME, "").takeIf { it.isNotBlank() },
+                    episode = json.optString(KEY_EPISODE, "").takeIf { it.isNotBlank() },
                 )
             } catch (_: Exception) {
                 null
