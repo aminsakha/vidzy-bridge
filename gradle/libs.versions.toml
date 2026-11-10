@@ -20,6 +20,7 @@ lifecycle = "2.11.0"
 
 # Firebase & Analytics
 firebaseBom = "34.19.0"
+firebaseCrashlyticsPlugin = "3.0.8"
 installReferrer = "2.2"
 adtrace = "2.6.1"
 playServicesAuth = "21.3.0"
@@ -94,6 +95,7 @@ appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat"
 # Firebase & Analytics
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
 install-referrer = { module = "com.android.installreferrer:installreferrer", version.ref = "installReferrer" }
 adtrace = { module = "io.adtrace:android-sdk", version.ref = "adtrace" }
@@ -200,5 +202,6 @@ kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref =
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsPlugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

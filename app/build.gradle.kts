@@ -2,6 +2,7 @@ plugins {
     id("ir.kidzyland.gradle.android.application")
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
@@ -53,6 +54,7 @@ dependencies {
     // Firebase & Analytics
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.messaging)
     implementation(libs.play.services.auth)
     implementation(libs.install.referrer)
