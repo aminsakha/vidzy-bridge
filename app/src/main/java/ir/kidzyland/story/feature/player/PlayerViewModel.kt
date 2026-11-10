@@ -23,6 +23,7 @@ import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
 import ir.kidzyland.domain.usecases.story.RateStoryUsecase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.di.ApplicationScope
+import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 import ir.kidzyland.story.feature.player.model.toDetailsPresentation
 import ir.kidzyland.story.feature.player.model.toSlides
 import ir.kidzyland.story.mapper.toUiText
@@ -262,6 +263,7 @@ constructor(
     }
 
     private fun play() {
+        CrashReportContext.recordAction("player_play_clicked")
         if (playJob?.isActive == true) return
         playJob = viewModelScope.launch {
             val selectedStory = story ?: return@launch
@@ -308,6 +310,7 @@ constructor(
     }
 
     private fun startDownload() {
+        CrashReportContext.recordAction("download_confirmed")
         val selectedStory = story ?: return
         if (!uiState.value.showDownloadConfirmation || uiState.value.isDownloadStarting) return
         updateUiState { copy(showDownloadConfirmation = false, isDownloadStarting = true) }

@@ -3,22 +3,26 @@ package ir.kidzyland.story
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.data.source.local.EnvironmentLocalDataSource
+import ir.kidzyland.story.feature.crashrecovery.CrashRecoveryHandler
 import javax.inject.Inject
 
 @HiltAndroidApp
 class App : Application() {
     @Inject
-    lateinit var environmentLocalDataSource: EnvironmentLocalDataSource
+    lateinit var environmentLocalDataSource: Lazy<EnvironmentLocalDataSource>
 
     override fun onCreate() {
         super.onCreate()
 
-        RuntimeConfig.initialize(environmentLocalDataSource)
+        if (CrashRecoveryHandler.isRecoveryProcess(this)) return
+
+        RuntimeConfig.initialize(environmentLocalDataSource.get())
 
         val environment =
             if (BuildConfig.DEBUG) {
@@ -34,6 +38,7 @@ class App : Application() {
         AdTrace.onCreate(config)
 
         registerActivityLifecycleCallbacks(AdTraceLifecycleCallbacks())
+        CrashRecoveryHandler.install(this)
     }
 
     inner class AdTraceLifecycleCallbacks : ActivityLifecycleCallbacks {

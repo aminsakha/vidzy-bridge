@@ -5,7 +5,10 @@ import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.BaseApiService
 import ir.kidzyland.data.models.body.ClientMessageBody
 import ir.kidzyland.data.models.response.toDomain
-import ir.kidzyland.data.util.*
+import ir.kidzyland.data.util.mapEntitiesOrError
+import ir.kidzyland.data.util.mapEntityOrError
+import ir.kidzyland.data.util.mapFirstOrError
+import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
@@ -63,6 +66,7 @@ class BaseInfoRemoteDataSource @Inject constructor(private val baseApiService: B
                 type = type,
                 client = "android",
                 appVersion = BuildConfig.VERSION_NAME,
+                osVersion = Build.VERSION.RELEASE,
                 androidVersion = Build.VERSION.SDK_INT,
                 deviceModel = Build.MODEL,
                 deviceBrand = Build.BRAND,

@@ -191,4 +191,8 @@
     <string name="downloads_deleted">قصه پاک شد.</string>
     <string name="downloads_in_progress">دانلود این قصه هنوز تموم نشده.</string>
     <string name="downloads_start_confirmation">می‌خوای این قصه رو دانلود کنی؟</string>
+    <string name="crash_recovery_title">پرنده تو دردسر افتاده!</string>
+    <string name="crash_recovery_description">بیا برگردیم به صفحهٔ اصلی پرنده.</string>
+    <string name="crash_recovery_restart">برگشت به پرنده</string>
+    <string name="crash_recovery_restart_failed">پرنده هنوز آماده نیست. یه لحظه صبر کن و دوباره امتحان کن.</string>
 </resources>

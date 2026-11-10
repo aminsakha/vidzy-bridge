@@ -46,6 +46,13 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".feature.crashrecovery.CrashRecoveryActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":crash_recovery"
+            android:taskAffinity="${applicationId}.crash_recovery" />
+
         <service
             android:name=".util.downloader.Media3DownloadService"
             android:exported="false"

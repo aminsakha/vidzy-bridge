@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,6 +30,7 @@ import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavBar
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 import ir.kidzyland.story.notification.NotificationPermissionPrompt
 
 @Composable
@@ -41,6 +43,7 @@ fun ParandeNavigation(
     var isProfileSelected by rememberSaveable { mutableStateOf(false) }
     val backStack = if (isProfileSelected) profileBackStack else homeBackStack
     val currentRoute = backStack.lastOrNull()
+    SideEffect { CrashReportContext.recordScreen(currentRoute.crashScreenName()) }
     val sceneStrategies = rememberCategoriesSceneStrategies(backStack)
     val forwardDirection = navigationSlideDirection()
     val navigateToHome: () -> Unit = {
@@ -82,6 +85,7 @@ fun ParandeNavigation(
                 sceneStrategies = sceneStrategies,
                 modifier = Modifier.fillMaxSize(),
                 onBack = {
+                    CrashReportContext.recordAction("navigation_back")
                     if (backStack.lastOrNull() is SelectChildRoute) {
                         backStack.popToPhoneNumber()
                     } else if (backStack.size > 1) {

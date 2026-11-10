@@ -44,3 +44,26 @@ data class CharacterStoriesRoute(val characterId: Long, val characterName: Strin
 
 @Serializable
 data class SelectChildRoute(val authorizedChildren: List<AuthorizedChildNavigationData>) : NavKey
+
+internal fun NavKey?.crashScreenName(): String = when (this) {
+    HomeRoute -> "home"
+    ProfileRoute -> "profile"
+    SearchRoute -> "search"
+    FavoritesRoute -> "favorites"
+    DownloadsRoute -> "downloads"
+    PhoneNumberRoute -> "phone_number"
+    AboutUsRoute -> "about_us"
+    PrivacyPolicyRoute -> "privacy_policy"
+    AllCategoriesRoute -> "all_categories"
+    InteractiveStoriesRoute -> "interactive_stories"
+    ChallengeListRoute -> "challenge_list"
+    is ChallengeDetailRoute -> "challenge_detail"
+    is ChallengeQuestionsRoute -> "challenge_questions"
+    is InteractiveStoryWebRoute -> "interactive_story"
+    is CategoryStoriesRoute -> "category_stories"
+    is CharacterStoriesRoute -> "character_stories"
+    is PlayerRoute -> "player"
+    is OtpRoute -> "otp"
+    is SelectChildRoute -> "select_child"
+    else -> "unknown"
+}
