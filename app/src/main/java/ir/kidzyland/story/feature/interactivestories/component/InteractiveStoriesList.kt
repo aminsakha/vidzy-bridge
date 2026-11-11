@@ -28,11 +28,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.valentinilk.shimmer.shimmer
+import ir.kidzyland.core.ui.components.banner.BannerImage
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.banner.component.BannerImage
 import ir.kidzyland.story.feature.interactivestories.model.InteractiveStoryUiModel
 
 @Composable
@@ -47,11 +47,16 @@ internal fun InteractiveStoriesList(
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item(key = "introduction") {
+        item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (banner != null) {
                     Spacer(Modifier.height(16.dp))
-                    BannerImage(banner, onBannerLinkClick, Modifier.fillMaxWidth().height(184.dp))
+                    BannerImage(
+                        imageUrl = banner.imageUrl,
+                        link = banner.link,
+                        onLinkClick = onBannerLinkClick,
+                        modifier = Modifier.fillMaxWidth().height(184.dp),
+                    )
                     Spacer(Modifier.height(8.dp))
                 }
                 Text(
@@ -78,7 +83,7 @@ internal fun InteractiveStoriesList(
             }
         }
         if (stories.isEmpty()) {
-            item(key = "empty") {
+            item {
                 Text(
                     stringResource(R.string.interactive_stories_empty),
                     modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),

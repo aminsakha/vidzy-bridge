@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.banner.component
+package ir.kidzyland.core.ui.components.banner
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,22 +16,22 @@ import coil3.compose.SubcomposeAsyncImage
 import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
-import ir.kidzyland.domain.models.Banner
 
 @Composable
-internal fun BannerImage(
-    banner: Banner,
+fun BannerImage(
+    imageUrl: String,
+    link: String?,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val link = banner.link
     val isInspection = LocalInspectionMode.current
     val placeholderColor = ParandeTheme.colors.surface
     SubcomposeAsyncImage(
-        model = banner.imageUrl,
-        contentDescription = banner.name.ifBlank { null },
+        model = imageUrl,
+        contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier.clip(RoundedCornerShape(12.dp))
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
             .condition(link != null) {
                 clickable(role = Role.Button, onClick = { link?.let(onLinkClick) })
             },

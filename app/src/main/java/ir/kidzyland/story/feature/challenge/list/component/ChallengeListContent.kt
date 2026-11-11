@@ -24,13 +24,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import ir.kidzyland.core.ui.components.banner.BannerImage
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.banner.component.BannerImage
 
 @Composable
 internal fun ChallengeListContent(
@@ -120,7 +120,12 @@ private fun ChallengeListIntro(banner: Banner?, onBannerLinkClick: (String) -> U
     val labelStyle = typography.labelTiny.copy(lineHeightStyle = lineHeightStyle)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (banner != null) {
-            BannerImage(banner, onBannerLinkClick, Modifier.fillMaxWidth().height(147.dp))
+            BannerImage(
+                imageUrl = banner.imageUrl,
+                link = banner.link,
+                onLinkClick = onBannerLinkClick,
+                modifier = Modifier.fillMaxWidth().height(147.dp),
+            )
             Spacer(Modifier.height(8.dp))
         }
         Text(

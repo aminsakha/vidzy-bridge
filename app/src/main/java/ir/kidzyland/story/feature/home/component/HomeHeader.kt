@@ -40,12 +40,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import ir.kidzyland.core.ui.components.banner.BannerImage
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.banner.component.BannerImage
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import ir.kidzyland.core.ui.R as CoreR
@@ -145,8 +145,10 @@ private fun HomeBannerCarousel(
     Box(modifier) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                val banner = banners[page % banners.size]
                 BannerImage(
-                    banner = banners[page % banners.size],
+                    imageUrl = banner.imageUrl,
+                    link = banner.link,
                     onLinkClick = onBannerLinkClick,
                     modifier = Modifier.fillMaxSize(),
                 )
