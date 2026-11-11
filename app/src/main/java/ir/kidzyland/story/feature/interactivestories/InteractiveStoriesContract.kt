@@ -1,6 +1,7 @@
 package ir.kidzyland.story.feature.interactivestories
 
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.story.feature.interactivestories.model.InteractiveStoryUiModel
 
 object InteractiveStoriesContract {
@@ -8,17 +9,20 @@ object InteractiveStoriesContract {
         val stories: List<InteractiveStoryUiModel> = emptyList(),
         val isLoading: Boolean = false,
         val errorMessage: UiText? = null,
+        val banner: Banner? = null,
     )
 
     sealed interface Action {
         data object BackClicked : Action
         data object RetryClicked : Action
         data class StoryClicked(val storyId: Long) : Action
+        data class BannerClicked(val link: String) : Action
     }
 
     sealed interface Effect {
         data object NavigateBack : Effect
         data class NavigateToStory(val url: String, val title: String) : Effect
         data class ShowMessage(val message: UiText) : Effect
+        data class OpenBannerLink(val link: String) : Effect
     }
 }

@@ -1,54 +1,88 @@
 package ir.kidzyland.story.feature.home.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.story.R
+import ir.kidzyland.story.feature.banner.component.BannerImage
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 import ir.kidzyland.core.ui.R as CoreR
 
 @Composable
 internal fun HomeHeader(
+    banners: List<Banner>,
+    onBannerLinkClick: (String) -> Unit,
     onSearchClick: () -> Unit,
     onInteractiveStoriesClick: () -> Unit,
     onChallengeListClick: () -> Unit,
 ) {
     Box(Modifier.fillMaxWidth()) {
-        // Reserved banner space; no banner UI or API yet.
-        Spacer(Modifier
-            .fillMaxWidth()
-            .height(183.dp))
+        if (banners.isNotEmpty()) {
+            HomeBannerCarousel(
+                banners = banners,
+                onBannerLinkClick = onBannerLinkClick,
+                modifier = Modifier.fillMaxWidth().height(250.dp),
+            )
+        }
         val searchDescription = stringResource(R.string.search_action)
         ParandeIconButton(
             icon = CoreR.drawable.ic_parande_search,
             onClick = rememberParandeClickAfterPress(onSearchClick),
             modifier = Modifier
                 .align(Alignment.TopEnd)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
                 .padding(end = 23.dp, top = 24.dp)
                 .semantics { contentDescription = searchDescription },
         )
     }
     Row(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 13.dp),
+            .fillMaxWidth().offset {
+                IntOffset(x = 0, y = (-36).dp.roundToPx())
+            }
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
         Image(
@@ -77,6 +111,56 @@ internal fun HomeHeader(
                     onClick = rememberParandeClickAfterPress(onInteractiveStoriesClick),
                 ),
             contentScale = ContentScale.Fit,
+        )
+    }
+}
+
+@Composable
+private fun HomeBannerCarousel(
+    banners: List<Banner>,
+    onBannerLinkClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val canLoop = banners.size > 1
+    val middlePage = Int.MAX_VALUE / 2
+    val initialPage = if (canLoop) middlePage - middlePage % banners.size else 0
+    val pagerState = rememberPagerState(initialPage = initialPage) {
+        if (canLoop) Int.MAX_VALUE else 1
+    }
+    val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+
+    LaunchedEffect(pagerState, lifecycle, canLoop, isDragged) {
+        if (!canLoop || isDragged) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                delay(5_000.milliseconds)
+                if (!pagerState.isScrollInProgress) {
+                    pagerState.animateScrollToPage((pagerState.currentPage + 1) % pagerState.pageCount)
+                }
+            }
+        }
+    }
+
+    Box(modifier) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                BannerImage(
+                    banner = banners[page % banners.size],
+                    onLinkClick = onBannerLinkClick,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+        Box(
+            Modifier.align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(24.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, ParandeTheme.colors.surfaceBackground),
+                    ),
+                ),
         )
     }
 }

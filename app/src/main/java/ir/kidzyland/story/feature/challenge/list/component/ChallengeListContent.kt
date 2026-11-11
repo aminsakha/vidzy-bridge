@@ -18,12 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.ParagraphStyle
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
@@ -31,14 +27,18 @@ import androidx.paging.compose.LazyPagingItems
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.story.R
+import ir.kidzyland.story.feature.banner.component.BannerImage
 
 @Composable
 internal fun ChallengeListContent(
     challenges: LazyPagingItems<Challenge>,
+    banner: Banner?,
     onRetry: () -> Unit,
     onChallengeClick: (Long) -> Unit,
+    onBannerLinkClick: (String) -> Unit,
 ) {
     val snapshot = challenges.itemSnapshotList
     LazyVerticalGrid(
@@ -49,7 +49,7 @@ internal fun ChallengeListContent(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "intro", contentType = "intro", span = { GridItemSpan(maxLineSpan) }) {
-            ChallengeListIntro()
+            ChallengeListIntro(banner, onBannerLinkClick)
         }
         items(
             count = snapshot.size,
@@ -113,37 +113,33 @@ internal fun ChallengeListLoading(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ChallengeListIntro() {
+private fun ChallengeListIntro(banner: Banner?, onBannerLinkClick: (String) -> Unit) {
     val colors = ParandeTheme.colors
-    val title = ParandeTheme.typography.titleMedium.toSpanStyle().copy(color = colors.textBrand)
-    val lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Top, LineHeightStyle.Trim.None)
-    val introTitle = stringResource(R.string.challenge_list_intro_title)
-    val introDescription = stringResource(R.string.challenge_list_intro_description)
-    val introFooter = stringResource(R.string.challenge_list_intro_footer)
-    val text = buildAnnotatedString {
-        withStyle(ParagraphStyle(lineHeight = 29.sp, lineHeightStyle = lineHeightStyle)) {
-            withStyle(title) {
-                append(introTitle)
-                append('\n')
-            }
+    val typography = ParandeTheme.typography
+    val lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+    val labelStyle = typography.labelTiny.copy(lineHeightStyle = lineHeightStyle)
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (banner != null) {
+            BannerImage(banner, onBannerLinkClick, Modifier.fillMaxWidth().height(147.dp))
+            Spacer(Modifier.height(8.dp))
         }
-        withStyle(ParagraphStyle(lineHeight = 32.sp, lineHeightStyle = lineHeightStyle)) {
-            withStyle(SpanStyle(color = colors.textOnSurface)) {
-                append(introDescription)
-                append('\n')
-            }
-        }
-        withStyle(ParagraphStyle(lineHeight = 20.sp, lineHeightStyle = lineHeightStyle)) {
-            append(introFooter)
-        }
-    }
-    Column(Modifier.fillMaxWidth()) {
-        Spacer(Modifier.height(147.dp))
-        Spacer(Modifier.height(8.dp))
         Text(
-            text = text,
-            modifier = Modifier.fillMaxWidth(),
-            style = ParandeTheme.typography.labelTiny,
+            text = stringResource(R.string.challenge_list_intro_title),
+            style = typography.titleMedium.copy(lineHeight = 24.sp, lineHeightStyle = lineHeightStyle),
+            color = colors.textBrand,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(5.dp))
+        Text(
+            text = stringResource(R.string.challenge_list_intro_description),
+            style = labelStyle,
+            color = colors.textOnSurface,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.challenge_list_intro_footer),
+            style = labelStyle,
             color = colors.textOnSurface,
             textAlign = TextAlign.Center,
         )

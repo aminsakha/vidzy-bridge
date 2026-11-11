@@ -5,13 +5,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -39,6 +45,7 @@ fun HomeScreenRoot(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
@@ -49,6 +56,8 @@ fun HomeScreenRoot(
             is HomeContract.Effect.NavigateToCategoryStories -> onNavigateToCategoryStories(effect.categoryId)
             is HomeContract.Effect.NavigateToCharacterStories ->
                 onNavigateToCharacterStories(effect.characterId, effect.characterName)
+            is HomeContract.Effect.OpenBannerLink ->
+                runCatching { uriHandler.openUri(effect.link) }
         }
     }
 
@@ -77,6 +86,7 @@ private fun HomeScreen(
         if (showFullScreenError) {
             ParandeFullScreenError(
                 onRetryClick = { onAction(HomeContract.Action.RetryClicked) },
+                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
             )
         } else {
             Column(
@@ -88,6 +98,8 @@ private fun HomeScreen(
             ) {
                 Column {
                     HomeHeader(
+                        banners = state.banners,
+                        onBannerLinkClick = { onAction(HomeContract.Action.BannerClicked(it)) },
                         onSearchClick = {
                             CrashReportContext.recordAction("home_search_clicked")
                             if (BuildConfig.DEBUG) error("Crash recovery test from Home search")

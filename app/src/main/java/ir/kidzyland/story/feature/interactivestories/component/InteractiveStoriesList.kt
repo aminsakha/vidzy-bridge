@@ -30,11 +30,18 @@ import coil3.compose.SubcomposeAsyncImage
 import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.story.R
+import ir.kidzyland.story.feature.banner.component.BannerImage
 import ir.kidzyland.story.feature.interactivestories.model.InteractiveStoryUiModel
 
 @Composable
-internal fun InteractiveStoriesList(stories: List<InteractiveStoryUiModel>, onStoryClick: (Long) -> Unit) {
+internal fun InteractiveStoriesList(
+    stories: List<InteractiveStoryUiModel>,
+    banner: Banner?,
+    onBannerLinkClick: (String) -> Unit,
+    onStoryClick: (Long) -> Unit,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
@@ -42,7 +49,11 @@ internal fun InteractiveStoriesList(stories: List<InteractiveStoryUiModel>, onSt
     ) {
         item(key = "introduction") {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(Modifier.height(184.dp))
+                if (banner != null) {
+                    Spacer(Modifier.height(16.dp))
+                    BannerImage(banner, onBannerLinkClick, Modifier.fillMaxWidth().height(184.dp))
+                    Spacer(Modifier.height(8.dp))
+                }
                 Text(
                     stringResource(R.string.interactive_stories_heading),
                     style = ParandeTheme.typography.titleMedium,

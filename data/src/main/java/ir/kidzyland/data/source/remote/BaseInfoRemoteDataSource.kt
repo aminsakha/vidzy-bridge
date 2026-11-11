@@ -4,8 +4,11 @@ import android.os.Build
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.BaseApiService
 import ir.kidzyland.data.models.body.ClientMessageBody
+import ir.kidzyland.data.models.response.BannerDTO
+import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.response.toDomain
-import ir.kidzyland.data.util.mapEntitiesOrError
+import ir.kidzyland.data.runtime.RuntimeConfig
+import ir.kidzyland.data.util.mapEntitiesAllowEmpty
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.data.util.mapFirstOrError
 import ir.kidzyland.data.util.mapSuccessOrError
@@ -42,9 +45,18 @@ class BaseInfoRemoteDataSource @Inject constructor(private val baseApiService: B
     }
 
     suspend fun getAllBanners(): Result<List<Banner>> {
-        return baseApiService
-            .getAllBanners()
-            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
+        val response = baseApiService.getAllBanners()
+        if (response is NetworkResponse.Success && response.body.hasError) {
+            return Result.Error(Error.ServerError(response.body.message))
+        }
+        val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
+        return when (val result = response.mapEntitiesAllowEmpty(
+            getList = { it.result },
+            mapItem = { banner: BannerDTO? -> banner?.toDomain(imageBaseUrl) },
+        )) {
+            is Result.Success -> Result.Success(result.data.filterNotNull())
+            is Result.Error -> result
+        }
     }
 
     suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig> {

@@ -4,7 +4,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
+import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import ir.kidzyland.domain.usecases.story.GetCharactersUseCase
 import ir.kidzyland.story.mapper.toUiText
 import kotlinx.coroutines.launch
@@ -14,6 +16,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val getAllStoryCategories: GetAllStoryCategoriesUseCase,
     private val getCharacters: GetCharactersUseCase,
+    private val getBanners: GetBannersUseCase,
 ) :
     MviViewModel<HomeContract.State, HomeContract.Action, HomeContract.Effect>(
         initialUiState = HomeContract.State(),
@@ -21,6 +24,7 @@ class HomeViewModel @Inject constructor(
     init {
         loadCategories()
         loadCharacters()
+        loadBanners()
     }
 
     override fun onAction(action: HomeContract.Action) {
@@ -28,6 +32,7 @@ class HomeViewModel @Inject constructor(
             HomeContract.Action.RetryClicked -> {
                 loadCategories()
                 loadCharacters()
+                loadBanners()
             }
             HomeContract.Action.CategoriesRetryClicked -> loadCategories()
             HomeContract.Action.CharactersRetryClicked -> loadCharacters()
@@ -40,6 +45,15 @@ class HomeViewModel @Inject constructor(
                 emitSideEffect(HomeContract.Effect.NavigateToCategoryStories(action.categoryId))
             is HomeContract.Action.CharacterClicked ->
                 emitSideEffect(HomeContract.Effect.NavigateToCharacterStories(action.characterId, action.characterName))
+            is HomeContract.Action.BannerClicked ->
+                emitSideEffect(HomeContract.Effect.OpenBannerLink(action.link))
+        }
+    }
+
+    private fun loadBanners() {
+        viewModelScope.launch {
+            val result = getBanners(BannerType.HomePage)
+            if (result is Result.Success) updateUiState { copy(banners = result.data) }
         }
     }
 

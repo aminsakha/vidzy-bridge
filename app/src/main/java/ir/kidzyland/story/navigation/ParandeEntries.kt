@@ -1,9 +1,19 @@
 package ir.kidzyland.story.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.LocalListDetailSceneScope
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.ui.Modifier
+import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import ir.kidzyland.story.feature.allcategories.AllCategoriesScreenRoot
@@ -32,7 +42,7 @@ internal fun parandeEntryProvider(
     backStack: MutableList<NavKey>,
     navigateToHome: () -> Unit,
     challengeResult: MutableState<Long?>,
-) = entryProvider {
+) = entryProvider<NavKey> {
     val navigateToAboutUs: () -> Unit = { backStack.add(AboutUsRoute) }
     val navigateToPrivacyPolicy: () -> Unit = { backStack.add(PrivacyPolicyRoute) }
 
@@ -172,7 +182,9 @@ internal fun parandeEntryProvider(
     }
     entry<AllCategoriesRoute>(
         metadata =
-            ListDetailSceneStrategy.listPane(detailPlaceholder = { CategoryStoriesPlaceholder() })
+            ListDetailSceneStrategy.listPane(detailPlaceholder = {
+                DestinationWithTopInset { CategoryStoriesPlaceholder() }
+            })
     ) {
         AllCategoriesScreenRoot(
             onNavigateBack = {
@@ -229,6 +241,26 @@ internal fun parandeEntryProvider(
                 }
             },
         )
+    }
+}.let { provider ->
+    { route: NavKey ->
+        val entry = provider(route)
+        when (route) {
+            HomeRoute, is PlayerRoute, is InteractiveStoryWebRoute -> entry
+            else -> NavEntry(navEntry = entry) {
+                DestinationWithTopInset { entry.Content() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DestinationWithTopInset(content: @Composable () -> Unit) {
+    Box(
+        Modifier.fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
+    ) {
+        content()
     }
 }
 

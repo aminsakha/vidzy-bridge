@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -38,11 +39,14 @@ fun InteractiveStoriesScreenRoot(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val toastHost = LocalParandeToastHost.current
+    val uriHandler = LocalUriHandler.current
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             InteractiveStoriesContract.Effect.NavigateBack -> onNavigateBack()
             is InteractiveStoriesContract.Effect.NavigateToStory -> onNavigateToStory(effect.url, effect.title)
             is InteractiveStoriesContract.Effect.ShowMessage -> toastHost.show(effect.message, type = ParandeTopToastType.Error)
+            is InteractiveStoriesContract.Effect.OpenBannerLink ->
+                runCatching { uriHandler.openUri(effect.link) }
         }
     }
     InteractiveStoriesScreen(state, viewModel::onAction, modifier)
@@ -77,6 +81,8 @@ private fun InteractiveStoriesScreen(
                 )
                 else -> InteractiveStoriesList(
                     stories = state.stories,
+                    banner = state.banner,
+                    onBannerLinkClick = { onAction(InteractiveStoriesContract.Action.BannerClicked(it)) },
                     onStoryClick = { onAction(InteractiveStoriesContract.Action.StoryClicked(it)) },
                 )
             }

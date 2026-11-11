@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
+            if (viewModel.isInitializing) return@setContent
             ProvideParandeTheme {
                 val colors = ParandeTheme.colors
                 LaunchedEffect(colors.surfaceBackground, colors.borderDefault, playerFullscreen) {

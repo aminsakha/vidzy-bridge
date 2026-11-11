@@ -4,8 +4,11 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.BaseInfoRemoteDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.RemoteConfig
 import ir.kidzyland.domain.repositories.IBaseInfoRepository
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 class BaseInfoRepository
@@ -16,6 +19,8 @@ constructor(
 ) : IBaseInfoRepository {
 
     private var cachedRemoteConfig: RemoteConfig? = null
+    private val bannersMutex = Mutex()
+    private var cachedBanners: List<Banner>? = null
 
     override suspend fun getAboutUsContent(): Result<String> {
         return baseInfoRemoteDataSource.getAboutUsContent()
@@ -25,8 +30,14 @@ constructor(
         return baseInfoRemoteDataSource.getPrivacyPolicyContent()
     }
 
-    override suspend fun getBanners(): Result<List<Banner>> {
-        return baseInfoRemoteDataSource.getAllBanners()
+    override suspend fun getBanners(type: BannerType?): Result<List<Banner>> {
+        val banners = bannersMutex.withLock {
+            cachedBanners ?: when (val result = baseInfoRemoteDataSource.getAllBanners()) {
+                is Result.Success -> result.data.also { cachedBanners = it }
+                is Result.Error -> return result
+            }
+        }
+        return Result.Success(if (type == null) banners else banners.filter { it.type == type })
     }
 
     override suspend fun reportClientMessage(

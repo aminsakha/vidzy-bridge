@@ -1,9 +1,14 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.models.body.ClientMessageBody
-import ir.kidzyland.data.models.response.*
+import ir.kidzyland.data.models.response.BannerDTO
+import ir.kidzyland.data.models.response.ContentDTO
+import ir.kidzyland.data.models.response.RemoteConfigDTO
 import ir.kidzyland.data.models.response.adapter.GenericResponse
-import retrofit2.http.*
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface BaseApiService {
 
@@ -22,10 +27,7 @@ interface BaseApiService {
     ): GenericResponse<ContentDTO>
 
     @GET("api/content/banners")
-    suspend fun getAllBanners(
-        @Query("offset") page: Int = 0,
-        @Query("size") pageSize: Int = 50,
-    ): GenericResponse<BannerDTO>
+    suspend fun getAllBanners(): GenericResponse<BannerDTO>
 
     @POST("api/client-message")
     suspend fun reportClientMessage(

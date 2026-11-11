@@ -1,19 +1,25 @@
 package ir.kidzyland.story
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
+import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val getRemoteConfig: GetRemoteConfigUseCase,
+    private val getBanners: GetBannersUseCase,
 ) : ViewModel() {
     private var initialized = false
-    var isInitializing = true
+    var isInitializing by mutableStateOf(true)
         private set
 
     fun initialize() {
@@ -21,14 +27,23 @@ class MainViewModel @Inject constructor(
         initialized = true
         viewModelScope.launch {
             try {
-                getRemoteConfig(BuildConfig.VERSION_CODE)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                Unit
+                coroutineScope {
+                    launch { loadStartupData { getRemoteConfig(BuildConfig.VERSION_CODE) } }
+                    launch { loadStartupData { getBanners() } }
+                }
             } finally {
                 isInitializing = false
             }
+        }
+    }
+
+    private suspend fun loadStartupData(load: suspend () -> Unit) {
+        try {
+            load()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // Startup can proceed without this optional data.
         }
     }
 }

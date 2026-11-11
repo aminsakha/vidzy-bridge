@@ -11,14 +11,17 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
@@ -47,7 +50,9 @@ fun ChallengeListScreenRoot(
     viewModel: ChallengeListViewModel = hiltViewModel(),
 ) {
     val challenges = viewModel.challenges.collectAsLazyPagingItems()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val toastHost = LocalParandeToastHost.current
+    val uriHandler = LocalUriHandler.current
     val refresh = challenges.loadState.refresh
     LaunchedEffect(refresh) {
         if (refresh is LoadState.Error && challenges.itemCount > 0) {
@@ -61,10 +66,13 @@ fun ChallengeListScreenRoot(
         when (effect) {
             ChallengeListContract.Effect.NavigateBack -> onNavigateBack()
             is ChallengeListContract.Effect.NavigateToChallenge -> onNavigateToChallenge(effect.challengeId)
+            is ChallengeListContract.Effect.OpenBannerLink ->
+                runCatching { uriHandler.openUri(effect.link) }
         }
     }
     ChallengeListScreen(
         challenges = challenges,
+        state = state,
         onRefresh = {
             if (challenges.loadState.refresh !is LoadState.Loading) {
                 challenges.refresh()
@@ -80,6 +88,7 @@ fun ChallengeListScreenRoot(
 @Composable
 private fun ChallengeListScreen(
     challenges: LazyPagingItems<Challenge>,
+    state: ChallengeListContract.State,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
     onAction: (ChallengeListContract.Action) -> Unit,
@@ -129,8 +138,10 @@ private fun ChallengeListScreen(
                     ChallengeListContract.ContentState.Error -> ParandeFullScreenError(onRetryClick = onRetry)
                     ChallengeListContract.ContentState.Content -> ChallengeListContent(
                         challenges = challenges,
+                        banner = state.banner,
                         onRetry = onRetry,
                         onChallengeClick = { onAction(ChallengeListContract.Action.ChallengeClicked(it)) },
+                        onBannerLinkClick = { onAction(ChallengeListContract.Action.BannerClicked(it)) },
                     )
                 }
             }
@@ -156,6 +167,6 @@ private fun ChallengeListPreview(
         )
     }.collectAsLazyPagingItems()
     ProvideParandeTheme {
-        ChallengeListScreen(challenges, {}, {}, {})
+        ChallengeListScreen(challenges, ChallengeListContract.State(), {}, {}, {})
     }
 }

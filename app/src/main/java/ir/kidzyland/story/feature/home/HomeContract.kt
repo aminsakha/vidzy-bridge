@@ -1,6 +1,7 @@
 package ir.kidzyland.story.feature.home
 
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.domain.models.story.StoryCharacter
 
@@ -12,6 +13,7 @@ object HomeContract {
         val characters: List<StoryCharacter> = emptyList(),
         val isCharactersLoading: Boolean = false,
         val charactersError: UiText? = null,
+        val banners: List<Banner> = emptyList(),
     )
 
     sealed interface Action {
@@ -24,6 +26,7 @@ object HomeContract {
         data object ChallengeListClicked : Action
         data class CategoryClicked(val categoryId: Long) : Action
         data class CharacterClicked(val characterId: Long, val characterName: String) : Action
+        data class BannerClicked(val link: String) : Action
     }
 
     sealed interface Effect {
@@ -33,5 +36,6 @@ object HomeContract {
         data object NavigateToChallengeList : Effect
         data class NavigateToCategoryStories(val categoryId: Long) : Effect
         data class NavigateToCharacterStories(val characterId: Long, val characterName: String) : Effect
+        data class OpenBannerLink(val link: String) : Effect
     }
 }

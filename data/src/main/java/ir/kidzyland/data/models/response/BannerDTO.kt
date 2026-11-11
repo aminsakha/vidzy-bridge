@@ -1,34 +1,42 @@
 package ir.kidzyland.data.models.response
 
-import com.google.gson.annotations.SerializedName
+import ir.kidzyland.data.models.response.challenge.toImageUrl
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
+import java.net.URI
+import java.net.URISyntaxException
 
 data class BannerDTO(
-    val entityId: Int,
-    @SerializedName("open-with-webview") val openWithWebView: Boolean,
-    val postId: Int,
-    val name: String,
-    val description: String,
-    val title: String,
-    val image: String,
-    val order: String,
-    val fileType: String,
-    val file: String,
-    @SerializedName("android-link") val androidLink: String,
+    val entityId: Long?,
+    val name: String?,
+    val bannerType: String?,
+    val imageHash: String?,
+    val link: String?,
 )
 
-internal fun BannerDTO.toDomain(): Banner {
-
+internal fun BannerDTO.toDomain(imageBaseUrl: String): Banner? {
+    val type = when (bannerType?.trim()) {
+        "home-page" -> BannerType.HomePage
+        "interactive-story" -> BannerType.InteractiveStory
+        "challenge" -> BannerType.Challenge
+        else -> return null
+    }
     return Banner(
-        postId = postId,
-        entityId = entityId,
-        description = description,
-        file = file,
-        fileType = fileType,
-        image = image,
-        link = androidLink,
-        order = order,
-        title = title,
-        openWithWebView = openWithWebView,
+        entityId = entityId ?: return null,
+        name = name.orEmpty(),
+        type = type,
+        imageUrl = imageHash?.trim().toImageUrl(imageBaseUrl) ?: return null,
+        link = link?.trim()?.toWebLink(),
     )
+}
+
+private fun String.toWebLink(): String? {
+    val uri = try {
+        URI(this)
+    } catch (_: URISyntaxException) {
+        return null
+    }
+    val isWeb = uri.scheme.equals("https", ignoreCase = true) ||
+        uri.scheme.equals("http", ignoreCase = true)
+    return uri.takeIf { isWeb && it.host != null && it.rawUserInfo == null }?.toASCIIString()
 }

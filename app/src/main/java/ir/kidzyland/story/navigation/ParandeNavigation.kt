@@ -6,9 +6,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
@@ -60,7 +62,7 @@ fun ParandeNavigation(
         contentWindowInsets = if (currentRoute is PlayerRoute || currentRoute is InteractiveStoryWebRoute) {
             WindowInsets(0, 0, 0, 0)
         } else {
-            WindowInsets.safeDrawing
+            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
         },
     ) { contentPadding ->
         val entriesByTab = listOf(homeBackStack, profileBackStack).map { tabBackStack ->
@@ -75,8 +77,7 @@ fun ParandeNavigation(
             )
         }
         Box(
-            modifier = Modifier
-                .fillMaxSize()
+            Modifier.fillMaxSize()
                 .padding(contentPadding)
                 .consumeWindowInsets(contentPadding),
         ) {
