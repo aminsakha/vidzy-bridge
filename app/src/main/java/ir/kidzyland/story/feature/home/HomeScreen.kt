@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -41,11 +40,11 @@ fun HomeScreenRoot(
     onNavigateToSearch: () -> Unit,
     onNavigateToInteractiveStories: () -> Unit,
     onNavigateToChallengeList: () -> Unit,
+    onOpenLink: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val uriHandler = LocalUriHandler.current
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
@@ -57,7 +56,7 @@ fun HomeScreenRoot(
             is HomeContract.Effect.NavigateToCharacterStories ->
                 onNavigateToCharacterStories(effect.characterId, effect.characterName)
             is HomeContract.Effect.OpenBannerLink ->
-                runCatching { uriHandler.openUri(effect.link) }
+                onOpenLink(effect.link)
         }
     }
 

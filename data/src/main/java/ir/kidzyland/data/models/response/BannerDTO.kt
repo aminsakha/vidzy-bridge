@@ -26,11 +26,11 @@ internal fun BannerDTO.toDomain(imageBaseUrl: String): Banner? {
         name = name.orEmpty(),
         type = type,
         imageUrl = imageHash?.trim().toImageUrl(imageBaseUrl) ?: return null,
-        link = link?.trim()?.toWebLink(),
+        link = link?.trim()?.toBannerLink(),
     )
 }
 
-private fun String.toWebLink(): String? {
+private fun String.toBannerLink(): String? {
     val uri = try {
         URI(this)
     } catch (_: URISyntaxException) {
@@ -38,5 +38,8 @@ private fun String.toWebLink(): String? {
     }
     val isWeb = uri.scheme.equals("https", ignoreCase = true) ||
         uri.scheme.equals("http", ignoreCase = true)
-    return uri.takeIf { isWeb && it.host != null && it.rawUserInfo == null }?.toASCIIString()
+    val isParandeLink = uri.scheme.equals("parandeh", ignoreCase = true) &&
+        uri.host.equals("web.parandehapp.ir", ignoreCase = true) && uri.port == -1
+    return uri.takeIf { (isWeb || isParandeLink) && it.host != null && it.rawUserInfo == null }
+        ?.toASCIIString()
 }

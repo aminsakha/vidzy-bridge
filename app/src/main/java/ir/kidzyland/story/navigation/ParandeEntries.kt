@@ -42,12 +42,14 @@ internal fun parandeEntryProvider(
     backStack: MutableList<NavKey>,
     navigateToHome: () -> Unit,
     challengeResult: MutableState<Long?>,
+    onOpenLink: (String) -> Unit,
 ) = entryProvider<NavKey> {
     val navigateToAboutUs: () -> Unit = { backStack.add(AboutUsRoute) }
     val navigateToPrivacyPolicy: () -> Unit = { backStack.add(PrivacyPolicyRoute) }
 
     entry<HomeRoute> {
         HomeScreenRoot(
+            onOpenLink = onOpenLink,
             onNavigateToAllCategories = { backStack.pushFrom(HomeRoute, AllCategoriesRoute) },
             onNavigateToCategoryStories = { categoryId ->
                 backStack.pushFrom(HomeRoute, CategoryStoriesRoute(categoryId))
@@ -64,6 +66,7 @@ internal fun parandeEntryProvider(
     }
     entry<ChallengeListRoute> {
         ChallengeListScreenRoot(
+            onOpenLink = onOpenLink,
             onNavigateBack = { backStack.popFrom(ChallengeListRoute) },
             onNavigateToChallenge = {
                 backStack.pushFrom(ChallengeListRoute, ChallengeDetailRoute(it))
@@ -98,6 +101,7 @@ internal fun parandeEntryProvider(
     }
     entry<InteractiveStoriesRoute> {
         InteractiveStoriesScreenRoot(
+            onOpenLink = onOpenLink,
             onNavigateToStory = { url, title ->
                 backStack.pushFrom(InteractiveStoriesRoute, InteractiveStoryWebRoute(url, title))
             },

@@ -1,5 +1,6 @@
 package ir.kidzyland.story
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
     private val splashExitAnimator = SplashExitAnimator()
     private var playerFullscreen by mutableStateOf(false)
+    private var pendingLink by mutableStateOf<String?>(null)
 
     fun updatePlayerFullscreen(fullscreen: Boolean) {
         playerFullscreen = fullscreen
@@ -44,6 +46,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) receiveLink(intent)
         viewModel.initialize()
         splashScreen.setKeepOnScreenCondition { viewModel.isInitializing }
         splashScreen.setOnExitAnimationListener { splash ->
@@ -72,10 +75,26 @@ class MainActivity : ComponentActivity() {
                 ParandeToastHost {
                     ParandeNavigation(
                         preferences = preferences,
+                        remoteConfig = viewModel.remoteConfig,
+                        pendingLink = pendingLink,
+                        onLinkHandled = { url ->
+                            if (pendingLink == url) pendingLink = null
+                        },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receiveLink(intent)
+    }
+
+    private fun receiveLink(intent: Intent) {
+        if (intent.action == Intent.ACTION_VIEW) {
+            intent.dataString?.let { pendingLink = it }
         }
     }
 

@@ -1,151 +1,43 @@
-## 🔗 راهنمای Deep Link پرنده (Parandeh)
+## راهنمای دیپ‌لینک پرنده (Parandeh)
 
-## 🌐 لینک‌های مارکتینگ / وب
+برای بنرهای جدید و کمپین‌ها از قالب HTTPS استفاده کنید. در بنر داخل اپ، لینک مستقیماً صفحهٔ مربوط را باز می‌کند. برای پیامک، ایمیل و شبکه‌های اجتماعی، مسیر جایگزین وب (pwaRedirectUrl) را پیش از انتشار تأیید کنید.
 
-**(برای کمپین، SMS، ایمیل، بنر و وب)**
-
-### 📌 Base URL (محیط اصلی - Production)
+### قالب لینک
 
 ```text
-https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=
+https://kidzy.land/deeplink?schema=parandeh&redirectUrl={path}&pwaRedirectUrl={pwaPath}&forceOpenApp=true
 ```
 
-### ▶️ پخش قصه
+در لینک پخش قصه، `productId` را به‌عنوان پارامتر جداگانهٔ لینک کمپین وارد کنید.
 
 ```text
-https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/stories?productId={productId}
+https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/stories&productId=12345&pwaRedirectUrl=/player/12345&forceOpenApp=true
 ```
 
-#### خروج اختیاری از پلیر
+### مسیرهای اندروید
 
-با افزودن `exitRedirectUrl`، کاربر هنگام خروج از پلیر به آدرس مقصد هدایت می‌شود. این پارامتر اختیاری است.
+| صفحه | مسیر داخل اپ | مسیر جایگزین وب در لینک‌های موجود |
+| --- | --- | --- |
+| خانه | `/home` | `/categoryList` |
+| پلیر و جزئیات قصه | `/stories?productId={productId}` | `/player/{productId}` |
+| همهٔ دسته‌بندی‌ها | `/categories` | نیاز به تأیید |
+| قصه‌های یک دسته‌بندی | `/category/{categoryId}` | `/categoryList/{categoryId}` |
+| قصه‌های یک شخصیت | `/characters/{characterId}` | نیاز به تأیید |
+| پروفایل | `/profile` | `/account/profile` |
+| علاقه‌مندی‌ها | `/faves` | `/account/favorites` |
+| دانلودها | `/downloads` | نیاز به تأیید |
+| جستجو | `/search` | نیاز به تأیید |
+| فهرست چالش‌ها | `/challenges` | `/challenge` |
+| جزئیات چالش | `/challenges/{challengeId}` | نیاز به تأیید |
+| فهرست داستان‌های تعاملی | `/interactive-stories` | نیاز به تأیید |
 
-```text
-https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/stories?productId={productId}&exitRedirectUrl=google.com
-```
+شناسه‌ها را با عدد مثبت جایگزین کنید. برای دسته‌بندی فقط categoryId کافی است. لینک‌ها برای کاربران مهمان هم باز می‌شوند.
 
-### 🏠 صفحه اصلی
+### سازگاری با لینک‌های داخل اپ
 
-```text
-https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/home
-```
-
-### 📖 صفحه جزئیات قصه
-
-```text
-for Java
-https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/details?productId={productId}
-
-for .NET
-https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/details/{productId}
-```
-
-### 🗂 باز کردن دسته‌بندی
-
-```text
-https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/category/{categoryId}
-
-نکته : در نسخه جاوایی ما از آیدی استفاده میکنیم چیزی شبیه به 102350
-ولی در نسخه دات نتی باید کد تگ تری رو بهش بدیم چیزی شبیه به 6946de36d7f66
-```
-
-### 👤 پروفایل کاربر
-
-```text
-https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/profile
-```
-
-### ❤️ علاقه‌مندی‌ها
-
-```text
-https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/faves
-```
-
-### 🏐 باز کردن چالش
-
-```text
-https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/challenges
-```
-
----
-
-## ⚙️ دیپ‌لینک داخلی اپ
-
-**(فقط برای استفاده داخل اپ)**  
-⚠️ برای SMS و مارکتینگ استفاده نشود.
-
-### 📌 Base URL (محیط اصلی - Production)
-
-```text
-parandeh://web.parandehapp.ir
-```
-
-### ▶️ پخش قصه
-
-```text
-parandeh://web.parandehapp.ir/stories?productId={productId}
-```
-
-با افزودن `exitRedirectUrl`، کاربر هنگام خروج از پلیر به آدرس مقصد هدایت می‌شود. این پارامتر اختیاری است.
-
-```text
-parandeh://web.parandehapp.ir/stories?productId={productId}&exitRedirectUrl=google.com
-```
-
-### 🏠 صفحه اصلی
-
-```text
-parandeh://web.parandehapp.ir/home
-```
-
-### 📖 صفحه جزئیات قصه
-
-```text
-for Java
-parandeh://web.parandehapp.ir/details?productId={productId}
-
-for .NET
-parandeh://web.parandehapp.ir/details/{productId}
-```
-
-### 🗂 باز کردن دسته‌بندی
-
-```text
-parandeh://web.parandehapp.ir/category/{categoryId}
-
-نکته : در نسخه جاوایی ما از آیدی استفاده میکنیم چیزی شبیه به 102350
-ولی در نسخه دات نتی باید کد تگ تری رو بهش بدیم چیزی شبیه به 6946de36d7f66
-```
-
-### 👤 پروفایل کاربر
-
-```text
-parandeh://web.parandehapp.ir/profile
-```
-
-### ❤️ علاقه‌مندی‌ها
-
-```text
-parandeh://web.parandehapp.ir/faves
-```
-
-### 🏐 باز کردن چالش
+لینک‌های قبلی با پیشوند parandeh://web.parandehapp.ir همچنان برای استفاده داخل اپ و انتقال از صفحهٔ کمپین پشتیبانی می‌شوند.
 
 ```text
 parandeh://web.parandehapp.ir/challenges
-```
-
----
-
-## ℹ️ نکات مهم
-
-- `{productId}` شناسه قصه است (از تیم محتوا بگیرید)
-- `{categoryId}` شناسه دسته‌بندی است
-- لینک‌های بخش «دیپ‌لینک داخلی اپ» فقط مخصوص استفاده داخل اپ هستند
-- مسیرهای پشتیبانی‌شده داخل اپ: `home`، `stories`، `details`، `category`، `profile`، `faves`، `challenges`
-- لینک‌های ناشناخته در مرورگر باز می‌شوند.
-- شناسه‌های نامعتبر در مسیرهای داخلی، بدون کرش نادیده گرفته می‌شوند.
-
-```
-
+parandeh://web.parandehapp.ir/stories?productId=12345
 ```

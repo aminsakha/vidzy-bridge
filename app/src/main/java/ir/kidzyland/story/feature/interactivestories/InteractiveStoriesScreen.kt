@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -34,19 +33,19 @@ import ir.kidzyland.story.feature.interactivestories.component.InteractiveStorie
 fun InteractiveStoriesScreenRoot(
     onNavigateBack: () -> Unit,
     onNavigateToStory: (String, String) -> Unit,
+    onOpenLink: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InteractiveStoriesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val toastHost = LocalParandeToastHost.current
-    val uriHandler = LocalUriHandler.current
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             InteractiveStoriesContract.Effect.NavigateBack -> onNavigateBack()
             is InteractiveStoriesContract.Effect.NavigateToStory -> onNavigateToStory(effect.url, effect.title)
             is InteractiveStoriesContract.Effect.ShowMessage -> toastHost.show(effect.message, type = ParandeTopToastType.Error)
             is InteractiveStoriesContract.Effect.OpenBannerLink ->
-                runCatching { uriHandler.openUri(effect.link) }
+                onOpenLink(effect.link)
         }
     }
     InteractiveStoriesScreen(state, viewModel::onAction, modifier)

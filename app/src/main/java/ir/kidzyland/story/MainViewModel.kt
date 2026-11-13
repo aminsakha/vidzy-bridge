@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.RemoteConfig
 import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import kotlinx.coroutines.CancellationException
@@ -21,14 +23,20 @@ class MainViewModel @Inject constructor(
     private var initialized = false
     var isInitializing by mutableStateOf(true)
         private set
-
+    var remoteConfig: RemoteConfig? = null
+        private set
     fun initialize() {
         if (initialized) return
         initialized = true
         viewModelScope.launch {
             try {
                 coroutineScope {
-                    launch { loadStartupData { getRemoteConfig(BuildConfig.VERSION_CODE) } }
+                    launch {
+                        loadStartupData {
+                            val result = getRemoteConfig(BuildConfig.VERSION_CODE)
+                            if (result is Result.Success) remoteConfig = result.data
+                        }
+                    }
                     launch { loadStartupData { getBanners() } }
                 }
             } finally {

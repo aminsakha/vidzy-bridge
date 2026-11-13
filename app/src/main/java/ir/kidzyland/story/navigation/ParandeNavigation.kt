@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,22 +23,32 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavBar
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
+import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
+import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.domain.models.RemoteConfig
+import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 import ir.kidzyland.story.notification.NotificationPermissionPrompt
 
 @Composable
 fun ParandeNavigation(
     preferences: StoryPreferences,
+    remoteConfig: RemoteConfig?,
+    pendingLink: String?,
+    onLinkHandled: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val homeBackStack = rememberNavBackStack(HomeRoute)
@@ -48,6 +59,36 @@ fun ParandeNavigation(
     SideEffect { CrashReportContext.recordScreen(currentRoute.crashScreenName()) }
     val sceneStrategies = rememberCategoriesSceneStrategies(backStack)
     val forwardDirection = navigationSlideDirection()
+    val uriHandler = LocalUriHandler.current
+    val toastHost = LocalParandeToastHost.current
+
+    val openLink: (String) -> Unit = openLink@{ url ->
+        when (val target = ParandeLinkRouter.resolve(url)) {
+            null -> Unit
+            is ParandeLinkRouter.Target.Browser -> runCatching { uriHandler.openUri(target.url) }
+            is ParandeLinkRouter.Target.Destination -> {
+                val route = target.route
+                if (remoteConfig?.appAccessEnable == false) {
+                    toastHost.show(
+                        UiText.StringResource(R.string.link_destination_unavailable),
+                        type = ParandeTopToastType.Error,
+                    )
+                    return@openLink
+                }
+                val isProfileDestination =
+                    route == ProfileRoute || route == FavoritesRoute || route == DownloadsRoute
+                isProfileSelected = isProfileDestination
+                val destinationStack = if (isProfileDestination) profileBackStack else homeBackStack
+                destinationStack.openLinkDestination(route)
+            }
+        }
+    }
+    LaunchedEffect(pendingLink) {
+        pendingLink?.let { url ->
+            openLink(url)
+            onLinkHandled(url)
+        }
+    }
     val navigateToHome: () -> Unit = {
         homeBackStack.clear()
         homeBackStack.add(HomeRoute)
@@ -73,11 +114,17 @@ fun ParandeNavigation(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
                 ),
-                entryProvider = parandeEntryProvider(tabBackStack, navigateToHome, challengeResult),
+                entryProvider = parandeEntryProvider(
+                    backStack = tabBackStack,
+                    navigateToHome = navigateToHome,
+                    challengeResult = challengeResult,
+                    onOpenLink = openLink,
+                ),
             )
         }
         Box(
-            Modifier.fillMaxSize()
+            Modifier
+                .fillMaxSize()
                 .padding(contentPadding)
                 .consumeWindowInsets(contentPadding),
         ) {
@@ -124,4 +171,16 @@ fun ParandeNavigation(
         preferences = preferences,
         isHomeVisible = currentRoute is HomeRoute,
     )
+}
+
+private fun MutableList<NavKey>.openLinkDestination(route: NavKey) {
+    val existingIndex = indexOfLast { it == route }
+    if (existingIndex >= 0) {
+        while (lastIndex > existingIndex) removeLastOrNull()
+        return
+    }
+    if (lastOrNull() == HomeRoute && route is ChallengeDetailRoute) {
+        add(ChallengeListRoute)
+    }
+    add(route)
 }

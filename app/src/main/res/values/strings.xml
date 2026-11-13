@@ -26,6 +26,7 @@
     <string name="login_about">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
     <string name="login_unavailable_message">ورود به حساب کاربری فعلا در دسترس نیست. لطفا کمی بعد دوباره تلاش کن</string>
+    <string name="link_destination_unavailable">این بخش فعلاً در دسترس نیست.</string>
     <string name="login_otp_title">پدر/ مادر عزیز\n شماره موبایلت رو وارد کن</string>
     <string name="login_otp_description">کد تایید به شماره %1$s پیامک شد</string>
     <string name="login_otp_countdown">%1$s</string>

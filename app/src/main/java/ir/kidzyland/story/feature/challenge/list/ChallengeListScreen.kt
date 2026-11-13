@@ -15,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -46,13 +45,13 @@ import kotlinx.coroutines.flow.flowOf
 fun ChallengeListScreenRoot(
     onNavigateBack: () -> Unit,
     onNavigateToChallenge: (Long) -> Unit,
+    onOpenLink: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ChallengeListViewModel = hiltViewModel(),
 ) {
     val challenges = viewModel.challenges.collectAsLazyPagingItems()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val toastHost = LocalParandeToastHost.current
-    val uriHandler = LocalUriHandler.current
     val refresh = challenges.loadState.refresh
     LaunchedEffect(refresh) {
         if (refresh is LoadState.Error && challenges.itemCount > 0) {
@@ -67,7 +66,7 @@ fun ChallengeListScreenRoot(
             ChallengeListContract.Effect.NavigateBack -> onNavigateBack()
             is ChallengeListContract.Effect.NavigateToChallenge -> onNavigateToChallenge(effect.challengeId)
             is ChallengeListContract.Effect.OpenBannerLink ->
-                runCatching { uriHandler.openUri(effect.link) }
+                onOpenLink(effect.link)
         }
     }
     ChallengeListScreen(
