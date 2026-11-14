@@ -9,18 +9,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
 
-@Composable
-internal fun navigationSlideDirection(): Int =
-    if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+internal enum class NavigationDirection {
+    Forward,
+    Pop,
+}
 
 internal fun AnimatedContentTransitionScope<Scene<NavKey>>.navigationTransition(
-    direction: Int,
+    direction: NavigationDirection,
+    layoutDirection: LayoutDirection,
 ): ContentTransform {
     val initialContentKey = initialState.entries.lastOrNull()?.contentKey
     val targetContentKey = targetState.entries.lastOrNull()?.contentKey
@@ -28,7 +28,36 @@ internal fun AnimatedContentTransitionScope<Scene<NavKey>>.navigationTransition(
         fadeIn(tween(TAB_TRANSITION_DURATION_MILLIS)) togetherWith
             fadeOut(tween(TAB_TRANSITION_DURATION_MILLIS))
     } else {
-        horizontalSlideTransition(direction)
+        val isLtr = layoutDirection == LayoutDirection.Ltr
+        val slideSign = when (direction) {
+            NavigationDirection.Forward -> if (isLtr) 1 else -1
+            NavigationDirection.Pop -> if (isLtr) -1 else 1
+        }
+        horizontalSlideTransition(slideSign)
+    }
+}
+
+internal fun AnimatedContentTransitionScope<Scene<NavKey>>.parallaxPredictivePopTransition(): ContentTransform {
+    val initialContentKey = initialState.entries.lastOrNull()?.contentKey
+    val targetContentKey = targetState.entries.lastOrNull()?.contentKey
+    return if (isTabKey(initialContentKey) && isTabKey(targetContentKey)) {
+        fadeIn(tween(TAB_TRANSITION_DURATION_MILLIS)) togetherWith
+            fadeOut(tween(TAB_TRANSITION_DURATION_MILLIS))
+    } else {
+        val outgoingExit = slideOutHorizontally(
+            targetOffsetX = { fullWidth -> fullWidth },
+            animationSpec = tween(NAV_TRANSITION_DURATION_MILLIS, easing = FastOutSlowInEasing),
+        )
+        val incomingEnter = slideInHorizontally(
+            initialOffsetX = { fullWidth -> (-fullWidth * 0.25f).toInt() },
+            animationSpec = tween(NAV_TRANSITION_DURATION_MILLIS, easing = FastOutSlowInEasing),
+        ) + fadeIn(
+            initialAlpha = 0.85f,
+            animationSpec = tween(NAV_TRANSITION_DURATION_MILLIS, easing = FastOutSlowInEasing),
+        )
+        (incomingEnter togetherWith outgoingExit).apply {
+            targetContentZIndex = -1f
+        }
     }
 }
 

@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -15,14 +16,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -31,6 +35,8 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavBar
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
@@ -58,7 +64,16 @@ fun ParandeNavigation(
     val currentRoute = backStack.lastOrNull()
     SideEffect { CrashReportContext.recordScreen(currentRoute.crashScreenName()) }
     val sceneStrategies = rememberCategoriesSceneStrategies(backStack)
-    val forwardDirection = navigationSlideDirection()
+    val layoutDirection = LocalLayoutDirection.current
+    val dispatcherOwner = LocalNavigationEventDispatcherOwner.current
+    val dispatcher = dispatcherOwner?.navigationEventDispatcher
+    val directInput = remember { DirectNavigationEventInput() }
+    DisposableEffect(dispatcher, directInput) {
+        dispatcher?.addInput(directInput)
+        onDispose {
+            dispatcher?.removeInput(directInput)
+        }
+    }
     val uriHandler = LocalUriHandler.current
     val toastHost = LocalParandeToastHost.current
 
@@ -106,7 +121,10 @@ fun ParandeNavigation(
             WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
         },
     ) { contentPadding ->
-        val entriesByTab = listOf(homeBackStack, profileBackStack).map { tabBackStack ->
+        val (homeEntries, profileEntries) = listOf(
+            homeBackStack,
+            profileBackStack
+        ).map { tabBackStack ->
             val challengeResult = rememberSaveable { mutableStateOf<Long?>(null) }
             rememberDecoratedNavEntries(
                 backStack = tabBackStack,
@@ -125,11 +143,17 @@ fun ParandeNavigation(
         Box(
             Modifier
                 .fillMaxSize()
+                .background(ParandeTheme.colors.surfaceBackground)
                 .padding(contentPadding)
-                .consumeWindowInsets(contentPadding),
+                .consumeWindowInsets(contentPadding)
+                .interactiveSwipeBack(
+                    backStack = backStack,
+                    directInput = directInput,
+                    dispatcher = dispatcher,
+                ),
         ) {
             NavDisplay(
-                entries = entriesByTab[if (isProfileSelected) 1 else 0],
+                entries = if (isProfileSelected) profileEntries else homeEntries,
                 sceneStrategies = sceneStrategies,
                 modifier = Modifier.fillMaxSize(),
                 onBack = {
@@ -140,9 +164,19 @@ fun ParandeNavigation(
                         backStack.removeLastOrNull()
                     }
                 },
-                transitionSpec = { navigationTransition(forwardDirection) },
-                popTransitionSpec = { navigationTransition(-forwardDirection) },
-                predictivePopTransitionSpec = { navigationTransition(-forwardDirection) },
+                transitionSpec = {
+                    navigationTransition(
+                        NavigationDirection.Forward,
+                        layoutDirection
+                    )
+                },
+                popTransitionSpec = {
+                    navigationTransition(
+                        NavigationDirection.Pop,
+                        layoutDirection
+                    )
+                },
+                predictivePopTransitionSpec = { parallaxPredictivePopTransition() },
             )
             AnimatedVisibility(
                 visible = currentRoute is HomeRoute || currentRoute is ProfileRoute,

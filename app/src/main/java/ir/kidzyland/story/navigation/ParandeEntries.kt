@@ -1,5 +1,6 @@
 package ir.kidzyland.story.navigation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.feature.allcategories.AllCategoriesScreenRoot
 import ir.kidzyland.story.feature.allcategories.component.CategoryStoriesPlaceholder
 import ir.kidzyland.story.feature.categorystories.CategoryStoriesScreenRoot
@@ -261,7 +263,9 @@ internal fun parandeEntryProvider(
 @Composable
 private fun DestinationWithTopInset(content: @Composable () -> Unit) {
     Box(
-        Modifier.fillMaxSize()
+        Modifier
+            .fillMaxSize()
+            .background(ParandeTheme.colors.surfaceBackground)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
     ) {
         content()
