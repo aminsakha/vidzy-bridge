@@ -2,6 +2,7 @@ package ir.kidzyland.data.models.response.challenge
 
 import com.google.gson.annotations.SerializedName
 import ir.kidzyland.domain.models.challenge.Challenge
+import ir.kidzyland.domain.util.toImageUrl
 
 data class ChallengeDTO(
     val entityId: Long?,
@@ -38,8 +39,3 @@ internal fun ChallengeDTO.toDomain(imageBaseUrl: String): Challenge {
         started = started,
     )
 }
-
-internal fun String?.toImageUrl(imageBaseUrl: String): String? =
-    this?.takeIf(String::isNotBlank)?.let { path ->
-        if (path.startsWith("https://") || path.startsWith("http://")) path else imageBaseUrl + path
-    }

@@ -1,6 +1,7 @@
 package ir.kidzyland.data.models.response
 
 import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.util.toImageUrl
 
 data class CategoryDto(
     val id: Long,
@@ -27,6 +28,3 @@ internal fun CategoryDto.toDomain(imageBaseUrl: String): Category {
         order = order,
     )
 }
-
-private fun String?.toImageUrl(imageBaseUrl: String): String? =
-    takeUnless { it.isNullOrBlank() }?.let { imageBaseUrl + it }

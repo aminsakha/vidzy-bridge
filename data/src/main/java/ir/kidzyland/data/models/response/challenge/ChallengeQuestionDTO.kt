@@ -2,6 +2,7 @@ package ir.kidzyland.data.models.response.challenge
 
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import ir.kidzyland.domain.models.challenge.QuestionType
+import ir.kidzyland.domain.util.toImageUrl
 
 data class ChallengeQuestionDTO(
     val id: Long?,

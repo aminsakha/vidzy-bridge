@@ -9,6 +9,7 @@ import androidx.media3.exoplayer.offline.Download
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.models.story.DownloadEntry
 import ir.kidzyland.domain.models.story.DownloadEntry.Status
+import ir.kidzyland.domain.util.toImageUrl
 import kotlin.math.roundToInt
 
 fun Download.getMetadata(): DownloadMetadata? = DownloadMetadata.fromRequestData(request.data)
@@ -33,9 +34,7 @@ fun Download.getProgressPercent(): Int? {
 }
 
 internal fun String?.resolveDownloadThumbnail(): String? =
-    this?.takeIf(String::isNotBlank)?.let {
-        if (it.toUri().scheme == null) RuntimeConfig.env.imageBaseUrl + it else it
-    }
+    this?.takeIf { it.toUri().scheme != null } ?: toImageUrl(RuntimeConfig.env.imageBaseUrl)
 
 internal fun Download.toDomain(): DownloadEntry {
     val metadata = getMetadata()

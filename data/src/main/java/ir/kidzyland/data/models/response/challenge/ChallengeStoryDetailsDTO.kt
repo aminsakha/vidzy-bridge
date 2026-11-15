@@ -1,6 +1,7 @@
 package ir.kidzyland.data.models.response.challenge
 
 import ir.kidzyland.domain.models.challenge.ChallengeStoryDetails
+import ir.kidzyland.domain.util.toImageUrl
 
 data class ChallengeStoryDetailsDTO(
     val entityId: String?,

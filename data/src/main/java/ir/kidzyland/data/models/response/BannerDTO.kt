@@ -1,8 +1,8 @@
 package ir.kidzyland.data.models.response
 
-import ir.kidzyland.data.models.response.challenge.toImageUrl
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.BannerType
+import ir.kidzyland.domain.util.toImageUrl
 import java.net.URI
 import java.net.URISyntaxException
 

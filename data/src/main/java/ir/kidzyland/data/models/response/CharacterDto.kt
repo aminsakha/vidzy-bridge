@@ -1,6 +1,7 @@
 package ir.kidzyland.data.models.response
 
 import ir.kidzyland.domain.models.story.StoryCharacter
+import ir.kidzyland.domain.util.toImageUrl
 
 data class CharacterDto(
     val entityId: Long?,
@@ -10,8 +11,6 @@ data class CharacterDto(
 
 internal fun CharacterDto.toDomain(imageBaseUrl: String): StoryCharacter? {
     val id = entityId ?: return null
-    val imageUrl = imageHash?.takeUnless(String::isBlank)?.let { path ->
-        if (path.startsWith("http://") || path.startsWith("https://")) path else imageBaseUrl + path
-    }
+    val imageUrl = imageHash.toImageUrl(imageBaseUrl)
     return StoryCharacter(entityId = id, name = name.orEmpty(), imageUrl = imageUrl)
 }

@@ -1,6 +1,7 @@
 package ir.kidzyland.data.models.response.story
 
 import ir.kidzyland.domain.models.story.Story
+import ir.kidzyland.domain.util.toImageUrl
 
 data class StoryDTO(
     val id: Int?,
@@ -96,8 +97,3 @@ internal fun StoryDTO.toSuggestedStoryDomain(imageBaseUrl: String): Story =
         persianName = customFields?.persianName?.value?.takeIf(String::isNotBlank) ?: name,
         previewImage = customFields?.previewImage?.value.toImageUrl(imageBaseUrl),
     )
-
-private fun String?.toImageUrl(imageBaseUrl: String): String? =
-    takeUnless { it.isNullOrBlank() }?.let { path ->
-        if (path.startsWith("http://") || path.startsWith("https://")) path else imageBaseUrl + path
-    }
