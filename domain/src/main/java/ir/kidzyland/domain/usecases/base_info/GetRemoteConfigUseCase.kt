@@ -7,6 +7,6 @@ class GetRemoteConfigUseCase
 @Inject
 constructor(private val baseInfoRepository: IBaseInfoRepository) {
 
-    suspend operator fun invoke(currentVersionCode: Int) =
+    suspend operator fun invoke(currentVersionCode: Int? = null) =
         baseInfoRepository.getRemoteConfig(currentVersionCode)
 }

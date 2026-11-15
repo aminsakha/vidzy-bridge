@@ -37,22 +37,16 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavBar
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
-import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
-import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.domain.models.RemoteConfig
-import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 import ir.kidzyland.story.notification.NotificationPermissionPrompt
 
 @Composable
 fun ParandeNavigation(
     preferences: StoryPreferences,
-    remoteConfig: RemoteConfig?,
     pendingLink: String?,
     onLinkHandled: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -75,21 +69,13 @@ fun ParandeNavigation(
         }
     }
     val uriHandler = LocalUriHandler.current
-    val toastHost = LocalParandeToastHost.current
 
-    val openLink: (String) -> Unit = openLink@{ url ->
+    val openLink: (String) -> Unit = { url ->
         when (val target = ParandeLinkRouter.resolve(url)) {
             null -> Unit
             is ParandeLinkRouter.Target.Browser -> runCatching { uriHandler.openUri(target.url) }
             is ParandeLinkRouter.Target.Destination -> {
                 val route = target.route
-                if (remoteConfig?.appAccessEnable == false) {
-                    toastHost.show(
-                        UiText.StringResource(R.string.link_destination_unavailable),
-                        type = ParandeTopToastType.Error,
-                    )
-                    return@openLink
-                }
                 val isProfileDestination =
                     route == ProfileRoute || route == FavoritesRoute || route == DownloadsRoute
                 isProfileSelected = isProfileDestination

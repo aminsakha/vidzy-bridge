@@ -2,6 +2,8 @@
     <string name="login_required_message">برای ادامه، باید وارد پرنده بشی.</string>
     <string name="login_required_login">ورود</string>
     <string name="login_required_dismiss">فعلا نه</string>
+    <string name="feature_unavailable_message">این بخش موقتاً در دسترس نیست. لطفاً کمی بعد دوباره تلاش کن.</string>
+    <string name="feature_unavailable_back">بازگشت</string>
     <string name="section_error_message">متاسفانه یه مشکل کوچولو پیش اومده!</string>
     <string name="section_error_description">لطفا بعد از چند دقیقه دوباره امتحان کن</string>
     <string name="full_screen_error_message">متاسفانه یه مشکل کوچولو پیش اومده</string>

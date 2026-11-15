@@ -10,6 +10,7 @@ object InteractiveStoriesContract {
         val isLoading: Boolean = false,
         val errorMessage: UiText? = null,
         val banner: Banner? = null,
+        val isFeatureEnabled: Boolean? = true,
     )
 
     sealed interface Action {

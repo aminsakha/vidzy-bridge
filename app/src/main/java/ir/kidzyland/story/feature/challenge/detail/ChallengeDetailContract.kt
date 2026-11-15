@@ -9,6 +9,7 @@ object ChallengeDetailContract {
         val isLoading: Boolean = false,
         val errorMessage: UiText? = null,
         val dialog: Dialog? = null,
+        val isFeatureEnabled: Boolean? = true,
     )
 
     sealed interface Action {

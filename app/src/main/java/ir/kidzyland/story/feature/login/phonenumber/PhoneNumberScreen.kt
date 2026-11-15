@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.dialog.FeatureUnavailableDialog
 import ir.kidzyland.core.ui.components.textfield.ParandeTextField
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
@@ -46,6 +47,11 @@ fun PhoneNumberScreenRoot(
     viewModel: PhoneNumberViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isLoginEnabled = state.isLoginEnabled ?: return
+    if (!isLoginEnabled) {
+        FeatureUnavailableDialog(onBack = onNavigateBack)
+        return
+    }
     val toastHost = LocalParandeToastHost.current
 
     LaunchedEffect(Unit) {
@@ -113,7 +119,7 @@ private fun PhoneNumberScreen(
                         stringResource(R.string.login_phone_error)
                             .takeIf { state.hasValidationError },
                     leadingIcon = CoreUiR.drawable.ic_parande_text_field_phone,
-                    enabled = !state.isLoading && state.isLoginEnabled,
+                    enabled = !state.isLoading,
                     isError = state.hasValidationError,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )

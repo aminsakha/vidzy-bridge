@@ -23,6 +23,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.components.dialog.FeatureUnavailableDialog
 import ir.kidzyland.core.ui.components.toast.ParandeToastHost
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
@@ -72,10 +73,13 @@ class MainActivity : ComponentActivity() {
                         fullscreen = playerFullscreen,
                     )
                 }
+                if (!viewModel.isAppAccessEnabled) {
+                    FeatureUnavailableDialog(onBack = ::finish)
+                    return@ProvideParandeTheme
+                }
                 ParandeToastHost {
                     ParandeNavigation(
                         preferences = preferences,
-                        remoteConfig = viewModel.remoteConfig,
                         pendingLink = pendingLink,
                         onLinkHandled = { url ->
                             if (pendingLink == url) pendingLink = null

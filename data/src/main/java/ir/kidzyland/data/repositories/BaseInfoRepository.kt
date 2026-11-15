@@ -1,6 +1,7 @@
 package ir.kidzyland.data.repositories
 
-import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.models.response.RemoteConfigDTO
+import ir.kidzyland.data.models.response.toDomain
 import ir.kidzyland.data.source.remote.BaseInfoRemoteDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
@@ -14,11 +15,11 @@ import javax.inject.Inject
 class BaseInfoRepository
 @Inject
 constructor(
-    private val storyPreferences: StoryPreferences,
     private val baseInfoRemoteDataSource: BaseInfoRemoteDataSource,
 ) : IBaseInfoRepository {
 
-    private var cachedRemoteConfig: RemoteConfig? = null
+    private val remoteConfigMutex = Mutex()
+    private var cachedRemoteConfig: RemoteConfigDTO? = null
     private val bannersMutex = Mutex()
     private var cachedBanners: List<Banner>? = null
 
@@ -50,20 +51,15 @@ constructor(
         )
     }
 
-    override suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig> {
-        cachedRemoteConfig?.let {
-            return Result.Success(it)
+    override suspend fun getRemoteConfig(currentVersionCode: Int?): Result<RemoteConfig> =
+        remoteConfigMutex.withLock {
+            val config = cachedRemoteConfig ?: when (val result = baseInfoRemoteDataSource.getRemoteConfig()) {
+                is Result.Success -> result.data.also { cachedRemoteConfig = it }
+                is Result.Error -> return@withLock result
+            }
+            Result.Success(config.toDomain(currentVersionCode))
         }
-        val result = baseInfoRemoteDataSource.getRemoteConfig(currentVersionCode)
-        if (result is Result.Success) {
-            val info = result.data
-            cachedRemoteConfig = info
-        }
-        return result
-    }
-
-    override fun isLoginEnabled(): Boolean = cachedRemoteConfig?.loginEnable ?: true
 
     override fun getUserChangedSliderTimerCount(): Int =
-        cachedRemoteConfig?.userChangedSliderTimerCount ?: 0
+        cachedRemoteConfig?.sharedSetting?.userChangedSliderTimerCount ?: 0
 }

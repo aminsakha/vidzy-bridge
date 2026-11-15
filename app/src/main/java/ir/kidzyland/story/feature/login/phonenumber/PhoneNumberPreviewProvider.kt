@@ -37,14 +37,6 @@ internal class PhoneNumberPreviewProvider : PreviewParameterProvider<PhoneNumber
                 isLoading = true,
             ),
         ),
-        PhoneNumberPreviewScenario(
-            name = "شماره موبایل - غیرفعال",
-            state = PhoneNumberContract.State(
-                mobileNumber = "09123456789",
-                isLoginEnabled = false,
-                isInitialLoading = false,
-            ),
-        ),
     )
 
     override fun getDisplayName(index: Int): String = values.elementAt(index).name

@@ -3,7 +3,10 @@ package ir.kidzyland.story.feature.challenge.list
 import ir.kidzyland.domain.models.Banner
 
 object ChallengeListContract {
-    data class State(val banner: Banner? = null)
+    data class State(
+        val banner: Banner? = null,
+        val isFeatureEnabled: Boolean? = true,
+    )
 
     enum class ContentState { Loading, Error, Content }
 

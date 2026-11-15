@@ -19,11 +19,16 @@ import ir.kidzyland.core.ui.theme.ParandeTheme
 fun ParandeDialog(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    dismissible: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(
+            dismissOnBackPress = dismissible,
+            dismissOnClickOutside = dismissible,
+            usePlatformDefaultWidth = false,
+        ),
     ) {
         Box(Modifier.padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
             Box(modifier.widthIn(max = 312.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {

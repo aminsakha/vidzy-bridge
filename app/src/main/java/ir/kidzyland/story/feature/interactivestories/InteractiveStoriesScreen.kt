@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.dialog.FeatureUnavailableDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
@@ -38,6 +39,11 @@ fun InteractiveStoriesScreenRoot(
     viewModel: InteractiveStoriesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isFeatureEnabled = state.isFeatureEnabled ?: return
+    if (!isFeatureEnabled) {
+        FeatureUnavailableDialog(onBack = onNavigateBack)
+        return
+    }
     val toastHost = LocalParandeToastHost.current
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {

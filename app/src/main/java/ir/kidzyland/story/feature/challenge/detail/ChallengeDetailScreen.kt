@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.dialog.FeatureUnavailableDialog
 import ir.kidzyland.core.ui.components.dialog.ParandeConfirmationDialog
 import ir.kidzyland.core.ui.components.dialog.ParandeLoginRequiredDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
@@ -54,6 +55,11 @@ fun ChallengeDetailScreenRoot(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isFeatureEnabled = state.isFeatureEnabled ?: return
+    if (!isFeatureEnabled) {
+        FeatureUnavailableDialog(onBack = onNavigateBack)
+        return
+    }
     LaunchedEffect(participationConfirmed, state.isLoading, state.detail != null) {
         if (participationConfirmed && !state.isLoading && state.detail != null) {
             viewModel.onAction(ChallengeDetailContract.Action.ParticipationConfirmed)

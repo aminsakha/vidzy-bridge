@@ -25,8 +25,9 @@ fun ParandeConfirmationDialog(
     title: String? = null,
     message: String? = null,
     dismissText: String? = null,
+    dismissible: Boolean = true,
 ) {
-    ParandeDialog(onDismissRequest = onDismissRequest, modifier = modifier) {
+    ParandeDialog(onDismissRequest = onDismissRequest, modifier = modifier, dismissible = dismissible) {
         Column(
             Modifier.padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

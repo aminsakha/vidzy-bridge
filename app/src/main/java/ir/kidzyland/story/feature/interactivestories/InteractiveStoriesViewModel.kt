@@ -6,6 +6,7 @@ import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.BannerType
+import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import ir.kidzyland.domain.usecases.story.GetInteractiveStoriesUseCase
 import ir.kidzyland.story.R
@@ -19,12 +20,20 @@ import javax.inject.Inject
 class InteractiveStoriesViewModel @Inject constructor(
     private val getInteractiveStories: GetInteractiveStoriesUseCase,
     private val getBanners: GetBannersUseCase,
+    getRemoteConfig: GetRemoteConfigUseCase,
 ) : MviViewModel<InteractiveStoriesContract.State, InteractiveStoriesContract.Action, InteractiveStoriesContract.Effect>(
-    initialUiState = InteractiveStoriesContract.State(),
+    initialUiState = InteractiveStoriesContract.State(isFeatureEnabled = null),
 ) {
     init {
-        loadStories()
-        loadBanner()
+        viewModelScope.launch {
+            val config = (getRemoteConfig() as? Result.Success)?.data
+            val enabled = config?.interactiveStoriesEnable != false
+            updateUiState { copy(isFeatureEnabled = enabled) }
+            if (enabled) {
+                loadStories()
+                loadBanner()
+            }
+        }
     }
 
     override fun onAction(action: InteractiveStoriesContract.Action) {

@@ -2,15 +2,13 @@ package ir.kidzyland.story.feature.login.phonenumber
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetSavesMobileNumberUseCase
 import ir.kidzyland.domain.usecases.auth.RequestOTPForParentUseCase
-import ir.kidzyland.domain.usecases.base_info.IsLoginEnabledUseCase
-import ir.kidzyland.story.R
+import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.story.mapper.toUiText
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
@@ -22,7 +20,7 @@ class PhoneNumberViewModel
 @Inject
 constructor(
     private val getSavedMobileNumberUseCase: GetSavesMobileNumberUseCase,
-    private val isLoginEnabledUseCase: IsLoginEnabledUseCase,
+    getRemoteConfig: GetRemoteConfigUseCase,
     private val requestOtpForParentUseCase: RequestOTPForParentUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) :
@@ -30,12 +28,20 @@ constructor(
             PhoneNumberContract.State,
             PhoneNumberContract.Action,
             PhoneNumberContract.Effect,
-            >(initialUiState = PhoneNumberContract.State()) {
+            >(initialUiState = PhoneNumberContract.State(isLoginEnabled = null)) {
 
     private var hasEditedMobileNumber = false
     private var hasRequestedInitialData = false
     private var lastRequestedMobileNumber: String? = null
     private var otpSessionExpiresAtNanos = 0L
+
+    init {
+        viewModelScope.launch {
+            val config = (getRemoteConfig() as? Result.Success)?.data
+            val enabled = config?.loginEnable != false
+            updateUiState { copy(isLoginEnabled = enabled) }
+        }
+    }
 
     override fun onAction(action: PhoneNumberContract.Action) {
         when (action) {
@@ -61,25 +67,16 @@ constructor(
         sendEventUseCase(AppAnalyticsEvents.StartLogin(AppAnalyticsEvents.LoginType.MANUAL))
 
         viewModelScope.launch {
-            val savedMobileNumber = getSavedMobileNumberUseCase().orEmpty().take(PHONE_NUMBER_LENGTH)
-            val isLoginEnabled = isLoginEnabledUseCase()
+            val savedMobileNumber =
+                getSavedMobileNumberUseCase().orEmpty().take(PHONE_NUMBER_LENGTH)
             updateUiState {
-                val initialMobileNumber = if (hasEditedMobileNumber) mobileNumber else savedMobileNumber
+                val initialMobileNumber =
+                    if (hasEditedMobileNumber) mobileNumber else savedMobileNumber
                 copy(
                     mobileNumber = initialMobileNumber,
-                    isLoginEnabled = isLoginEnabled,
                     isInitialLoading = false,
-                    canSubmit = isLoginEnabled && isPhoneNumberValid(initialMobileNumber),
+                    canSubmit = isPhoneNumberValid(initialMobileNumber),
                 )
-            }
-
-            if (!isLoginEnabled) {
-                emitSideEffect(
-                    PhoneNumberContract.Effect.ShowMessage(
-                        UiText.StringResource(R.string.login_unavailable_message)
-                    )
-                )
-                emitSideEffect(PhoneNumberContract.Effect.NavigateBack)
             }
         }
     }
@@ -96,7 +93,6 @@ constructor(
                 canSubmit =
                     isPhoneNumberValid(normalizedMobileNumber) &&
                             !currentState.isInitialLoading &&
-                            currentState.isLoginEnabled &&
                             !currentState.isLoading,
             )
         }
@@ -104,7 +100,7 @@ constructor(
 
     private fun submitMobileNumber() {
         val currentState = uiState.value
-        if (currentState.isLoading || currentState.isInitialLoading || !currentState.isLoginEnabled) {
+        if (currentState.isLoading || currentState.isInitialLoading) {
             return
         }
 
@@ -136,8 +132,7 @@ constructor(
                     updateUiState {
                         copy(
                             isLoading = false,
-                            canSubmit =
-                                isLoginEnabled && isPhoneNumberValid(mobileNumber),
+                            canSubmit = isPhoneNumberValid(mobileNumber),
                         )
                     }
                     sendEventUseCase(AppAnalyticsEvents.RequestOtp)
@@ -153,8 +148,7 @@ constructor(
                     updateUiState {
                         copy(
                             isLoading = false,
-                            canSubmit =
-                                isLoginEnabled && isPhoneNumberValid(mobileNumber),
+                            canSubmit = isPhoneNumberValid(mobileNumber),
                         )
                     }
                     emitSideEffect(PhoneNumberContract.Effect.ShowMessage(result.error.toUiText()))

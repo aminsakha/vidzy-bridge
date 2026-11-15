@@ -6,7 +6,7 @@ object PhoneNumberContract {
     data class State(
         val mobileNumber: String = "",
         val hasValidationError: Boolean = false,
-        val isLoginEnabled: Boolean = true,
+        val isLoginEnabled: Boolean? = true,
         val isInitialLoading: Boolean = true,
         val isLoading: Boolean = false,
         val canSubmit: Boolean = false,

@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.BannerType
+import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.domain.usecases.challenge.GetAllChallengesUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import kotlinx.coroutines.flow.emitAll
@@ -17,13 +18,18 @@ import javax.inject.Inject
 class ChallengeListViewModel @Inject constructor(
     getAllChallenges: GetAllChallengesUseCase,
     getBanners: GetBannersUseCase,
+    getRemoteConfig: GetRemoteConfigUseCase,
 ) : MviViewModel<ChallengeListContract.State, ChallengeListContract.Action, ChallengeListContract.Effect>(
-    ChallengeListContract.State(),
+    ChallengeListContract.State(isFeatureEnabled = null),
 ) {
     val challenges = flow { emitAll(getAllChallenges(pageSize = 15)) }.cachedIn(viewModelScope)
 
     init {
         viewModelScope.launch {
+            val config = (getRemoteConfig() as? Result.Success)?.data
+            val enabled = config?.challengeEnable != false
+            updateUiState { copy(isFeatureEnabled = enabled) }
+            if (!enabled) return@launch
             val result = getBanners(BannerType.Challenge)
             if (result is Result.Success) updateUiState { copy(banner = result.data.firstOrNull()) }
         }

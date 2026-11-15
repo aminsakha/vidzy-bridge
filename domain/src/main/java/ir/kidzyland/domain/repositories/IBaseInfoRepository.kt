@@ -18,9 +18,7 @@ interface IBaseInfoRepository {
         metadata: Map<String, Any?>,
     ): Result<Unit>
 
-    suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig>
-
-    fun isLoginEnabled(): Boolean
+    suspend fun getRemoteConfig(currentVersionCode: Int? = null): Result<RemoteConfig>
 
     fun getUserChangedSliderTimerCount(): Int
 }

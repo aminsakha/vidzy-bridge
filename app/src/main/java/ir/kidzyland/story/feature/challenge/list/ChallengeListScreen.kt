@@ -28,6 +28,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.dialog.FeatureUnavailableDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
@@ -49,8 +50,13 @@ fun ChallengeListScreenRoot(
     modifier: Modifier = Modifier,
     viewModel: ChallengeListViewModel = hiltViewModel(),
 ) {
-    val challenges = viewModel.challenges.collectAsLazyPagingItems()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isFeatureEnabled = state.isFeatureEnabled ?: return
+    if (!isFeatureEnabled) {
+        FeatureUnavailableDialog(onBack = onNavigateBack)
+        return
+    }
+    val challenges = viewModel.challenges.collectAsLazyPagingItems()
     val toastHost = LocalParandeToastHost.current
     val refresh = challenges.loadState.refresh
     LaunchedEffect(refresh) {

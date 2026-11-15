@@ -9,6 +9,7 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.profile.UserType
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
+import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseCase
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
@@ -17,8 +18,8 @@ import ir.kidzyland.story.feature.challenge.detail.model.toPresentation
 import ir.kidzyland.story.mapper.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = ChallengeDetailViewModel.Factory::class)
 class ChallengeDetailViewModel @AssistedInject constructor(
@@ -27,13 +28,19 @@ class ChallengeDetailViewModel @AssistedInject constructor(
     private val hasUserParticipated: HasUserParticipatedInChallengeUseCase,
     private val isUserLoggedIn: IsUserLoggedInUseCase,
     private val getUserProfile: GetUserProfileUseCase,
+    getRemoteConfig: GetRemoteConfigUseCase,
 ) : MviViewModel<ChallengeDetailContract.State, ChallengeDetailContract.Action, ChallengeDetailContract.Effect>(
-    ChallengeDetailContract.State(),
+    ChallengeDetailContract.State(isFeatureEnabled = null),
 ) {
     private var startJob: Job? = null
 
     init {
-        loadDetail()
+        viewModelScope.launch {
+            val config = (getRemoteConfig() as? Result.Success)?.data
+            val enabled = config?.challengeEnable != false
+            updateUiState { copy(isFeatureEnabled = enabled) }
+            if (enabled) loadDetail()
+        }
     }
 
     override fun onAction(action: ChallengeDetailContract.Action) {

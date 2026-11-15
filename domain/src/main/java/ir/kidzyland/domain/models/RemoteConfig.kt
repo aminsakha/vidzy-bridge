@@ -12,4 +12,5 @@ data class RemoteConfig(
     val challengeEnable: Boolean = true,
     val loginEnable: Boolean = true,
     val appAccessEnable: Boolean = true,
+    val interactiveStoriesEnable: Boolean = true,
 )

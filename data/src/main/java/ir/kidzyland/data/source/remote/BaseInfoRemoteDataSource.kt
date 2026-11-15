@@ -5,6 +5,7 @@ import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.BaseApiService
 import ir.kidzyland.data.models.body.ClientMessageBody
 import ir.kidzyland.data.models.response.BannerDTO
+import ir.kidzyland.data.models.response.RemoteConfigDTO
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.response.toDomain
 import ir.kidzyland.data.runtime.RuntimeConfig
@@ -15,7 +16,6 @@ import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.RemoteConfig
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -59,12 +59,12 @@ class BaseInfoRemoteDataSource @Inject constructor(private val baseApiService: B
         }
     }
 
-    suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig> {
+    suspend fun getRemoteConfig(): Result<RemoteConfigDTO> {
         return baseApiService
             .getRemoteConfig()
             .mapEntityOrError(
                 getOne = { it.singleResult },
-                mapOne = { item -> item.toDomain(currentVersionCode) },
+                mapOne = { it },
                 nullError = Error.Unknown,
             )
     }

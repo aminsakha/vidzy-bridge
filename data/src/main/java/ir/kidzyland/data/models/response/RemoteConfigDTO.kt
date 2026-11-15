@@ -38,24 +38,17 @@ data class FeaturesFlagDTO(
     @SerializedName("subscription-enable") val subscriptionEnable: Boolean? = null,
     @SerializedName("login-enable") val loginEnable: Boolean? = null,
     @SerializedName("app-access-enable") val appAccessEnable: Boolean? = null,
+    @SerializedName("interactive-stories-enable") val interactiveStoriesEnable: Boolean? = null,
 )
 
-internal fun RemoteConfigDTO.toDomain(currentVersionCode: Int): RemoteConfig {
+internal fun RemoteConfigDTO.toDomain(currentVersionCode: Int?): RemoteConfig {
     val appSetting = appSetting
     val sharedSetting = sharedSetting
 
-    val isUpdateReady =
-        try {
-            (appSetting?.lastVersion ?: "").toInt() > currentVersionCode
-        } catch (_: Exception) {
-            false
-        }
-    val isForce =
-        try {
-            (appSetting?.leastVersion ?: "").toInt() > currentVersionCode
-        } catch (_: Exception) {
-            false
-        }
+    val lastVersion = appSetting?.lastVersion?.toIntOrNull()
+    val leastVersion = appSetting?.leastVersion?.toIntOrNull()
+    val isUpdateReady = currentVersionCode != null && lastVersion != null && lastVersion > currentVersionCode
+    val isForce = currentVersionCode != null && leastVersion != null && leastVersion > currentVersionCode
 
     val newFeatures = appSetting?.newFeatures ?: emptyList()
 
@@ -71,5 +64,6 @@ internal fun RemoteConfigDTO.toDomain(currentVersionCode: Int): RemoteConfig {
         challengeEnable = featuresFlag?.challengeEnable ?: true,
         loginEnable = featuresFlag?.loginEnable ?: true,
         appAccessEnable = featuresFlag?.appAccessEnable ?: true,
+        interactiveStoriesEnable = featuresFlag?.interactiveStoriesEnable ?: true,
     )
 }
