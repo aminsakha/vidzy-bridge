@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.dialog.AuthorizedChildRequiredDialog
 import ir.kidzyland.core.ui.components.dialog.FeatureUnavailableDialog
+import ir.kidzyland.core.ui.components.dialog.ParandeLoginRequiredDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
@@ -34,6 +36,7 @@ import ir.kidzyland.story.feature.interactivestories.component.InteractiveStorie
 fun InteractiveStoriesScreenRoot(
     onNavigateBack: () -> Unit,
     onNavigateToStory: (String, String) -> Unit,
+    onNavigateToLogin: () -> Unit,
     onOpenLink: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InteractiveStoriesViewModel = hiltViewModel(),
@@ -48,6 +51,7 @@ fun InteractiveStoriesScreenRoot(
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
             InteractiveStoriesContract.Effect.NavigateBack -> onNavigateBack()
+            InteractiveStoriesContract.Effect.NavigateToLogin -> onNavigateToLogin()
             is InteractiveStoriesContract.Effect.NavigateToStory -> onNavigateToStory(effect.url, effect.title)
             is InteractiveStoriesContract.Effect.ShowMessage -> toastHost.show(effect.message, type = ParandeTopToastType.Error)
             is InteractiveStoriesContract.Effect.OpenBannerLink ->
@@ -92,6 +96,16 @@ private fun InteractiveStoriesScreen(
                 )
             }
         }
+    }
+    when (state.dialog) {
+        InteractiveStoriesContract.Dialog.LoginRequired -> ParandeLoginRequiredDialog(
+            onLoginClick = { onAction(InteractiveStoriesContract.Action.LoginClicked) },
+            onDismissRequest = { onAction(InteractiveStoriesContract.Action.DialogDismissed) },
+        )
+        InteractiveStoriesContract.Dialog.ChildRequired -> AuthorizedChildRequiredDialog(
+            onDismissRequest = { onAction(InteractiveStoriesContract.Action.DialogDismissed) },
+        )
+        null -> Unit
     }
 }
 

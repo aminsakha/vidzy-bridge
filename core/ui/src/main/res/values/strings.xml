@@ -2,6 +2,8 @@
     <string name="login_required_message">برای ادامه، باید وارد پرنده بشی.</string>
     <string name="login_required_login">ورود</string>
     <string name="login_required_dismiss">فعلا نه</string>
+    <string name="authorized_child_required">برای ادامه، باید با حساب کودک تأییدشده وارد شده باشی.</string>
+    <string name="authorized_child_required_confirm">متوجه شدم</string>
     <string name="feature_unavailable_message">این بخش موقتاً در دسترس نیست. لطفاً کمی بعد دوباره تلاش کن.</string>
     <string name="feature_unavailable_back">بازگشت</string>
     <string name="section_error_message">متاسفانه یه مشکل کوچولو پیش اومده!</string>

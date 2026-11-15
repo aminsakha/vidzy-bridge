@@ -26,8 +26,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.dialog.AuthorizedChildRequiredDialog
 import ir.kidzyland.core.ui.components.dialog.FeatureUnavailableDialog
-import ir.kidzyland.core.ui.components.dialog.ParandeConfirmationDialog
 import ir.kidzyland.core.ui.components.dialog.ParandeLoginRequiredDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
@@ -85,7 +85,6 @@ private fun ChallengeDetailScreen(
     onAction: (ChallengeDetailContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val uriHandler = LocalUriHandler.current
     val scrollState = rememberScrollState()
     BoxWithConstraints(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceDim)) {
         val viewportHeight = maxHeight
@@ -131,13 +130,7 @@ private fun ChallengeDetailScreen(
             onLoginClick = { onAction(ChallengeDetailContract.Action.LoginClicked) },
             onDismissRequest = { onAction(ChallengeDetailContract.Action.DialogDismissed) },
         )
-        ChallengeDetailContract.Dialog.ChildRequired -> ParandeConfirmationDialog(
-            message = stringResource(R.string.challenge_questions_child_required),
-            confirmText = stringResource(R.string.challenge_questions_understood),
-            onConfirm = {
-                onAction(ChallengeDetailContract.Action.DialogDismissed)
-                runCatching { uriHandler.openUri("https://zypod.ir/") }
-            },
+        ChallengeDetailContract.Dialog.ChildRequired -> AuthorizedChildRequiredDialog(
             onDismissRequest = { onAction(ChallengeDetailContract.Action.DialogDismissed) },
         )
         null -> Unit

@@ -104,6 +104,7 @@ internal fun parandeEntryProvider(
     entry<InteractiveStoriesRoute> {
         InteractiveStoriesScreenRoot(
             onOpenLink = onOpenLink,
+            onNavigateToLogin = { backStack.pushFrom(InteractiveStoriesRoute, PhoneNumberRoute) },
             onNavigateToStory = { url, title ->
                 backStack.pushFrom(InteractiveStoriesRoute, InteractiveStoryWebRoute(url, title))
             },

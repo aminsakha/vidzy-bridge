@@ -7,7 +7,6 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.profile.UserType
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
 import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
@@ -18,7 +17,6 @@ import ir.kidzyland.story.feature.challenge.detail.model.toPresentation
 import ir.kidzyland.story.mapper.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = ChallengeDetailViewModel.Factory::class)
@@ -76,10 +74,10 @@ class ChallengeDetailViewModel @AssistedInject constructor(
     }
 
     private suspend fun openQuestionsIfEligible(title: String) {
-        val user = getUserProfile().first()
+        val isAuthorizedChild = getUserProfile.isAuthorizedChild()
         when {
             uiState.value.detail?.status != ChallengeDetailStatus.Active -> return
-            user?.userType == UserType.CHILD && user.isAuthorized ->
+            isAuthorizedChild ->
                 emitSideEffect(ChallengeDetailContract.Effect.NavigateToQuestions(challengeId, title))
             else -> updateUiState { copy(dialog = ChallengeDetailContract.Dialog.ChildRequired) }
         }

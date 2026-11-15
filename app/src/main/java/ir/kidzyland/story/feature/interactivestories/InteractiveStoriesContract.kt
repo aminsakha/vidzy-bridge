@@ -11,19 +11,25 @@ object InteractiveStoriesContract {
         val errorMessage: UiText? = null,
         val banner: Banner? = null,
         val isFeatureEnabled: Boolean? = true,
+        val dialog: Dialog? = null,
     )
 
     sealed interface Action {
         data object BackClicked : Action
         data object RetryClicked : Action
+        data object LoginClicked : Action
+        data object DialogDismissed : Action
         data class StoryClicked(val storyId: Long) : Action
         data class BannerClicked(val link: String) : Action
     }
 
     sealed interface Effect {
         data object NavigateBack : Effect
+        data object NavigateToLogin : Effect
         data class NavigateToStory(val url: String, val title: String) : Effect
         data class ShowMessage(val message: UiText) : Effect
         data class OpenBannerLink(val link: String) : Effect
     }
+
+    enum class Dialog { LoginRequired, ChildRequired }
 }
