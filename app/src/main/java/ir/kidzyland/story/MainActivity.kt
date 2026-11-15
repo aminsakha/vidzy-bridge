@@ -17,12 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.core.ui.components.dialog.AppUpdateDialog
 import ir.kidzyland.core.ui.components.dialog.FeatureUnavailableDialog
 import ir.kidzyland.core.ui.components.toast.ParandeToastHost
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -77,6 +79,21 @@ class MainActivity : ComponentActivity() {
                     FeatureUnavailableDialog(onBack = ::finish)
                     return@ProvideParandeTheme
                 }
+                val appUpdate = viewModel.appUpdate
+                val updateUrl = appUpdate?.updateUrl(BuildConfig.FLAVOR)
+                if (appUpdate != null && updateUrl != null) {
+                    AppUpdateDialog(
+                        title = appUpdate.title,
+                        description = appUpdate.description,
+                        newFeatures = appUpdate.newFeatures,
+                        canDismiss = !appUpdate.isForceUpdate,
+                        onUpdate = {
+                            openAppUpdate(updateUrl)
+                        },
+                        onDismiss = viewModel::dismissAppUpdate,
+                    )
+                    if (appUpdate.isForceUpdate) return@ProvideParandeTheme
+                }
                 ParandeToastHost {
                     ParandeNavigation(
                         preferences = preferences,
@@ -89,6 +106,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun openAppUpdate(url: String) {
+        val uri = url.toUri()
+        val storePackage = when (uri.scheme) {
+            "bazaar" -> "com.farsitel.bazaar"
+            "myket" -> "ir.mservices.market"
+            else -> null
+        }
+        val updateIntent = Intent(Intent.ACTION_VIEW, uri).setPackage(storePackage)
+        if (runCatching { startActivity(updateIntent) }.isSuccess) viewModel.dismissAppUpdate()
     }
 
     override fun onNewIntent(intent: Intent) {

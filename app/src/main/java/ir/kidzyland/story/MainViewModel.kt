@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.RemoteConfig
 import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import kotlinx.coroutines.launch
@@ -22,6 +23,8 @@ class MainViewModel @Inject constructor(
         private set
     var isAppAccessEnabled = true
         private set
+    internal var appUpdate by mutableStateOf<RemoteConfig?>(null)
+        private set
 
     fun initialize() {
         if (initialized) return
@@ -29,11 +32,18 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val config = getRemoteConfig(BuildConfig.VERSION_CODE)
-                if (config is Result.Success) isAppAccessEnabled = config.data.appAccessEnable
-                if (isAppAccessEnabled) getBanners()
+                if (config is Result.Success) {
+                    isAppAccessEnabled = config.data.appAccessEnable
+                    appUpdate = config.data.takeIf { it.updateUrl(BuildConfig.FLAVOR) != null }
+                }
+                if (isAppAccessEnabled && appUpdate?.isForceUpdate != true) getBanners()
             } finally {
                 isInitializing = false
             }
         }
+    }
+
+    fun dismissAppUpdate() {
+        if (appUpdate?.isForceUpdate == false) appUpdate = null
     }
 }

@@ -1,4 +1,8 @@
 <resources>
+    <string name="app_update_title">به‌روزرسانی</string>
+    <string name="app_update_description">نسخهٔ جدید پرنده آماده است.</string>
+    <string name="app_update_confirm">به‌روزرسانی</string>
+    <string name="app_update_later">بعداً</string>
     <string name="login_required_message">برای ادامه، باید وارد پرنده بشی.</string>
     <string name="login_required_login">ورود</string>
     <string name="login_required_dismiss">فعلا نه</string>
