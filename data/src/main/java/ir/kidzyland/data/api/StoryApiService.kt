@@ -10,6 +10,7 @@ import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.response.adapter.ResponseError
 import ir.kidzyland.data.models.response.story.CategoryStoryDto
 import ir.kidzyland.data.models.response.story.HlsDTO
+import ir.kidzyland.data.models.response.story.LastListenedDto
 import ir.kidzyland.data.models.response.story.RateDTO
 import ir.kidzyland.data.models.response.story.StoryDTO
 import retrofit2.http.GET
@@ -76,6 +77,13 @@ interface StoryApiService {
     suspend fun getCategoryById(
         @Query("id") categoryId: Long,
     ): NetworkResponse<CategoryByIdResponseDto, ResponseError>
+
+    @NeedAuthentication
+    @GET("api/product/last-listened")
+    suspend fun getLastListened(
+        @Query("offset") offset: Int,
+        @Query("size") size: Int,
+    ): GenericResponse<LastListenedDto>
 
     @NeedAuthentication
     @POST("api/product/listen-progress")

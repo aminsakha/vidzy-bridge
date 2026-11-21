@@ -8,6 +8,7 @@ import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.media3.exoplayer.scheduler.Scheduler
+import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationType
@@ -25,10 +26,13 @@ class Media3DownloadService :
 
     @Inject lateinit var downloadManagerInstance: DownloadManager
 
+    @Inject lateinit var downloadController: Lazy<DownloadController>
+
     @Inject lateinit var notificationManager: NotificationManager
 
     override fun onCreate() {
         super.onCreate()
+        downloadController.get()
         notificationManager.createDownloadNotificationChannel()
     }
 

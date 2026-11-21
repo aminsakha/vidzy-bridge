@@ -61,8 +61,9 @@ fun PlayerScreenRoot(
     onNavigateToLogin: () -> Unit,
     onNavigateToDownloads: () -> Unit,
     modifier: Modifier = Modifier,
+    startPositionMs: Long? = null,
     viewModel: PlayerViewModel = hiltViewModel<PlayerViewModel, PlayerViewModel.Factory>(
-        creationCallback = { factory -> factory.create(storyId) },
+        creationCallback = { factory -> factory.create(storyId, startPositionMs) },
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

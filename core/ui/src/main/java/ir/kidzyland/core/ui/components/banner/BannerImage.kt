@@ -23,6 +23,7 @@ fun BannerImage(
     link: String?,
     onLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onError: (() -> Unit)? = null,
 ) {
     val isInspection = LocalInspectionMode.current
     val placeholderColor = ParandeTheme.colors.surface
@@ -35,6 +36,11 @@ fun BannerImage(
             .condition(link != null) {
                 clickable(role = Role.Button, onClick = { link?.let(onLinkClick) })
             },
+        onError = {
+            if (!isInspection) {
+                onError?.invoke()
+            }
+        },
         loading = {
             Box(
                 Modifier.fillMaxSize()

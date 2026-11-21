@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 interface DownloadController {
     val downloads: StateFlow<kotlin.Result<List<DownloadEntry>>?>
 
+    suspend fun changeProfile(change: suspend () -> Result<*>): Result<*>
+    suspend fun clearDownloads(): Result<Unit>
     suspend fun refreshDownloads()
     suspend fun startDownload(story: Story): Result<Unit>
     suspend fun pauseDownload(id: String): Result<Unit>

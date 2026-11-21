@@ -7,9 +7,14 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.favorite.GetFavoritesUseCases
 import ir.kidzyland.domain.usecases.favorite.SetFavoriteUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -19,14 +24,25 @@ class FavoritesViewModel
 constructor(
     private val getFavoritesUseCases: GetFavoritesUseCases,
     private val setFavoriteUseCase: SetFavoriteUseCase,
+    getUserProfile: GetUserProfileUseCase,
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) :
     MviViewModel<FavoritesContract.State, FavoritesContract.Action, FavoritesContract.Effect>(
         initialUiState = FavoritesContract.State(isLoading = true)
     ) {
 
+    private var loadJob: Job? = null
+    private var ownerId: Long? = null
+
     init {
-        loadFavorites()
+        viewModelScope.launch {
+            getUserProfile().map { it?.ssoId }.distinctUntilChanged().collect { id ->
+                ownerId = id
+                loadJob?.cancel()
+                updateUiState { FavoritesContract.State(isLoading = id != null) }
+                if (id != null) loadFavorites()
+            }
+        }
     }
 
     override fun onAction(action: FavoritesContract.Action) {
@@ -49,9 +65,13 @@ constructor(
     }
 
     private fun loadFavorites() {
+        val owner = ownerId ?: return
+        loadJob?.cancel()
         updateUiState { copy(isLoading = true, hasError = false) }
-        viewModelScope.launch {
-            when (val result = getFavoritesUseCases()) {
+        loadJob = viewModelScope.launch {
+            val result = getFavoritesUseCases()
+            if (ownerId != owner) return@launch
+            when (result) {
                 is Result.Success -> {
                     updateUiState {
                         copy(stories = result.data, isLoading = false, hasError = false)
@@ -78,7 +98,7 @@ constructor(
             )
         )
 
-        applicationScope.launch {
+        applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
             setFavoriteUseCase(storyToDelete.id, isFavorite = false)
         }
     }

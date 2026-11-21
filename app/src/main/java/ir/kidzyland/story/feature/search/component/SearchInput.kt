@@ -18,17 +18,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.ParandeButtonColor
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.story.R
+import ir.kidzyland.story.util.compose.rememberInitialFocusRequester
 import ir.kidzyland.core.ui.R as CoreUiR
 
 @Composable
@@ -41,6 +44,7 @@ internal fun SearchInput(
     onVoiceClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val focusRequester = rememberInitialFocusRequester()
     val shape = RoundedCornerShape(12.dp)
     Box(
         modifier =
@@ -57,14 +61,15 @@ internal fun SearchInput(
                     .padding(bottom = 2.dp)
                     .clip(shape)
                     .background(ParandeTheme.colors.secondaryContainer)
-                    .border(1.dp, ParandeTheme.colors.borderDefault, shape),
+                    .border(1.dp, ParandeTheme.colors.borderDefault, shape)
+                    .focusRequester(focusRequester),
             textStyle =
                 ParandeTheme.typography.labelSmall.copy(
                     color = ParandeTheme.colors.textBrand,
                 ),
             cursorBrush = SolidColor(ParandeTheme.colors.textBrand),
             singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSearchClick() }),
             decorationBox = { innerTextField ->
                 Row(

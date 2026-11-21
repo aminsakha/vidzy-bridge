@@ -72,6 +72,7 @@ class StoryPlaybackController @Inject constructor(
     private val mutableEvents = MutableSharedFlow<Event>(extraBufferCapacity = 16)
     val events = mutableEvents.asSharedFlow()
     private var controller: MediaController? = null
+    private var pendingStart: Pair<Long, Long>? = null
 
     init {
         applicationScope.launch(Dispatchers.Main.immediate) {
@@ -108,14 +109,25 @@ class StoryPlaybackController @Inject constructor(
     }
 
     @MainThread
-    fun play(story: Story, url: String?, download: DownloadRequest? = null) {
-        val player = controller ?: return
-        if (mutableState.subscriptionCount.value == 0) return
+    fun play(
+        story: Story,
+        url: String?,
+        download: DownloadRequest? = null,
+        startPositionMs: Long? = null,
+    ): Boolean {
+        val player = controller ?: return false
+        if (mutableState.subscriptionCount.value == 0) return false
+        if (pendingStart?.first != story.entityId) pendingStart = null
+        val start = startPositionMs ?: pendingStart?.second
+        if (start != null) player.pause()
         if (!isCurrentStory(story.entityId) ||
-            (download != null && player.currentMediaItem?.localConfiguration?.uri != download.uri)
+            (download != null && (
+                player.currentMediaItem?.localConfiguration?.uri != download.uri ||
+                    player.currentMediaItem?.localConfiguration?.customCacheKey != download.customCacheKey
+                ))
         ) {
             val mediaItem = download?.toMediaItem()?.buildUpon()
-                ?: MediaItem.Builder().setUri(url ?: return).setMimeType(MimeTypes.APPLICATION_M3U8)
+                ?: MediaItem.Builder().setUri(url ?: return false).setMimeType(MimeTypes.APPLICATION_M3U8)
             player.setMediaItem(
                 mediaItem
                     .setMediaId(story.entityId.toString())
@@ -132,10 +144,29 @@ class StoryPlaybackController @Inject constructor(
                     .build(),
                 0L,
             )
+            pendingStart = start?.let { story.entityId to it }
             player.prepare()
         } else {
+            pendingStart = start?.let { story.entityId to it }
             if (player.playerError != null || player.playbackState == Player.STATE_IDLE) player.prepare()
-            if (player.playbackState == Player.STATE_ENDED) player.seekTo(0L)
+            if (player.playbackState == Player.STATE_ENDED && pendingStart == null) player.seekTo(0L)
+        }
+        if (pendingStart == null) player.play() else applyPendingStart(player)
+        return true
+    }
+
+    private fun applyPendingStart(player: Player) {
+        val (storyId, positionMs) = pendingStart ?: return
+        val playbackState = player.playbackState
+        if (player.currentMediaItem.storyId() != storyId ||
+            (playbackState != Player.STATE_READY && playbackState != Player.STATE_ENDED)
+        ) return
+        pendingStart = null
+        if (player.isCurrentMediaItemSeekable &&
+            player.isCommandAvailable(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
+        ) {
+            val duration = player.duration
+            player.seekTo(if (duration > 0L) positionMs.coerceAtMost(duration - 1L) else positionMs)
         }
         player.play()
     }
@@ -171,17 +202,7 @@ class StoryPlaybackController @Inject constructor(
         var player: MediaController? = null
         var listener: Player.Listener? = null
         try {
-            val connected = suspendCancellableCoroutine<MediaController> { continuation ->
-                future.addListener({
-                    if (continuation.isActive) {
-                        try {
-                            continuation.resume(future.get())
-                        } catch (error: Exception) {
-                            continuation.resumeWithException(error)
-                        }
-                    }
-                }, ContextCompat.getMainExecutor(context))
-            }
+            val connected = awaitController(future)
             player = connected
             controller = connected
             var lastPositionMs = connected.currentPosition
@@ -238,6 +259,10 @@ class StoryPlaybackController @Inject constructor(
                 }
 
                 override fun onEvents(player: Player, events: Player.Events) {
+                    if (events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION) && player.currentMediaItem == null) {
+                        pendingStart = null
+                    }
+                    applyPendingStart(player)
                     if (events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) &&
                         player.playbackState == Player.STATE_ENDED
                     ) {
@@ -274,7 +299,42 @@ class StoryPlaybackController @Inject constructor(
         }
     }
 
+    suspend fun stopAndClear() {
+        pendingStart = null
+        val current = controller
+        if (current != null) {
+            current.stop()
+            current.clearMediaItems()
+            return
+        }
+        val future = MediaController.Builder(
+            context,
+            SessionToken(context, ComponentName(context, StoryPlaybackService::class.java)),
+        ).setApplicationLooper(Looper.getMainLooper()).buildAsync()
+        try {
+            val player = awaitController(future)
+            player.stop()
+            player.clearMediaItems()
+        } finally {
+            MediaController.releaseFuture(future)
+        }
+    }
+
+    private suspend fun awaitController(future: com.google.common.util.concurrent.ListenableFuture<MediaController>) =
+        suspendCancellableCoroutine<MediaController> { continuation ->
+            future.addListener({
+                if (continuation.isActive) {
+                    try {
+                        continuation.resume(future.get())
+                    } catch (error: Exception) {
+                        continuation.resumeWithException(error)
+                    }
+                }
+            }, ContextCompat.getMainExecutor(context))
+        }
+
     private fun disconnect() {
+        pendingStart = null
         controller = null
         mutableState.value = mutableState.value.copy(
             connected = false,

@@ -21,6 +21,7 @@ import ir.kidzyland.domain.models.story.CategoryDetails
 import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.models.story.InteractiveStory
+import ir.kidzyland.domain.models.story.LastListenedStory
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.models.story.StoryCharacter
 import java.net.HttpURLConnection
@@ -271,6 +272,19 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
                 mapOne = { true },
                 nullError = Error.Unknown,
             )
+    }
+
+    suspend fun getLastListened(): Result<List<LastListenedStory>> {
+        val response = storyApiService.getLastListened(offset = 0, size = 1)
+        if (response is NetworkResponse.Success && response.body.hasError) {
+            return Result.Error(Error.Unknown)
+        }
+        return when (val result = response.mapEntitiesAllowEmpty(getList = { it.result }, mapItem = { it })) {
+            is Result.Success -> Result.Success(
+                result.data.filterNotNull().mapNotNull { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
+            )
+            is Result.Error -> result
+        }
     }
 
     suspend fun sendDownloaded(entityId: Long): Result<Boolean> {

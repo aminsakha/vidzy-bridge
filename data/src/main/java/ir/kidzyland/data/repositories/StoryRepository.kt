@@ -60,6 +60,8 @@ constructor(
         }
     }
 
+    override suspend fun getLastListened() = requireLogin { remoteStoryDataSource.getLastListened() }
+
     override suspend fun sendDownloaded(entityId: Long): Result<Boolean> {
         return requireLogin { remoteStoryDataSource.sendDownloaded(entityId) }
     }

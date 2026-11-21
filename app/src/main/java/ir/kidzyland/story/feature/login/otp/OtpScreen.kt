@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -34,10 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.components.button.ParandeButton
-import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.ParandeButtonColor
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.textfield.ParandeTextField
 import ir.kidzyland.core.ui.components.textfield.ParandeTextFieldType
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
@@ -50,6 +51,7 @@ import ir.kidzyland.story.feature.login.component.LoginCard
 import ir.kidzyland.story.feature.login.component.LoginScreenScaffold
 import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
 import ir.kidzyland.story.feature.login.otp.receiver.OtpRetrieverDelegate
+import ir.kidzyland.story.util.compose.rememberInitialFocusRequester
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 @Composable
@@ -130,6 +132,7 @@ private fun OtpScreen(
     onAction: (OtpContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val focusRequester = rememberInitialFocusRequester()
     val showResend = state.isSessionInitialized && state.remainingSeconds <= 0
     val cardHeight =
         when {
@@ -174,7 +177,7 @@ private fun OtpScreen(
                     ParandeTextField(
                         value = state.otpCode,
                         onValueChange = { onAction(OtpContract.Action.OtpCodeChanged(it)) },
-                        modifier = Modifier.width(215.dp),
+                        modifier = Modifier.width(215.dp).focusRequester(focusRequester),
                         helperText =
                             if (state.hasOtpError) {
                                 stringResource(R.string.login_otp_error_invalid)

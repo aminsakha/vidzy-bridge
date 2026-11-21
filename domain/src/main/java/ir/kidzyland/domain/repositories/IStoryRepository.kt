@@ -7,6 +7,7 @@ import ir.kidzyland.domain.models.story.CategoryDetails
 import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.models.story.InteractiveStory
+import ir.kidzyland.domain.models.story.LastListenedStory
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.models.story.StoryCharacter
 import kotlinx.coroutines.flow.Flow
@@ -32,6 +33,8 @@ interface IStoryRepository {
         playbackPositionSeconds: Int,
         totalDurationSeconds: Int,
     ): Result<Boolean>
+
+    suspend fun getLastListened(): Result<List<LastListenedStory>>
 
     suspend fun sendDownloaded(entityId: Long): Result<Boolean>
 

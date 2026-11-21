@@ -4,7 +4,6 @@ package ir.kidzyland.story.feature.player
 
 import androidx.annotation.OptIn
 import androidx.lifecycle.viewModelScope
-import androidx.media3.exoplayer.offline.DownloadRequest
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -45,6 +44,7 @@ class PlayerViewModel
 @AssistedInject
 constructor(
     @Assisted private val storyId: Long,
+    @Assisted startPositionMs: Long?,
     private val getSuggestedStoriesUseCase: GetSuggestedStoriesUsecase,
     private val getStoryUseCase: GetStoryUsecase,
     private val getHLSUrlUseCase: GetHLSUrlUsecase,
@@ -71,23 +71,22 @@ constructor(
     private var confirmedFavorite = false
     private var playAfterRegistration = false
     private var hlsUrl: String? = null
-    private var completedDownload: DownloadRequest? = null
+    private var pendingStartMs = startPositionMs?.takeIf { it >= 0L }
     private val ratingPostId: Int?
         get() = story?.postId?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
 
     private var ratingPromptHandled = false
 
     init {
-        viewModelScope.launch { playbackController.state.collect(::updatePlaybackState) }
+        viewModelScope.launch {
+            playbackController.state.collect {
+                updatePlaybackState(it)
+                if (it.connected && story != null && pendingStartMs != null) play()
+            }
+        }
         viewModelScope.launch {
             downloads.downloads.collect { result ->
-                val entries = result?.getOrNull() ?: return@collect
-                val status = entries.firstOrNull { it.entityId == storyId }?.status
-                if (status != Status.Completed) {
-                    completedDownload = null
-                } else if (completedDownload == null) {
-                    completedDownload = downloads.completedRequest(storyId)
-                }
+                val status = result?.getOrNull()?.firstOrNull { it.entityId == storyId }?.status
                 updateUiState { copy(downloadStatus = status) }
             }
         }
@@ -206,9 +205,7 @@ constructor(
     private fun loadStory() {
         updateUiState { copy(isGalleryLoading = true, galleryErrorMessage = null) }
         viewModelScope.launch {
-            val offline =
-                completedDownload
-                    ?: downloads.completedRequest(storyId).also { completedDownload = it }
+            val offline = downloads.completedRequest(storyId)
             if (offline != null && story == null) {
                 val metadata = DownloadMetadata.fromRequestData(offline.data)
                 showStory(
@@ -260,25 +257,25 @@ constructor(
                 galleryErrorMessage = null,
             )
         }
+        if (pendingStartMs != null) play()
     }
 
     private fun play() {
         CrashReportContext.recordAction("player_play_clicked")
-        if (playJob?.isActive == true) return
+        if (playJob?.isActive == true || !playbackController.state.value.connected) return
         playJob = viewModelScope.launch {
             val selectedStory = story ?: return@launch
-            val download =
-                if (uiState.value.downloadStatus == Status.Completed) {
-                    completedDownload
-                        ?: downloads.completedRequest(storyId).also { completedDownload = it }
-                } else {
-                    null
-                }
+            val download = downloads.completedRequest(storyId)
             val url = hlsUrl
             if (download == null && !playbackController.isCurrentStory(storyId) && url == null) {
                 registerHls(playOnSuccess = true)
             } else {
-                playbackController.togglePlayback(selectedStory, url, download)
+                val start = pendingStartMs
+                if (start == null) {
+                    playbackController.togglePlayback(selectedStory, url, download)
+                } else if (playbackController.play(selectedStory, url, download, start)) {
+                    pendingStartMs = null
+                }
             }
         }
     }
@@ -349,7 +346,11 @@ constructor(
             val shouldPlay = playAfterRegistration
             playAfterRegistration = false
             if (url != null) {
-                if (shouldPlay) story?.let { playbackController.play(it, url) }
+                if (shouldPlay) story?.let {
+                    if (playbackController.play(it, url, startPositionMs = pendingStartMs)) {
+                        pendingStartMs = null
+                    }
+                }
             } else if (shouldPlay) {
                 handleActionError((result as? Result.Error)?.error ?: Error.Unknown)
             }
@@ -448,6 +449,6 @@ constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(storyId: Long): PlayerViewModel
+        fun create(storyId: Long, startPositionMs: Long?): PlayerViewModel
     }
 }

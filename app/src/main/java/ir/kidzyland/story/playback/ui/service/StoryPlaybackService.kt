@@ -28,6 +28,7 @@ import androidx.media3.session.MediaSessionService
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.base_info.ReportClientMessageUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.story.SendStoryListenProgressUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.MainActivity
@@ -36,6 +37,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,6 +54,8 @@ class StoryPlaybackService : MediaSessionService() {
     companion object {
         internal const val STORY_ID_EXTRA = "STORY_ID_EXTRA"
     }
+
+    @Inject lateinit var getUserProfile: GetUserProfileUseCase
 
     @Inject lateinit var downloadCache: SimpleCache
 
@@ -76,6 +81,18 @@ class StoryPlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         initializePlayer()
+        serviceScope.launch(Dispatchers.Main.immediate) {
+            var observed = false
+            getUserProfile().map { it?.ssoId }.distinctUntilChanged().collect {
+                if (observed) {
+                    initializePlaybackStats(null)
+                    sentSecondsByStoryId.clear()
+                    player.stop()
+                    player.clearMediaItems()
+                }
+                observed = true
+            }
+        }
         mediaSession =
             MediaSession.Builder(this, player)
                 .setSessionActivity(createSessionActivityPendingIntent())

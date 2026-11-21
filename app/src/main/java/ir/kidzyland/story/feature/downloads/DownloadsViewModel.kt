@@ -22,7 +22,10 @@ class DownloadsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             controller.downloads.collect { result ->
-                if (result == null) return@collect
+                if (result == null) {
+                    updateUiState { State(isLoading = true) }
+                    return@collect
+                }
                 updateUiState {
                     val latestItems = result.getOrNull()
                     copy(

@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -35,6 +36,7 @@ import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.login.component.LoginCard
 import ir.kidzyland.story.feature.login.component.LoginScreenScaffold
+import ir.kidzyland.story.util.compose.rememberInitialFocusRequester
 import ir.kidzyland.core.ui.R as CoreUiR
 
 @Composable
@@ -84,6 +86,7 @@ private fun PhoneNumberScreen(
     onAction: (PhoneNumberContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val focusRequester = rememberInitialFocusRequester(enabled = !state.isLoading)
     LoginScreenScaffold(
         modifier = modifier,
         onBackClick = { onAction(PhoneNumberContract.Action.BackClicked) },
@@ -113,7 +116,7 @@ private fun PhoneNumberScreen(
                     onValueChange = {
                         onAction(PhoneNumberContract.Action.MobileNumberChanged(it))
                     },
-                    modifier = Modifier.width(215.dp),
+                    modifier = Modifier.width(215.dp).focusRequester(focusRequester),
                     label = stringResource(R.string.login_phone_placeholder),
                     helperText =
                         stringResource(R.string.login_phone_error)

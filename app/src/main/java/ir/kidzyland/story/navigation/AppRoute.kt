@@ -38,7 +38,7 @@ data class ChallengeQuestionsRoute(val challengeId: Long, val challengeTitle: St
 @Serializable
 data class CharacterStoriesRoute(val characterId: Long, val characterName: String = "") : NavKey
 
-@Serializable data class PlayerRoute(val storyId: Long) : NavKey
+@Serializable data class PlayerRoute(val storyId: Long, val startPositionMs: Long? = null) : NavKey
 
 @Serializable data class OtpRoute(val phoneNumber: String, val expiresInSeconds: Int) : NavKey
 

@@ -13,7 +13,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object PreferencesModule {
-    // FIXME: Rename sharedPreferences name
     const val STORY_PREFERENCES_NAME = "parentPreferences"
     const val ENVIRONMENT_PREFERENCES_NAME = "environment_preferences"
 

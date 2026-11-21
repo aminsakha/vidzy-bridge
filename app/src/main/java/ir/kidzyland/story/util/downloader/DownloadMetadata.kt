@@ -2,6 +2,11 @@ package ir.kidzyland.story.util.downloader
 
 import org.json.JSONObject
 
+internal fun downloadRequestId(ownerSsoId: Long, entityId: Long) = "profile:$ownerSsoId:$entityId"
+
+internal fun String.downloadOwnerId(): Long? =
+    takeIf { startsWith("profile:") }?.split(':', limit = 3)?.getOrNull(1)?.toLongOrNull()
+
 private const val KEY_ENTITY_ID = "entityId"
 private const val KEY_AUDIO_HASH = "audioHash"
 private const val KEY_TITLE = "title"
@@ -14,6 +19,7 @@ private const val KEY_CATEGORY_NAME = "categoryName"
 
 data class DownloadMetadata(
     val entityId: Long,
+    val ownerSsoId: Long?,
     val audioHash: String,
     val title: String?,
     val thumbnail: String?,
@@ -28,6 +34,7 @@ data class DownloadMetadata(
         val json =
             JSONObject()
                 .put(KEY_ENTITY_ID, entityId)
+                .put("ownerSsoId", ownerSsoId)
                 .put(KEY_AUDIO_HASH, audioHash)
                 .put(KEY_TITLE, title)
                 .put(KEY_THUMBNAIL, thumbnail)
@@ -48,6 +55,7 @@ data class DownloadMetadata(
                 val thumbnailValue = json.optString(KEY_THUMBNAIL, "").takeIf { it.isNotBlank() }
                 DownloadMetadata(
                     entityId = json.getLong(KEY_ENTITY_ID),
+                    ownerSsoId = json.optLong("ownerSsoId").takeIf { it > 0L },
                     audioHash = json.optString(KEY_AUDIO_HASH, ""),
                     title = titleValue,
                     thumbnail = thumbnailValue,

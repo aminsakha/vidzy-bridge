@@ -17,3 +17,9 @@ data class User(
     val phoneNumber: String?,
     val isCached: Boolean,
 )
+
+val User.isAuthorizedChild: Boolean
+    get() = userType == UserType.CHILD && isAuthorized
+
+val User.displayName: String
+    get() = name?.takeIf(String::isNotBlank) ?: phoneNumber.orEmpty()

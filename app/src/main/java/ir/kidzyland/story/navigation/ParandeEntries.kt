@@ -122,6 +122,8 @@ internal fun parandeEntryProvider(
         ProfileScreenRoot(
             onNavigateToLogin = { backStack.pushFrom(ProfileRoute, PhoneNumberRoute) },
             onNavigateToDownloads = { backStack.pushFrom(ProfileRoute, DownloadsRoute) },
+            onNavigateToFavorites = { backStack.pushFrom(ProfileRoute, FavoritesRoute) },
+            onNavigateToPlayer = { id, startMs -> backStack.pushFrom(ProfileRoute, PlayerRoute(id, startMs)) },
         )
     }
     entry<DownloadsRoute> {
@@ -227,6 +229,7 @@ internal fun parandeEntryProvider(
     entry<PlayerRoute> { route ->
         PlayerScreenRoot(
             storyId = route.storyId,
+            startPositionMs = route.startPositionMs,
             onNavigateToDownloads = {
                 if (backStack.lastOrNull() == route) {
                     val downloadsIndex = backStack.indexOfLast { it == DownloadsRoute }
@@ -253,7 +256,7 @@ internal fun parandeEntryProvider(
     { route: NavKey ->
         val entry = provider(route)
         when (route) {
-            HomeRoute, is PlayerRoute, is InteractiveStoryWebRoute -> entry
+            HomeRoute, ProfileRoute, is PlayerRoute, is InteractiveStoryWebRoute -> entry
             else -> NavEntry(navEntry = entry) {
                 DestinationWithTopInset { entry.Content() }
             }

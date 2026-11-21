@@ -26,7 +26,6 @@ import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 import ir.kidzyland.story.feature.home.component.HomeCategories
 import ir.kidzyland.story.feature.home.component.HomeCharacters
@@ -101,7 +100,6 @@ private fun HomeScreen(
                         onBannerLinkClick = { onAction(HomeContract.Action.BannerClicked(it)) },
                         onSearchClick = {
                             CrashReportContext.recordAction("home_search_clicked")
-                            if (BuildConfig.DEBUG) error("Crash recovery test from Home search")
                             onAction(HomeContract.Action.SearchClicked)
                         },
                         onInteractiveStoriesClick = { onAction(HomeContract.Action.InteractiveStoriesClicked) },

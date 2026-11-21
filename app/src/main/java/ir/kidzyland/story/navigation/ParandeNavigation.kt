@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -101,10 +102,10 @@ fun ParandeNavigation(
     Scaffold(
         modifier = modifier,
         containerColor = ParandeTheme.colors.surfaceBackground,
-        contentWindowInsets = if (currentRoute is PlayerRoute || currentRoute is InteractiveStoryWebRoute) {
-            WindowInsets(0, 0, 0, 0)
-        } else {
-            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+        contentWindowInsets = when (currentRoute) {
+            is PlayerRoute, is InteractiveStoryWebRoute -> WindowInsets(0, 0, 0, 0)
+            ProfileRoute -> WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)
+            else -> WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
         },
     ) { contentPadding ->
         val (homeEntries, profileEntries) = listOf(
@@ -173,6 +174,7 @@ fun ParandeNavigation(
                 Box(
                     Modifier
                         .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                         .padding(horizontal = 24.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {

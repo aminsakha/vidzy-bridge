@@ -23,6 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -34,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -43,8 +48,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import ir.kidzyland.core.ui.components.banner.BannerImage
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.story.R
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -58,13 +66,30 @@ internal fun HomeHeader(
     onInteractiveStoriesClick: () -> Unit,
     onChallengeListClick: () -> Unit,
 ) {
-    Box(Modifier.fillMaxWidth()) {
-        if (banners.isNotEmpty()) {
-            HomeBannerCarousel(
-                banners = banners,
-                onBannerLinkClick = onBannerLinkClick,
-                modifier = Modifier.fillMaxWidth().height(250.dp),
-            )
+    var failedImageUrls by remember(banners) { mutableStateOf(emptySet<String>()) }
+    val availableBanners = remember(banners, failedImageUrls) {
+        banners.filter { it.imageUrl.isNotBlank() && it.imageUrl !in failedImageUrls }
+    }
+    val hasVisibleBanner = availableBanners.isNotEmpty()
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .condition(!hasVisibleBanner) {
+                padding(bottom = 16.dp)
+            },
+    ) {
+        if (hasVisibleBanner) {
+            key(availableBanners) {
+                HomeBannerCarousel(
+                    banners = availableBanners,
+                    onBannerLinkClick = onBannerLinkClick,
+                    onImageError = { failedUrl -> failedImageUrls = failedImageUrls + failedUrl },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(250.dp),
+                )
+            }
         }
         val searchDescription = stringResource(R.string.search_action)
         ParandeIconButton(
@@ -79,8 +104,11 @@ internal fun HomeHeader(
     }
     Row(
         modifier = Modifier
-            .fillMaxWidth().offset {
-                IntOffset(x = 0, y = (-36).dp.roundToPx())
+            .fillMaxWidth()
+            .condition(hasVisibleBanner) {
+                offset {
+                    IntOffset(x = 0, y = (-36).dp.roundToPx())
+                }
             }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.Bottom,
@@ -120,6 +148,7 @@ private fun HomeBannerCarousel(
     banners: List<Banner>,
     onBannerLinkClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onImageError: (String) -> Unit = {},
 ) {
     val canLoop = banners.size > 1
     val middlePage = Int.MAX_VALUE / 2
@@ -150,12 +179,14 @@ private fun HomeBannerCarousel(
                     imageUrl = banner.imageUrl,
                     link = banner.link,
                     onLinkClick = onBannerLinkClick,
+                    onError = { onImageError(banner.imageUrl) },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
         }
         Box(
-            Modifier.align(Alignment.BottomCenter)
+            Modifier
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(24.dp)
                 .background(
@@ -163,6 +194,42 @@ private fun HomeBannerCarousel(
                         colors = listOf(Color.Transparent, ParandeTheme.colors.surfaceBackground),
                     ),
                 ),
+        )
+    }
+}
+
+@Preview(name = "HomeHeader - با بنر", showBackground = true)
+@Composable
+private fun HomeHeaderWithBannerPreview() {
+    ProvideParandeTheme {
+        HomeHeader(
+            banners = listOf(
+                Banner(
+                    entityId = 1L,
+                    name = "بنر تستی",
+                    type = BannerType.HomePage,
+                    imageUrl = "https://example.com/banner.png",
+                    link = null,
+                )
+            ),
+            onBannerLinkClick = {},
+            onSearchClick = {},
+            onInteractiveStoriesClick = {},
+            onChallengeListClick = {},
+        )
+    }
+}
+
+@Preview(name = "HomeHeader - بدون بنر", showBackground = true)
+@Composable
+private fun HomeHeaderWithoutBannerPreview() {
+    ProvideParandeTheme {
+        HomeHeader(
+            banners = emptyList(),
+            onBannerLinkClick = {},
+            onSearchClick = {},
+            onInteractiveStoriesClick = {},
+            onChallengeListClick = {},
         )
     }
 }
