@@ -87,6 +87,7 @@
     <string name="profile_switch_confirm">از انتخاب %1$s مطمئنی؟</string>
     <string name="profile_no_other_children">هنوز فرزند احراز‌شده ای نداری</string>
     <string name="profile_logout">خروج از حساب</string>
+    <string name="profile_logout_cancel">فعلا نه</string>
     <string name="profile_logout_confirm">می‌خوای از حساب خارج بشی؟ قصه‌های دانلودشده پاک می‌شن.</string>
     <string name="profile_age">%1$d ساله</string>
     <string name="profile_continue_title">ادامهٔ %1$s</string>

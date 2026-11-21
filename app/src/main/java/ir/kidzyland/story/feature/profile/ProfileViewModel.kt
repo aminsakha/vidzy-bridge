@@ -30,7 +30,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -78,7 +77,9 @@ class ProfileViewModel @Inject constructor(
                     favoritesJob?.cancel()
                     listeningJob?.cancel()
                     deleteFavoriteJob?.cancel()
-                    updateUiState { State(isGuest = isGuest, user = user) }
+                    updateUiState {
+                        State(isGuest = isGuest, user = user, accountActionInProgress = accountActionInProgress)
+                    }
                 } else {
                     updateUiState {
                         copy(
@@ -113,7 +114,9 @@ class ProfileViewModel @Inject constructor(
                 hasEntered = true
             }
 
-            Action.LoginClicked -> emitSideEffect(Effect.NavigateToLogin)
+            Action.LoginClicked -> {
+                if (!uiState.value.accountActionInProgress) emitSideEffect(Effect.NavigateToLogin)
+            }
             Action.DownloadsClicked -> emitSideEffect(Effect.NavigateToDownloads)
             Action.FavoritesClicked -> emitSideEffect(Effect.NavigateToFavorites)
             Action.RetryProfile -> refreshProfile()
@@ -136,11 +139,9 @@ class ProfileViewModel @Inject constructor(
                 updateUiState { copy(confirmation = Confirmation.SwitchChild(child)) }
             }
 
-            Action.LogoutClicked -> updateUiState {
-                copy(
-                    isChildSelectorExpanded = false,
-                    confirmation = Confirmation.Logout
-                )
+            Action.LogoutClicked -> {
+                if (uiState.value.accountActionInProgress || !isUserLoggedIn()) return
+                updateUiState { copy(isChildSelectorExpanded = false, confirmation = Confirmation.Logout) }
             }
 
             Action.DismissConfirmation -> updateUiState { copy(confirmation = null) }
@@ -211,8 +212,6 @@ class ProfileViewModel @Inject constructor(
         listeningJob?.cancel()
         updateUiState { copy(lastListenedStories = null) }
         listeningJob = viewModelScope.launch {
-            //todo
-            delay(5000)
             val result = getLastListened()
             updateUiState {
                 if (user?.ssoId != owner) return@updateUiState this
@@ -286,7 +285,7 @@ class ProfileViewModel @Inject constructor(
                 when (result) {
                     is Result.Success -> {
                         if (isUserLoggedIn()) updateUiState { copy(isChildSelectorExpanded = false) }
-                        else updateUiState { State(isGuest = true) }
+                        else emitSideEffect(Effect.NavigateToGuestHome)
                     }
 
                     is Result.Error -> {
@@ -300,7 +299,9 @@ class ProfileViewModel @Inject constructor(
             } catch (_: Exception) {
                 showError(Error.Unknown)
             } finally {
-                updateUiState { copy(accountActionInProgress = false) }
+                updateUiState {
+                    if (isUserLoggedIn()) copy(accountActionInProgress = false) else State(isGuest = true)
+                }
             }
         }
     }

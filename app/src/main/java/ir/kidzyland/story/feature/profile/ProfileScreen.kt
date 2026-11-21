@@ -39,6 +39,7 @@ import ir.kidzyland.story.feature.profile.component.GuestProfileCard
 import ir.kidzyland.story.feature.profile.component.ProfileContent
 import ir.kidzyland.story.feature.profile.component.ProfileDialogs
 import ir.kidzyland.story.feature.profile.component.ProfileHeader
+import ir.kidzyland.story.feature.profile.component.ProfileMenu
 
 @Composable
 fun ProfileScreenRoot(
@@ -46,6 +47,9 @@ fun ProfileScreenRoot(
     onNavigateToDownloads: () -> Unit,
     onNavigateToFavorites: () -> Unit,
     onNavigateToPlayer: (Long, Long?) -> Unit,
+    onNavigateToAboutUs: () -> Unit,
+    onNavigateToPrivacyPolicy: () -> Unit,
+    onLoggedOut: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
@@ -56,6 +60,7 @@ fun ProfileScreenRoot(
     }
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
+            Effect.NavigateToGuestHome -> onLoggedOut()
             Effect.NavigateToLogin -> onNavigateToLogin()
             Effect.NavigateToDownloads -> onNavigateToDownloads()
             Effect.NavigateToFavorites -> onNavigateToFavorites()
@@ -63,11 +68,23 @@ fun ProfileScreenRoot(
             is Effect.ShowError -> toastHost.show(effect.message, ParandeTopToastType.Error)
         }
     }
-    ProfileScreen(state, viewModel::onAction, modifier)
+    ProfileScreen(
+        state = state,
+        onAction = viewModel::onAction,
+        modifier = modifier,
+        onNavigateToAboutUs = onNavigateToAboutUs,
+        onNavigateToPrivacyPolicy = onNavigateToPrivacyPolicy,
+    )
 }
 
 @Composable
-private fun ProfileScreen(state: State, onAction: (Action) -> Unit, modifier: Modifier = Modifier) {
+private fun ProfileScreen(
+    state: State,
+    onAction: (Action) -> Unit,
+    modifier: Modifier = Modifier,
+    onNavigateToAboutUs: () -> Unit = {},
+    onNavigateToPrivacyPolicy: () -> Unit = {},
+) {
     val horizontalInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     BoxWithConstraints(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground)) {
         when {
@@ -97,6 +114,15 @@ private fun ProfileScreen(state: State, onAction: (Action) -> Unit, modifier: Mo
                     }
                 }
             }
+        }
+        if (!state.profileError) {
+            ProfileMenu(
+                onAboutUs = onNavigateToAboutUs,
+                onPrivacyPolicy = onNavigateToPrivacyPolicy,
+                onLogout = if (state.isGuest) null else { { onAction(Action.LogoutClicked) } },
+                accountActionInProgress = state.accountActionInProgress,
+                modifier = Modifier.align(Alignment.TopStart),
+            )
         }
         ProfileDialogs(state, onAction)
     }

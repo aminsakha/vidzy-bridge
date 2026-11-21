@@ -124,6 +124,9 @@ internal fun parandeEntryProvider(
             onNavigateToDownloads = { backStack.pushFrom(ProfileRoute, DownloadsRoute) },
             onNavigateToFavorites = { backStack.pushFrom(ProfileRoute, FavoritesRoute) },
             onNavigateToPlayer = { id, startMs -> backStack.pushFrom(ProfileRoute, PlayerRoute(id, startMs)) },
+            onNavigateToAboutUs = navigateToAboutUs,
+            onNavigateToPrivacyPolicy = navigateToPrivacyPolicy,
+            onLoggedOut = navigateToHome,
         )
     }
     entry<DownloadsRoute> {

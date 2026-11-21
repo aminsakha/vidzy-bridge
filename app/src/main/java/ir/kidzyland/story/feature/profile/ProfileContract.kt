@@ -51,6 +51,7 @@ object ProfileContract {
     }
 
     sealed interface Effect {
+        data object NavigateToGuestHome : Effect
         data object NavigateToLogin : Effect
         data object NavigateToDownloads : Effect
         data object NavigateToFavorites : Effect

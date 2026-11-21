@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -34,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -61,7 +61,6 @@ import ir.kidzyland.story.feature.profile.ProfileContract.State
 
 @Composable
 internal fun ProfileHeader(state: State, onAction: (Action) -> Unit) {
-    val statusBarHeight = with(LocalDensity.current) { WindowInsets.safeDrawing.getTop(this).toDp() }
     val sideInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         Image(
@@ -176,16 +175,6 @@ internal fun ProfileHeader(state: State, onAction: (Action) -> Unit) {
             }
         }
 
-        val menuDescription = stringResource(R.string.profile_menu)
-        ParandeIconButton(
-            icon = R.drawable.ic_profile_menu,
-            onClick = {},
-            iconGlyphSize = 24.dp,
-            modifier = Modifier.align(Alignment.TopStart)
-                .windowInsetsPadding(sideInsets)
-                .padding(start = 24.dp, top = maxOf(24.dp, statusBarHeight))
-                .semantics { contentDescription = menuDescription },
-        )
     }
 }
 
@@ -225,6 +214,7 @@ private fun ProfileUserRow(user: User, modifier: Modifier = Modifier, showAge: B
 internal fun ProfileDialogs(state: State, onAction: (Action) -> Unit) {
     val confirmation = state.confirmation ?: return
     ParandeConfirmationDialog(
+        modifier = if (confirmation == Confirmation.Logout) Modifier.height(224.dp) else Modifier,
         title = when (confirmation) {
             is Confirmation.Download -> stringResource(R.string.downloads_delete_confirmation)
             is Confirmation.Favorite -> stringResource(R.string.favorites_remove_confirmation_title)
@@ -238,7 +228,9 @@ internal fun ProfileDialogs(state: State, onAction: (Action) -> Unit) {
                 else -> R.string.favorites_remove_confirm
             },
         ),
-        dismissText = stringResource(R.string.favorites_remove_cancel),
+        dismissText = stringResource(
+            if (confirmation == Confirmation.Logout) R.string.profile_logout_cancel else R.string.favorites_remove_cancel,
+        ),
         onConfirm = { onAction(Action.Confirm) },
         onDismissRequest = { onAction(Action.DismissConfirmation) },
     )
