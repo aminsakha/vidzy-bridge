@@ -33,8 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -47,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
+import ir.kidzyland.core.ui.components.banner.ParandeImageBottomFade
 import ir.kidzyland.core.ui.components.button.ParandeButtonColor
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
@@ -148,13 +147,7 @@ internal fun PlayerGallery(
             }
 
             if (!isFullscreen) {
-                Box(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(24.dp)
-                        .background(Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            0.44f to ParandeTheme.colors.surfaceBackground,
-                        )),
-                )
+                ParandeImageBottomFade(Modifier.align(Alignment.BottomCenter))
 
                 if (state.slides.size > 1) {
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

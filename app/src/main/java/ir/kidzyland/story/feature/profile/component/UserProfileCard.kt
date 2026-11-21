@@ -13,6 +13,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.avatar.ParandeAvatar
 import ir.kidzyland.core.ui.components.avatar.ParandeAvatarSize
+import ir.kidzyland.core.ui.components.banner.ParandeImageBottomFade
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
@@ -63,12 +65,15 @@ import ir.kidzyland.story.feature.profile.ProfileContract.State
 internal fun ProfileHeader(state: State, onAction: (Action) -> Unit) {
     val sideInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        Image(
-            painterResource(R.drawable.profile_cover),
-            contentDescription = null,
-            modifier = Modifier.fillMaxWidth().aspectRatio(2f),
-            contentScale = ContentScale.Crop,
-        )
+        Box {
+            Image(
+                painterResource(R.drawable.profile_cover),
+                contentDescription = null,
+                modifier = Modifier.fillMaxWidth().aspectRatio(2f),
+                contentScale = ContentScale.Crop,
+            )
+            ParandeImageBottomFade(Modifier.align(Alignment.BottomCenter))
+        }
 
         state.user?.let { user ->
             ProfileSurface(
