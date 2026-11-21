@@ -107,17 +107,22 @@ internal fun PlayerDetailsCard(
             Spacer(Modifier.height(24.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ParandeRatingStar(rating = details.rating, modifier = Modifier.size(24.dp))
-                    Text(
-                        text = stringResource(R.string.player_rating, details.rating, details.ratingCount),
-                        style = ParandeTheme.typography.bodyLarge,
-                        color = colors.textBrand,
-                    )
+                if (details.rating.isFinite() && details.rating > 0f) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ParandeRatingStar(rating = details.rating, modifier = Modifier.size(24.dp))
+                        Text(
+                            text = stringResource(R.string.player_rating, details.rating, details.ratingCount),
+                            style = ParandeTheme.typography.bodyLarge,
+                            color = colors.textBrand,
+                        )
+                    }
                 }
+                Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PlayerFavoriteButton(
                         isFavorite = details.isFavorite,

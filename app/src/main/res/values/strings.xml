@@ -112,6 +112,8 @@
     <string name="challenge_list_empty">هنوز مسابقه‌ای اینجا نیست؛ بعداً دوباره سر بزن!</string>
     <string name="challenge_list_refresh_error">تازه‌سازی انجام نشد. دوباره امتحان کن.</string>
     <string name="challenge_detail_title">جزییات مسابقه </string>
+    <string name="challenge_authorized_child_required">برای شرکت در چالش‌ها باید در برنامه زیپاد، فرزند احراز شده داشته باشی</string>
+    <string name="challenge_verify_child_in_zypod">احراز فرزند در زیپاد</string>
     <string name="challenge_questions_title">سوال ها</string>
     <string name="challenge_detail_prize_deadline">%1$s تا %2$s</string>
     <string name="challenge_detail_prize_upcoming">با %1$s منتظرتونیم!</string>

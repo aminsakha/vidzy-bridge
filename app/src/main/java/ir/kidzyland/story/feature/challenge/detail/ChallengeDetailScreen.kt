@@ -131,6 +131,8 @@ private fun ChallengeDetailScreen(
             onDismissRequest = { onAction(ChallengeDetailContract.Action.DialogDismissed) },
         )
         ChallengeDetailContract.Dialog.ChildRequired -> AuthorizedChildRequiredDialog(
+            messageRes = R.string.challenge_authorized_child_required,
+            confirmTextRes = R.string.challenge_verify_child_in_zypod,
             onDismissRequest = { onAction(ChallengeDetailContract.Action.DialogDismissed) },
         )
         null -> Unit

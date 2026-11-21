@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -155,6 +154,8 @@ private fun StoryRating(
     rate: Float,
     modifier: Modifier = Modifier,
 ) {
+    if (!rate.isFinite() || rate <= 0f) return
+
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier =
@@ -175,10 +176,7 @@ private fun StoryRating(
                     ),
                 maxLines = 1,
             )
-            ParandeRatingStar(
-                rating = rate,
-                modifier = Modifier.size(16.dp),
-            )
+            ParandeRatingStar(rating = rate)
         }
     }
 }
