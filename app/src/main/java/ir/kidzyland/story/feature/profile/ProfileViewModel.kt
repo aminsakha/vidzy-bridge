@@ -22,8 +22,8 @@ import ir.kidzyland.story.feature.profile.ProfileContract.Action
 import ir.kidzyland.story.feature.profile.ProfileContract.Confirmation
 import ir.kidzyland.story.feature.profile.ProfileContract.Effect
 import ir.kidzyland.story.feature.profile.ProfileContract.State
-import ir.kidzyland.story.mapper.toUiText
 import ir.kidzyland.story.playback.StoryPlaybackController
+import ir.kidzyland.story.util.compose.toUiText
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.downloadOwnerId
 import kotlinx.coroutines.CancellationException

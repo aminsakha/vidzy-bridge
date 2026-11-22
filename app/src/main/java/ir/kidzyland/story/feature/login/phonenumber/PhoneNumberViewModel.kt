@@ -9,7 +9,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetSavesMobileNumberUseCase
 import ir.kidzyland.domain.usecases.auth.RequestOTPForParentUseCase
 import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject

@@ -25,8 +25,8 @@ import ir.kidzyland.story.di.ApplicationScope
 import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 import ir.kidzyland.story.feature.player.model.toDetailsPresentation
 import ir.kidzyland.story.feature.player.model.toSlides
-import ir.kidzyland.story.mapper.toUiText
 import ir.kidzyland.story.playback.StoryPlaybackController
+import ir.kidzyland.story.util.compose.toUiText
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.util.downloader.resolveDownloadThumbnail

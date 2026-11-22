@@ -14,7 +14,7 @@ import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseC
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.story.feature.challenge.detail.model.ChallengeDetailStatus
 import ir.kidzyland.story.feature.challenge.detail.model.toPresentation
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch

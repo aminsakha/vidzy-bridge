@@ -27,7 +27,7 @@ import ir.kidzyland.story.feature.challenge.questions.model.ChallengeQuestionUiM
 import ir.kidzyland.story.feature.challenge.questions.model.formatFileSizeMegabytes
 import ir.kidzyland.story.feature.challenge.questions.model.toDomain
 import ir.kidzyland.story.feature.challenge.questions.model.toPresentation
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren

@@ -9,7 +9,7 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.base_info.GetAboutUsContentUseCase
 import ir.kidzyland.domain.usecases.base_info.GetPrivacyPolicyContentUseCase
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = InfoViewModel.Factory::class)

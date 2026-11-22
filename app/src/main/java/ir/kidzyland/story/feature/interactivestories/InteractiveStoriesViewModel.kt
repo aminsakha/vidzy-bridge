@@ -14,7 +14,7 @@ import ir.kidzyland.domain.usecases.story.GetInteractiveStoriesUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.interactivestories.model.toPresentation
 import ir.kidzyland.story.feature.interactivestories.web.validatedStoryUrl
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject

@@ -11,7 +11,7 @@ import ir.kidzyland.domain.models.profile.UserType
 import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
 import ir.kidzyland.story.feature.login.device.FirebaseInstallationIdProvider
 import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 

@@ -25,7 +25,7 @@ import ir.kidzyland.story.debug.developertools.DeveloperToolsContract.Action
 import ir.kidzyland.story.debug.developertools.DeveloperToolsContract.Effect
 import ir.kidzyland.story.debug.developertools.DeveloperToolsContract.SearchType
 import ir.kidzyland.story.debug.developertools.model.toPresentation
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

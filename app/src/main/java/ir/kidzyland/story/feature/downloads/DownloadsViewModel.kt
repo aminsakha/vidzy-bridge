@@ -10,7 +10,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.downloads.DownloadsContract.Action
 import ir.kidzyland.story.feature.downloads.DownloadsContract.Effect
 import ir.kidzyland.story.feature.downloads.DownloadsContract.State
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import ir.kidzyland.story.util.downloader.DownloadController
 import kotlinx.coroutines.launch
 import javax.inject.Inject

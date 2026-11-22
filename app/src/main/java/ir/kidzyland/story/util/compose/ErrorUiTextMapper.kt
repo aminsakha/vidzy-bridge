@@ -1,4 +1,4 @@
-package ir.kidzyland.story.mapper
+package ir.kidzyland.story.util.compose
 
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.domain.base.Error

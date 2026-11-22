@@ -17,7 +17,7 @@ import ir.kidzyland.domain.usecases.auth.VerifyOtpForParentUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.login.device.FirebaseInstallationIdProvider
 import ir.kidzyland.story.feature.login.model.AuthorizedChildNavigationData
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

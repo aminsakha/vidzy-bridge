@@ -8,7 +8,7 @@ import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import ir.kidzyland.domain.usecases.story.GetCharactersUseCase
-import ir.kidzyland.story.mapper.toUiText
+import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
