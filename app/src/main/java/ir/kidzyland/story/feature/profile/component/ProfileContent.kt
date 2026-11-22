@@ -493,13 +493,7 @@ private fun Thumbnail(url: String?) {
                             .background(placeholderColor)
                     )
                 },
-                error = {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(placeholderColor)
-                    )
-                },
+                error = {},
             )
         }
     }

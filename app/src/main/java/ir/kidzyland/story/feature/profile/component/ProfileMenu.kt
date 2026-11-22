@@ -44,6 +44,7 @@ internal fun ProfileMenu(
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val dismissMenu = { expanded = false }
     val safeTop = with(LocalDensity.current) { WindowInsets.safeDrawing.getTop(this).toDp() }
 
     Box(
@@ -62,7 +63,7 @@ internal fun ProfileMenu(
         )
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false },
+            onDismissRequest = dismissMenu,
             modifier = Modifier.widthIn(min = 168.dp),
             offset = DpOffset(0.dp, 8.dp),
             shape = RoundedCornerShape(10.dp),
@@ -70,28 +71,27 @@ internal fun ProfileMenu(
             tonalElevation = 0.dp,
             border = BorderStroke(1.dp, ParandeTheme.colors.borderVariant),
         ) {
-            ProfileMenuItem(R.drawable.ic_profile_menu_about, R.string.login_about) {
-                expanded = false
-                onAboutUs()
-            }
-            ProfileMenuItem(R.drawable.ic_profile_menu_privacy, R.string.info_privacy_title) {
-                expanded = false
-                onPrivacyPolicy()
-            }
+            ProfileMenuItem(R.drawable.ic_profile_menu_about, R.string.login_about, dismissMenu, onAboutUs)
+            ProfileMenuItem(R.drawable.ic_profile_menu_privacy, R.string.info_privacy_title, dismissMenu, onPrivacyPolicy)
             if (onLogout != null) {
-                ProfileMenuItem(R.drawable.ic_profile_menu_exit, R.string.profile_logout) {
-                    expanded = false
-                    onLogout()
-                }
+                ProfileMenuItem(R.drawable.ic_profile_menu_exit, R.string.profile_logout, dismissMenu, onLogout)
             }
         }
     }
 }
 
 @Composable
-private fun ProfileMenuItem(@DrawableRes icon: Int, @StringRes label: Int, onClick: () -> Unit) {
+private fun ProfileMenuItem(
+    @DrawableRes icon: Int,
+    @StringRes label: Int,
+    onDismiss: () -> Unit,
+    onClick: () -> Unit,
+) {
     DropdownMenuItem(
-        onClick = onClick,
+        onClick = {
+            onDismiss()
+            onClick()
+        },
         text = { Text(stringResource(label), style = ParandeTheme.typography.labelSmall) },
         shape = RoundedCornerShape(8.dp),
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },

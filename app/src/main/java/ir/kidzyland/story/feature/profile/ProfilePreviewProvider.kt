@@ -38,29 +38,19 @@ internal class ProfilePreviewProvider : PreviewParameterProvider<ProfilePreviewS
         isCached = false,
     )
     private val otherChildren = listOf(
-        User(
+        child.copy(
             ssoId = 3L,
             username = "09120000003",
             name = "آراد فراهانی",
-            avatar = null,
             age = 9,
-            gender = null,
-            userType = UserType.CHILD,
-            isAuthorized = true,
             phoneNumber = "09120000003",
-            isCached = false,
         ),
-        User(
+        child.copy(
             ssoId = 4L,
             username = "09120000004",
             name = "ترانه فراهانی",
-            avatar = null,
             age = 6,
-            gender = null,
-            userType = UserType.CHILD,
-            isAuthorized = true,
             phoneNumber = "09120000004",
-            isCached = false,
         ),
     )
     private val favorites = listOf(
