@@ -44,7 +44,7 @@ internal fun ChallengeListContent(
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(17.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -79,9 +79,13 @@ internal fun ChallengeListContent(
                 key = "append-loading",
                 contentType = "loading",
                 span = { GridItemSpan(maxLineSpan) },
-            ) { ChallengeListLoading(Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)) }
+            ) {
+                ChallengeListLoading(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                )
+            }
 
             is LoadState.Error -> item(
                 key = "append-error", contentType = "error", span = { GridItemSpan(maxLineSpan) },
@@ -116,21 +120,26 @@ internal fun ChallengeListLoading(modifier: Modifier = Modifier) {
 private fun ChallengeListIntro(banner: Banner?, onBannerLinkClick: (String) -> Unit) {
     val colors = ParandeTheme.colors
     val typography = ParandeTheme.typography
-    val lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+    val lineHeightStyle =
+        LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
     val labelStyle = typography.labelTiny.copy(lineHeightStyle = lineHeightStyle)
+
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (banner != null) {
-            BannerImage(
-                imageUrl = banner.imageUrl,
-                link = banner.link,
-                onLinkClick = onBannerLinkClick,
-                modifier = Modifier.fillMaxWidth().height(147.dp),
-            )
-            Spacer(Modifier.height(8.dp))
-        }
+        BannerImage(
+            imageUrl = banner?.imageUrl,
+            link = banner?.link,
+            onLinkClick = onBannerLinkClick,
+            modifier = Modifier
+                .fillMaxWidth(),
+            fallbackImage = R.drawable.challengebannerfallback,
+        )
+        Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.challenge_list_intro_title),
-            style = typography.titleMedium.copy(lineHeight = 24.sp, lineHeightStyle = lineHeightStyle),
+            style = typography.titleMedium.copy(
+                lineHeight = 24.sp,
+                lineHeightStyle = lineHeightStyle
+            ),
             color = colors.textBrand,
             textAlign = TextAlign.Center,
         )

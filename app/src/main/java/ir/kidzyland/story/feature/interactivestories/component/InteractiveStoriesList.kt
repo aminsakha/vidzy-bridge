@@ -49,23 +49,22 @@ internal fun InteractiveStoriesList(
     ) {
         item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (banner != null) {
-                    Spacer(Modifier.height(16.dp))
-                    BannerImage(
-                        imageUrl = banner.imageUrl,
-                        link = banner.link,
-                        onLinkClick = onBannerLinkClick,
-                        modifier = Modifier.fillMaxWidth().height(184.dp),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                }
+                Spacer(Modifier.height(18.dp))
+                BannerImage(
+                    imageUrl = banner?.imageUrl,
+                    link = banner?.link,
+                    onLinkClick = onBannerLinkClick,
+                    modifier = Modifier.fillMaxWidth().height(184.dp),
+                    fallbackImage = R.drawable.interactivebannerfallback,
+                )
+                Spacer(Modifier.height(12.dp))
                 Text(
                     stringResource(R.string.interactive_stories_heading),
                     style = ParandeTheme.typography.titleMedium,
                     color = ParandeTheme.colors.textBrand,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(R.string.interactive_stories_description),
                     style = ParandeTheme.typography.titleSmall,

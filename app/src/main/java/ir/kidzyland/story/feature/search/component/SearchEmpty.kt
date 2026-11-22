@@ -53,10 +53,10 @@ internal fun SearchEmpty(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Image(
-                    painter = painterResource(R.drawable.search_no_results),
+                    painter = painterResource(R.drawable.empty),
                     contentDescription = null,
-                    modifier = Modifier.size(width = 112.dp, height = 147.dp),
-                    contentScale = ContentScale.FillBounds,
+                    modifier = Modifier.size(width = 216.dp, height = 145.dp),
+                    contentScale = ContentScale.Fit,
                 )
             }
         }

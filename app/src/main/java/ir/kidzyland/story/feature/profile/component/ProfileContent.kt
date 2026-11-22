@@ -338,9 +338,9 @@ private fun <T : Any> ProfileList(
                         }
                         Spacer(Modifier.height(8.dp))
                         Image(
-                            painterResource(R.drawable.profile_empty_illustration),
+                            painterResource(R.drawable.empty),
                             contentDescription = null,
-                            modifier = Modifier.size(171.dp, 115.dp),
+                            modifier = Modifier.size(width = 156.dp, height = 105.dp),
                         )
                     }
 
