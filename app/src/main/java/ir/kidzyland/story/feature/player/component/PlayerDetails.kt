@@ -62,6 +62,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.player.PlayerContract
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
+import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -94,9 +95,13 @@ internal fun PlayerDetailsCard(
                 Spacer(Modifier.height(2.dp))
                 Text(episode, style = ParandeTheme.typography.bodyLarge, color = colors.textOnSurface)
             }
-            details.duration?.let { duration ->
+            details.durationMinutes?.let { minutes ->
+                val formattedMinutes = remember(minutes) { String.format(Locale.forLanguageTag("fa"), "%d", minutes) }
                 Spacer(Modifier.height(16.dp))
-                ParandeChip(text = duration, size = ParandeChipSize.Small)
+                ParandeChip(
+                    text = stringResource(R.string.player_duration_badge, formattedMinutes),
+                    size = ParandeChipSize.Small,
+                )
             }
             details.description?.let { description ->
                 Spacer(Modifier.height(16.dp))

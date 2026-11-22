@@ -60,6 +60,7 @@
     <string name="player_exit_fullscreen">خروج از تمام‌صفحه</string>
     <string name="player_toggle_controls">نمایش یا پنهان کردن کنترل‌های پخش</string>
     <string name="player_gallery_error">تصاویر قصه الان در دسترس نیستن.</string>
+    <string name="player_duration_badge">%1$s دقیقه</string>
     <string name="player_rating">%1$.1f (%2$d نفر)</string>
     <string name="player_rating_question">این قصه رو چقدر دوست داشتی؟</string>
     <string name="player_rating_submit">ثبت امتیاز</string>

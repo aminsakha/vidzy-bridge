@@ -245,7 +245,7 @@ private fun OtpScreen(
     }
 }
 
-@Preview(name = "کد تأیید", showBackground = true, widthDp = 360, heightDp = 760)
+@Preview(name = "کد تأیید", showBackground = true, widthDp = 360, heightDp = 998)
 @Composable
 private fun OtpScreenPreview(
     @PreviewParameter(OtpPreviewProvider::class) scenario: OtpPreviewScenario,

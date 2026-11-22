@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,9 +81,9 @@ internal fun LoginInformationCard() {
         )
         Spacer(Modifier.weight(1f))
         Image(
-            painter = painterResource(R.drawable.hands),
+            painter = painterResource(R.drawable.login_bottom_image),
             contentDescription = null,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.size(width = 310.dp, height = 115.dp),
             contentScale = ContentScale.Crop,
             alignment = Alignment.BottomCenter,
         )
