@@ -114,12 +114,12 @@ internal fun HomeHeader(
         verticalAlignment = Alignment.Bottom,
     ) {
         Image(
-            painterResource(R.drawable.home_feature_characters),
-            stringResource(R.string.home_feature_characters),
+            painterResource(R.drawable.challenge),
+            stringResource(R.string.home_feature_challenge),
             Modifier
                 .weight(1f)
-                .height(116.dp)
-                .width(168.dp)
+                .height(106.dp)
+                .width(148.dp)
                 .clickable(
                     role = Role.Button,
                     onClick = rememberParandeClickAfterPress(onChallengeListClick)
@@ -128,12 +128,12 @@ internal fun HomeHeader(
         )
 
         Image(
-            painterResource(R.drawable.home_feature_stories),
-            stringResource(R.string.interactive_stories_title),
+            painterResource(R.drawable.interactive_stories),
+            stringResource(R.string.home_feature_interactive_stories),
             Modifier
                 .weight(1f)
-                .height(111.dp)
-                .width(168.dp)
+                .height(106.dp)
+                .width(148.dp)
                 .clickable(
                     role = Role.Button,
                     onClick = rememberParandeClickAfterPress(onInteractiveStoriesClick),

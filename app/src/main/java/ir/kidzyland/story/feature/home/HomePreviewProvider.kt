@@ -2,6 +2,8 @@ package ir.kidzyland.story.feature.home
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import ir.kidzyland.core.ui.common.UiText
+import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.domain.models.story.StoryCharacter
 import ir.kidzyland.story.R
@@ -18,6 +20,22 @@ internal class HomePreviewProvider : PreviewParameterProvider<HomePreviewScenari
             state = HomeContract.State(
                 categories = previewHomeCategories,
                 characters = previewHomeCharacters,
+            ),
+        ),
+        HomePreviewScenario(
+            name = "خانه - با بنر",
+            state = HomeContract.State(
+                categories = previewHomeCategories,
+                characters = previewHomeCharacters,
+                banners = listOf(
+                    Banner(
+                        entityId = 1L,
+                        name = "چالش پرنده",
+                        type = BannerType.HomePage,
+                        imageUrl = "android.resource://ir.kidzyland.story/${R.drawable.challenge_detail_footer}",
+                        link = null,
+                    ),
+                ),
             ),
         ),
         HomePreviewScenario(
