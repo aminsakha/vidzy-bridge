@@ -173,7 +173,11 @@ private fun HomeBannerCarousel(
 
     Box(modifier) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                key = { page -> "${banners[page % banners.size].entityId}-$page" },
+            ) { page ->
                 val banner = banners[page % banners.size]
                 BannerImage(
                     imageUrl = banner.imageUrl,

@@ -124,7 +124,10 @@ private fun HomeCategoriesCard(state: HomeContract.State, onAction: (HomeContrac
                 }
             } else {
                 LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    itemsIndexed(state.categories, key = { _, category -> category.id }) { index, category ->
+                    itemsIndexed(
+                        state.categories,
+                        key = { index, category -> "${category.id}-$index" },
+                    ) { index, category ->
                         HomeCategoryCard(
                             category,
                             hasShadow = index == 0,

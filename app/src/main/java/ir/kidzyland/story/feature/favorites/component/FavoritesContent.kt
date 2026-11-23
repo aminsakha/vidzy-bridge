@@ -33,7 +33,7 @@ internal fun FavoritesContent(stories: LazyPagingItems<Story>, onAction: (Action
     ) {
         items(
             count = stories.itemCount,
-            key = { index -> "${stories.peek(index)?.id}-$index" },
+            key = { index -> "${stories.peek(index)?.entityId}-$index" },
         ) { index ->
             stories[index]?.let { story ->
                 FavoriteItemCard(

@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,7 +73,10 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                items(state.characters, key = StoryCharacter::entityId) { character ->
+                itemsIndexed(
+                    state.characters,
+                    key = { index, character -> "${character.entityId}-$index" },
+                ) { _, character ->
                     HomeCharacterCard(character, onClick = {
                         onAction(HomeContract.Action.CharacterClicked(character.entityId, character.name))
                     })

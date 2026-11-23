@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,7 +92,7 @@ internal fun InteractiveStoriesList(
                 )
             }
         }
-        items(stories, key = InteractiveStoryUiModel::id) { story ->
+        itemsIndexed(stories, key = { index, story -> "${story.id}-$index" }) { _, story ->
             InteractiveStoryCard(story, onClick = { onStoryClick(story.id) })
         }
     }
