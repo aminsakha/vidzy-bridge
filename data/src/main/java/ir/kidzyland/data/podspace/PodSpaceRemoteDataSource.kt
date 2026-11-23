@@ -32,14 +32,6 @@ class PodSpaceRemoteDataSource @Inject constructor(
     private val tokenRefresher: TokenRefresher,
     @ApplicationContext private val context: Context,
 ) {
-    fun uploadFileToPodSpace(file: File?, folderHash: String?): Flow<Result<PodSpaceUploadFile>> =
-        uploadFileToPodSpace(
-            file?.toURI()?.toString().orEmpty(),
-            folderHash,
-            Long.MAX_VALUE,
-            listOf("*/*")
-        )
-
     fun uploadFileToPodSpace(
         uriString: String,
         groupHash: String?,

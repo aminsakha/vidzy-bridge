@@ -51,11 +51,6 @@ fun ChallengeListScreenRoot(
     viewModel: ChallengeListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isFeatureEnabled = state.isFeatureEnabled ?: return
-    if (!isFeatureEnabled) {
-        FeatureUnavailableDialog(onBack = onNavigateBack)
-        return
-    }
     val challenges = viewModel.challenges.collectAsLazyPagingItems()
     val toastHost = LocalParandeToastHost.current
     val refresh = challenges.loadState.refresh
@@ -75,18 +70,22 @@ fun ChallengeListScreenRoot(
                 onOpenLink(effect.link)
         }
     }
-    ChallengeListScreen(
-        challenges = challenges,
-        state = state,
-        onRefresh = {
-            if (challenges.loadState.refresh !is LoadState.Loading) {
-                challenges.refresh()
-            }
-        },
-        onRetry = challenges::retry,
-        onAction = viewModel::onAction,
-        modifier = modifier,
-    )
+    if (state.isFeatureEnabled == false) {
+        FeatureUnavailableDialog(onBack = onNavigateBack)
+    } else {
+        ChallengeListScreen(
+            challenges = challenges,
+            state = state,
+            onRefresh = {
+                if (challenges.loadState.refresh !is LoadState.Loading) {
+                    challenges.refresh()
+                }
+            },
+            onRetry = challenges::retry,
+            onAction = viewModel::onAction,
+            modifier = modifier,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,6 +101,7 @@ private fun ChallengeListScreen(
     val refresh = challenges.loadState.refresh
     val isRefreshing = refresh is LoadState.Loading && challenges.itemCount > 0
     val contentState = when {
+        state.isFeatureEnabled == null -> ChallengeListContract.ContentState.Loading
         challenges.itemCount > 0 -> ChallengeListContract.ContentState.Content
         refresh is LoadState.Error -> ChallengeListContract.ContentState.Error
         refresh is LoadState.Loading || !challenges.loadState.append.endOfPaginationReached -> ChallengeListContract.ContentState.Loading

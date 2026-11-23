@@ -55,13 +55,10 @@ fun ChallengeDetailScreenRoot(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isFeatureEnabled = state.isFeatureEnabled ?: return
-    if (!isFeatureEnabled) {
-        FeatureUnavailableDialog(onBack = onNavigateBack)
-        return
-    }
-    LaunchedEffect(participationConfirmed, state.isLoading, state.detail != null) {
-        if (participationConfirmed && !state.isLoading && state.detail != null) {
+    val canConsumeParticipation =
+        state.isFeatureEnabled == true && !state.isLoading && state.detail != null
+    LaunchedEffect(participationConfirmed, canConsumeParticipation) {
+        if (participationConfirmed && canConsumeParticipation) {
             viewModel.onAction(ChallengeDetailContract.Action.ParticipationConfirmed)
             onParticipationConsumed()
         }
@@ -76,7 +73,11 @@ fun ChallengeDetailScreenRoot(
             is ChallengeDetailContract.Effect.OpenWinners -> runCatching { uriHandler.openUri(effect.url) }
         }
     }
-    ChallengeDetailScreen(state, viewModel::onAction, modifier)
+    if (state.isFeatureEnabled == false) {
+        FeatureUnavailableDialog(onBack = onNavigateBack)
+    } else {
+        ChallengeDetailScreen(state, viewModel::onAction, modifier)
+    }
 }
 
 @Composable
@@ -89,7 +90,7 @@ private fun ChallengeDetailScreen(
     BoxWithConstraints(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceDim)) {
         val viewportHeight = maxHeight
         Crossfade(
-            targetState = state.isLoading to (state.errorMessage != null),
+            targetState = (state.isFeatureEnabled == null || state.isLoading) to (state.errorMessage != null),
             modifier = Modifier.fillMaxSize(),
             label = "ChallengeDetailState",
         ) { (isLoading, hasError) ->

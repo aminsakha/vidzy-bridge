@@ -14,12 +14,12 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import ir.kidzyland.core.ui.components.story.StoriesContent
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categorystories.component.StoriesContent
-import ir.kidzyland.story.feature.categorystories.component.StoriesGrid
+import ir.kidzyland.story.component.StoriesGrid
 import ir.kidzyland.story.feature.characterstories.component.CharacterStoriesEmpty
 import kotlinx.coroutines.flow.flowOf
 
@@ -72,6 +72,7 @@ private fun CharacterStoriesScreen(
         onRetryClick = onPagingRetry,
         onBackClick = { onAction(CharacterStoriesContract.Action.BackClicked) },
         modifier = modifier,
+        backIcon = R.drawable.ic_login_back,
     ) {
         if (stories.itemCount == 0) CharacterStoriesEmpty()
         else StoriesGrid(

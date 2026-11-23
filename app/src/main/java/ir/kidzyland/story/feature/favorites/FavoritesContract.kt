@@ -5,16 +5,12 @@ import ir.kidzyland.domain.models.story.Story
 
 object FavoritesContract {
     data class State(
-        val stories: List<Story> = emptyList(),
-        val isLoading: Boolean = false,
-        val hasError: Boolean = false,
+        val hasProfile: Boolean? = null,
         val pendingDeleteStory: Story? = null,
     )
 
     sealed interface Action {
         data object BackClicked : Action
-
-        data object RetryClicked : Action
 
         data class PlayClicked(val storyId: Long) : Action
 

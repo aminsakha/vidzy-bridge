@@ -30,12 +30,14 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.dialog.ParandeConfirmationDialog
 import ir.kidzyland.core.ui.components.dialog.ParandeLoginRequiredDialog
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
+import ir.kidzyland.core.ui.components.loading.ParandeFullScreenLoading
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
@@ -45,7 +47,6 @@ import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categorystories.component.CategoryStoriesLoading
 import ir.kidzyland.story.feature.player.component.PlayerDetailsCard
 import ir.kidzyland.story.feature.player.component.PlayerFullscreenWindow
 import ir.kidzyland.story.feature.player.component.PlayerGallery
@@ -81,8 +82,11 @@ fun PlayerScreenRoot(
     }
     val context = LocalContext.current
     val toastHost = LocalParandeToastHost.current
-    CollectSideEffect(viewModel.playbackEvents, minActiveState = Lifecycle.State.RESUMED) { event ->
-        viewModel.onPlaybackEvent(event)
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        viewModel.onAction(PlayerContract.Action.ScreenPaused)
+    }
+    CollectSideEffect(viewModel.playbackErrors, minActiveState = Lifecycle.State.RESUMED) { message ->
+        toastHost.show(message, ParandeTopToastType.Error)
     }
     CollectSideEffect(viewModel.sideEffect, minActiveState = Lifecycle.State.RESUMED) { effect ->
         when (effect) {
@@ -145,7 +149,7 @@ private fun PlayerScreen(
             label = "PlayerContentState",
         ) { (isLoading, hasError) ->
             when {
-                isLoading -> CategoryStoriesLoading()
+                isLoading -> ParandeFullScreenLoading()
                 hasError ->
                     Box(Modifier.fillMaxSize().statusBarsPadding()) {
                         ParandeFullScreenError(

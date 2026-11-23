@@ -32,6 +32,7 @@ object PlayerContract {
     )
 
     sealed interface Action {
+        data object ScreenPaused : Action
         data object RetryClicked : Action
         data object SuggestedStoriesRetryClicked : Action
         data class StoryClicked(val storyId: Long) : Action

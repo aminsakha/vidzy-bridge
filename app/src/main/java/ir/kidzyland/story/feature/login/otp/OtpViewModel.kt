@@ -60,7 +60,8 @@ constructor(
             return
         }
 
-        if (uiState.value.phoneNumber == action.phoneNumber && uiState.value.remainingSeconds > 0) {
+        val state = uiState.value
+        if (state.phoneNumber == action.phoneNumber && state.isSessionInitialized) {
             return
         }
 

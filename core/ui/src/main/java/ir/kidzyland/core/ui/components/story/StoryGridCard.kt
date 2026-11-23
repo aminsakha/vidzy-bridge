@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.categorystories.component
+package ir.kidzyland.core.ui.components.story
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
@@ -39,7 +39,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
-internal fun StoryGridCard(
+fun StoryGridCard(
     title: String,
     imageUrl: String?,
     rate: Float,

@@ -42,11 +42,6 @@ fun InteractiveStoriesScreenRoot(
     viewModel: InteractiveStoriesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isFeatureEnabled = state.isFeatureEnabled ?: return
-    if (!isFeatureEnabled) {
-        FeatureUnavailableDialog(onBack = onNavigateBack)
-        return
-    }
     val toastHost = LocalParandeToastHost.current
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
@@ -58,7 +53,11 @@ fun InteractiveStoriesScreenRoot(
                 onOpenLink(effect.link)
         }
     }
-    InteractiveStoriesScreen(state, viewModel::onAction, modifier)
+    if (state.isFeatureEnabled == false) {
+        FeatureUnavailableDialog(onBack = onNavigateBack)
+    } else {
+        InteractiveStoriesScreen(state, viewModel::onAction, modifier)
+    }
 }
 
 @Composable
@@ -67,16 +66,17 @@ private fun InteractiveStoriesScreen(
     onAction: (InteractiveStoriesContract.Action) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isLoading = state.isFeatureEnabled == null || state.isLoading
     Column(modifier.fillMaxSize().background(ParandeTheme.colors.surfaceDim)) {
         ParandeTopBar(
-            isLoading = state.isLoading,
+            isLoading = isLoading,
             title = stringResource(R.string.interactive_stories_title),
             actionOneIcon = R.drawable.ic_login_back,
             onActionOneClick = rememberParandeClickAfterPress({ onAction(InteractiveStoriesContract.Action.BackClicked) }),
             modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp),
         )
         Crossfade(
-            targetState = state.isLoading to state.errorMessage,
+            targetState = isLoading to state.errorMessage,
             modifier = Modifier.weight(1f),
             label = "InteractiveStoriesState",
         ) { (isLoading, errorMessage) ->

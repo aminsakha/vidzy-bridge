@@ -1,4 +1,4 @@
-package ir.kidzyland.story.feature.categorystories.component
+package ir.kidzyland.story.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +22,7 @@ import androidx.paging.compose.LazyPagingItems
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
+import ir.kidzyland.core.ui.components.story.StoryGridCard
 import ir.kidzyland.domain.models.story.CategoryStory
 import ir.kidzyland.story.R
 

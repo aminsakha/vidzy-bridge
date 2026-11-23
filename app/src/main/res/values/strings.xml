@@ -199,7 +199,6 @@
     <string name="downloads_untitled">قصه</string>
     <string name="downloads_queued">در صف دانلود</string>
     <string name="downloads_paused">متوقف شده</string>
-    <string name="downloads_removing">در حال پاک کردن…</string>
     <string name="downloads_item_failed">مشکلی پیش اومده! لطفاً دوباره امتحان کن.</string>
     <string name="downloads_refresh_failed">بارگذاری دوباره دانلودها</string>
     <string name="downloads_delete">پاک کردن قصه</string>

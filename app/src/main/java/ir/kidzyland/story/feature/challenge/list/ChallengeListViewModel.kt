@@ -10,6 +10,7 @@ import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.domain.usecases.challenge.GetAllChallengesUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -22,7 +23,11 @@ class ChallengeListViewModel @Inject constructor(
 ) : MviViewModel<ChallengeListContract.State, ChallengeListContract.Action, ChallengeListContract.Effect>(
     ChallengeListContract.State(isFeatureEnabled = null),
 ) {
-    val challenges = flow { emitAll(getAllChallenges(pageSize = 15)) }.cachedIn(viewModelScope)
+    val challenges = flow {
+        if (uiState.first { it.isFeatureEnabled != null }.isFeatureEnabled == true) {
+            emitAll(getAllChallenges(pageSize = 15))
+        }
+    }.cachedIn(viewModelScope)
 
     init {
         viewModelScope.launch {

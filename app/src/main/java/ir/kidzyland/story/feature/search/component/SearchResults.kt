@@ -21,8 +21,8 @@ import androidx.paging.compose.LazyPagingItems
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
+import ir.kidzyland.core.ui.components.story.StoryGridCard
 import ir.kidzyland.story.R
-import ir.kidzyland.story.feature.categorystories.component.StoryGridCard
 import ir.kidzyland.story.feature.search.model.SearchStoryUiModel
 import ir.kidzyland.core.ui.R as CoreUiR
 

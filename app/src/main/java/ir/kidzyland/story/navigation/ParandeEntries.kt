@@ -142,7 +142,7 @@ internal fun parandeEntryProvider(
     }
     entry<FavoritesRoute> {
         FavoritesScreenRoot(
-            onNavigateBack = { backStack.removeLastOrNull() },
+            onNavigateBack = { backStack.popFrom(FavoritesRoute) },
             onNavigateToPlayer = { storyId ->
                 backStack.pushFrom(FavoritesRoute, PlayerRoute(storyId))
             },
@@ -183,13 +183,13 @@ internal fun parandeEntryProvider(
     entry<AboutUsRoute> {
         InfoScreenRoot(
             pageType = InfoPageType.AboutUs,
-            onNavigateBack = { backStack.removeLastOrNull() },
+            onNavigateBack = { backStack.popFrom(AboutUsRoute) },
         )
     }
     entry<PrivacyPolicyRoute> {
         InfoScreenRoot(
             pageType = InfoPageType.PrivacyPolicy,
-            onNavigateBack = { backStack.removeLastOrNull() },
+            onNavigateBack = { backStack.popFrom(PrivacyPolicyRoute) },
         )
     }
     entry<AllCategoriesRoute>(

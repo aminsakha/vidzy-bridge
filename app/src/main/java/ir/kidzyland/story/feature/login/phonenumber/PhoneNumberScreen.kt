@@ -1,8 +1,11 @@
 package ir.kidzyland.story.feature.login.phonenumber
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,6 +30,7 @@ import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.dialog.FeatureUnavailableDialog
+import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.textfield.ParandeTextField
 import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
 import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
@@ -49,15 +53,12 @@ fun PhoneNumberScreenRoot(
     viewModel: PhoneNumberViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isLoginEnabled = state.isLoginEnabled ?: return
-    if (!isLoginEnabled) {
-        FeatureUnavailableDialog(onBack = onNavigateBack)
-        return
-    }
     val toastHost = LocalParandeToastHost.current
 
-    LaunchedEffect(Unit) {
-        viewModel.onAction(PhoneNumberContract.Action.InitialDataRequested)
+    LaunchedEffect(state.isLoginEnabled) {
+        if (state.isLoginEnabled == true) {
+            viewModel.onAction(PhoneNumberContract.Action.InitialDataRequested)
+        }
     }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
@@ -73,11 +74,16 @@ fun PhoneNumberScreenRoot(
         }
     }
 
-    PhoneNumberScreen(
-        state = state,
-        onAction = viewModel::onAction,
-        modifier = modifier,
-    )
+    when (state.isLoginEnabled) {
+        null -> Box(
+            modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
+            contentAlignment = Alignment.Center,
+        ) {
+            ParandeLoadingIndicator()
+        }
+        false -> FeatureUnavailableDialog(onBack = onNavigateBack)
+        true -> PhoneNumberScreen(state, viewModel::onAction, modifier)
+    }
 }
 
 @Composable

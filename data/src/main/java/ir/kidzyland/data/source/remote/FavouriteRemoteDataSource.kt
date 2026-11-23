@@ -3,11 +3,13 @@ package ir.kidzyland.data.source.remote
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.FavoriteApiService
+import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.response.story.toDomain
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.data.source.paging.OffsetPagingSource
 import ir.kidzyland.data.util.mapEntitiesAllowEmpty
 import ir.kidzyland.data.util.mapSuccessOrError
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.story.Story
 import javax.inject.Inject
@@ -40,12 +42,15 @@ constructor(private val favoriteApiService: FavoriteApiService) {
             pagingSourceFactory = {
                 OffsetPagingSource(
                     loadPage = { offset, pageSize ->
-                        favoriteApiService
-                            .getMyFavoriteStories(offset = offset, pageSize = pageSize)
-                            .mapEntitiesAllowEmpty(
+                        val response = favoriteApiService.getMyFavoriteStories(offset = offset, pageSize = pageSize)
+                        if (response is NetworkResponse.Success && response.body.hasError) {
+                            Result.Error(Error.ServerError(response.body.message))
+                        } else {
+                            response.mapEntitiesAllowEmpty(
                                 getList = { response -> response.result },
-                                mapItem = { story -> story.toDomain() },
+                                mapItem = { story -> story.toDomain(RuntimeConfig.env.imageBaseUrl) },
                             )
+                        }
                     }
                 )
             },

@@ -34,8 +34,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -58,10 +59,8 @@ constructor(
     MviViewModel<PlayerContract.State, PlayerContract.Action, PlayerContract.Effect>(
         initialUiState = PlayerContract.State()
     ) {
-    val playbackEvents =
-        playbackController.events
-            .filter { it.storyId == null || it.storyId == storyId }
-            .onCompletion { playAfterRegistration = false }
+    private val playbackErrorChannel = Channel<UiText>(Channel.BUFFERED)
+    val playbackErrors = playbackErrorChannel.receiveAsFlow()
 
     private var story: Story? = null
     private var hasRemoteStory = false
@@ -78,6 +77,11 @@ constructor(
     private var ratingPromptHandled = false
 
     init {
+        viewModelScope.launch {
+            playbackController.events
+                .filter { it.storyId == null || it.storyId == storyId }
+                .collect(::onPlaybackEvent)
+        }
         viewModelScope.launch {
             playbackController.state.collect {
                 updatePlaybackState(it)
@@ -96,6 +100,7 @@ constructor(
 
     override fun onAction(action: PlayerContract.Action) {
         when (action) {
+            PlayerContract.Action.ScreenPaused -> playAfterRegistration = false
             PlayerContract.Action.RetryClicked -> if (!uiState.value.isGalleryLoading) loadStory()
 
             PlayerContract.Action.SuggestedStoriesRetryClicked ->
@@ -153,7 +158,7 @@ constructor(
         }
     }
 
-    fun onPlaybackEvent(event: StoryPlaybackController.Event) {
+    private suspend fun onPlaybackEvent(event: StoryPlaybackController.Event) {
         when (event) {
             is StoryPlaybackController.Event.Completed -> {
                 if (
@@ -170,7 +175,7 @@ constructor(
                 updateUiState {
                     copy(playWhenReady = false, isBuffering = false, showRatingDialog = false)
                 }
-                emitSideEffect(PlayerContract.Effect.ShowMessage(Error.Unknown.toUiText()))
+                playbackErrorChannel.send(Error.Unknown.toUiText())
             }
         }
     }
