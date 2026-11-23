@@ -27,6 +27,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -40,6 +43,8 @@ import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavBar
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
+import ir.kidzyland.core.ui.components.dialog.TreasuryComingSoonDialog
+import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
@@ -55,6 +60,7 @@ fun ParandeNavigation(
     val homeBackStack = rememberNavBackStack(HomeRoute)
     val profileBackStack = rememberNavBackStack(ProfileRoute)
     var isProfileSelected by rememberSaveable { mutableStateOf(false) }
+    var showTreasuryDialog by rememberSaveable { mutableStateOf(false) }
     val backStack = if (isProfileSelected) profileBackStack else homeBackStack
     val currentRoute = backStack.lastOrNull()
     SideEffect { CrashReportContext.recordScreen(currentRoute.crashScreenName()) }
@@ -76,6 +82,7 @@ fun ParandeNavigation(
             null -> Unit
             is ParandeLinkRouter.Target.Browser -> runCatching { uriHandler.openUri(target.url) }
             is ParandeLinkRouter.Target.Destination -> {
+                showTreasuryDialog = false
                 val route = target.route
                 val isProfileDestination =
                     route == ProfileRoute || route == FavoritesRoute || route == DownloadsRoute
@@ -100,7 +107,12 @@ fun ParandeNavigation(
     }
 
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.condition(showTreasuryDialog) {
+            drawWithContent {
+                drawContent()
+                drawRect(Color.White.copy(alpha = 0.4f))
+            }.blur(3.dp)
+        },
         containerColor = ParandeTheme.colors.surfaceBackground,
         contentWindowInsets = when (currentRoute) {
             is PlayerRoute, is InteractiveStoryWebRoute -> WindowInsets(0, 0, 0, 0)
@@ -182,12 +194,14 @@ fun ParandeNavigation(
                         selectedItem = if (isProfileSelected) ParandeBottomNavItem.Profile else ParandeBottomNavItem.Home,
                         onHomeClick = { isProfileSelected = false },
                         onProfileClick = { isProfileSelected = true },
-                        onGardenClick = null,
-                        onMarketClick = null,
+                        onTreasuryClick = { showTreasuryDialog = true },
                     )
                 }
             }
         }
+    }
+    if (showTreasuryDialog) {
+        TreasuryComingSoonDialog(onDismiss = { showTreasuryDialog = false })
     }
     NotificationPermissionPrompt(
         preferences = preferences,

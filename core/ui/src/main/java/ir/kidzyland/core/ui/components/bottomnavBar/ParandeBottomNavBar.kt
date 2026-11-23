@@ -19,13 +19,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,7 +38,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -47,7 +47,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -65,8 +64,7 @@ enum class ParandeBottomNavItem(
 ) {
     Home(R.drawable.ic_parande_nav_home, "خانه"),
     Profile(R.drawable.ic_parande_nav_profile, "پروفایل"),
-    Garden(R.drawable.ic_parande_nav_garden, "باغچه"),
-    Market(R.drawable.ic_parande_nav_market, "بازار"),
+    Treasury(R.drawable.ic_parande_nav_treasury, "گنجینه"),
 }
 
 @Composable
@@ -74,8 +72,7 @@ fun ParandeBottomNavBar(
     selectedItem: ParandeBottomNavItem,
     onHomeClick: (() -> Unit)?,
     onProfileClick: (() -> Unit)?,
-    onGardenClick: (() -> Unit)?,
-    onMarketClick: (() -> Unit)?,
+    onTreasuryClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(10.dp)
@@ -88,8 +85,9 @@ fun ParandeBottomNavBar(
     Box(
         modifier =
             modifier
-                .height(48.dp)
-                .fillMaxWidth().padding(horizontal = 10.dp),
+                .widthIn(max = 312.dp)
+                .fillMaxWidth()
+                .height(48.dp),
     ) {
         ParandeButtonContainer(
             modifier = Modifier.matchParentSize(),
@@ -105,6 +103,7 @@ fun ParandeBottomNavBar(
                     .padding(horizontal = 8.dp)
                     .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally),
         ) {
             ParandeBottomNavBarItem(
                 item = ParandeBottomNavItem.Home,
@@ -117,29 +116,22 @@ fun ParandeBottomNavBar(
                 onClick = onProfileClick,
             )
             ParandeBottomNavBarItem(
-                item = ParandeBottomNavItem.Garden,
-                selected = selectedItem == ParandeBottomNavItem.Garden,
-                onClick = onGardenClick,
-            )
-            ParandeBottomNavBarItem(
-                item = ParandeBottomNavItem.Market,
-                selected = selectedItem == ParandeBottomNavItem.Market,
-                onClick = onMarketClick,
+                item = ParandeBottomNavItem.Treasury,
+                selected = false,
+                onClick = onTreasuryClick,
             )
         }
     }
 }
 
 @Composable
-private fun RowScope.ParandeBottomNavBarItem(
+private fun ParandeBottomNavBarItem(
     item: ParandeBottomNavItem,
     selected: Boolean,
     onClick: (() -> Unit)?,
 ) {
     Box(
         modifier = Modifier
-            .weight(1f)
-            .clip(RoundedCornerShape(8.dp))
             .selectable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -179,15 +171,17 @@ private fun ParandeBottomNavItemContent(
                 .drawBehind {
                     val progress = selectionProgress
                     val height = (32 + 8 * progress).dp.toPx()
-                    val horizontalInset = 8.dp.toPx() * (1 - progress)
                     drawRoundRect(
                         color = containerColor.copy(alpha = progress.coerceIn(0f, 1f)),
-                        topLeft = Offset(horizontalInset, (size.height - height) / 2),
-                        size = Size((size.width - 2 * horizontalInset).coerceAtLeast(0f), height),
+                        topLeft = Offset(0f, (size.height - height) / 2),
+                        size = Size(size.width, height),
                         cornerRadius = CornerRadius((6 + 2 * progress).dp.toPx()),
                     )
                 }
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(
+                    horizontal = 8.dp * selectionProgress.coerceIn(0f, 1f),
+                    vertical = 4.dp,
+                ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ParandeBottomNavIcon(item = item)
@@ -224,6 +218,17 @@ private fun ParandeBottomNavItemContent(
 
 @Composable
 private fun ParandeBottomNavIcon(item: ParandeBottomNavItem) {
+    if (item == ParandeBottomNavItem.Treasury) {
+        Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+            Image(
+                painter = painterResource(item.icon),
+                contentDescription = null,
+                modifier = Modifier.requiredSize(33.dp, 33.5.dp),
+            )
+        }
+        return
+    }
+
     val shape = RoundedCornerShape(6.dp)
 
     Box(
@@ -273,8 +278,7 @@ private fun ParandeBottomNavBarPreview() {
                 selectedItem = selectedItem,
                 onHomeClick = { selectedItem = ParandeBottomNavItem.Home },
                 onProfileClick = { selectedItem = ParandeBottomNavItem.Profile },
-                onGardenClick = null,
-                onMarketClick = null,
+                onTreasuryClick = {},
             )
         }
     }
