@@ -29,6 +29,7 @@ class MainViewModel @Inject constructor(
     fun initialize() {
         if (initialized) return
         initialized = true
+        viewModelScope.launch { getBanners() }
         viewModelScope.launch {
             try {
                 val config = getRemoteConfig(BuildConfig.VERSION_CODE)
@@ -36,7 +37,6 @@ class MainViewModel @Inject constructor(
                     isAppAccessEnabled = config.data.appAccessEnable
                     appUpdate = config.data.takeIf { it.updateUrl(BuildConfig.FLAVOR) != null }
                 }
-                if (isAppAccessEnabled && appUpdate?.isForceUpdate != true) getBanners()
             } finally {
                 isInitializing = false
             }

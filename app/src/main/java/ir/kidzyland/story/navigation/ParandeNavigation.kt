@@ -55,6 +55,7 @@ fun ParandeNavigation(
     preferences: StoryPreferences,
     pendingLink: String?,
     onLinkHandled: (String) -> Unit,
+    canPromptForNotifications: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val homeBackStack = rememberNavBackStack(HomeRoute)
@@ -205,7 +206,7 @@ fun ParandeNavigation(
     }
     NotificationPermissionPrompt(
         preferences = preferences,
-        isHomeVisible = currentRoute is HomeRoute,
+        isHomeVisible = canPromptForNotifications && currentRoute is HomeRoute,
     )
 }
 
