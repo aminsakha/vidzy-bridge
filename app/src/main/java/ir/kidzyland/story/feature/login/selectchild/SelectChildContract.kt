@@ -8,7 +8,6 @@ object SelectChildContract {
         val authorizedChildren: List<AuthorizedChildUiModel> = emptyList(),
         val selectedChildSsoId: Long? = null,
         val isLoading: Boolean = false,
-        val errorMessage: UiText? = null,
         val canSubmit: Boolean = false,
     )
 

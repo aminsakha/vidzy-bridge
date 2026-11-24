@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
@@ -68,7 +68,6 @@ fun SelectChildScreenRoot(
     SelectChildScreen(state = state, onAction = viewModel::onAction, modifier = modifier)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SelectChildScreen(
     state: SelectChildContract.State,
@@ -76,12 +75,7 @@ private fun SelectChildScreen(
     modifier: Modifier = Modifier,
 ) {
     val rowCount = (state.authorizedChildren.size + 2) / 3
-    val cardHeight =
-        when {
-            rowCount > 1 -> 375.dp
-            state.errorMessage != null -> 275.dp
-            else -> 251.dp
-        }
+    val cardHeight = if (rowCount > 1) 375.dp else 251.dp
 
     LoginScreenScaffold(
         modifier = modifier,
@@ -92,7 +86,7 @@ private fun SelectChildScreen(
             onAction(SelectChildContract.Action.PrivacyPolicyClicked)
         },
     ) {
-        LoginCard(modifier = Modifier.height(cardHeight)) {
+        LoginCard(modifier = Modifier.heightIn(min = cardHeight)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -133,18 +127,6 @@ private fun SelectChildScreen(
                     enabled = state.canSubmit || state.isLoading,
                     loading = state.isLoading,
                 )
-                state.errorMessage?.let { errorMessage ->
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = errorMessage.asString(),
-                        modifier = Modifier.width(215.dp),
-                        style = ParandeTheme.typography.overlineSmall,
-                        color = ParandeTheme.colors.error,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
             }
         }
     }

@@ -44,8 +44,6 @@
     <string name="categories_retry">امتحان دوباره</string>
     <string name="category_stories_all">همه</string>
     <string name="player_suggested_stories_title">قصه‌های پیشنهادی</string>
-    <string name="player_suggested_stories_error">قصه‌های پیشنهادی الان در دسترس نیستن.</string>
-    <string name="player_suggested_stories_retry">دوباره تلاش کن</string>
     <string name="search_hint">جستجوی قصه</string>
     <string name="search_action">جستجو</string>
     <string name="search_voice_action">جستجوی صوتی</string>

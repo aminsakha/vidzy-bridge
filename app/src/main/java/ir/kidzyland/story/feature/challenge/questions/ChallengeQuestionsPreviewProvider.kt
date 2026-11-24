@@ -368,7 +368,7 @@ private fun fileQuestionScenarios(): Sequence<ChallengeQuestionsPreviewScenario>
         ChallengeQuestionsPreviewScenario("لغو بارگذاری", initial.copy(answers = mapOf(8L to file.copy(status = AnswerDraft.UploadStatus.Cancelled)))),
         ChallengeQuestionsPreviewScenario("فایل ناخوانا", initial.copy(answers = mapOf(8L to error.copy(error = UiText.StringResource(R.string.challenge_file_unreadable))))),
         ChallengeQuestionsPreviewScenario("در حال ارسال پاسخ", uploaded.copy(isSubmitting = true)),
-        ChallengeQuestionsPreviewScenario("خطای ارسال ـ فایل حفظ‌شده", uploaded.copy(submissionError = UiText.StringResource(R.string.error_no_network)), toastMessage = UiText.StringResource(R.string.error_no_network)),
+        ChallengeQuestionsPreviewScenario("خطای ارسال ـ فایل حفظ‌شده", uploaded, toastMessage = UiText.StringResource(R.string.error_no_network)),
         ChallengeQuestionsPreviewScenario("تأیید خروج", uploaded.copy(showExitConfirmation = true)),
         ChallengeQuestionsPreviewScenario("سوال فایل در میان سوال‌ها", initial.copy(questions = listOf(question.copy(id = 7), question, question.copy(id = 9)), currentQuestionIndex = 1)),
         ChallengeQuestionsPreviewScenario("سند", initial.copy(questions = listOf(question.copy(fileType = "DOCUMENT", title = "یه پایان تازه برای قصه بنویس و فایلش رو برامون بفرست.")))),

@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -219,7 +219,7 @@ private fun ProfileUserRow(user: User, modifier: Modifier = Modifier, showAge: B
 internal fun ProfileDialogs(state: State, onAction: (Action) -> Unit) {
     val confirmation = state.confirmation ?: return
     ParandeConfirmationDialog(
-        modifier = if (confirmation == Confirmation.Logout) Modifier.height(224.dp) else Modifier,
+        modifier = if (confirmation == Confirmation.Logout) Modifier.heightIn(min = 224.dp) else Modifier,
         title = when (confirmation) {
             is Confirmation.Download -> stringResource(R.string.downloads_delete_confirmation)
             is Confirmation.Favorite -> stringResource(R.string.favorites_remove_confirmation_title)

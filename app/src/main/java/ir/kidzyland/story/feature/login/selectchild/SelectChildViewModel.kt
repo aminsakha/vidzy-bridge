@@ -60,7 +60,6 @@ constructor(
                 authorizedChildren = authorizedChildren,
                 selectedChildSsoId = selectedChildSsoId,
                 isLoading = false,
-                errorMessage = null,
                 canSubmit = selectedChildSsoId != null,
             )
         }
@@ -73,7 +72,7 @@ constructor(
 
         sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
         updateUiState {
-            copy(selectedChildSsoId = ssoId, errorMessage = null, canSubmit = true)
+            copy(selectedChildSsoId = ssoId, canSubmit = true)
         }
     }
 
@@ -85,13 +84,10 @@ constructor(
                 it.ssoId == currentState.selectedChildSsoId
             } ?: return
 
-        updateUiState { copy(isLoading = true, errorMessage = null, canSubmit = false) }
+        updateUiState { copy(isLoading = true, canSubmit = false) }
         viewModelScope.launch {
             val installationId = firebaseInstallationIdProvider.getInstallationId().orEmpty()
-            when (
-                val result =
-                    loginAuthorizedChildUseCase(selectedChild.ssoId, installationId)
-            ) {
+            when (val result = loginAuthorizedChildUseCase(selectedChild.ssoId, installationId)) {
                 is Result.Success -> {
                     sendLoginResultEvent(isSuccess = true)
                     updateUiState { copy(isLoading = false, canSubmit = true) }
@@ -103,11 +99,8 @@ constructor(
                         isSuccess = false,
                         errorMessage = result.error.analyticsName(),
                     )
-                    val message = result.error.toUiText()
-                    updateUiState {
-                        copy(isLoading = false, errorMessage = message, canSubmit = true)
-                    }
-                    emitSideEffect(SelectChildContract.Effect.ShowMessage(message))
+                    updateUiState { copy(isLoading = false, canSubmit = true) }
+                    emitSideEffect(SelectChildContract.Effect.ShowMessage(result.error.toUiText()))
                 }
             }
         }

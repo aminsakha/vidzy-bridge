@@ -1,5 +1,8 @@
 package ir.kidzyland.core.ui.components.dialog
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +32,7 @@ fun ParandeConfirmationDialog(
 ) {
     ParandeDialog(onDismissRequest = onDismissRequest, modifier = modifier, dismissible = dismissible) {
         Column(
-            Modifier.padding(24.dp),
+            Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (message == null) 32.dp else 24.dp),
         ) {

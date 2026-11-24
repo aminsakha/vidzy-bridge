@@ -20,7 +20,6 @@ object ChallengeQuestionsContract {
         val showExitConfirmation: Boolean = false,
         val showSubmitConfirmation: Boolean = false,
         val isSubmitting: Boolean = false,
-        val submissionError: UiText? = null,
     ) {
         val currentQuestion: ChallengeQuestionUiModel?
             get() = questions.getOrNull(currentQuestionIndex)

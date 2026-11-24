@@ -259,17 +259,6 @@ internal fun ChallengeQuestionContent(
             if (state.currentQuestionIndex == state.questions.lastIndex &&
                 !(state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE)) {
                 Spacer(Modifier.height(16.dp))
-                state.submissionError?.let {
-                    Text(
-                        it.asString(),
-                        modifier = Modifier.condition(state.currentQuestion?.type == QuestionType.FILE) {
-                            padding(horizontal = 24.dp)
-                        },
-                        style = ParandeTheme.typography.bodySmall,
-                        color = ParandeTheme.colors.error,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                }
                 ParandeButton(
                     text = stringResource(
                         if (state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE)

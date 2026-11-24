@@ -1,7 +1,6 @@
 package ir.kidzyland.story.feature.login.selectchild
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.story.feature.login.selectchild.component.previewChildren
 
 internal data class SelectChildPreviewScenario(
@@ -25,15 +24,6 @@ internal class SelectChildPreviewProvider : PreviewParameterProvider<SelectChild
                 authorizedChildren = previewChildren.take(2),
                 selectedChildSsoId = 2,
                 isLoading = true,
-            ),
-        ),
-        SelectChildPreviewScenario(
-            name = "انتخاب کودک - خطا",
-            state = SelectChildContract.State(
-                authorizedChildren = previewChildren.take(2),
-                selectedChildSsoId = 2,
-                errorMessage = UiText.DynamicString("اینترنت رو چک کن"),
-                canSubmit = true,
             ),
         ),
     )

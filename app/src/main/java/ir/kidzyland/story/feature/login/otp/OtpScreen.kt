@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
@@ -147,7 +148,7 @@ private fun OtpScreen(
         onAboutUsClick = { onAction(OtpContract.Action.AboutUsClicked) },
         onPrivacyPolicyClick = { onAction(OtpContract.Action.PrivacyPolicyClicked) },
     ) {
-        LoginCard(modifier = Modifier.animateContentSize().height(cardHeight)) {
+        LoginCard(modifier = Modifier.animateContentSize().heightIn(min = cardHeight)) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 49.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -210,6 +211,7 @@ private fun OtpScreen(
                             ) {
                                 Text(
                                     text = stringResource(R.string.login_otp_not_received),
+                                    modifier = Modifier.weight(1f, fill = false),
                                     style = ParandeTheme.typography.overlineSmall,
                                     color = ParandeTheme.colors.textOnSurface,
                                 )

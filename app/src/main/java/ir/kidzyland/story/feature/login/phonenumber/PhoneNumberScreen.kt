@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
@@ -104,7 +105,7 @@ private fun PhoneNumberScreen(
         LoginCard(
             modifier =
                 Modifier.animateContentSize()
-                    .height(if (state.hasValidationError) 214.dp else 195.dp)
+                    .heightIn(min = if (state.hasValidationError) 214.dp else 195.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 49.dp, vertical = 24.dp),

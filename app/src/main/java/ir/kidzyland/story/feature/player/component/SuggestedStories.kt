@@ -37,10 +37,10 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
-import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.error.ParandeSectionError
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -80,25 +80,9 @@ internal fun SuggestedStories(
                 ) {
                     ParandeLoadingIndicator(modifier = Modifier.size(48.dp), showContainer = true)
                 }
-                SuggestedStoriesContentState.Error -> Column(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        text = state.errorMessage?.asString()
-                            ?: stringResource(R.string.player_suggested_stories_error),
-                        style = ParandeTheme.typography.bodyMedium,
-                        color = ParandeTheme.colors.textOnSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    ParandeButton(
-                        text = stringResource(R.string.player_suggested_stories_retry),
-                        onClick = { onAction(PlayerContract.Action.SuggestedStoriesRetryClicked) },
-                        size = ParandeButtonSize.Small,
-                    )
-                }
+                SuggestedStoriesContentState.Error -> ParandeSectionError(
+                    onRetryClick = { onAction(PlayerContract.Action.SuggestedStoriesRetryClicked) },
+                )
                 SuggestedStoriesContentState.Content -> Column(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),

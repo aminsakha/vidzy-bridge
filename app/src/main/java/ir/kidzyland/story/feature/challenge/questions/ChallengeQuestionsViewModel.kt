@@ -70,8 +70,7 @@ constructor(
                 updateUiState {
                     copy(
                         answers = answers - questionId,
-                        validationError = null,
-                        submissionError = null
+                        validationError = null
                     )
                 }
                 saveAnswers()
@@ -361,7 +360,6 @@ constructor(
                     status = AnswerDraft.UploadStatus.Loading
                 )),
                 validationError = if (currentQuestion?.id == questionId) null else validationError,
-                submissionError = null,
             )
         }
         saveAnswers()
@@ -467,8 +465,7 @@ constructor(
         updateUiState {
             copy(
                 answers = answers - questionId,
-                validationError = null,
-                submissionError = null
+                validationError = null
             )
         }
         saveAnswers()
@@ -499,7 +496,6 @@ constructor(
         updateUiState {
             copy(
                 isSubmitting = true,
-                submissionError = null,
                 showSubmitConfirmation = false
             )
         }
@@ -529,40 +525,25 @@ constructor(
                     }
 
                     is Result.Error -> {
-                        updateUiState {
-                            copy(
-                                isSubmitting = false,
-                                submissionError = result.error.toUiText()
+                        updateUiState { copy(isSubmitting = false) }
+                        emitSideEffect(
+                            ChallengeQuestionsContract.Effect.ShowMessage(
+                                result.error.toUiText(),
+                                isError = true,
                             )
-                        }
-                        if (state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE) {
-                            emitSideEffect(
-                                ChallengeQuestionsContract.Effect.ShowMessage(
-                                    result.error.toUiText(),
-                                    isError = true
-                                )
-                            )
-                        }
+                        )
                     }
                 }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                updateUiState {
-                    copy(
-                        isSubmitting = false,
-                        submissionError = Error.Unknown.toUiText()
+                updateUiState { copy(isSubmitting = false) }
+                emitSideEffect(
+                    ChallengeQuestionsContract.Effect.ShowMessage(
+                        UiText.StringResource(R.string.challenge_file_network_error),
+                        isError = true,
                     )
-                }
-                if (state.questions.size == 1 && state.currentQuestion?.type == QuestionType.FILE) {
-                    emitSideEffect(
-                        ChallengeQuestionsContract.Effect.ShowMessage(
-                            UiText.StringResource(
-                                R.string.challenge_file_network_error
-                            ), isError = true
-                        )
-                    )
-                }
+                )
             }
         }
     }

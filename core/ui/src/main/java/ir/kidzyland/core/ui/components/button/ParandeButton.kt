@@ -20,8 +20,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,6 +40,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -71,6 +71,8 @@ fun ParandeButton(
         )
     } else targetColors
 
+    val pressDepth = if (style == ParandeButtonStyle.Text) 0.dp else 1.dp
+    val verticalPadding = (size.height - pressDepth - size.iconSize) / 2
     ParandeButtonSurface(
         modifier = modifier,
         style = style,
@@ -78,15 +80,17 @@ fun ParandeButton(
         colors = buttonColors,
         enabled = enabled,
         loading = loading,
-        contentPadding = PaddingValues(horizontal = size.horizontalPadding),
+        contentPadding = PaddingValues(
+            horizontal = size.horizontalPadding,
+            vertical = verticalPadding,
+        ),
         onClick = onClick,
     ) {
         Crossfade(
             targetState = loading,
-            modifier = Modifier.height(size.iconSize),
             label = "ParandeButtonLoading",
         ) { isLoading ->
-            Box(modifier = Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.heightIn(min = size.iconSize), contentAlignment = Alignment.Center) {
                 if (isLoading) {
                     ParandeButtonLoadingIndicator(size = size, color = buttonColors.content)
                 } else {
@@ -100,8 +104,11 @@ fun ParandeButton(
 
                         BasicText(
                             text = text,
-                            style = size.textStyle.copy(color = buttonColors.content),
-                            maxLines = 1,
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = size.textStyle.copy(
+                                color = buttonColors.content,
+                                textAlign = TextAlign.Center,
+                            ),
                         )
 
                         trailingIcon?.let { icon ->
@@ -134,7 +141,7 @@ internal fun ParandeButtonSurface(
 
     Box(
         modifier =
-            modifier.height(size.height).clickable(
+            modifier.heightIn(min = size.height).clickable(
                 enabled = enabled && !loading,
                 interactionSource = interactionSource,
                 indication = null,
@@ -153,8 +160,9 @@ internal fun ParandeButtonSurface(
 
         Box(
             modifier =
-                Modifier.offset { IntOffset(x = 0, y = frontOffset.value.roundToInt()) }
-                    .height(size.height - pressDepth)
+                Modifier.padding(bottom = pressDepth)
+                    .offset { IntOffset(x = 0, y = frontOffset.value.roundToInt()) }
+                    .heightIn(min = size.height - pressDepth)
                     .clip(shape)
                     .padding(contentPadding),
             contentAlignment = Alignment.Center,
