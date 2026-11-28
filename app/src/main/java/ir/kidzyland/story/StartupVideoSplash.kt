@@ -64,7 +64,7 @@ internal fun StartupVideoSplash(onFinished: () -> Unit) {
             player = player,
             modifier = Modifier.fillMaxSize(),
             surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.Fit,
             shutter = {},
         )
     }
