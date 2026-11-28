@@ -5,7 +5,6 @@ package ir.kidzyland.story.util.downloader
 import android.content.Context
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
-import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadManager
@@ -68,14 +67,12 @@ class Media3DownloadController @Inject constructor(
     private val pendingCommands = ConcurrentHashMap.newKeySet<String>()
     private val pendingRemovals = ConcurrentHashMap.newKeySet<String>()
     private val confirmations = ConcurrentHashMap<String, (Download?) -> Unit>()
-    private val automaticRetries = ConcurrentHashMap<String, Job>()
-    private val retried = ConcurrentHashMap.newKeySet<String>()
     private var polling: Job? = null
     private var clearing = false
     @Volatile private var owner: Long? = null
     @Volatile private var ownerVersion = 0L
     private var changingProfile = false
-    private var ownerLoaded = false
+    private val ownerLoaded = CompletableDeferred<Unit>()
     private val notifications = DownloadNotificationHelper(context, notificationManager)
 
     init {
@@ -84,18 +81,18 @@ class Media3DownloadController @Inject constructor(
         applicationScope.launch(Dispatchers.Main.immediate) {
             getUserProfile().collectLatest {
                 val id = it?.ssoId?.takeIf { id -> id > 0L && isUserLoggedIn() }
-                if ((!ownerLoaded || id != owner) && !changingProfile) updateOwner(id)
+                if ((!ownerLoaded.isCompleted || id != owner) && !changingProfile) updateOwner(id)
             }
         }
     }
 
     override fun onInitialized(downloadManager: DownloadManager) {
         initialized.value = true
-        if (ownerLoaded) pauseOtherProfiles()
         refreshAsync()
     }
 
     override suspend fun refreshDownloads() = withContext(Dispatchers.Main.immediate) {
+        ownerLoaded.await()
         initialized.first { it }
         refreshLock.withLock {
             val activeOwner = owner
@@ -126,11 +123,11 @@ class Media3DownloadController @Inject constructor(
 
     override suspend fun changeProfile(change: suspend () -> Result<*>): Result<*> =
         withContext(Dispatchers.Main.immediate) {
+            ownerLoaded.await()
             initialized.first { it }
             if (changingProfile) return@withContext Result.Error(Error.Unknown)
             changingProfile = true
             ownerVersion += 1
-            automaticRetries.values.forEach { it.cancel() }
             entries.value = null
             try {
                 // Stop ongoing transfers before the active credentials change.
@@ -152,22 +149,22 @@ class Media3DownloadController @Inject constructor(
         }
 
     private suspend fun updateOwner(id: Long?) {
-        ownerLoaded = true
         owner = id
         ownerVersion += 1
         entries.value = null
-        automaticRetries.values.forEach { it.cancel() }
         initialized.first { it }
-        pauseOtherProfiles()
+        // On cold start, keep interrupted downloads paused until the user resumes them.
+        pauseOtherProfiles(activeOwner = if (ownerLoaded.isCompleted) id else null)
+        ownerLoaded.complete(Unit)
         refreshDownloads()
     }
 
     override suspend fun clearDownloads(): Result<Unit> = withContext(Dispatchers.Main.immediate) {
+        ownerLoaded.await()
         if (clearing) return@withContext Result.Error(Error.Unknown)
         clearing = true
         entries.value = null
         try {
-            automaticRetries.values.forEach { it.cancel() }
             initialized.first { it }
             val index = downloadManager.downloadIndex
             DownloadService.sendRemoveAllDownloads(context, Media3DownloadService::class.java, false)
@@ -205,6 +202,7 @@ class Media3DownloadController @Inject constructor(
     }
 
     override suspend fun completedRequest(entityId: Long): DownloadRequest? {
+        ownerLoaded.await()
         val activeOwner = owner?.takeIf { isUserLoggedIn() } ?: return null
         val session = ownerVersion
         val id = downloadRequestId(activeOwner, entityId)
@@ -223,6 +221,7 @@ class Media3DownloadController @Inject constructor(
     }
 
     override suspend fun startDownload(story: Story): Result<Unit> {
+        ownerLoaded.await()
         val activeOwner = owner ?: return Result.Error(Error.NotLoggedIn)
         return command(downloadRequestId(activeOwner, story.entityId)) { id, session ->
             val hash = story.audioFile?.takeIf(String::isNotBlank) ?: return@command Result.Error(Error.Unknown)
@@ -268,30 +267,30 @@ class Media3DownloadController @Inject constructor(
         val authorization = authorize(download.getEntityId())
         if (authorization is Result.Error) return@command authorization
 
-        awaitChange(id, session, runningStates) { setStopReason(id, Download.STOP_REASON_NONE) }
+        awaitChange(id, session, runningStates) {
+            DownloadService.sendSetStopReason(
+                context, Media3DownloadService::class.java, id, Download.STOP_REASON_NONE, false,
+            )
+        }
     }
 
     override suspend fun retryDownload(id: String): Result<Unit> = command(id) { _, session ->
-        automaticRetries.remove(id)?.cancel()
         val download = readDownload(id)?.takeIf { it.state == Download.STATE_FAILED }
             ?: return@command Result.Error(Error.Unknown)
         val authorization = authorize(download.getEntityId())
         if (authorization is Result.Error) return@command authorization
 
-        retried.remove(id)
         notifications.clearNotifiedState(id)
         awaitChange(id, session, runningStates) { enqueue(download.request) }
     }
 
     override suspend fun removeDownload(id: String): Result<Unit> = command(id) { _, session ->
-        automaticRetries.remove(id)?.cancel()
         val download = readDownload(id) ?: return@command Result.Error(Error.Unknown)
         if (!canUse(id) || session != ownerVersion) return@command Result.Error(Error.NotLoggedIn)
         if (download.state == Download.STATE_REMOVING || id in pendingRemovals) {
             return@command Result.Success(Unit)
         }
         pendingRemovals.add(id)
-        retried.remove(id)
         notifications.clearNotifiedState(id)
         DownloadService.sendRemoveDownload(context, Media3DownloadService::class.java, id, false)
         val metadata = download.getMetadata()
@@ -306,13 +305,12 @@ class Media3DownloadController @Inject constructor(
         confirmations[id]?.invoke(download)
         refreshAsync()
         if (!canUse(id)) {
-            if (!clearing && ownerLoaded) pauseOtherProfiles(if (changingProfile) null else owner)
+            if (!clearing && ownerLoaded.isCompleted) pauseOtherProfiles(if (changingProfile) null else owner)
             return
         }
         val session = ownerVersion
         when (download.state) {
             Download.STATE_COMPLETED -> {
-                retried.remove(id)
                 val metadata = download.getMetadata()
                 sendEvent(AppAnalyticsEvents.DownloadComplete(metadata?.title.orEmpty(), metadata?.categoryName.orEmpty()))
                 download.getEntityId()?.let { entityId ->
@@ -326,7 +324,7 @@ class Media3DownloadController @Inject constructor(
             }
             Download.STATE_FAILED -> {
                 sendEvent(AppAnalyticsEvents.DownloadError(error?.message.orEmpty()))
-                handleFailure(download, error)
+                notifications.notifyError(download, error)
             }
             else -> notifications.clearNotifiedState(id)
         }
@@ -336,8 +334,6 @@ class Media3DownloadController @Inject constructor(
         val id = download.request.id
         pendingRemovals.remove(id)
         confirmations[id]?.invoke(null)
-        automaticRetries.remove(id)?.cancel()
-        retried.remove(id)
         notifications.clearNotifiedState(id)
         refreshAsync()
     }
@@ -346,6 +342,7 @@ class Media3DownloadController @Inject constructor(
         id: String,
         execute: suspend (String, Long) -> Result<Unit>,
     ): Result<Unit> = applicationScope.async(Dispatchers.Main.immediate) {
+        ownerLoaded.await()
         val session = ownerVersion
         if (!canUse(id)) return@async Result.Error(Error.NotLoggedIn)
         if (!pendingCommands.add(id)) return@async Result.Error(Error.Unknown)
@@ -400,7 +397,8 @@ class Media3DownloadController @Inject constructor(
     }
 
     private fun canUse(id: String): Boolean =
-        !clearing && !changingProfile && isUserLoggedIn() && owner?.let { id.downloadOwnerId() == it } == true
+        ownerLoaded.isCompleted && !clearing && !changingProfile && isUserLoggedIn() &&
+            owner?.let { id.downloadOwnerId() == it } == true
 
     private fun setStopReason(id: String, reason: Int) {
         downloadManager.setStopReason(id, reason)
@@ -425,34 +423,6 @@ class Media3DownloadController @Inject constructor(
 
     private fun hasActiveTransfer() =
         downloadManager.currentDownloads.any { it.state == Download.STATE_DOWNLOADING }
-
-    private fun handleFailure(download: Download, error: Exception?) {
-        val id = download.request.id
-        if (id in pendingRemovals) return
-        val responseCode = (error as? HttpDataSource.InvalidResponseCodeException)?.responseCode
-        if (responseCode != 403 || !retried.add(id)) {
-            notifications.notifyError(download, error)
-            return
-        }
-        val session = ownerVersion
-        automaticRetries[id] = applicationScope.launch(Dispatchers.Main) {
-            try {
-                val authorization = authorize(download.getEntityId())
-                if (readDownload(id)?.state != Download.STATE_FAILED ||
-                    session != ownerVersion || !canUse(id)
-                ) return@launch
-
-                if (authorization is Result.Success) enqueue(download.request)
-                else notifications.notifyError(download, error)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                notifications.notifyError(download, error)
-            } finally {
-                automaticRetries.remove(id)
-            }
-        }
-    }
 
     private companion object {
         const val STOP_REASON_USER_PAUSED = 1
