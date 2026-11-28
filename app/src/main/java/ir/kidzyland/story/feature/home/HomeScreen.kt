@@ -3,7 +3,6 @@ package ir.kidzyland.story.feature.home
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -92,7 +91,7 @@ private fun HomeScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(bottom = 80.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 Column {
                     HomeHeader(
@@ -106,12 +105,8 @@ private fun HomeScreen(
                         onChallengeListClick = { onAction(HomeContract.Action.ChallengeListClicked) },
                     )
                 }
-                Box(Modifier.padding(top = 16.dp)) {
-                    HomeCategories(state, onAction)
-                }
-                Box(Modifier.padding(top = 16.dp)) {
-                    HomeCharacters(state, onAction)
-                }
+                HomeCategories(state, onAction)
+                HomeCharacters(state, onAction)
             }
         }
     }

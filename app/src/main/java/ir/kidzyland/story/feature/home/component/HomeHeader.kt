@@ -1,21 +1,24 @@
 package ir.kidzyland.story.feature.home.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -39,7 +42,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -72,72 +74,84 @@ internal fun HomeHeader(
     }
     val hasVisibleBanner = availableBanners.isNotEmpty()
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .condition(!hasVisibleBanner) {
-                padding(bottom = 16.dp)
-            },
-    ) {
-        if (hasVisibleBanner) {
-            key(availableBanners) {
-                HomeBannerCarousel(
-                    banners = availableBanners,
-                    onBannerLinkClick = onBannerLinkClick,
-                    onImageError = { failedUrl -> failedImageUrls = failedImageUrls + failedUrl },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(250.dp),
-                )
-            }
-        }
-        val searchDescription = stringResource(R.string.search_action)
-        ParandeIconButton(
-            icon = CoreR.drawable.ic_parande_search,
-            onClick = rememberParandeClickAfterPress(onSearchClick),
+    // Let the feature artwork overlap the banner while measuring the header to its visible bottom.
+    Column(verticalArrangement = Arrangement.spacedBy(if (hasVisibleBanner) (-4).dp else 0.dp)) {
+        Box(
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                .padding(end = 23.dp, top = 24.dp)
-                .semantics { contentDescription = searchDescription },
-        )
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .condition(hasVisibleBanner) {
-                offset {
-                    IntOffset(x = 0, y = (-36).dp.roundToPx())
+                .fillMaxWidth()
+                .condition(!hasVisibleBanner) {
+                    padding(bottom = 16.dp)
+                },
+        ) {
+            if (hasVisibleBanner) {
+                key(availableBanners) {
+                    HomeBannerCarousel(
+                        banners = availableBanners,
+                        onBannerLinkClick = onBannerLinkClick,
+                        onImageError = { failedUrl ->
+                            failedImageUrls = failedImageUrls + failedUrl
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(250.dp),
+                    )
                 }
             }
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.Bottom,
+            val searchDescription = stringResource(R.string.search_action)
+            ParandeIconButton(
+                icon = CoreR.drawable.ic_parande_search,
+                onClick = rememberParandeClickAfterPress(onSearchClick),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                    .padding(end = 23.dp, top = 24.dp)
+                    .semantics { contentDescription = searchDescription },
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            HomeFeatureButton(
+                image = R.drawable.challenge,
+                description = stringResource(R.string.home_feature_challenge),
+                onClick = onChallengeListClick,
+                modifier = Modifier.weight(1f),
+            )
+            HomeFeatureButton(
+                image = R.drawable.interactive_stories,
+                description = stringResource(R.string.home_feature_interactive_stories),
+                onClick = onInteractiveStoriesClick,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeFeatureButton(
+    @DrawableRes image: Int,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val painter = painterResource(image)
+    Box(
+        modifier = modifier.clickable(
+            role = Role.Button,
+            onClick = rememberParandeClickAfterPress(onClick),
+        ),
+        contentAlignment = Alignment.BottomCenter,
     ) {
         Image(
-            painterResource(R.drawable.challenge),
-            stringResource(R.string.home_feature_challenge),
-            Modifier
-                .weight(1f)
-                .height(106.dp)
-                .width(148.dp)
-                .clickable(
-                    role = Role.Button,
-                    onClick = rememberParandeClickAfterPress(onChallengeListClick)
-                ),
-            contentScale = ContentScale.Fit,
-        )
-
-        Image(
-            painterResource(R.drawable.interactive_stories),
-            stringResource(R.string.home_feature_interactive_stories),
-            Modifier
-                .weight(1f)
-                .height(106.dp)
-                .width(148.dp)
-                .clickable(
-                    role = Role.Button,
-                    onClick = rememberParandeClickAfterPress(onInteractiveStoriesClick),
-                ),
+            painter = painter,
+            contentDescription = description,
+            modifier = Modifier
+                .heightIn(max = 106.dp)
+                .aspectRatio(painter.intrinsicSize.width / painter.intrinsicSize.height),
             contentScale = ContentScale.Fit,
         )
     }

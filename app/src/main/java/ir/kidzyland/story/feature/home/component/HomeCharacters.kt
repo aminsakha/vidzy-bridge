@@ -1,6 +1,8 @@
 package ir.kidzyland.story.feature.home.component
 
+import android.graphics.Bitmap
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
@@ -10,9 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,20 +23,25 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.size.Size
+import coil3.transform.Transformation
+import coil3.request.transformations
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.rememberParandePressOffset
 import ir.kidzyland.core.ui.components.error.ParandeSectionError
@@ -96,10 +101,25 @@ private fun HomeCharacterCard(
     val interactionSource = remember { MutableInteractionSource() }
     val pressOffset = rememberParandePressOffset(interactionSource, 1.dp)
     val clickAfterPress = rememberParandeClickAfterPress(onClick, enabled = character != null && !isLoading)
-    var isImageLoading by remember(character?.imageUrl) {
-        mutableStateOf(character?.imageUrl != null)
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val imageUrl = character?.imageUrl
+    val imageRequest = remember(context, density, imageUrl) {
+        imageUrl?.let {
+            with(density) {
+                ImageRequest.Builder(context)
+                    .data(it)
+                    .size(93.dp.roundToPx(), 104.dp.roundToPx())
+                    .transformations(TrimCharacterImageTop)
+                    .build()
+            }
+        }
     }
-    Box(Modifier.width(109.dp).heightIn(min = 122.dp)
+    val artwork = imageRequest?.let { rememberAsyncImagePainter(it, contentScale = ContentScale.Inside) }
+    val imageState = artwork?.state?.collectAsState()?.value
+    val isImageLoading = imageState is AsyncImagePainter.State.Empty ||
+        imageState is AsyncImagePainter.State.Loading
+    Box(Modifier.width(109.dp)
         .clickable(enabled = character != null && !isLoading,
             interactionSource = interactionSource, indication = null, role = Role.Button, onClick = clickAfterPress)) {
         Box(
@@ -119,28 +139,13 @@ private fun HomeCharacterCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            if (isLoading) {
-                Spacer(Modifier.size(70.dp, 80.dp))
-            } else {
-                SubcomposeAsyncImage(
-                    model = character?.imageUrl,
+            if (artwork != null && imageState is AsyncImagePainter.State.Success) {
+                Image(
+                    painter = artwork,
                     contentDescription = null,
-                    // Keep the reference size while bounding overflow within the padded card width.
-                    modifier = Modifier.sizeIn(
-                        minWidth = 70.dp,
-                        minHeight = 80.dp,
-                        maxWidth = 93.dp,
-                        maxHeight = 104.dp,
-                    ),
-                    contentScale = ContentScale.Fit,
-                    alignment = Alignment.BottomCenter,
-                    onLoading = { isImageLoading = true },
-                    onSuccess = { isImageLoading = false },
-                    onError = { isImageLoading = false },
-                    loading = {
-                        Spacer(Modifier.size(70.dp, 80.dp))
-                    },
-                    error = { Box(Modifier.size(70.dp, 80.dp)) },
+                    modifier = Modifier.sizeIn(maxWidth = 93.dp, maxHeight = 104.dp),
+                    contentScale = ContentScale.Inside,
+                    alignment = Alignment.TopCenter,
                 )
             }
             Text(
@@ -154,5 +159,23 @@ private fun HomeCharacterCard(
                 textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+private object TrimCharacterImageTop : Transformation() {
+    override val cacheKey = "HomeCharacterTrimTop"
+
+    override suspend fun transform(input: Bitmap, size: Size): Bitmap {
+        if (!input.hasAlpha()) return input
+
+        val row = IntArray(input.width)
+        for (y in 0 until input.height) {
+            input.getPixels(row, 0, input.width, 0, y, input.width, 1)
+            if (row.any { it ushr 24 != 0 }) {
+                return if (y == 0) input
+                else Bitmap.createBitmap(input, 0, y, input.width, input.height - y)
+            }
+        }
+        return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     }
 }
