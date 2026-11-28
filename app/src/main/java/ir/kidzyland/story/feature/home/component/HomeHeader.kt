@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -111,9 +110,10 @@ internal fun HomeHeader(
 
         Row(
             modifier = Modifier
+                .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.Bottom,
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             HomeFeatureButton(
                 image = R.drawable.challenge,
@@ -139,22 +139,17 @@ private fun HomeFeatureButton(
     modifier: Modifier = Modifier,
 ) {
     val painter = painterResource(image)
-    Box(
-        modifier = modifier.clickable(
-            role = Role.Button,
-            onClick = rememberParandeClickAfterPress(onClick),
-        ),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        Image(
-            painter = painter,
-            contentDescription = description,
-            modifier = Modifier
-                .heightIn(max = 106.dp)
-                .aspectRatio(painter.intrinsicSize.width / painter.intrinsicSize.height),
-            contentScale = ContentScale.Fit,
-        )
-    }
+    Image(
+        painter = painter,
+        contentDescription = description,
+        modifier = modifier
+            .aspectRatio(painter.intrinsicSize.width / painter.intrinsicSize.height)
+            .clickable(
+                role = Role.Button,
+                onClick = rememberParandeClickAfterPress(onClick),
+            ),
+        contentScale = ContentScale.Fit,
+    )
 }
 
 @Composable
@@ -238,7 +233,10 @@ private fun HomeHeaderWithBannerPreview() {
     }
 }
 
-@Preview(name = "HomeHeader - بدون بنر", showBackground = true)
+@Preview(name = "Compact phone", widthDp = 320, heightDp = 640, showBackground = true)
+@Preview(name = "Design reference", widthDp = 360, heightDp = 760, showBackground = true)
+@Preview(name = "Large phone", widthDp = 432, heightDp = 960, showBackground = true)
+@Preview(name = "Tablet", widthDp = 800, heightDp = 1024, showBackground = true)
 @Composable
 private fun HomeHeaderWithoutBannerPreview() {
     ProvideParandeTheme {

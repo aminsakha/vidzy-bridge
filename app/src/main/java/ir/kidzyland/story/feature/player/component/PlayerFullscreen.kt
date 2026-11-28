@@ -47,11 +47,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -67,6 +69,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -80,7 +85,6 @@ import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.domain.models.story.DownloadEntry.Status
-import ir.kidzyland.story.MainActivity
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.player.PlayerContract
 import ir.kidzyland.story.feature.player.model.PlayerDetailsUiModel
@@ -89,8 +93,37 @@ import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
+@Suppress("DEPRECATION")
 internal fun PlayerFullscreenWindow(fullscreen: Boolean) {
-    val activity = LocalActivity.current as? MainActivity ?: return
+    val activity = LocalActivity.current ?: return
+    if (fullscreen) {
+        val legacyNavBarColor = ParandeTheme.colors.borderDefault.toArgb()
+        // Edge-to-edge reapplies bar appearance on configuration changes, including rotation.
+        LifecycleResumeEffect(activity, LocalConfiguration.current, legacyNavBarColor) {
+            val window = activity.window
+            val bars = WindowCompat.getInsetsController(window, window.decorView)
+            val previousBehavior = bars.systemBarsBehavior
+            val lightStatusBars = bars.isAppearanceLightStatusBars
+            val lightNavigationBars = bars.isAppearanceLightNavigationBars
+            val legacyNavigationBar = Build.VERSION.SDK_INT in Build.VERSION_CODES.O until Build.VERSION_CODES.Q
+            val previousNavBarColor = if (legacyNavigationBar) window.navigationBarColor else null
+
+            if (legacyNavigationBar) window.navigationBarColor = legacyNavBarColor
+            bars.isAppearanceLightStatusBars = false
+            bars.isAppearanceLightNavigationBars = false
+            bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            bars.hide(WindowInsetsCompat.Type.systemBars())
+
+            onPauseOrDispose {
+                bars.isAppearanceLightStatusBars = lightStatusBars
+                bars.isAppearanceLightNavigationBars = lightNavigationBars
+                bars.systemBarsBehavior = previousBehavior
+                if (previousNavBarColor != null) window.navigationBarColor = previousNavBarColor
+                bars.show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
+
     val originalOrientation = remember(activity) { activity.requestedOrientation }
     val currentFullscreen by rememberUpdatedState(fullscreen)
     var portraitAfterFullscreen by remember(activity) { mutableStateOf(false) }
@@ -100,9 +133,7 @@ internal fun PlayerFullscreenWindow(fullscreen: Boolean) {
         } else if (portraitAfterFullscreen) {
             activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
-        activity.updatePlayerFullscreen(fullscreen)
         onPauseOrDispose {
-            activity.updatePlayerFullscreen(false)
             if (fullscreen && !currentFullscreen) {
                 portraitAfterFullscreen = true
                 activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

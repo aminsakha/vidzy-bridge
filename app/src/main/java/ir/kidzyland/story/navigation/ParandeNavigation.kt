@@ -46,16 +46,12 @@ import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
 import ir.kidzyland.core.ui.components.dialog.TreasuryComingSoonDialog
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
-import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
-import ir.kidzyland.story.notification.NotificationPermissionPrompt
 
 @Composable
 fun ParandeNavigation(
-    preferences: StoryPreferences,
     pendingLink: String?,
     onLinkHandled: (String) -> Unit,
-    canPromptForNotifications: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val homeBackStack = rememberNavBackStack(HomeRoute)
@@ -204,10 +200,6 @@ fun ParandeNavigation(
     if (showTreasuryDialog) {
         TreasuryComingSoonDialog(onDismiss = { showTreasuryDialog = false })
     }
-    NotificationPermissionPrompt(
-        preferences = preferences,
-        isHomeVisible = canPromptForNotifications && currentRoute is HomeRoute,
-    )
 }
 
 private fun MutableList<NavKey>.openLinkDestination(route: NavKey) {

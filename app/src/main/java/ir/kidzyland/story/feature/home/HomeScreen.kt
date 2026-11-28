@@ -1,5 +1,8 @@
 package ir.kidzyland.story.feature.home
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,12 +18,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -29,6 +40,10 @@ import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 import ir.kidzyland.story.feature.home.component.HomeCategories
 import ir.kidzyland.story.feature.home.component.HomeCharacters
 import ir.kidzyland.story.feature.home.component.HomeHeader
+import ir.kidzyland.story.feature.home.component.NotificationPermissionDialog
+import ir.kidzyland.story.notification.isNotificationPermissionRequired
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun HomeScreenRoot(
@@ -43,6 +58,11 @@ fun HomeScreenRoot(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    var notificationPromptHandled by rememberSaveable { mutableStateOf(false) }
 
     CollectSideEffect(viewModel.sideEffect) { effect ->
         when (effect) {
@@ -53,6 +73,7 @@ fun HomeScreenRoot(
             is HomeContract.Effect.NavigateToCategoryStories -> onNavigateToCategoryStories(effect.categoryId)
             is HomeContract.Effect.NavigateToCharacterStories ->
                 onNavigateToCharacterStories(effect.characterId, effect.characterName)
+
             is HomeContract.Effect.OpenBannerLink ->
                 onOpenLink(effect.link)
         }
@@ -63,6 +84,28 @@ fun HomeScreenRoot(
         onAction = viewModel::onAction,
         modifier = modifier,
     )
+
+    if (!notificationPromptHandled && lifecycleState == Lifecycle.State.RESUMED &&
+        context.isNotificationPermissionRequired()
+    ) {
+        val showDialog by produceState(false) {
+            delay(800.milliseconds)
+            value = true
+        }
+        if (showDialog) {
+            NotificationPermissionDialog(
+                onConfirm = {
+                    if (!notificationPromptHandled) {
+                        notificationPromptHandled = true
+                        if (context.isNotificationPermissionRequired()) {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+                },
+                onDismissRequest = { notificationPromptHandled = true },
+            )
+        }
+    }
 }
 
 @Composable
@@ -83,7 +126,11 @@ private fun HomeScreen(
         if (showFullScreenError) {
             ParandeFullScreenError(
                 onRetryClick = { onAction(HomeContract.Action.RetryClicked) },
-                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
+                modifier = Modifier.windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(
+                        WindowInsetsSides.Top
+                    )
+                ),
             )
         } else {
             Column(
