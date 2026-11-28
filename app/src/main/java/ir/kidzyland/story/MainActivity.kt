@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) receiveLink(intent)
-        showStartupVideo = !hasOpenedActivity && savedInstanceState == null &&
+        showStartupVideo = pendingLink == null && !hasOpenedActivity && savedInstanceState == null &&
                 intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER) &&
                 animationsEnabled()
         hasOpenedActivity = true
@@ -125,11 +125,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun receiveLink(intent: Intent) {
-        if (intent.action == Intent.ACTION_VIEW) {
-            intent.dataString?.let {
-                showStartupVideo = false
-                pendingLink = it
-            }
+        val link = if (intent.action == Intent.ACTION_VIEW) {
+            intent.dataString
+        } else {
+            intent.getStringExtra(NOTIFICATION_LINK_EXTRA)
+        }
+        if (!link.isNullOrBlank()) {
+            intent.removeExtra(NOTIFICATION_LINK_EXTRA)
+            showStartupVideo = false
+            pendingLink = link
         }
     }
 
@@ -160,6 +164,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
+        const val NOTIFICATION_LINK_EXTRA = "Link"
         var hasOpenedActivity = false
     }
 }

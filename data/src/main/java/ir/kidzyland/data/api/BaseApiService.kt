@@ -26,7 +26,7 @@ interface BaseApiService {
         @Query("size") size: Int = 10,
     ): GenericResponse<ContentDTO>
 
-    @GET("api/content/banners")
+    @GET("api/v2/content/banners")
     suspend fun getAllBanners(): GenericResponse<BannerDTO>
 
     @POST("api/client-message")
