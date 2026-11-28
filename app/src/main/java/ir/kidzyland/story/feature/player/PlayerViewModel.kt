@@ -100,7 +100,10 @@ constructor(
 
     override fun onAction(action: PlayerContract.Action) {
         when (action) {
-            PlayerContract.Action.ScreenPaused -> playAfterRegistration = false
+            PlayerContract.Action.ScreenPaused -> {
+                playJob?.cancel()
+                playAfterRegistration = false
+            }
             PlayerContract.Action.RetryClicked -> if (!uiState.value.isGalleryLoading) loadStory()
 
             PlayerContract.Action.SuggestedStoriesRetryClicked ->
@@ -119,7 +122,7 @@ constructor(
                 emitSideEffect(PlayerContract.Effect.NavigateBack)
             }
 
-            PlayerContract.Action.PlayClicked -> play()
+            PlayerContract.Action.PlayClicked -> play(reconnect = true)
             PlayerContract.Action.DownloadClicked -> handleDownloadClick()
             PlayerContract.Action.DownloadConfirmed -> startDownload()
             PlayerContract.Action.DownloadDismissed ->
@@ -208,6 +211,7 @@ constructor(
     }
 
     private fun loadStory() {
+        playbackController.connectIfNeeded()
         updateUiState { copy(isGalleryLoading = true, galleryErrorMessage = null) }
         viewModelScope.launch {
             val offline = downloads.completedRequest(storyId)
@@ -265,11 +269,12 @@ constructor(
         if (pendingStartMs != null) play()
     }
 
-    private fun play() {
+    private fun play(reconnect: Boolean = false) {
         CrashReportContext.recordAction("player_play_clicked")
-        if (playJob?.isActive == true || !playbackController.state.value.connected) return
+        if (playJob?.isActive == true || (!reconnect && !playbackController.state.value.connected)) return
         playJob = viewModelScope.launch {
             val selectedStory = story ?: return@launch
+            if (reconnect && !playbackController.awaitConnection()) return@launch
             val download = downloads.completedRequest(storyId)
             val url = hlsUrl
             if (download == null && !playbackController.isCurrentStory(storyId) && url == null) {

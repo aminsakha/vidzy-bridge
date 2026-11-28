@@ -23,19 +23,22 @@ import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.story.di.ApplicationScope
 import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import javax.inject.Inject
@@ -47,7 +50,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Singleton
 class StoryPlaybackController @Inject constructor(
     @ApplicationContext private val context: Context,
-    @ApplicationScope applicationScope: CoroutineScope,
+    @ApplicationScope private val applicationScope: CoroutineScope,
 ) {
     data class State(
         val connected: Boolean = false,
@@ -72,24 +75,43 @@ class StoryPlaybackController @Inject constructor(
     private val mutableEvents = MutableSharedFlow<Event>(extraBufferCapacity = 16)
     val events = mutableEvents.asSharedFlow()
     private var controller: MediaController? = null
+    private var connectionJob: Job? = null
+    private var connectionReady: CompletableDeferred<Boolean>? = null
     private var pendingStart: Pair<Long, Long>? = null
 
     init {
         applicationScope.launch(Dispatchers.Main.immediate) {
-            mutableState.subscriptionCount.map { it > 0 }.distinctUntilChanged().collectLatest { observed ->
-                if (observed) {
-                    try {
-                        connect()
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        disconnect()
-                        mutableEvents.tryEmit(Event.Failed(null))
-                        awaitCancellation()
-                    }
-                }
+            mutableState.subscriptionCount.map { it > 0 }.distinctUntilChanged().collect { observed ->
+                if (observed) connectIfNeeded() else connectionJob?.cancelAndJoin()
             }
         }
+    }
+
+    @MainThread
+    fun connectIfNeeded() {
+        if (connectionJob?.isCompleted == false || mutableState.subscriptionCount.value == 0) return
+
+        val ready = CompletableDeferred<Boolean>()
+        connectionReady = ready
+        connectionJob = applicationScope.launch(Dispatchers.Main.immediate, start = CoroutineStart.LAZY) {
+            try {
+                connect(ready)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                mutableEvents.tryEmit(Event.Failed(null))
+            } finally {
+                ready.complete(false)
+            }
+        }
+        connectionJob?.start()
+    }
+
+    @MainThread
+    suspend fun awaitConnection(): Boolean {
+        if (controller?.isConnected == true) return true
+        connectIfNeeded()
+        return connectionReady?.await() == true && controller?.isConnected == true
     }
 
     @MainThread
@@ -187,7 +209,8 @@ class StoryPlaybackController @Inject constructor(
         seekTo(storyId, player.currentPosition + offsetMs)
     }
 
-    private suspend fun connect(): Nothing = coroutineScope {
+    private suspend fun connect(ready: CompletableDeferred<Boolean>): Nothing = coroutineScope {
+        val sessionJob = coroutineContext.job
         var progressJob: Job? = null
         val future = MediaController.Builder(
             context,
@@ -195,14 +218,14 @@ class StoryPlaybackController @Inject constructor(
         ).setApplicationLooper(Looper.getMainLooper())
             .setListener(object : MediaController.Listener {
                 override fun onDisconnected(controller: MediaController) {
-                    progressJob?.cancel()
-                    if (this@StoryPlaybackController.controller === controller) disconnect()
+                    if (this@StoryPlaybackController.controller === controller) sessionJob.cancel()
                 }
             }).buildAsync()
         var player: MediaController? = null
         var listener: Player.Listener? = null
         try {
             val connected = awaitController(future)
+            check(connected.isConnected)
             player = connected
             controller = connected
             var lastPositionMs = connected.currentPosition
@@ -290,6 +313,7 @@ class StoryPlaybackController @Inject constructor(
             }
             connected.addListener(listener)
             synchronize(snapToPage = true)
+            ready.complete(true)
             awaitCancellation()
         } finally {
             progressJob?.cancel()

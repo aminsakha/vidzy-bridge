@@ -139,7 +139,6 @@ internal fun PlayerPlaybackButtons(
                 modifier = Modifier.semantics { contentDescription = playLabel },
                 color = ParandeButtonColor.Tertiary,
                 size = if (compact) ParandeButtonSize.Small else ParandeButtonSize.Large,
-                enabled = state.isControllerConnected,
                 loading = state.isRegistering || state.isBuffering,
                 iconGlyphSize = if (compact) 24.dp else 32.dp,
             )
