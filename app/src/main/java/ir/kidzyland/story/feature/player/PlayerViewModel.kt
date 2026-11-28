@@ -13,6 +13,7 @@ import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.story.DownloadEntry.Status
+import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
 import ir.kidzyland.domain.usecases.favorite.SetFavoriteUseCase
@@ -32,8 +33,10 @@ import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.util.downloader.resolveDownloadThumbnail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -65,12 +68,11 @@ constructor(
     private var story: Story? = null
     private var hasRemoteStory = false
     private var playJob: Job? = null
-    private var registerJob: Job? = null
+    private var registerJob: Deferred<Result<HLSItem>>? = null
     private var favoriteJob: Job? = null
     private var confirmedFavorite = false
-    private var playAfterRegistration = false
     private var hlsUrl: String? = null
-    private var pendingStartMs = startPositionMs?.takeIf { it >= 0L }
+    private var resumePositionMs = startPositionMs?.takeIf { it >= 0L }
     private val ratingPostId: Int?
         get() = story?.postId?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt()
 
@@ -83,10 +85,7 @@ constructor(
                 .collect(::onPlaybackEvent)
         }
         viewModelScope.launch {
-            playbackController.state.collect {
-                updatePlaybackState(it)
-                if (it.connected && story != null && pendingStartMs != null) play()
-            }
+            playbackController.state.collect(::updatePlaybackState)
         }
         viewModelScope.launch {
             downloads.downloads.collect { result ->
@@ -100,10 +99,7 @@ constructor(
 
     override fun onAction(action: PlayerContract.Action) {
         when (action) {
-            PlayerContract.Action.ScreenPaused -> {
-                playJob?.cancel()
-                playAfterRegistration = false
-            }
+            PlayerContract.Action.ScreenPaused -> playJob?.cancel()
             PlayerContract.Action.RetryClicked -> if (!uiState.value.isGalleryLoading) loadStory()
 
             PlayerContract.Action.SuggestedStoriesRetryClicked ->
@@ -111,18 +107,18 @@ constructor(
 
             is PlayerContract.Action.StoryClicked ->
                 if (action.storyId != storyId) {
-                    playAfterRegistration = false
+                    playJob?.cancel()
                     updateUiState { copy(showRatingDialog = false) }
                     emitSideEffect(PlayerContract.Effect.NavigateToStory(action.storyId))
                 }
 
             PlayerContract.Action.BackClicked -> {
-                playAfterRegistration = false
+                playJob?.cancel()
                 updateUiState { copy(showRatingDialog = false) }
                 emitSideEffect(PlayerContract.Effect.NavigateBack)
             }
 
-            PlayerContract.Action.PlayClicked -> play(reconnect = true)
+            PlayerContract.Action.PlayClicked -> play()
             PlayerContract.Action.DownloadClicked -> handleDownloadClick()
             PlayerContract.Action.DownloadConfirmed -> startDownload()
             PlayerContract.Action.DownloadDismissed ->
@@ -135,7 +131,7 @@ constructor(
             PlayerContract.Action.FavoriteClicked -> toggleFavorite()
             PlayerContract.Action.LoginClicked -> {
                 updateUiState { copy(showLoginRequiredDialog = false) }
-                playAfterRegistration = false
+                playJob?.cancel()
                 emitSideEffect(PlayerContract.Effect.NavigateToLogin)
             }
 
@@ -266,26 +262,33 @@ constructor(
                 galleryErrorMessage = null,
             )
         }
-        if (pendingStartMs != null) play()
     }
 
-    private fun play(reconnect: Boolean = false) {
+    private fun play() {
         CrashReportContext.recordAction("player_play_clicked")
-        if (playJob?.isActive == true || (!reconnect && !playbackController.state.value.connected)) return
+        if (playJob?.isActive == true) return
         playJob = viewModelScope.launch {
             val selectedStory = story ?: return@launch
-            if (reconnect && !playbackController.awaitConnection()) return@launch
+            if (!playbackController.awaitConnection()) return@launch
             val download = downloads.completedRequest(storyId)
-            val url = hlsUrl
+            var url = hlsUrl
             if (download == null && !playbackController.isCurrentStory(storyId) && url == null) {
-                registerHls(playOnSuccess = true)
-            } else {
-                val start = pendingStartMs
-                if (start == null) {
-                    playbackController.togglePlayback(selectedStory, url, download)
-                } else if (playbackController.play(selectedStory, url, download, start)) {
-                    pendingStartMs = null
+                if (!isUserLoggedInUseCase()) {
+                    updateUiState { copy(showLoginRequiredDialog = true) }
+                    return@launch
                 }
+                val result = registerHls().await()
+                url = (result as? Result.Success)?.data?.m3U8Link
+                if (url == null) {
+                    handleActionError((result as? Result.Error)?.error ?: Error.Unknown)
+                    return@launch
+                }
+            }
+            val start = resumePositionMs?.takeIf { !uiState.value.playWhenReady && isUserLoggedInUseCase() }
+            if (start == null) {
+                playbackController.togglePlayback(selectedStory, url, download)
+            } else if (playbackController.play(selectedStory, url, download, start)) {
+                resumePositionMs = null
             }
         }
     }
@@ -333,38 +336,23 @@ constructor(
         }
     }
 
-    private fun registerHls(playOnSuccess: Boolean = false) {
-        if (!isUserLoggedInUseCase()) {
-            if (playOnSuccess) updateUiState { copy(showLoginRequiredDialog = true) }
-            return
-        }
-        playAfterRegistration = playAfterRegistration || playOnSuccess
-        if (registerJob?.isActive == true) return
+    private fun registerHls(): Deferred<Result<HLSItem>> {
+        registerJob?.takeIf { it.isActive }?.let { return it }
         updateUiState { copy(isRegistering = true) }
-        registerJob = viewModelScope.launch {
-            val result =
-                try {
-                    getHLSUrlUseCase(storyId)
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    Result.Error(Error.Unknown)
+        return viewModelScope.async {
+            try {
+                getHLSUrlUseCase(storyId).also { result ->
+                    hlsUrl = (result as? Result.Success)?.data?.m3U8Link
                 }
-            val url = (result as? Result.Success)?.data?.m3U8Link
-            hlsUrl = url
-            updateUiState { copy(isRegistering = false) }
-            val shouldPlay = playAfterRegistration
-            playAfterRegistration = false
-            if (url != null) {
-                if (shouldPlay) story?.let {
-                    if (playbackController.play(it, url, startPositionMs = pendingStartMs)) {
-                        pendingStartMs = null
-                    }
-                }
-            } else if (shouldPlay) {
-                handleActionError((result as? Result.Error)?.error ?: Error.Unknown)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                hlsUrl = null
+                Result.Error(Error.Unknown)
+            } finally {
+                updateUiState { copy(isRegistering = false) }
             }
-        }
+        }.also { registerJob = it }
     }
 
     private fun toggleFavorite() {
