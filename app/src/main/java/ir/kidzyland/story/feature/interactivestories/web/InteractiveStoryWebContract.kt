@@ -11,12 +11,13 @@ object InteractiveStoryWebContract {
 
     sealed interface Action {
         data object BackClicked : Action
-        data object RetryClicked : Action
+        data class RetryClicked(val originalUrl: String) : Action
         data class PageStarted(val url: String) : Action
         data class PageCommitVisible(val url: String) : Action
         data class PageFinished(val url: String, val canGoBack: Boolean) : Action
         data class PageError(val url: String, val errorCode: Int) : Action
         data class HistoryChanged(val canGoBack: Boolean) : Action
+        data object RendererGone : Action
         data object NavigationBlocked : Action
     }
 

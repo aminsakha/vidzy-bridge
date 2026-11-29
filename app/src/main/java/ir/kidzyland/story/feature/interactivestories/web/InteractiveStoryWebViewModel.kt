@@ -21,28 +21,55 @@ class InteractiveStoryWebViewModel @Inject constructor() :
                 if (uiState.value.canGoBack) InteractiveStoryWebContract.Effect.GoBack
                 else InteractiveStoryWebContract.Effect.NavigateBack,
             )
-            InteractiveStoryWebContract.Action.RetryClicked -> pageUrl?.let { url ->
+
+            is InteractiveStoryWebContract.Action.RetryClicked -> {
+                if (pageUrl == null && action.originalUrl.validatedStoryUrl() == null) return
                 updateUiState { copy(isLoading = true, errorMessage = null) }
-                emitSideEffect(InteractiveStoryWebContract.Effect.Reload(url))
+                pageUrl?.let { emitSideEffect(InteractiveStoryWebContract.Effect.Reload(it)) }
             }
+
             is InteractiveStoryWebContract.Action.PageStarted -> {
                 pageUrl = action.url
                 updateUiState { copy(isLoading = true, errorMessage = null) }
             }
+
             is InteractiveStoryWebContract.Action.PageCommitVisible -> if (action.url == pageUrl && uiState.value.errorMessage == null) {
                 updateUiState { copy(isLoading = false) }
             }
+
             is InteractiveStoryWebContract.Action.PageFinished -> if (action.url == pageUrl) {
-                updateUiState { copy(canGoBack = action.canGoBack) }
+                updateUiState { copy(isLoading = false, canGoBack = action.canGoBack) }
             }
+
             is InteractiveStoryWebContract.Action.HistoryChanged -> updateUiState {
                 copy(canGoBack = action.canGoBack)
             }
+
             is InteractiveStoryWebContract.Action.PageError -> if (pageUrl == null || action.url == pageUrl) {
-                updateUiState { copy(isLoading = false, errorMessage = UiText.StringResource(R.string.interactive_story_web_error)) }
+                updateUiState {
+                    copy(
+                        isLoading = false,
+                        errorMessage = UiText.StringResource(R.string.interactive_story_web_error)
+                    )
+                }
             }
+
+            InteractiveStoryWebContract.Action.RendererGone -> {
+                pageUrl = null
+                updateUiState {
+                    copy(
+                        isLoading = false,
+                        errorMessage = UiText.StringResource(R.string.interactive_story_web_error),
+                        canGoBack = false,
+                    )
+                }
+            }
+
             InteractiveStoryWebContract.Action.NavigationBlocked -> updateUiState {
-                copy(isLoading = false, errorMessage = UiText.StringResource(R.string.interactive_story_invalid_link))
+                copy(
+                    isLoading = false,
+                    errorMessage = UiText.StringResource(R.string.interactive_story_invalid_link)
+                )
             }
         }
     }

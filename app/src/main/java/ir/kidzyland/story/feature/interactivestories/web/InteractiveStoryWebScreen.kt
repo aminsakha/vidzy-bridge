@@ -1,5 +1,6 @@
 package ir.kidzyland.story.feature.interactivestories.web
 
+import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -64,13 +65,22 @@ fun InteractiveStoryWebScreenRoot(
             }
         }
     }
-    InteractiveStoryWebScreen(state, title, viewModel::onAction, modifier) {
-        InteractiveStoryWebView(
-            url = url,
-            onAction = viewModel::onAction,
-            onCreated = { webView = it },
-            modifier = Modifier.fillMaxSize().alpha(if (state.isLoading || state.errorMessage != null) 0f else 1f),
-        )
+    InteractiveStoryWebScreen(state, title, url, viewModel::onAction, modifier) {
+        if (webView != null || state.errorMessage == null) {
+            InteractiveStoryWebView(
+                url = url,
+                onAction = viewModel::onAction,
+                onCreated = { webView = it },
+                onReleased = { view ->
+                    if (webView === view) {
+                        webView = null
+                        (view.parent as? ViewGroup)?.removeView(view)
+                        view.destroy()
+                    }
+                },
+                modifier = Modifier.fillMaxSize().alpha(if (state.isLoading || state.errorMessage != null) 0f else 1f),
+            )
+        }
     }
 }
 
@@ -78,6 +88,7 @@ fun InteractiveStoryWebScreenRoot(
 private fun InteractiveStoryWebScreen(
     state: InteractiveStoryWebContract.State,
     title: String,
+    url: String,
     onAction: (InteractiveStoryWebContract.Action) -> Unit,
     modifier: Modifier = Modifier,
     webContent: @Composable () -> Unit,
@@ -96,7 +107,7 @@ private fun InteractiveStoryWebScreen(
         Box(Modifier.fillMaxSize()) {
             if (state.errorMessage != null) {
                 ParandeFullScreenError(
-                    onRetryClick = { onAction(InteractiveStoryWebContract.Action.RetryClicked) },
+                    onRetryClick = { onAction(InteractiveStoryWebContract.Action.RetryClicked(url)) },
                     description = state.errorMessage,
                 )
             } else if (state.isLoading) {
@@ -120,6 +131,7 @@ private fun InteractiveStoryWebPreview() {
         InteractiveStoryWebScreen(
             state = InteractiveStoryWebContract.State(),
             title = stringResource(R.string.interactive_stories_title),
+            url = "",
             onAction = {},
             webContent = {},
         )

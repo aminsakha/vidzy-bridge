@@ -87,7 +87,7 @@ internal object ParandeLinkRouter {
         ?.split('&')?.singleOrNull { it.substringBefore('=') == name }
         ?.substringAfter('=', missingDelimiterValue = "")
         ?.let { URLDecoder.decode(it, "UTF-8") }
-        ?.takeIf { it.isNotBlank() }
+        ?.takeIf { it.isNotBlank() && '\uFFFD' !in it }
 
     private fun parseUri(value: String): URI? = runCatching { URI(value) }.getOrNull()
 

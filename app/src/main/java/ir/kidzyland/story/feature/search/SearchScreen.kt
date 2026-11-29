@@ -6,16 +6,24 @@ import android.content.Intent
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -39,6 +47,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.search.component.SearchEmpty
 import ir.kidzyland.story.feature.search.component.SearchInput
 import ir.kidzyland.story.feature.search.component.SearchLoading
+import ir.kidzyland.story.feature.search.component.SearchPromptIllustration
 import ir.kidzyland.story.feature.search.component.SearchResults
 import ir.kidzyland.story.feature.search.model.SearchStoryUiModel
 import kotlinx.coroutines.flow.flowOf
@@ -127,6 +136,7 @@ fun SearchScreenRoot(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SearchScreen(
     state: SearchContract.State,
@@ -139,6 +149,11 @@ private fun SearchScreen(
     onStoryClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var isSearchFocused by remember { mutableStateOf(false) }
+    val showIllustration =
+        (contentState == SearchContentState.Default || contentState == SearchContentState.Pending) &&
+            !(isSearchFocused && WindowInsets.isImeVisible)
+
     Box(
         modifier =
             modifier
@@ -173,6 +188,16 @@ private fun SearchScreen(
             }
         }
 
+        AnimatedVisibility(
+            visible = showIllustration,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.Center),
+            label = "SearchIllustrationVisibility",
+        ) {
+            SearchPromptIllustration()
+        }
+
         SearchInput(
             query = state.query,
             showClear =
@@ -184,6 +209,7 @@ private fun SearchScreen(
             onClearClick = { onAction(SearchContract.Action.ClearClicked) },
             onSearchClick = onSearchClick,
             onVoiceClick = onVoiceClick,
+            onFocusChanged = { isSearchFocused = it },
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)

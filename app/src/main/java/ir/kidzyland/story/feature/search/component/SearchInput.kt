@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -42,6 +43,7 @@ internal fun SearchInput(
     onClearClick: () -> Unit,
     onSearchClick: () -> Unit,
     onVoiceClick: () -> Unit,
+    onFocusChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusRequester = rememberInitialFocusRequester()
@@ -62,7 +64,8 @@ internal fun SearchInput(
                     .clip(shape)
                     .background(ParandeTheme.colors.secondaryContainer)
                     .border(1.dp, ParandeTheme.colors.borderDefault, shape)
-                    .focusRequester(focusRequester),
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { onFocusChanged(it.isFocused) },
             textStyle =
                 ParandeTheme.typography.labelSmall.copy(
                     color = ParandeTheme.colors.textBrand,

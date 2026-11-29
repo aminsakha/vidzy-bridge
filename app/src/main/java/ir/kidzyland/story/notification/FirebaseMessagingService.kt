@@ -10,15 +10,18 @@ import io.adtrace.sdk.AdTrace
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.NotificationUiModel
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class FirebaseMessagingService() : FirebaseMessagingService() {
+class FirebaseMessagingService : FirebaseMessagingService() {
 
-    @Inject lateinit var notificationManager: NotificationManager
+    @Inject
+    lateinit var notificationManager: NotificationManager
 
     companion object {
         // Types
@@ -53,13 +56,8 @@ class FirebaseMessagingService() : FirebaseMessagingService() {
                     return@launch
                 }
 
-                val notificationId =
-                    if (containsKey(NOTIFICATION_ID_KEY)) {
-                        get(NOTIFICATION_ID_KEY)!!.toLong()
-                    } else {
-                        // generate random notification id
-                        (10000..99999).random().toLong()
-                    }
+                val notificationId = get(NOTIFICATION_ID_KEY)?.toIntOrNull()?.toLong()
+                    ?: (10000..99999).random().toLong()
 
                 val title: String
                 if (containsKey(NOTIFICATION_TITLE_KEY)) {
@@ -96,18 +94,12 @@ class FirebaseMessagingService() : FirebaseMessagingService() {
             connection.connect()
             val input = connection.inputStream
             BitmapFactory.decodeStream(input)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
 
-    /**
-     * There are two scenarios when onNewToken is called:
-     * 1) When a new token is generated on initial app startup
-     * 2) Whenever an existing token is changed Under #2, there are three scenarios when the
-     *    existing token is changed: A) App is restored to a new device B) User
-     *    uninstalls/reinstalls the app C) User clears app data
-     */
+    @Suppress("OVERRIDE_DEPRECATION")
     override fun onNewToken(newToken: String) {
         AdTrace.setPushToken(newToken, this)
     }

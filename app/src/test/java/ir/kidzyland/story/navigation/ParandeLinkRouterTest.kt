@@ -80,6 +80,18 @@ class ParandeLinkRouterTest {
         )
     }
 
+    @Test
+    fun rejectsMalformedEncodingInDeepLinks() {
+        listOf(
+            "$APP_BASE/category/%ZZ",
+            "$APP_BASE/stories?productId=%",
+            "${CAMPAIGN_BASE}%2Fstories%3FproductId%3D%25ZZ",
+            "${CAMPAIGN_BASE}%2Fprofile%3Ftitle%3D%FF",
+        ).forEach { link ->
+            assertNull(link, ParandeLinkRouter.resolve(link))
+        }
+    }
+
     private companion object {
         const val APP_BASE = "parandeh://web.parandehapp.ir"
         const val CAMPAIGN_BASE = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl="

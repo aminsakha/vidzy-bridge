@@ -3,6 +3,7 @@ package ir.kidzyland.story.feature.interactivestories.web.component
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.http.SslError
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -23,7 +24,8 @@ import ir.kidzyland.story.feature.interactivestories.web.validatedStoryUrl
 internal fun InteractiveStoryWebView(
     url: String,
     onAction: (Action) -> Unit,
-    onCreated: (WebView?) -> Unit,
+    onCreated: (WebView) -> Unit,
+    onReleased: (WebView) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val currentOnAction by rememberUpdatedState(onAction)
@@ -76,20 +78,21 @@ internal fun InteractiveStoryWebView(
                         handler.cancel()
                         currentOnAction(Action.PageError(error.url, ERROR_FAILED_SSL_HANDSHAKE))
                     }
+
+                    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                        onReleased(view)
+                        currentOnAction(Action.RendererGone)
+                        return true
+                    }
                 }
                 onCreated(this)
                 val safeUrl = url.validatedStoryUrl()
-                if (safeUrl != null) loadUrl(safeUrl)
-                else currentOnAction(Action.NavigationBlocked)
+                if (safeUrl != null) {
+                    currentOnAction(Action.PageStarted(safeUrl))
+                    loadUrl(safeUrl)
+                } else currentOnAction(Action.NavigationBlocked)
             }
         },
-        onRelease = { view ->
-            onCreated(null)
-            view.stopLoading()
-            view.onPause()
-            view.webViewClient = WebViewClient()
-            view.removeAllViews()
-            view.destroy()
-        },
+        onRelease = onReleased,
     )
 }
