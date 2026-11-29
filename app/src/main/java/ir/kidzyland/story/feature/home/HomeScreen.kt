@@ -40,6 +40,7 @@ import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 import ir.kidzyland.story.feature.home.component.HomeCategories
 import ir.kidzyland.story.feature.home.component.HomeCharacters
 import ir.kidzyland.story.feature.home.component.HomeHeader
+import ir.kidzyland.story.feature.home.component.HomeRecommendation
 import ir.kidzyland.story.feature.home.component.NotificationPermissionDialog
 import ir.kidzyland.story.notification.isNotificationPermissionRequired
 import kotlinx.coroutines.delay
@@ -53,6 +54,7 @@ fun HomeScreenRoot(
     onNavigateToSearch: () -> Unit,
     onNavigateToInteractiveStories: () -> Unit,
     onNavigateToChallengeList: () -> Unit,
+    onNavigateToPlayer: (Long) -> Unit,
     onOpenLink: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -70,6 +72,7 @@ fun HomeScreenRoot(
             HomeContract.Effect.NavigateToSearch -> onNavigateToSearch()
             HomeContract.Effect.NavigateToInteractiveStories -> onNavigateToInteractiveStories()
             HomeContract.Effect.NavigateToChallengeList -> onNavigateToChallengeList()
+            is HomeContract.Effect.NavigateToPlayer -> onNavigateToPlayer(effect.storyId)
             is HomeContract.Effect.NavigateToCategoryStories -> onNavigateToCategoryStories(effect.categoryId)
             is HomeContract.Effect.NavigateToCharacterStories ->
                 onNavigateToCharacterStories(effect.characterId, effect.characterName)
@@ -115,7 +118,8 @@ private fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val hasFullScreenError = !state.isCategoriesLoading && !state.isCharactersLoading &&
-            state.hasCategoriesError && state.charactersError != null
+            state.hasCategoriesError && state.charactersError != null &&
+            !state.isRecommendationLoading && state.recommendedStory == null
     Crossfade(
         targetState = hasFullScreenError,
         modifier = modifier
@@ -152,6 +156,7 @@ private fun HomeScreen(
                         onChallengeListClick = { onAction(HomeContract.Action.ChallengeListClicked) },
                     )
                 }
+                HomeRecommendation(state, onAction)
                 HomeCategories(state, onAction)
                 HomeCharacters(state, onAction)
             }

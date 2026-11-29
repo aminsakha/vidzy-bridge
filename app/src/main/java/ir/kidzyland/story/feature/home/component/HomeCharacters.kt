@@ -1,7 +1,7 @@
 package ir.kidzyland.story.feature.home.component
 
-import android.graphics.Bitmap
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -34,10 +36,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-import coil3.request.transformations
 import coil3.request.transitionFactory
-import coil3.size.Size
-import coil3.transform.Transformation
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.rememberParandePressOffset
 import ir.kidzyland.core.ui.components.error.ParandeSectionError
@@ -47,6 +46,8 @@ import ir.kidzyland.story.feature.home.HomeContract
 import kotlin.math.roundToInt
 
 private enum class HomeSectionState { Loading, Content, Error }
+
+private val characterCardHeight = 98.dp
 
 @Composable
 internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.Action) -> Unit) {
@@ -72,6 +73,7 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
             HomeSectionState.Content -> LazyRow(
+                modifier = Modifier.animateContentSize().heightIn(min = characterCardHeight),
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.Bottom,
@@ -80,9 +82,12 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
                     state.characters,
                     key = { index, character -> "${character.entityId}-$index" },
                 ) { _, character ->
-                    HomeCharacterCard(character, onClick = {
-                        onAction(HomeContract.Action.CharacterClicked(character.entityId, character.name))
-                    })
+                    HomeCharacterCard(
+                        character = character,
+                        onClick = {
+                            onAction(HomeContract.Action.CharacterClicked(character.entityId, character.name))
+                        },
+                    )
                 }
             }
         }
@@ -105,7 +110,6 @@ private fun HomeCharacterCard(
         imageUrl?.let {
             ImageRequest.Builder(context)
                 .data(it)
-                .transformations(TrimCharacterImageTop)
                 .transitionFactory(HomeArtworkTransition)
                 .build()
         }
@@ -114,7 +118,7 @@ private fun HomeCharacterCard(
         .clickable(enabled = character != null && !isLoading,
             interactionSource = interactionSource, indication = null, role = Role.Button, onClick = clickAfterPress)) {
         Box(
-            Modifier.align(Alignment.BottomCenter).size(109.dp, 98.dp)
+            Modifier.align(Alignment.BottomCenter).size(109.dp, characterCardHeight)
                 .background(ParandeTheme.colors.borderDefault, shape)
                 .padding(bottom = 1.dp)
                 .offset { IntOffset(0, pressOffset.value.roundToInt()) }.clip(shape)
@@ -130,16 +134,14 @@ private fun HomeCharacterCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Box(Modifier.size(93.dp, 104.dp)) {
-                if (imageRequest != null) {
-                    AsyncImage(
-                        model = imageRequest,
-                        contentDescription = null,
-                        modifier = Modifier.matchParentSize(),
-                        contentScale = ContentScale.Inside,
-                        alignment = Alignment.BottomCenter,
-                    )
-                }
+            if (imageRequest != null) {
+                AsyncImage(
+                    model = imageRequest,
+                    contentDescription = null,
+                    modifier = Modifier.sizeIn(maxWidth = 93.dp, maxHeight = 104.dp),
+                    contentScale = ContentScale.Inside,
+                    alignment = Alignment.BottomCenter,
+                )
             }
             Text(
                 character?.name.orEmpty(),
@@ -152,23 +154,5 @@ private fun HomeCharacterCard(
                 textAlign = TextAlign.Center,
             )
         }
-    }
-}
-
-private object TrimCharacterImageTop : Transformation() {
-    override val cacheKey = "HomeCharacterTrimTop"
-
-    override suspend fun transform(input: Bitmap, size: Size): Bitmap {
-        if (!input.hasAlpha()) return input
-
-        val row = IntArray(input.width)
-        for (y in 0 until input.height) {
-            input.getPixels(row, 0, input.width, 0, y, input.width, 1)
-            if (row.any { it ushr 24 != 0 }) {
-                return if (y == 0) input
-                else Bitmap.createBitmap(input, 0, y, input.width, input.height - y)
-            }
-        }
-        return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     }
 }

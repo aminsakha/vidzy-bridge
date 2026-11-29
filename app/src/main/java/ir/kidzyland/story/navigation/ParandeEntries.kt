@@ -52,6 +52,7 @@ internal fun parandeEntryProvider(
     entry<HomeRoute> {
         HomeScreenRoot(
             onOpenLink = onOpenLink,
+            onNavigateToPlayer = { backStack.pushFrom(HomeRoute, PlayerRoute(it)) },
             onNavigateToAllCategories = { backStack.pushFrom(HomeRoute, AllCategoriesRoute) },
             onNavigateToCategoryStories = { categoryId ->
                 backStack.pushFrom(HomeRoute, CategoryStoriesRoute(categoryId))

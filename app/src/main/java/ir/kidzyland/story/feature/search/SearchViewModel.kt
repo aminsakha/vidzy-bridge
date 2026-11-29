@@ -127,7 +127,7 @@ constructor(
         ) return
         updateUiState { copy(suggestionsLoadState = SearchContract.SuggestionsLoadState.Loading) }
         suggestionsJob = viewModelScope.launch {
-            val result = getMostFavoriteStoriesUseCase()
+            val result = getMostFavoriteStoriesUseCase(offset = 0, size = 5)
             ensureActive()
             if (requestId != currentRequestId || !uiState.value.hasActiveSearch) return@launch
             when (result) {

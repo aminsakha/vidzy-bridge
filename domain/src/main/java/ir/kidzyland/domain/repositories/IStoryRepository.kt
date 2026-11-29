@@ -19,7 +19,7 @@ interface IStoryRepository {
         storyName: String,
     ): Flow<PagingData<Story>>
 
-    suspend fun getMostFavoriteStories(): Result<List<Story>>
+    suspend fun getMostFavoriteStories(offset: Int, size: Int): Result<List<Story>>
 
     suspend fun getSingleStory(entityId: Long): Result<Story>
 

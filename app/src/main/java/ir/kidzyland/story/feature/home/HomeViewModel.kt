@@ -8,6 +8,7 @@ import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import ir.kidzyland.domain.usecases.story.GetCharactersUseCase
+import ir.kidzyland.domain.usecases.story.GetMostFavoriteStoriesUseCase
 import ir.kidzyland.story.util.compose.toUiText
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -17,6 +18,7 @@ class HomeViewModel @Inject constructor(
     private val getAllStoryCategories: GetAllStoryCategoriesUseCase,
     private val getCharacters: GetCharactersUseCase,
     private val getBanners: GetBannersUseCase,
+    private val getMostFavoriteStories: GetMostFavoriteStoriesUseCase,
 ) :
     MviViewModel<HomeContract.State, HomeContract.Action, HomeContract.Effect>(
         initialUiState = HomeContract.State(),
@@ -25,6 +27,7 @@ class HomeViewModel @Inject constructor(
         loadCategories()
         loadCharacters()
         loadBanners()
+        loadRecommendation()
     }
 
     override fun onAction(action: HomeContract.Action) {
@@ -33,9 +36,14 @@ class HomeViewModel @Inject constructor(
                 loadCategories()
                 loadCharacters()
                 loadBanners()
+                loadRecommendation()
             }
             HomeContract.Action.CategoriesRetryClicked -> loadCategories()
             HomeContract.Action.CharactersRetryClicked -> loadCharacters()
+            HomeContract.Action.RecommendationRetryClicked -> loadRecommendation()
+            HomeContract.Action.RecommendationClicked -> uiState.value.recommendedStory?.let {
+                emitSideEffect(HomeContract.Effect.NavigateToPlayer(it.entityId))
+            }
             HomeContract.Action.CategoriesMoreClicked ->
                 emitSideEffect(HomeContract.Effect.NavigateToAllCategories)
             HomeContract.Action.SearchClicked -> emitSideEffect(HomeContract.Effect.NavigateToSearch)
@@ -54,6 +62,22 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             val result = getBanners(BannerType.HomePage)
             if (result is Result.Success) updateUiState { copy(banners = result.data) }
+        }
+    }
+
+    private fun loadRecommendation() {
+        if (uiState.value.isRecommendationLoading) return
+        updateUiState { copy(isRecommendationLoading = true, hasRecommendationError = false) }
+        viewModelScope.launch {
+            when (val result = getMostFavoriteStories(offset = 0, size = 50)) {
+                is Result.Success -> {
+                    val story = result.data.filter { it.entityId > 0 && it.title.isNotBlank() }.randomOrNull()
+                    updateUiState { copy(recommendedStory = story, isRecommendationLoading = false) }
+                }
+                is Result.Error -> updateUiState {
+                    copy(hasRecommendationError = true, isRecommendationLoading = false)
+                }
+            }
         }
     }
 

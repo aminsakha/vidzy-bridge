@@ -25,13 +25,14 @@ import ir.kidzyland.domain.models.story.LastListenedStory
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.models.story.StoryCharacter
 import java.net.HttpURLConnection
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class RemoteStoryDataSource @Inject constructor(private val storyApiService: StoryApiService) {
 
-    private var cachedMostFavoriteStories: List<Story>? = null
+    private val cachedMostFavoriteStories = ConcurrentHashMap<Pair<Int, Int>, List<Story>>()
     private var cachedCategories: List<Category>? = null
     private var cachedCharacters: List<StoryCharacter>? = null
 
@@ -102,15 +103,16 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
             }
     }
 
-    suspend fun getMostFavoriteStories(): Result<List<Story>> {
-        cachedMostFavoriteStories?.let { return Result.Success(it) }
+    suspend fun getMostFavoriteStories(offset: Int, size: Int): Result<List<Story>> {
+        val cacheKey = offset to size
+        cachedMostFavoriteStories[cacheKey]?.let { return Result.Success(it) }
         val imageBaseUrl = RuntimeConfig.env.imageBaseUrl
-        val response = storyApiService.mostFavoritesStories(offset = 0, size = 5)
+        val response = storyApiService.mostFavoritesStories(offset = offset, size = size)
         return response.mapEntitiesAllowEmpty(
             getList = { it.result },
             mapItem = { it.toSuggestedStoryDomain(imageBaseUrl) },
         ).also { result ->
-            if (result is Result.Success) cachedMostFavoriteStories = result.data
+            if (result is Result.Success) cachedMostFavoriteStories[cacheKey] = result.data
         }
     }
 

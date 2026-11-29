@@ -5,6 +5,7 @@ import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.models.story.StoryCharacter
 import ir.kidzyland.story.R
 
@@ -14,19 +15,33 @@ internal data class HomePreviewScenario(
 )
 
 internal class HomePreviewProvider : PreviewParameterProvider<HomePreviewScenario> {
+    private val content = HomeContract.State(
+        categories = previewHomeCategories,
+        characters = previewHomeCharacters,
+    )
+
     override val values = sequenceOf(
         HomePreviewScenario(
             name = "خانه - محتوا",
-            state = HomeContract.State(
-                categories = previewHomeCategories,
-                characters = previewHomeCharacters,
+            state = content.copy(
+                recommendedStory = Story(id = 1L, persianName = "قصه مردی که لب نداشت", episode = "قسمت ۱۲"),
             ),
         ),
         HomePreviewScenario(
+            name = "خانه - بارگذاری پیشنهاد پرنده",
+            state = content.copy(isRecommendationLoading = true),
+        ),
+        HomePreviewScenario(
+            name = "خانه - بدون پیشنهاد پرنده",
+            state = content,
+        ),
+        HomePreviewScenario(
+            name = "خانه - خطای پیشنهاد پرنده",
+            state = content.copy(hasRecommendationError = true),
+        ),
+        HomePreviewScenario(
             name = "خانه - با بنر",
-            state = HomeContract.State(
-                categories = previewHomeCategories,
-                characters = previewHomeCharacters,
+            state = content.copy(
                 banners = listOf(
                     Banner(
                         entityId = 1L,
@@ -43,6 +58,7 @@ internal class HomePreviewProvider : PreviewParameterProvider<HomePreviewScenari
             state = HomeContract.State(
                 isCategoriesLoading = true,
                 isCharactersLoading = true,
+                isRecommendationLoading = true,
             ),
         ),
         HomePreviewScenario(

@@ -29,8 +29,8 @@ constructor(
         return remoteStoryDataSource.getSearchedStories(pageSize = pageSize, storyName).flow
     }
 
-    override suspend fun getMostFavoriteStories(): Result<List<Story>> =
-        remoteStoryDataSource.getMostFavoriteStories()
+    override suspend fun getMostFavoriteStories(offset: Int, size: Int): Result<List<Story>> =
+        remoteStoryDataSource.getMostFavoriteStories(offset, size)
 
     override suspend fun getSingleStory(entityId: Long): Result<Story> {
         return remoteStoryDataSource.getStory(entityId)
