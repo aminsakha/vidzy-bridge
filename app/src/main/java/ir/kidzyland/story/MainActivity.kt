@@ -175,8 +175,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private companion object {
-        const val NOTIFICATION_LINK_EXTRA = "Link"
-        var hasOpenedActivity = false
+    companion object {
+        internal const val NOTIFICATION_LINK_EXTRA = "Link"
+        private var hasOpenedActivity = false
     }
 }

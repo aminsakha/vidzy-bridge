@@ -89,6 +89,7 @@ class StoryPlaybackService : MediaSessionService() {
                     sentSecondsByStoryId.clear()
                     player.stop()
                     player.clearMediaItems()
+                    updateSessionActivity(null)
                 }
                 observed = true
             }
@@ -133,6 +134,7 @@ class StoryPlaybackService : MediaSessionService() {
                     } else if (currentStatsListener == null) {
                         initializePlaybackStats(newStoryId)
                     }
+                    updateSessionActivity(newStoryId)
                 }
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
@@ -386,11 +388,22 @@ class StoryPlaybackService : MediaSessionService() {
         }
     }
 
-    internal fun createSessionActivityPendingIntent(): PendingIntent {
+    private fun updateSessionActivity(storyId: Long?) {
+        mediaSession?.setSessionActivity(createSessionActivityPendingIntent(storyId))
+    }
+
+    internal fun createSessionActivityPendingIntent(storyId: Long? = null): PendingIntent {
+        val intent = Intent(this, MainActivity::class.java)
+        if (storyId != null && storyId > 0L) {
+            intent.putExtra(
+                MainActivity.NOTIFICATION_LINK_EXTRA,
+                "parandeh://web.parandehapp.ir/stories?productId=$storyId",
+            )
+        }
         return PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java),
+            intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }

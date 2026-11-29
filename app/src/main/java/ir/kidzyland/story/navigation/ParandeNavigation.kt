@@ -82,7 +82,8 @@ fun ParandeNavigation(
                 showTreasuryDialog = false
                 val route = target.route
                 val isProfileDestination =
-                    route == ProfileRoute || route == FavoritesRoute || route == DownloadsRoute
+                    route == ProfileRoute || route == FavoritesRoute || route == DownloadsRoute ||
+                        profileBackStack.any { it.matchesDestination(route) }
                 isProfileSelected = isProfileDestination
                 val destinationStack = if (isProfileDestination) profileBackStack else homeBackStack
                 destinationStack.openLinkDestination(route)
@@ -203,7 +204,7 @@ fun ParandeNavigation(
 }
 
 private fun MutableList<NavKey>.openLinkDestination(route: NavKey) {
-    val existingIndex = indexOfLast { it == route }
+    val existingIndex = indexOfLast { it.matchesDestination(route) }
     if (existingIndex >= 0) {
         while (lastIndex > existingIndex) removeLastOrNull()
         return
@@ -213,3 +214,6 @@ private fun MutableList<NavKey>.openLinkDestination(route: NavKey) {
     }
     add(route)
 }
+
+private fun NavKey.matchesDestination(other: NavKey): Boolean =
+    this == other || (this is PlayerRoute && other is PlayerRoute && storyId == other.storyId)
