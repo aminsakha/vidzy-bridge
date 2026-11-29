@@ -13,6 +13,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,10 +59,8 @@ class MainActivity : ComponentActivity() {
                         borderColor = colors.borderDefault,
                     )
                 }
-                if (showStartupVideo) {
-                    StartupVideoSplash(onFinished = { showStartupVideo = false })
-                    return@ProvideParandeTheme
-                }
+                // Comment out this line to skip the startup video during testing.
+                if (showStartupVideoSplash()) return@ProvideParandeTheme
                 if (viewModel.isInitializing) {
                     Box(
                         modifier = Modifier
@@ -106,6 +105,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    @Composable
+    private fun showStartupVideoSplash(): Boolean {
+        if (!showStartupVideo) return false
+        StartupVideoSplash(
+            environment = viewModel.splashEnvironment,
+            onFinished = { showStartupVideo = false },
+        )
+        return true
     }
 
     private fun openAppUpdate(url: String) {

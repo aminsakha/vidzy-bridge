@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.RemoteConfig
 import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
+import ir.kidzyland.domain.usecases.environment.GetEnvironmentTypeUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -17,7 +18,10 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val getRemoteConfig: GetRemoteConfigUseCase,
     private val getBanners: GetBannersUseCase,
+    getEnvironmentType: GetEnvironmentTypeUseCase,
 ) : ViewModel() {
+    internal val splashEnvironment = if (BuildConfig.DEBUG) getEnvironmentType().name else null
+
     private var initialized = false
     var isInitializing by mutableStateOf(true)
         private set
