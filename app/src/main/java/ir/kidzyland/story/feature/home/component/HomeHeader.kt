@@ -2,7 +2,6 @@ package ir.kidzyland.story.feature.home.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -31,8 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -47,10 +44,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import ir.kidzyland.core.ui.components.banner.BannerImage
+import ir.kidzyland.core.ui.components.banner.ParandeImageBottomFade
 import ir.kidzyland.core.ui.components.button.ParandeIconButton
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.extensions.condition
-import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.BannerType
@@ -73,8 +70,7 @@ internal fun HomeHeader(
     }
     val hasVisibleBanner = availableBanners.isNotEmpty()
 
-    // Let the feature artwork overlap the banner while measuring the header to its visible bottom.
-    Column(verticalArrangement = Arrangement.spacedBy(if (hasVisibleBanner) (-4).dp else 0.dp)) {
+    Column {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -197,17 +193,8 @@ private fun HomeBannerCarousel(
                 )
             }
         }
-        Box(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(24.dp)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, ParandeTheme.colors.surfaceBackground),
-                    ),
-                ),
-        )
+        ParandeImageBottomFade(Modifier.align(Alignment.BottomCenter), height = 42.dp)
+        ParandeImageBottomFade(Modifier.align(Alignment.BottomCenter), height = 52.dp)
     }
 }
 

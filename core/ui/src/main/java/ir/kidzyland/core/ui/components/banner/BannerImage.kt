@@ -36,7 +36,7 @@ fun BannerImage(
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(topEnd = 12.dp, topStart = 12.dp))
             .condition(link != null) {
                 clickable(role = Role.Button, onClick = { link?.let(onLinkClick) })
             },
