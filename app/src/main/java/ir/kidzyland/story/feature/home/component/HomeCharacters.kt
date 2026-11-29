@@ -47,7 +47,6 @@ import kotlin.math.roundToInt
 
 private enum class HomeSectionState { Loading, Content, Error }
 
-private val characterCardHeight = 98.dp
 
 @Composable
 internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.Action) -> Unit) {
@@ -73,7 +72,7 @@ internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.A
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
             HomeSectionState.Content -> LazyRow(
-                modifier = Modifier.animateContentSize().heightIn(min = characterCardHeight),
+                modifier = Modifier.animateContentSize().heightIn(min = 98.dp),
                 contentPadding = PaddingValues(horizontal = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.Bottom,
@@ -118,7 +117,7 @@ private fun HomeCharacterCard(
         .clickable(enabled = character != null && !isLoading,
             interactionSource = interactionSource, indication = null, role = Role.Button, onClick = clickAfterPress)) {
         Box(
-            Modifier.align(Alignment.BottomCenter).size(109.dp, characterCardHeight)
+            Modifier.align(Alignment.BottomCenter).size(109.dp, 98.dp)
                 .background(ParandeTheme.colors.borderDefault, shape)
                 .padding(bottom = 1.dp)
                 .offset { IntOffset(0, pressOffset.value.roundToInt()) }.clip(shape)

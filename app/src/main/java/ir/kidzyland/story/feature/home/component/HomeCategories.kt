@@ -1,10 +1,13 @@
 package ir.kidzyland.story.feature.home.component
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,12 +20,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.rotate
@@ -30,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,6 +62,8 @@ import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.home.HomeContract
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun HomeCategories( state: HomeContract.State, onAction: (HomeContract.Action) -> Unit) {
@@ -109,6 +122,7 @@ private fun HomeCategoriesCard(state: HomeContract.State, onAction: (HomeContrac
                 size = ParandeButtonSize.Tiny,
             )
         }
+        var hasShownScrollHint by rememberSaveable { mutableStateOf(false) }
         Crossfade(
             targetState = state.isCategoriesLoading,
             modifier = Modifier
@@ -123,7 +137,26 @@ private fun HomeCategoriesCard(state: HomeContract.State, onAction: (HomeContrac
                     }
                 }
             } else {
-                LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val listState = rememberLazyListState()
+                val hintDistancePx = with(LocalDensity.current) { 32.dp.toPx() }
+                LaunchedEffect(listState, state.categories.isNotEmpty()) {
+                    if (hasShownScrollHint || state.categories.isEmpty()) return@LaunchedEffect
+                    if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
+                    delay(400L.milliseconds)
+                    hasShownScrollHint = true
+                    if (!listState.canScrollForward || listState.isScrollInProgress) return@LaunchedEffect
+                    val spec = tween<Float>(durationMillis = 420, easing = FastOutSlowInEasing)
+                    val scrolled = listState.animateScrollBy(hintDistancePx, spec)
+                    if (scrolled > 0f) {
+                        delay(120L.milliseconds)
+                        listState.animateScrollBy(-scrolled, spec)
+                    }
+                }
+                LazyRow(
+                    state = listState,
+                    contentPadding = PaddingValues(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     itemsIndexed(
                         state.categories,
                         key = { index, category -> "${category.id}-$index" },
