@@ -20,8 +20,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +29,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,9 +37,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImagePainter
-import coil3.compose.SubcomposeAsyncImage
-import coil3.compose.SubcomposeAsyncImageContent
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.transitionFactory
 import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
 import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
@@ -173,37 +173,26 @@ private fun HomeCategoryCard(
                         .fillMaxSize()
                         .padding(bottom = 1.dp)
                         .clip(shape)
+                        .background(ParandeTheme.colors.surfaceDisable)
                         .border(1.dp, ParandeTheme.colors.borderDefault, shape),
                 ) {
                     if (isLoading) {
                         HomeCardShimmer()
                     } else {
-                        SubcomposeAsyncImage(
-                            category?.image,
-                            category?.name,
-                            Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        ) {
-                            val painterState by painter.state.collectAsState()
-                            Crossfade(
-                                targetState = when (painterState) {
-                                    is AsyncImagePainter.State.Success -> HomeSectionState.Content
-                                    is AsyncImagePainter.State.Error -> HomeSectionState.Error
-                                    else -> HomeSectionState.Loading
-                                },
-                                label = "HomeImage",
-                            ) { imageState ->
-                                when (imageState) {
-                                    HomeSectionState.Loading -> HomeCardShimmer()
-                                    HomeSectionState.Content -> SubcomposeAsyncImageContent(Modifier.fillMaxSize())
-                                    HomeSectionState.Error -> Box(
-                                        Modifier
-                                            .fillMaxSize()
-                                            .background(ParandeTheme.colors.surfaceDisable),
-                                    )
-                                }
-                            }
+                        val context = LocalContext.current
+                        val imageUrl = category?.image
+                        val request = remember(context, imageUrl) {
+                            ImageRequest.Builder(context)
+                                .data(imageUrl)
+                                .transitionFactory(HomeArtworkTransition)
+                                .build()
                         }
+                        AsyncImage(
+                            model = request,
+                            contentDescription = category?.name,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                        )
                     }
                 }
             }
@@ -219,5 +208,3 @@ internal fun HomeCardShimmer() {
         .condition(!isInspection) { shimmer() }
         .background(ParandeTheme.colors.surfaceDisable))
 }
-
-internal enum class HomeSectionState { Loading, Content, Error }

@@ -2,7 +2,6 @@ package ir.kidzyland.story.feature.home.component
 
 import android.graphics.Bitmap
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
@@ -16,32 +15,29 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImagePainter
-import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import coil3.request.transformations
+import coil3.request.transitionFactory
 import coil3.size.Size
 import coil3.transform.Transformation
-import coil3.request.transformations
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.button.rememberParandePressOffset
 import ir.kidzyland.core.ui.components.error.ParandeSectionError
@@ -49,6 +45,8 @@ import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.domain.models.story.StoryCharacter
 import ir.kidzyland.story.feature.home.HomeContract
 import kotlin.math.roundToInt
+
+private enum class HomeSectionState { Loading, Content, Error }
 
 @Composable
 internal fun HomeCharacters(state: HomeContract.State, onAction: (HomeContract.Action) -> Unit) {
@@ -102,23 +100,16 @@ private fun HomeCharacterCard(
     val pressOffset = rememberParandePressOffset(interactionSource, 1.dp)
     val clickAfterPress = rememberParandeClickAfterPress(onClick, enabled = character != null && !isLoading)
     val context = LocalContext.current
-    val density = LocalDensity.current
     val imageUrl = character?.imageUrl
-    val imageRequest = remember(context, density, imageUrl) {
+    val imageRequest = remember(context, imageUrl) {
         imageUrl?.let {
-            with(density) {
-                ImageRequest.Builder(context)
-                    .data(it)
-                    .size(93.dp.roundToPx(), 104.dp.roundToPx())
-                    .transformations(TrimCharacterImageTop)
-                    .build()
-            }
+            ImageRequest.Builder(context)
+                .data(it)
+                .transformations(TrimCharacterImageTop)
+                .transitionFactory(HomeArtworkTransition)
+                .build()
         }
     }
-    val artwork = imageRequest?.let { rememberAsyncImagePainter(it, contentScale = ContentScale.Inside) }
-    val imageState = artwork?.state?.collectAsState()?.value
-    val isImageLoading = imageState is AsyncImagePainter.State.Empty ||
-        imageState is AsyncImagePainter.State.Loading
     Box(Modifier.width(109.dp)
         .clickable(enabled = character != null && !isLoading,
             interactionSource = interactionSource, indication = null, role = Role.Button, onClick = clickAfterPress)) {
@@ -130,7 +121,7 @@ private fun HomeCharacterCard(
                 .background(ParandeTheme.colors.surfaceDisable)
                 .border(1.dp, ParandeTheme.colors.borderDefault, shape),
         ) {
-            if (isLoading || isImageLoading) HomeCardShimmer()
+            if (isLoading) HomeCardShimmer()
         }
         Column(
             Modifier.align(Alignment.BottomCenter)
@@ -139,14 +130,16 @@ private fun HomeCharacterCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            if (artwork != null && imageState is AsyncImagePainter.State.Success) {
-                Image(
-                    painter = artwork,
-                    contentDescription = null,
-                    modifier = Modifier.sizeIn(maxWidth = 93.dp, maxHeight = 104.dp),
-                    contentScale = ContentScale.Inside,
-                    alignment = Alignment.TopCenter,
-                )
+            Box(Modifier.size(93.dp, 104.dp)) {
+                if (imageRequest != null) {
+                    AsyncImage(
+                        model = imageRequest,
+                        contentDescription = null,
+                        modifier = Modifier.matchParentSize(),
+                        contentScale = ContentScale.Inside,
+                        alignment = Alignment.BottomCenter,
+                    )
+                }
             }
             Text(
                 character?.name.orEmpty(),

@@ -44,9 +44,10 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) receiveLink(intent)
-        showStartupVideo = pendingLink == null && !hasOpenedActivity && savedInstanceState == null &&
-                intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER) &&
-                animationsEnabled()
+        showStartupVideo =
+            pendingLink == null && !hasOpenedActivity && savedInstanceState == null &&
+                    intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER) &&
+                    animationsEnabled()
         hasOpenedActivity = true
         viewModel.initialize()
         enableEdgeToEdge()
@@ -88,9 +89,11 @@ class MainActivity : ComponentActivity() {
                         onDismiss = viewModel::dismissAppUpdate,
                     )
                     if (appUpdate.isForceUpdate) {
-                        Box(Modifier
-                            .fillMaxSize()
-                            .background(colors.surfaceBackground))
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(colors.surfaceBackground)
+                        )
                         return@ProvideParandeTheme
                     }
                 }
