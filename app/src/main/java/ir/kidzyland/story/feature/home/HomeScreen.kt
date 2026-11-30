@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -32,10 +33,15 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
+import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
+import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
+import ir.kidzyland.core.ui.components.toast.ParandeTopToastDuration
+import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
+import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 import ir.kidzyland.story.feature.home.component.HomeCategories
 import ir.kidzyland.story.feature.home.component.HomeCharacters
@@ -43,6 +49,8 @@ import ir.kidzyland.story.feature.home.component.HomeHeader
 import ir.kidzyland.story.feature.home.component.HomeRecommendation
 import ir.kidzyland.story.feature.home.component.NotificationPermissionDialog
 import ir.kidzyland.story.notification.isNotificationPermissionRequired
+import ir.kidzyland.story.util.NetworkType
+import ir.kidzyland.story.util.getNetworkType
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -62,6 +70,16 @@ fun HomeScreenRoot(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val toastHost = LocalParandeToastHost.current
+    LaunchedEffect(Unit) {
+        if (context.getNetworkType() == NetworkType.Vpn) {
+            toastHost.show(
+                UiText.StringResource(R.string.home_vpn_warning),
+                type = ParandeTopToastType.Error,
+                duration = ParandeTopToastDuration.Long,
+            )
+        }
+    }
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     var notificationPromptHandled by rememberSaveable { mutableStateOf(false) }

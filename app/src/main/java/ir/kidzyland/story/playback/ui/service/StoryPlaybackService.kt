@@ -3,10 +3,7 @@
 package ir.kidzyland.story.playback.ui.service
 
 import android.app.PendingIntent
-import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -33,6 +30,7 @@ import ir.kidzyland.domain.usecases.story.SendStoryListenProgressUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.MainActivity
 import ir.kidzyland.story.di.ApplicationScope
+import ir.kidzyland.story.util.getNetworkType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -321,7 +319,7 @@ class StoryPlaybackService : MediaSessionService() {
                     rendererError?.rendererFormat?.let { rendererError.rendererFormatSupport },
                 "playback_position_ms" to player.currentPosition.takeIf { it >= 0L },
                 "duration_ms" to player.duration.takeIf { it >= 0L },
-                "network_type" to getNetworkType(),
+                "network_type" to getNetworkType()?.name,
             )
         findHttpStatusCode(error)?.let { metadata["http_status_code"] = it }
 
@@ -345,24 +343,6 @@ class StoryPlaybackService : MediaSessionService() {
             currentError = currentError.cause
         }
         return null
-    }
-
-    private fun getNetworkType(): String? {
-        return runCatching {
-                val connectivityManager =
-                    getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-                val network = connectivityManager.activeNetwork ?: return@runCatching "none"
-                val capabilities =
-                    connectivityManager.getNetworkCapabilities(network) ?: return@runCatching null
-                when {
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "vpn"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-                    else -> "other"
-                }
-            }
-            .getOrNull()
     }
 
     private fun getListenTimeSeconds(statsListener: PlaybackStatsListener?): Int? {
