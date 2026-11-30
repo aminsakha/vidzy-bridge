@@ -1,5 +1,10 @@
 package ir.kidzyland.story.feature.home.component
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -21,7 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
@@ -29,6 +39,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.components.button.ParandeButton
 import ir.kidzyland.core.ui.components.button.ParandeButtonSize
@@ -37,6 +50,9 @@ import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.home.HomeContract
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 internal fun HomeRecommendation(
@@ -101,7 +117,8 @@ private fun RecommendationCard(story: Story, onListen: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(ParandeTheme.colors.surfaceCard, shape)
+                .clip(shape)
+                .recommendationGradient()
                 .border(1.dp, border, shape)
                 .padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -119,7 +136,10 @@ private fun RecommendationCard(story: Story, onListen: () -> Unit) {
                 )
             } else {
                 AsyncImage(
-                    model = story.imageUrl,
+                    ImageRequest.Builder(LocalPlatformContext.current)
+                        .data(story.imageUrl)
+                        .crossfade(true)
+                        .build(),
                     contentDescription = null,
                     modifier = thumbnailModifier,
                     contentScale = ContentScale.Crop,
@@ -157,6 +177,48 @@ private fun RecommendationCard(story: Story, onListen: () -> Unit) {
                         .width(100.dp),
                     size = ParandeButtonSize.Small,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.recommendationGradient(): Modifier {
+    val colors = ParandeTheme.colors
+    val phase = rememberInfiniteTransition(label = "Recommendation gradient").animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(tween(3_000, easing = LinearEasing)),
+        label = "Gradient phase",
+    )
+    return drawWithCache {
+        val radius = size.width * 0.7f
+        val lavenderColor = lerp(colors.primaryContainer, colors.borderVariant, 0.25f)
+        val blueColor = lerp(colors.tertiaryContainer, colors.surfaceCard, 0.15f)
+        val lavender = Brush.radialGradient(
+            listOf(lavenderColor, lavenderColor.copy(alpha = 0f)),
+            center = Offset.Zero,
+            radius = radius,
+        )
+        val blue = Brush.radialGradient(
+            listOf(blueColor, blueColor.copy(alpha = 0f)),
+            center = Offset.Zero,
+            radius = radius,
+        )
+        onDrawBehind {
+            val angle = phase.value
+            drawRect(colors.surfaceCard)
+            translate(
+                size.width * (0.30f + 0.30f * cos(angle)),
+                size.height * (0.4f + 0.55f * sin(angle))
+            ) {
+                drawCircle(lavender, radius, center = Offset.Zero)
+            }
+            translate(
+                size.width * (0.70f + 0.30f * sin(angle)),
+                size.height * (0.6f + 0.55f * cos(angle))
+            ) {
+                drawCircle(blue, radius, center = Offset.Zero)
             }
         }
     }
