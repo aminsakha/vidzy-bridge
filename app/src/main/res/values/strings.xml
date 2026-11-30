@@ -105,6 +105,7 @@
     <string name="notification_permission_confirm">فعال کردن اعلان‌ها</string>
     <string name="notification_permission_dismiss">فعلاً نه</string>
     <string name="home_vpn_warning">برای پخش بهتر قصه‌ها، وی‌پی‌ان رو خاموش کن.</string>
+    <string name="exit_description">برای خروج، یک بار دیگه بازگشت رو بزن</string>
     <string name="challenge_list_title">مسابقه‌ها</string>
     <string name="challenge_list_intro_title">وقت یه ماجرای تازه‌ست</string>
     <string name="challenge_list_intro_description">پرنده با خودش مسابقه و جایزه آورده. آماده ای؟</string>

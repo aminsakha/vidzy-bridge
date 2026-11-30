@@ -1,5 +1,8 @@
 package ir.kidzyland.story.navigation
 
+import android.os.SystemClock
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -21,6 +24,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,11 +45,15 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavBar
 import ir.kidzyland.core.ui.components.bottomnavBar.ParandeBottomNavItem
 import ir.kidzyland.core.ui.components.dialog.TreasuryComingSoonDialog
+import ir.kidzyland.core.ui.components.toast.LocalParandeToastHost
+import ir.kidzyland.core.ui.components.toast.ParandeTopToastType
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.story.R
 import ir.kidzyland.story.feature.crashrecovery.CrashReportContext
 
 @Composable
@@ -60,6 +68,10 @@ fun ParandeNavigation(
     var showTreasuryDialog by rememberSaveable { mutableStateOf(false) }
     val backStack = if (isProfileSelected) profileBackStack else homeBackStack
     val currentRoute = backStack.lastOrNull()
+    val activity = LocalActivity.current
+    val toastHost = LocalParandeToastHost.current
+    var exitDeadline by remember(currentRoute) { mutableLongStateOf(0L) }
+    val isTabRoot = backStack.size == 1 && (currentRoute == HomeRoute || currentRoute == ProfileRoute)
     SideEffect { CrashReportContext.recordScreen(currentRoute.crashScreenName()) }
     val sceneStrategies = rememberCategoriesSceneStrategies(backStack)
     val layoutDirection = LocalLayoutDirection.current
@@ -175,6 +187,15 @@ fun ParandeNavigation(
                 },
                 predictivePopTransitionSpec = { parallaxPredictivePopTransition() },
             )
+            BackHandler(enabled = isTabRoot && !showTreasuryDialog && activity != null) {
+                val now = SystemClock.elapsedRealtime()
+                if (now < exitDeadline) {
+                    activity?.finish()
+                } else {
+                    exitDeadline = now + 3_000L
+                    toastHost.show(UiText.StringResource(R.string.exit_description), ParandeTopToastType.Info)
+                }
+            }
             AnimatedVisibility(
                 visible = currentRoute is HomeRoute || currentRoute is ProfileRoute,
                 enter = fadeIn(tween(150)),
