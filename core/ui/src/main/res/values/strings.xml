@@ -1,5 +1,5 @@
 <resources>
-    <string name="treasury_coming_soon">گنجینه به زودی فعال خواهد شد!</string>
+    <string name="treasury_coming_soon">گنجینه به زودی فعال میشه!</string>
     <string name="treasury_dialog_close">بستن</string>
     <string name="app_update_title">به‌روزرسانی</string>
     <string name="app_update_description">نسخهٔ جدید پرنده آماده است.</string>

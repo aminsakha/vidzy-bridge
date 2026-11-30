@@ -29,6 +29,7 @@ object PlayerContract {
         val downloadStatus: DownloadEntry.Status? = null,
         val isDownloadStarting: Boolean = false,
         val showDownloadConfirmation: Boolean = false,
+        val audioTitle: String? = null,
     )
 
     sealed interface Action {

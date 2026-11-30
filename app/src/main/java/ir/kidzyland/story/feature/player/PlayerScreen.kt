@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.withResumed
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
 import ir.kidzyland.core.ui.components.dialog.ParandeConfirmationDialog
@@ -52,6 +55,7 @@ import ir.kidzyland.story.feature.player.component.PlayerFullscreenWindow
 import ir.kidzyland.story.feature.player.component.PlayerGallery
 import ir.kidzyland.story.feature.player.component.PlayerRatingDialog
 import ir.kidzyland.story.feature.player.component.SuggestedStories
+import ir.kidzyland.story.feature.player.component.playStoryTitle
 import ir.kidzyland.story.feature.player.component.shareStory
 
 @Composable
@@ -82,10 +86,26 @@ fun PlayerScreenRoot(
     }
     val context = LocalContext.current
     val toastHost = LocalParandeToastHost.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
         viewModel.onAction(PlayerContract.Action.ScreenPaused)
     }
-    CollectSideEffect(viewModel.playbackErrors, minActiveState = Lifecycle.State.RESUMED) { message ->
+    val audioTitle = state.audioTitle
+    LaunchedEffect(viewModel, lifecycle, audioTitle) {
+        if (audioTitle == null) return@LaunchedEffect
+        try {
+            lifecycle.withResumed { }
+            playStoryTitle(audioTitle) {
+                viewModel.uiState.value.audioTitle == audioTitle && viewModel.canPlayTitle()
+            }
+        } finally {
+            viewModel.clearAudioTitle()
+        }
+    }
+    CollectSideEffect(
+        viewModel.playbackErrors,
+        minActiveState = Lifecycle.State.RESUMED
+    ) { message ->
         toastHost.show(message, ParandeTopToastType.Error)
     }
     CollectSideEffect(viewModel.sideEffect, minActiveState = Lifecycle.State.RESUMED) { effect ->
@@ -96,14 +116,21 @@ fun PlayerScreenRoot(
                 isFullscreen = false
                 onNavigateToDownloads()
             }
+
             is PlayerContract.Effect.ShowDownloadInfo ->
                 toastHost.show(effect.message, type = ParandeTopToastType.Info)
+
             is PlayerContract.Effect.NavigateToStory -> onNavigateToStory(effect.storyId)
             is PlayerContract.Effect.ShowMessage -> toastHost.show(
                 effect.message,
                 type = if (effect.isError) ParandeTopToastType.Error else ParandeTopToastType.Success,
             )
-            is PlayerContract.Effect.ShareStory -> shareStory(context, effect.storyId, effect.message)
+
+            is PlayerContract.Effect.ShareStory -> shareStory(
+                context,
+                effect.storyId,
+                effect.message
+            )
         }
     }
     PlayerScreen(
@@ -137,7 +164,9 @@ private fun PlayerScreen(
         )
     }
     Box(
-        modifier = modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground)
+        modifier = modifier
+            .fillMaxSize()
+            .background(ParandeTheme.colors.surfaceBackground)
             .condition(!isFullscreen) {
                 windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
             },
@@ -151,7 +180,11 @@ private fun PlayerScreen(
             when {
                 isLoading -> ParandeFullScreenLoading()
                 hasError ->
-                    Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .statusBarsPadding()
+                    ) {
                         ParandeFullScreenError(
                             onRetryClick = { onAction(PlayerContract.Action.RetryClicked) },
                             description =
@@ -161,9 +194,12 @@ private fun PlayerScreen(
                                     ),
                         )
                     }
+
                 else ->
                     Column(
-                        modifier = Modifier.fillMaxSize().condition(!isFullscreen) { verticalScroll(scrollState) },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .condition(!isFullscreen) { verticalScroll(scrollState) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         PlayerGallery(
@@ -172,13 +208,16 @@ private fun PlayerScreen(
                             onAction = onAction,
                             isFullscreen = isFullscreen,
                             onFullscreenChange = onFullscreenChange,
-                            modifier = Modifier.fillMaxWidth().condition(isFullscreen) { weight(1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .condition(isFullscreen) { weight(1f) },
                         )
                         if (!isFullscreen) {
                             PlayerDetailsCard(
                                 state = state,
                                 onAction = onAction,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier
+                                    .fillMaxWidth()
                                     .padding(start = 24.dp, top = 24.dp, end = 24.dp),
                             )
                             SuggestedStories(
@@ -196,7 +235,9 @@ private fun PlayerScreen(
                 style = ParandeTopBarStyle.Clear,
                 actionOneIcon = R.drawable.ic_login_back,
                 onActionOneClick = rememberParandeClickAfterPress({ onAction(PlayerContract.Action.BackClicked) }),
-                modifier = Modifier.statusBarsPadding().padding(horizontal = 24.dp, vertical = 24.dp),
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
             )
         }
     }

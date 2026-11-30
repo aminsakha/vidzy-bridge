@@ -99,7 +99,10 @@ constructor(
 
     override fun onAction(action: PlayerContract.Action) {
         when (action) {
-            PlayerContract.Action.ScreenPaused -> playJob?.cancel()
+            PlayerContract.Action.ScreenPaused -> {
+                clearAudioTitle()
+                playJob?.cancel()
+            }
             PlayerContract.Action.RetryClicked -> if (!uiState.value.isGalleryLoading) loadStory()
 
             PlayerContract.Action.SuggestedStoriesRetryClicked ->
@@ -113,12 +116,16 @@ constructor(
                 }
 
             PlayerContract.Action.BackClicked -> {
+                clearAudioTitle()
                 playJob?.cancel()
                 updateUiState { copy(showRatingDialog = false) }
                 emitSideEffect(PlayerContract.Effect.NavigateBack)
             }
 
-            PlayerContract.Action.PlayClicked -> play()
+            PlayerContract.Action.PlayClicked -> {
+                clearAudioTitle()
+                play()
+            }
             PlayerContract.Action.DownloadClicked -> handleDownloadClick()
             PlayerContract.Action.DownloadConfirmed -> startDownload()
             PlayerContract.Action.DownloadDismissed ->
@@ -237,9 +244,11 @@ constructor(
                 }
             when (result) {
                 is Result.Success -> {
+                    val titleHash = result.data.audioTitle
+                        ?.takeIf { it.isNotBlank() && !hasRemoteStory && canPlayTitle() }
                     hasRemoteStory = true
                     confirmedFavorite = result.data.isFaved
-                    showStory(result.data)
+                    showStory(result.data, titleHash)
                 }
                 is Result.Error ->
                     updateUiState {
@@ -252,12 +261,17 @@ constructor(
         }
     }
 
-    private fun showStory(value: Story) {
+    internal fun canPlayTitle(): Boolean = !playbackController.state.value.playWhenReady
+
+    internal fun clearAudioTitle() = updateUiState { copy(audioTitle = null) }
+
+    private fun showStory(value: Story, titleHash: String? = null) {
         story = value
         updateUiState {
             copy(
                 slides = value.toSlides(),
                 details = value.toDetailsPresentation(),
+                audioTitle = titleHash,
                 isGalleryLoading = false,
                 galleryErrorMessage = null,
             )
