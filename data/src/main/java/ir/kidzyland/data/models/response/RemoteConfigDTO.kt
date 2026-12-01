@@ -22,8 +22,6 @@ data class SharedConfigDTO(
     val link: String? = null,
     @SerializedName("podbox-link") val podBoxLink: String? = null,
     val environment: String? = null,
-    @SerializedName("listen-time-report-interval-minutes")
-    val listenTimeReportIntervalMinutes: Int? = null,
     @SerializedName("enable-send-sms") val enableSendSms: Boolean? = null,
     @SerializedName("user-changed-slider-timer-count") val userChangedSliderTimerCount: Int? = null,
     @SerializedName("tiny-link") val tinyLink: Boolean? = null,

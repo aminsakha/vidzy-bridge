@@ -186,7 +186,7 @@ fun ParandeTopToastContent(
                         color = contentColor,
                         textAlign = TextAlign.Center,
                     ),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
 

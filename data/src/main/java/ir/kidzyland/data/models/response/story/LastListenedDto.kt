@@ -4,21 +4,21 @@ import ir.kidzyland.domain.models.story.LastListenedStory
 import ir.kidzyland.domain.util.toImageUrl
 
 data class LastListenedDto(
-    val story: StorySummary?,
-    val playbackPositionSeconds: Long?,
-    val totalDurationSeconds: Long?,
+    val entityId: Long?,
+    val name: String?,
+    val imageHash: String?,
+    val playbackPosition: Long?,
+    val totalDuration: Long?,
     val progressPercent: Float?,
 ) {
-    data class StorySummary(val entityId: Long, val name: String?, val previewImage: String?)
-
     internal fun toDomain(imageBaseUrl: String): LastListenedStory? {
-        val item = story?.takeIf { it.entityId > 0L } ?: return null
-        val duration = totalDurationSeconds?.takeIf { it > 0 }
-        val position = playbackPositionSeconds?.takeIf { it in 0..(Long.MAX_VALUE / 1_000L) }
+        val storyId = entityId?.takeIf { it > 0L } ?: return null
+        val duration = totalDuration?.takeIf { it > 0 }
+        val position = playbackPosition?.takeIf { it in 0..(Long.MAX_VALUE / 1_000L) }
         return LastListenedStory(
-            storyId = item.entityId,
-            title = item.name.orEmpty(),
-            imageUrl = item.previewImage.toImageUrl(imageBaseUrl),
+            storyId = storyId,
+            title = name.orEmpty(),
+            imageUrl = imageHash.toImageUrl(imageBaseUrl),
             playbackPositionMs = position?.let { seconds ->
                 (duration?.let { seconds.coerceAtMost(it - 1L) } ?: seconds) * 1_000L
             },
