@@ -36,12 +36,7 @@ internal fun StoriesGrid(
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
-        contentPadding =
-            PaddingValues(
-                start = 24.dp,
-                end = 24.dp,
-                bottom = 24.dp,
-            ),
+        contentPadding = PaddingValues(24.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

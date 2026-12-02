@@ -96,7 +96,7 @@ private fun FavoritesScreen(
                     rememberParandeClickAfterPress({
                         onAction(FavoritesContract.Action.BackClicked)
                     }),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
+                modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp),
             )
 
             Crossfade(

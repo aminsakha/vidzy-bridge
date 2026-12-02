@@ -60,7 +60,7 @@ private fun DownloadsScreen(state: State, onAction: (Action) -> Unit) {
                 isLoading = state.isLoading,
                 actionOneIcon = R.drawable.ic_login_back,
                 onActionOneClick = { onAction(Action.BackClicked) },
-                modifier = Modifier.padding(24.dp),
+                modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp),
             )
             DownloadsContent(state, onAction, Modifier.weight(1f))
         }

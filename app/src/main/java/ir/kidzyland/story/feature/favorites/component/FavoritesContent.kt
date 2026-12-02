@@ -28,7 +28,7 @@ import ir.kidzyland.core.ui.R as CoreUiR
 internal fun FavoritesContent(stories: LazyPagingItems<Story>, onAction: (Action) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(

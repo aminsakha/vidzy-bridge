@@ -79,7 +79,7 @@ interface StoryApiService {
     ): NetworkResponse<CategoryByIdResponseDto, ResponseError>
 
     @NeedAuthentication
-    @GET("api/product/last-listened")
+    @GET("api/product/in-progress")
     suspend fun getLastListened(
         @Query("offset") offset: Int,
         @Query("size") size: Int,

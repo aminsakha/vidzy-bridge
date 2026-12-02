@@ -3,7 +3,9 @@ package ir.kidzyland.story.feature.allcategories
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -17,8 +19,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.error.ParandeFullScreenError
 import ir.kidzyland.core.ui.components.loading.ParandeLoadingIndicator
 import ir.kidzyland.core.ui.components.topbar.ParandeTopBar
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
@@ -61,10 +63,17 @@ private fun AllCategoriesScreen(
         modifier = modifier.fillMaxSize().background(ParandeTheme.colors.surfaceBackground),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Box(modifier = Modifier.fillMaxSize().widthIn(max = 360.dp)) {
+        Column(modifier = Modifier.fillMaxSize().widthIn(max = 360.dp)) {
+            ParandeTopBar(
+                isLoading = state.isLoading,
+                title = stringResource(R.string.categories_title),
+                actionOneIcon = R.drawable.ic_login_back,
+                onActionOneClick = rememberParandeClickAfterPress({ onAction(AllCategoriesContract.Action.BackClicked) }),
+                modifier = Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp),
+            )
             Crossfade(
                 targetState = state.isLoading to state.hasError,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
                 label = "AllCategoriesContentState",
             ) { (isLoading, hasError) ->
                 when {
@@ -100,13 +109,6 @@ private fun AllCategoriesScreen(
                         )
                 }
             }
-            ParandeTopBar(
-                isLoading = state.isLoading,
-                title = stringResource(R.string.categories_title),
-                actionOneIcon = R.drawable.ic_login_back,
-                onActionOneClick = rememberParandeClickAfterPress({ onAction(AllCategoriesContract.Action.BackClicked) }),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
-            )
         }
     }
 }
