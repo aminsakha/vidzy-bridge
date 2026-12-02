@@ -31,6 +31,7 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.MainActivity
 import ir.kidzyland.story.di.ApplicationScope
 import ir.kidzyland.story.util.getNetworkType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,9 +41,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -52,6 +51,19 @@ class StoryPlaybackService : MediaSessionService() {
     companion object {
         internal const val STORY_ID_EXTRA = "STORY_ID_EXTRA"
     }
+
+    private class ListenSession(val storyId: Long) {
+        var lastReportedSeconds = 0L
+        var positionSeconds = 0
+        var durationSeconds = 0
+    }
+
+    private data class ListenProgress(
+        val session: ListenSession,
+        val currentSeconds: Long,
+        val positionSeconds: Int,
+        val durationSeconds: Int,
+    )
 
     @Inject
     lateinit var getUserProfile: GetUserProfileUseCase
@@ -74,24 +86,24 @@ class StoryPlaybackService : MediaSessionService() {
 
     private lateinit var player: ExoPlayer
     private var mediaSession: MediaSession? = null
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var currentStatsListener: PlaybackStatsListener? = null
     private var currentStoryId: Long? = null
     private var currentPlaybackSessionId: String? = null
     private var currentPlaybackSessionReported = false
     private var lastReportedPlaybackError: PlaybackException? = null
-    private val sentSecondsByStoryId = ConcurrentHashMap<Long, Int>()
-    private val storySendMutexes = ConcurrentHashMap<Long, Mutex>()
+    private val listenProgressMutex = Mutex()
+    private var listenSession: ListenSession? = null
 
     override fun onCreate() {
         super.onCreate()
         initializePlayer()
-        serviceScope.launch(Dispatchers.Main.immediate) {
+        serviceScope.launch {
             var observed = false
             getUserProfile().map { it?.ssoId }.distinctUntilChanged().collect {
                 if (observed) {
+                    launchListenProgress()
                     initializePlaybackStats(null)
-                    sentSecondsByStoryId.clear()
                     player.stop()
                     player.clearMediaItems()
                     updateSessionActivity(null)
@@ -137,12 +149,7 @@ class StoryPlaybackService : MediaSessionService() {
                     val newStoryId = mediaItem.storyId()
                     if (newStoryId != currentStoryId) {
                         reportPlaybackStatsIfNeeded()
-                        launchListenProgress(
-                            storyId = currentStoryId,
-                            listenDurationSeconds = getListenTimeSeconds(currentStatsListener),
-                            playbackPositionSeconds = getPlaybackPositionSeconds(),
-                            totalDurationSeconds = getTotalDurationSeconds(),
-                        )
+                        launchListenProgress()
                         initializePlaybackStats(newStoryId)
                     } else if (currentStatsListener == null) {
                         initializePlaybackStats(newStoryId)
@@ -150,15 +157,37 @@ class StoryPlaybackService : MediaSessionService() {
                     updateSessionActivity(newStoryId)
                 }
 
+                override fun onPositionDiscontinuity(
+                    oldPosition: Player.PositionInfo,
+                    newPosition: Player.PositionInfo,
+                    reason: Int,
+                ) {
+                    val session = listenSession ?: return
+                    if (oldPosition.mediaItem.storyId() == session.storyId &&
+                        newPosition.mediaItem.storyId() != session.storyId
+                    ) {
+                        session.positionSeconds = oldPosition.positionMs.toProgressSeconds()
+                    }
+                }
+
+                override fun onEvents(player: Player, events: Player.Events) {
+                    val session = listenSession ?: return
+                    if (player.currentMediaItem.storyId() == session.storyId) {
+                        session.positionSeconds = player.currentPosition.toProgressSeconds()
+                        if (player.duration > 0) session.durationSeconds = player.duration.toProgressSeconds()
+                    }
+                }
+
+                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                    if (!playWhenReady) launchListenProgress()
+                }
+
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (playbackState == Player.STATE_ENDED) {
                         reportPlaybackStatsIfNeeded()
-                        launchListenProgress(
-                            storyId = currentStoryId,
-                            listenDurationSeconds = getListenTimeSeconds(currentStatsListener),
-                            playbackPositionSeconds = getPlaybackPositionSeconds(),
-                            totalDurationSeconds = getTotalDurationSeconds(),
-                        )
+                        launchListenProgress()
+                    } else if (playbackState == Player.STATE_IDLE && player.playerError == null) {
+                        launchListenProgress()
                     }
                 }
 
@@ -174,20 +203,12 @@ class StoryPlaybackService : MediaSessionService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        val storyId = currentStoryId
-        val listenDurationSeconds = getListenTimeSeconds(currentStatsListener)
-        val playbackPositionSeconds = getPlaybackPositionSeconds()
-        val totalDurationSeconds = getTotalDurationSeconds()
+        val progress = captureListenProgress()
         reportPlaybackStatsIfNeeded()
         player.pause()
         serviceScope.launch {
-            sendListenProgressIfNeeded(
-                storyId = storyId,
-                listenDurationSeconds = listenDurationSeconds,
-                playbackPositionSeconds = playbackPositionSeconds,
-                totalDurationSeconds = totalDurationSeconds,
-            )
-            withContext(Dispatchers.Main.immediate) { pauseAllPlayersAndStopSelf() }
+            if (progress != null) sendListenProgress(progress)
+            pauseAllPlayersAndStopSelf()
         }
     }
 
@@ -205,6 +226,13 @@ class StoryPlaybackService : MediaSessionService() {
     private fun initializePlaybackStats(storyId: Long?) {
         currentStatsListener?.let { player.removeAnalyticsListener(it) }
         currentStoryId = storyId
+        listenSession = storyId?.takeIf { it > 0 }?.let { id ->
+            ListenSession(id).apply {
+                if (player.currentMediaItem.storyId() == id && player.duration > 0) {
+                    durationSeconds = player.duration.toProgressSeconds()
+                }
+            }
+        }
         currentPlaybackSessionId = storyId?.let { UUID.randomUUID().toString() }
         currentPlaybackSessionReported = false
         lastReportedPlaybackError = null
@@ -214,50 +242,44 @@ class StoryPlaybackService : MediaSessionService() {
         currentStatsListener?.let { player.addAnalyticsListener(it) }
     }
 
-    private fun launchListenProgress(
-        storyId: Long?,
-        listenDurationSeconds: Int?,
-        playbackPositionSeconds: Int,
-        totalDurationSeconds: Int,
-    ) {
-        serviceScope.launch {
-            sendListenProgressIfNeeded(
-                storyId = storyId,
-                listenDurationSeconds = listenDurationSeconds,
-                playbackPositionSeconds = playbackPositionSeconds,
-                totalDurationSeconds = totalDurationSeconds,
-            )
-        }
+    private fun launchListenProgress() {
+        val progress = captureListenProgress() ?: return
+        serviceScope.launch { sendListenProgress(progress) }
     }
 
-    private suspend fun sendListenProgressIfNeeded(
-        storyId: Long?,
-        listenDurationSeconds: Int?,
-        playbackPositionSeconds: Int,
-        totalDurationSeconds: Int,
-    ) {
-        val resolvedStoryId = storyId ?: return
-        val resolvedListenDuration = listenDurationSeconds?.takeIf { it > 0 } ?: return
-        val storyMutex = storySendMutexes.computeIfAbsent(resolvedStoryId) { Mutex() }
+    private fun captureListenProgress(): ListenProgress? {
+        val session = listenSession ?: return null
+        val stats = currentStatsListener?.combinedPlaybackStats ?: return null
+        val currentSeconds = TimeUnit.MILLISECONDS.toSeconds(stats.totalPlayTimeMs)
+        if (currentSeconds < 1) return null
+        val isCurrentItem = player.currentMediaItem.storyId() == session.storyId
+        return ListenProgress(
+            session = session,
+            currentSeconds = currentSeconds,
+            positionSeconds = if (isCurrentItem) player.currentPosition.toProgressSeconds() else session.positionSeconds,
+            durationSeconds = session.durationSeconds,
+        )
+    }
 
-        storyMutex.withLock {
-            val previouslySentSeconds = sentSecondsByStoryId[resolvedStoryId] ?: 0
-            if (resolvedListenDuration <= previouslySentSeconds) return@withLock
+    private suspend fun sendListenProgress(progress: ListenProgress) = listenProgressMutex.withLock {
+        val session = progress.session
+        val delta = progress.currentSeconds - session.lastReportedSeconds
+        if (delta < 1) return@withLock
+        val secondsToSend = delta.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
-            val result =
-                runCatching {
-                    sendStoryListenProgressUseCase(
-                        entityId = resolvedStoryId,
-                        listenDurationSeconds = resolvedListenDuration,
-                        playbackPositionSeconds = playbackPositionSeconds,
-                        totalDurationSeconds = totalDurationSeconds,
-                    )
-                }
-                    .getOrNull()
-            if (result is Result.Success) {
-                sentSecondsByStoryId[resolvedStoryId] = resolvedListenDuration
-            }
+        val result = try {
+            sendStoryListenProgressUseCase(
+                entityId = session.storyId,
+                listenDurationSeconds = secondsToSend,
+                playbackPositionSeconds = progress.positionSeconds,
+                totalDurationSeconds = progress.durationSeconds,
+            )
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            return@withLock
         }
+        if (result is Result.Success && result.data) session.lastReportedSeconds += secondsToSend
     }
 
     private fun reportPlaybackStatsIfNeeded() {
@@ -272,6 +294,7 @@ class StoryPlaybackService : MediaSessionService() {
                 "story_id" to storyId,
                 "session_id" to sessionId,
                 "total_play_time_ms" to playbackStats.totalPlayTimeMs,
+                "total_duration_seconds" to listenSession?.durationSeconds?.takeIf { it > 0 },
                 "abandoned_before_ready" to (playbackStats.abandonedBeforeReadyCount > 0),
                 "mean_join_time_ms" to
                         playbackStats.meanJoinTimeMs.takeUnless { it == C.TIME_UNSET },
@@ -360,19 +383,8 @@ class StoryPlaybackService : MediaSessionService() {
         return null
     }
 
-    private fun getListenTimeSeconds(statsListener: PlaybackStatsListener?): Int? {
-        val stats = statsListener?.combinedPlaybackStats ?: return null
-        return TimeUnit.MILLISECONDS.toSeconds(stats.totalPlayTimeMs).toInt()
-    }
-
-    private fun getPlaybackPositionSeconds(): Int {
-        return TimeUnit.MILLISECONDS.toSeconds(player.currentPosition.coerceAtLeast(0L)).toInt()
-    }
-
-    private fun getTotalDurationSeconds(): Int {
-        val durationMs = player.duration.takeIf { it > 0 } ?: return 0
-        return TimeUnit.MILLISECONDS.toSeconds(durationMs).toInt()
-    }
+    private fun Long.toProgressSeconds(): Int =
+        TimeUnit.MILLISECONDS.toSeconds(coerceAtLeast(0)).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
     private fun MediaItem?.storyId(): Long? {
         val extras = this?.mediaMetadata?.extras

@@ -262,18 +262,16 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
         playbackPositionSeconds: Int,
         totalDurationSeconds: Int,
     ): Result<Boolean> {
-        return storyApiService
-            .sendListenProgress(
-                entityId = entityId,
-                listenDurationSeconds = listenDurationSeconds,
-                playbackPositionSeconds = playbackPositionSeconds,
-                totalDurationSeconds = totalDurationSeconds,
-            )
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { true },
-                nullError = Error.Unknown,
-            )
+        val response = storyApiService.sendListenProgress(
+            entityId = entityId,
+            listenDurationSeconds = listenDurationSeconds,
+            playbackPositionSeconds = playbackPositionSeconds,
+            totalDurationSeconds = totalDurationSeconds,
+        )
+        return when (response) {
+            is NetworkResponse.Success, NetworkResponse.SuccessWithOutBody -> Result.Success(true)
+            else -> Result.Error(Error.Unknown)
+        }
     }
 
     suspend fun getLastListened(): Result<List<LastListenedStory>> {
@@ -283,7 +281,7 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
         }
         return when (val result = response.mapEntitiesAllowEmpty(getList = { it.result }, mapItem = { it })) {
             is Result.Success -> Result.Success(
-                result.data.filterNotNull().mapNotNull { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
+                result.data.mapNotNull { it.toDomain(RuntimeConfig.env.imageBaseUrl) },
             )
             is Result.Error -> result
         }

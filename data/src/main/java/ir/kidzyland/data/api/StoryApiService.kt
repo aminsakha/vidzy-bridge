@@ -92,7 +92,7 @@ interface StoryApiService {
         @Query("listenDurationSeconds") listenDurationSeconds: Int,
         @Query("playbackPositionSeconds") playbackPositionSeconds: Int,
         @Query("totalDurationSeconds") totalDurationSeconds: Int,
-    ): GenericResponse<Boolean>
+    ): NetworkResponse<Unit, ResponseError>
 
     @NeedAuthentication
     @POST("api/product/downloaded")
