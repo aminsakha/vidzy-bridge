@@ -159,7 +159,7 @@ private fun RecommendationCard(story: Story, onListen: () -> Unit) {
                             .fillMaxWidth()
                             .basicMarquee(),
                         color = ParandeTheme.colors.textOnSurface,
-                        style = ParandeTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
+                        style = ParandeTheme.typography.bodyMedium,
                         maxLines = 1,
                     )
                     story.episode?.takeIf(String::isNotBlank)?.let { episode ->

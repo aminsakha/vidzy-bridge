@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -63,7 +64,9 @@ internal fun CategoriesGrid(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        itemsIndexed(categories, key = { index, category -> "${category.id}-$index" }) { _, category ->
+        itemsIndexed(
+            categories,
+            key = { index, category -> "${category.id}-$index" }) { _, category ->
             CategoryItem(category = category, onClick = { onCategoryClick(category.id) })
         }
     }
@@ -82,27 +85,32 @@ private fun CategoryItem(
 
     Box(
         modifier =
-            Modifier.fillMaxWidth().height(155.dp).clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.Button,
-                onClick = clickAfterPress,
-            ),
+            Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = clickAfterPress,
+                ),
     ) {
         Box(
             modifier =
-                Modifier.fillMaxSize().background(ParandeTheme.colors.borderDefault, shape),
+                Modifier
+                    .fillMaxSize()
+                    .background(ParandeTheme.colors.borderDefault, shape),
         )
         SubcomposeAsyncImage(
             model = category.iconSquare,
             contentDescription = category.name,
             modifier =
-                Modifier.fillMaxSize()
+                Modifier
+                    .fillMaxSize()
                     .padding(bottom = 1.dp)
                     .offset { IntOffset(0, pressOffset.value.roundToInt()) }
                     .clip(shape)
                     .border(1.dp, ParandeTheme.colors.borderDefault, shape),
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.Fit,
         ) {
             val painterState by painter.state.collectAsState()
             val imageState =
@@ -121,8 +129,10 @@ private fun CategoryItem(
                     CategoryImageState.Loading ->
                         Box(
                             modifier =
-                                Modifier.fillMaxSize().condition(!isInspection) { shimmer() }
-                                     .background(ParandeTheme.colors.primaryContainer),
+                                Modifier
+                                    .fillMaxSize()
+                                    .condition(!isInspection) { shimmer() }
+                                    .background(ParandeTheme.colors.primaryContainer),
                         )
 
                     CategoryImageState.Success ->
@@ -139,9 +149,11 @@ private fun CategoryItem(
 @Composable
 private fun CategoryImageFallback(name: String) {
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .heightIn(min = 155.dp)
             .background(ParandeTheme.colors.surfaceBackground)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -151,13 +163,17 @@ private fun CategoryImageFallback(name: String) {
             Image(
                 painter = painterResource(R.drawable.category_image_fallback),
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().aspectRatio(121f / 106f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(121f / 106f),
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.BottomCenter,
             )
             Text(
                 text = name,
-                modifier = Modifier.fillMaxWidth().basicMarquee(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .basicMarquee(),
                 style = ParandeTheme.typography.overlineMedium,
                 color = ParandeTheme.colors.textOnSurface,
                 textAlign = TextAlign.Center,
@@ -172,9 +188,14 @@ private fun CategoryImageFallback(name: String) {
 private fun CategoryImageFallbackPreview() {
     ProvideParandeTheme {
         val shape = RoundedCornerShape(10.dp)
-        Box(Modifier.fillMaxSize().background(ParandeTheme.colors.borderDefault, shape)) {
+        Box(Modifier
+            .fillMaxSize()
+            .background(ParandeTheme.colors.borderDefault, shape)) {
             Box(
-                Modifier.fillMaxSize().padding(bottom = 1.dp).clip(shape)
+                Modifier
+                    .fillMaxSize()
+                    .padding(bottom = 1.dp)
+                    .clip(shape)
                     .border(1.dp, ParandeTheme.colors.borderDefault, shape),
             ) {
                 CategoryImageFallback(name = "محبوب‌ترین‌ها")
