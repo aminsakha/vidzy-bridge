@@ -53,17 +53,24 @@ class StoryPlaybackService : MediaSessionService() {
         internal const val STORY_ID_EXTRA = "STORY_ID_EXTRA"
     }
 
-    @Inject lateinit var getUserProfile: GetUserProfileUseCase
+    @Inject
+    lateinit var getUserProfile: GetUserProfileUseCase
 
-    @Inject lateinit var downloadCache: SimpleCache
+    @Inject
+    lateinit var downloadCache: SimpleCache
 
-    @Inject lateinit var mediaDataSourceFactory: DataSource.Factory
+    @Inject
+    lateinit var mediaDataSourceFactory: DataSource.Factory
 
-    @Inject lateinit var sendStoryListenProgressUseCase: SendStoryListenProgressUseCase
+    @Inject
+    lateinit var sendStoryListenProgressUseCase: SendStoryListenProgressUseCase
 
-    @Inject lateinit var reportClientMessageUseCase: ReportClientMessageUseCase
+    @Inject
+    lateinit var reportClientMessageUseCase: ReportClientMessageUseCase
 
-    @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
+    @Inject
+    @ApplicationScope
+    lateinit var applicationScope: CoroutineScope
 
     private lateinit var player: ExoPlayer
     private var mediaSession: MediaSession? = null
@@ -108,8 +115,16 @@ class StoryPlaybackService : MediaSessionService() {
 
         player =
             ExoPlayer.Builder(this)
-                .setMediaSourceFactory(DefaultMediaSourceFactory(playbackDataSourceFactory))
-                .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus= */ true)
+                .setMediaSourceFactory(
+                    DefaultMediaSourceFactory(playbackDataSourceFactory)
+                )
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(C.USAGE_MEDIA)
+                        .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
+                        .build(),
+                    /* handleAudioFocus = */ true
+                )
                 .build()
                 .also { it.setHandleAudioBecomingNoisy(true) }
 
@@ -231,13 +246,13 @@ class StoryPlaybackService : MediaSessionService() {
 
             val result =
                 runCatching {
-                        sendStoryListenProgressUseCase(
-                            entityId = resolvedStoryId,
-                            listenDurationSeconds = resolvedListenDuration,
-                            playbackPositionSeconds = playbackPositionSeconds,
-                            totalDurationSeconds = totalDurationSeconds,
-                        )
-                    }
+                    sendStoryListenProgressUseCase(
+                        entityId = resolvedStoryId,
+                        listenDurationSeconds = resolvedListenDuration,
+                        playbackPositionSeconds = playbackPositionSeconds,
+                        totalDurationSeconds = totalDurationSeconds,
+                    )
+                }
                     .getOrNull()
             if (result is Result.Success) {
                 sentSecondsByStoryId[resolvedStoryId] = resolvedListenDuration
@@ -259,17 +274,17 @@ class StoryPlaybackService : MediaSessionService() {
                 "total_play_time_ms" to playbackStats.totalPlayTimeMs,
                 "abandoned_before_ready" to (playbackStats.abandonedBeforeReadyCount > 0),
                 "mean_join_time_ms" to
-                    playbackStats.meanJoinTimeMs.takeUnless { it == C.TIME_UNSET },
+                        playbackStats.meanJoinTimeMs.takeUnless { it == C.TIME_UNSET },
                 "wait_time_ratio" to playbackStats.waitTimeRatio,
                 "total_rebuffer_count" to playbackStats.totalRebufferCount,
                 "total_rebuffer_time_ms" to playbackStats.totalRebufferTimeMs,
                 "max_rebuffer_time_ms" to
-                    playbackStats.maxRebufferTimeMs.takeUnless { it == C.TIME_UNSET },
+                        playbackStats.maxRebufferTimeMs.takeUnless { it == C.TIME_UNSET },
                 "rebuffer_time_ratio" to playbackStats.rebufferTimeRatio,
                 "total_seek_count" to playbackStats.totalSeekCount,
                 "total_audio_underruns" to playbackStats.totalAudioUnderruns,
                 "mean_bandwidth_bps" to
-                    playbackStats.meanBandwidth.takeUnless { it == C.LENGTH_UNSET },
+                        playbackStats.meanBandwidth.takeUnless { it == C.LENGTH_UNSET },
                 "fatal_error_count" to playbackStats.fatalErrorCount,
                 "non_fatal_error_count" to playbackStats.nonFatalErrorCount,
                 "total_join_time_ms" to playbackStats.totalJoinTimeMs,
@@ -279,11 +294,11 @@ class StoryPlaybackService : MediaSessionService() {
             )
         applicationScope.launch {
             runCatching {
-                    reportClientMessageUseCase(
-                        type = ReportClientMessageUseCase.PLAYBACK_STATS,
-                        metadata = metadata,
-                    )
-                }
+                reportClientMessageUseCase(
+                    type = ReportClientMessageUseCase.PLAYBACK_STATS,
+                    metadata = metadata,
+                )
+            }
                 .onFailure {}
         }
     }
@@ -316,7 +331,7 @@ class StoryPlaybackService : MediaSessionService() {
                 "renderer_name" to rendererError?.rendererName,
                 "renderer_format" to rendererError?.rendererFormat?.let(Format::toLogString),
                 "renderer_format_support" to
-                    rendererError?.rendererFormat?.let { rendererError.rendererFormatSupport },
+                        rendererError?.rendererFormat?.let { rendererError.rendererFormatSupport },
                 "playback_position_ms" to player.currentPosition.takeIf { it >= 0L },
                 "duration_ms" to player.duration.takeIf { it >= 0L },
                 "network_type" to getNetworkType()?.name,
@@ -325,11 +340,11 @@ class StoryPlaybackService : MediaSessionService() {
 
         applicationScope.launch {
             runCatching {
-                    reportClientMessageUseCase(
-                        type = ReportClientMessageUseCase.PLAYBACK_ERROR,
-                        metadata = metadata,
-                    )
-                }
+                reportClientMessageUseCase(
+                    type = ReportClientMessageUseCase.PLAYBACK_ERROR,
+                    metadata = metadata,
+                )
+            }
                 .onFailure {}
         }
     }
