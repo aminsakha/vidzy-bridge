@@ -198,6 +198,7 @@ private fun HomeCategoryCard(
                             ),
                         )
                     }
+                    .clip(shape)
                     .clickable(enabled = category != null, role = Role.Button, onClick = onClick)
                     .background(ParandeTheme.colors.borderDefault, shape),
             ) {

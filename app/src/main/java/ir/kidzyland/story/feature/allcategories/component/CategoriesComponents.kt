@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -24,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,16 +36,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.button.rememberParandePressOffset
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.story.R
+import kotlin.math.roundToInt
 
 @Composable
 internal fun CategoriesGrid(
@@ -69,12 +76,17 @@ private fun CategoryItem(
 ) {
     val shape = RoundedCornerShape(10.dp)
     val isInspection = LocalInspectionMode.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressOffset = rememberParandePressOffset(interactionSource, 1.dp)
+    val clickAfterPress = rememberParandeClickAfterPress(onClick)
 
     Box(
         modifier =
             Modifier.fillMaxWidth().height(155.dp).clickable(
+                interactionSource = interactionSource,
+                indication = null,
                 role = Role.Button,
-                onClick = onClick,
+                onClick = clickAfterPress,
             ),
     ) {
         Box(
@@ -85,7 +97,10 @@ private fun CategoryItem(
             model = category.iconSquare,
             contentDescription = category.name,
             modifier =
-                Modifier.fillMaxSize().padding(bottom = 1.dp).clip(shape)
+                Modifier.fillMaxSize()
+                    .padding(bottom = 1.dp)
+                    .offset { IntOffset(0, pressOffset.value.roundToInt()) }
+                    .clip(shape)
                     .border(1.dp, ParandeTheme.colors.borderDefault, shape),
             contentScale = ContentScale.Crop,
         ) {

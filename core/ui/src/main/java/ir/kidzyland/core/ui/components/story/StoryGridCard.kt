@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -19,19 +20,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import com.valentinilk.shimmer.shimmer
+import ir.kidzyland.core.ui.components.button.rememberParandeClickAfterPress
+import ir.kidzyland.core.ui.components.button.rememberParandePressOffset
 import ir.kidzyland.core.ui.components.rating.ParandeRatingStar
 import ir.kidzyland.core.ui.extensions.condition
 import ir.kidzyland.core.ui.theme.ParandeTheme
@@ -50,13 +56,22 @@ fun StoryGridCard(
     val imageShape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
     val titleShape = RoundedCornerShape(8.dp)
     val isInspection = LocalInspectionMode.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressOffset = rememberParandePressOffset(interactionSource, 1.dp)
+    val clickAfterPress = rememberParandeClickAfterPress(onClick)
+    val pressOffsetModifier = Modifier.offset { IntOffset(0, pressOffset.value.roundToInt()) }
 
     Box(
         modifier =
             modifier
                 .fillMaxWidth()
                 .height(148.dp)
-                .clickable(onClick = onClick)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = clickAfterPress,
+                )
                 .background(ParandeTheme.colors.borderDefault, cardShape),
     ) {
         SubcomposeAsyncImage(
@@ -66,6 +81,7 @@ fun StoryGridCard(
                 Modifier
                     .fillMaxWidth()
                     .height(118.dp)
+                    .then(pressOffsetModifier)
                     .clip(imageShape)
                     .border(1.dp, ParandeTheme.colors.borderDefault, imageShape),
             contentScale = ContentScale.Crop,
@@ -123,6 +139,7 @@ fun StoryGridCard(
                     Modifier
                         .fillMaxSize()
                         .padding(bottom = 1.dp)
+                        .then(pressOffsetModifier)
                         .clip(titleShape)
                         .background(ParandeTheme.colors.surface)
                         .border(1.dp, ParandeTheme.colors.borderDefault, titleShape)
@@ -144,7 +161,7 @@ fun StoryGridCard(
 
         StoryRating(
             rate = rate,
-            modifier = Modifier.align(Alignment.TopEnd).padding(start = 8.dp, top = 8.dp),
+            modifier = Modifier.align(Alignment.TopEnd).then(pressOffsetModifier).padding(start = 8.dp, top = 8.dp),
         )
     }
 }

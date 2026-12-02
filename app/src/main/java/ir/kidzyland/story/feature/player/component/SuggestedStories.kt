@@ -121,8 +121,8 @@ internal fun SuggestedStoryCard(
             modifier
                 .fillMaxWidth()
                 .height(90.dp)
-                .clickable(onClick = onClick)
                 .clip(shape)
+                .clickable(onClick = onClick)
                 .background(ParandeTheme.colors.surface)
                 .border(1.dp, ParandeTheme.colors.borderDefault, shape),
     ) {

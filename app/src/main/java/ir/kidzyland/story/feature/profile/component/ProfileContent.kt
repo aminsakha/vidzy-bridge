@@ -13,6 +13,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -260,7 +261,7 @@ private fun <T : Any> ProfileList(
             },
             transitionSpec = {
                 (fadeIn(tween(220)) togetherWith fadeOut(tween(220))) using
-                    SizeTransform(sizeAnimationSpec = { _, _ -> tween(220) })
+                        SizeTransform(sizeAnimationSpec = { _, _ -> tween(220) })
             },
             label = "ProfileList",
         ) { (showError, visibleItems) ->
@@ -283,7 +284,10 @@ private fun <T : Any> ProfileList(
                             Modifier
                                 .size(46.dp, 28.dp)
                                 .rotate(-8f)
-                                .background(ParandeTheme.colors.surfaceCard, RoundedCornerShape(10.dp)),
+                                .background(
+                                    ParandeTheme.colors.surfaceCard,
+                                    RoundedCornerShape(10.dp)
+                                ),
                         )
                         Text(
                             title,
@@ -359,7 +363,8 @@ private fun <T : Any> AnimatedProfileRows(
 ) {
     val itemsById = items.associateBy(itemKey)
     val rows = remember {
-        mutableStateListOf(*itemsById.keys.map { it to MutableTransitionState(true) }.toTypedArray())
+        mutableStateListOf(*itemsById.keys.map { it to MutableTransitionState(true) }
+            .toTypedArray())
     }
     SideEffect {
         val previous = rows.toList()
@@ -390,8 +395,14 @@ private fun <T : Any> AnimatedProfileRows(
             }
             AnimatedVisibility(
                 visibleState = visibility,
-                enter = fadeIn(tween(220)) + expandVertically(tween(220), expandFrom = Alignment.Top),
-                exit = fadeOut(tween(220)) + shrinkVertically(tween(220), shrinkTowards = Alignment.Top),
+                enter = fadeIn(tween(220)) + expandVertically(
+                    tween(220),
+                    expandFrom = Alignment.Top
+                ),
+                exit = fadeOut(tween(220)) + shrinkVertically(
+                    tween(220),
+                    shrinkTowards = Alignment.Top
+                ),
             ) {
                 (item ?: lastItem)?.let { Box(Modifier.padding(top = 8.dp)) { row(it) } }
             }
@@ -418,6 +429,10 @@ private fun ProfileListItem(
         Row(
             Modifier
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable {
+                    onPrimaryAction()
+                }
                 .padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.Top,
@@ -445,17 +460,18 @@ private fun ProfileListItem(
                 ) {
                     val remove = stringResource(R.string.downloads_delete)
                     ParandeIconButton(
-                        R.drawable.ic_challenge_file_trash,
-                        onRemove,
-                        size = ParandeButtonSize.Small,
-                        color = ParandeButtonColor.Secondary,
-                        modifier = Modifier.semantics { contentDescription = remove },
-                    )
-                    ParandeIconButton(
                         actionIcon,
                         onPrimaryAction,
                         size = ParandeButtonSize.Small,
                         modifier = Modifier.semantics { contentDescription = actionDescription },
+                    )
+                    ParandeIconButton(
+                        R.drawable.ic_challenge_file_trash,
+                        onRemove,
+                        size = ParandeButtonSize.Small,
+                        color = ParandeButtonColor.Secondary,
+                        iconGlyphSize = 24.dp,
+                        modifier = Modifier.semantics { contentDescription = remove },
                     )
                 }
             }

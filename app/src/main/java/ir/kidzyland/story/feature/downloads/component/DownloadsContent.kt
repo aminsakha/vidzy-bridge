@@ -174,14 +174,6 @@ private fun DownloadCard(
                 Modifier.align(Alignment.Bottom),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                DownloadIcon(
-                    R.drawable.ic_challenge_file_trash,
-                    R.string.downloads_delete,
-                    ParandeButtonColor.Secondary,
-                    !busy
-                ) {
-                    onAction(Action.DeleteClicked(item.id))
-                }
                 when (item.status) {
                     Status.Completed -> DownloadIcon(
                         R.drawable.ic_player_play,
@@ -216,6 +208,16 @@ private fun DownloadCard(
                         onAction(Action.RetryClicked(item.id))
                     }
                 }
+                val deleteDescription = stringResource(R.string.downloads_delete)
+                ParandeIconButton(
+                    icon = R.drawable.ic_challenge_file_trash,
+                    onClick = { onAction(Action.DeleteClicked(item.id)) },
+                    modifier = Modifier.semantics { contentDescription = deleteDescription },
+                    color = ParandeButtonColor.Secondary,
+                    size = ParandeButtonSize.Small,
+                    enabled = !busy,
+                    iconGlyphSize = 24.dp,
+                )
             }
         }
         if (item.status == Status.Failed) {

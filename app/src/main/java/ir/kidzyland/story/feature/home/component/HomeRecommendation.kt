@@ -110,9 +110,10 @@ private fun RecommendationCard(story: Story, onListen: () -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
+            .clip(shape)
             .background(border, shape)
-            .padding(bottom = 2.dp)
-            .clickable { onListen() },
+            .clickable { onListen() }
+            .padding(bottom = 2.dp),
     ) {
         Row(
             modifier = Modifier

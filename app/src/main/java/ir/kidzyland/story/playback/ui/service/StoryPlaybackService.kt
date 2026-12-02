@@ -178,12 +178,12 @@ class StoryPlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         reportPlaybackStatsIfNeeded()
+        serviceScope.cancel()
         currentStatsListener?.let { player.removeAnalyticsListener(it) }
         currentStatsListener = null
         mediaSession?.release()
         mediaSession = null
         player.release()
-        serviceScope.cancel()
         super.onDestroy()
     }
 
