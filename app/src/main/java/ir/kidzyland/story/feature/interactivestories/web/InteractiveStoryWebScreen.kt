@@ -40,15 +40,25 @@ import ir.kidzyland.story.feature.interactivestories.web.component.InteractiveSt
 
 @Composable
 fun InteractiveStoryWebScreenRoot(
+    entityId: Long,
     url: String,
     title: String,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: InteractiveStoryWebViewModel = hiltViewModel(),
+    viewModel: InteractiveStoryWebViewModel = hiltViewModel<
+        InteractiveStoryWebViewModel,
+        InteractiveStoryWebViewModel.Factory,
+    >(
+        creationCallback = { factory -> factory.create(entityId) },
+    ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var webView by remember { mutableStateOf<WebView?>(null) }
     BackHandler { viewModel.onAction(InteractiveStoryWebContract.Action.BackClicked) }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onAction(InteractiveStoryWebContract.Action.ScreenResumed)
+        onPauseOrDispose { viewModel.onAction(InteractiveStoryWebContract.Action.ScreenPaused) }
+    }
     LifecycleResumeEffect(webView) {
         val view = webView
         view?.onResume()

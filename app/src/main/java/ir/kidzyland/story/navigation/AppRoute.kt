@@ -31,7 +31,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ChallengeQuestionsRoute(val challengeId: Long, val challengeTitle: String = "") : NavKey
 
-@Serializable data class InteractiveStoryWebRoute(val url: String, val title: String) : NavKey
+@Serializable data class InteractiveStoryWebRoute(val url: String, val title: String, val entityId: Long = 0L) : NavKey
 
 @Serializable data class CategoryStoriesRoute(val parentCategoryId: Long) : NavKey
 

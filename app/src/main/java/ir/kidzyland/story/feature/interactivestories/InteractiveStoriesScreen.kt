@@ -35,7 +35,7 @@ import ir.kidzyland.story.feature.interactivestories.component.InteractiveStorie
 @Composable
 fun InteractiveStoriesScreenRoot(
     onNavigateBack: () -> Unit,
-    onNavigateToStory: (String, String) -> Unit,
+    onNavigateToStory: (Long, String, String) -> Unit,
     onNavigateToLogin: () -> Unit,
     onOpenLink: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -47,7 +47,8 @@ fun InteractiveStoriesScreenRoot(
         when (effect) {
             InteractiveStoriesContract.Effect.NavigateBack -> onNavigateBack()
             InteractiveStoriesContract.Effect.NavigateToLogin -> onNavigateToLogin()
-            is InteractiveStoriesContract.Effect.NavigateToStory -> onNavigateToStory(effect.url, effect.title)
+            is InteractiveStoriesContract.Effect.NavigateToStory ->
+                onNavigateToStory(effect.entityId, effect.url, effect.title)
             is InteractiveStoriesContract.Effect.ShowMessage -> toastHost.show(effect.message, type = ParandeTopToastType.Error)
             is InteractiveStoriesContract.Effect.OpenBannerLink ->
                 onOpenLink(effect.link)

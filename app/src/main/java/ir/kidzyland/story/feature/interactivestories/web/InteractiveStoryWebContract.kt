@@ -10,6 +10,8 @@ object InteractiveStoryWebContract {
     )
 
     sealed interface Action {
+        data object ScreenResumed : Action
+        data object ScreenPaused : Action
         data object BackClicked : Action
         data class RetryClicked(val originalUrl: String) : Action
         data class PageStarted(val url: String) : Action

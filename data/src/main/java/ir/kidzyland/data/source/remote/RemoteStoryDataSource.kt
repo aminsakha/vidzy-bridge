@@ -3,6 +3,7 @@ package ir.kidzyland.data.source.remote
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.models.body.InteractiveStoryProgressBody
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.response.story.CategoryStoryDto
 import ir.kidzyland.data.models.response.story.toDomain
@@ -267,6 +268,22 @@ class RemoteStoryDataSource @Inject constructor(private val storyApiService: Sto
             listenDurationSeconds = listenDurationSeconds,
             playbackPositionSeconds = playbackPositionSeconds,
             totalDurationSeconds = totalDurationSeconds,
+        )
+        return when (response) {
+            is NetworkResponse.Success, NetworkResponse.SuccessWithOutBody -> Result.Success(true)
+            else -> Result.Error(Error.Unknown)
+        }
+    }
+
+    suspend fun sendInteractiveStoryProgress(
+        entityId: Long,
+        interactDurationSeconds: Int,
+    ): Result<Boolean> {
+        val response = storyApiService.sendInteractiveStoryProgress(
+            InteractiveStoryProgressBody(
+                entityId = entityId,
+                interactDuration = interactDurationSeconds,
+            ),
         )
         return when (response) {
             is NetworkResponse.Success, NetworkResponse.SuccessWithOutBody -> Result.Success(true)

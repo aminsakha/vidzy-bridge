@@ -1,6 +1,7 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.models.body.InteractiveStoryProgressBody
 import ir.kidzyland.data.models.response.CategoryByIdResponseDto
 import ir.kidzyland.data.models.response.CategoryDto
 import ir.kidzyland.data.models.response.CharactersResponseDto
@@ -13,6 +14,7 @@ import ir.kidzyland.data.models.response.story.HlsDTO
 import ir.kidzyland.data.models.response.story.LastListenedDto
 import ir.kidzyland.data.models.response.story.RateDTO
 import ir.kidzyland.data.models.response.story.StoryDTO
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
@@ -92,6 +94,12 @@ interface StoryApiService {
         @Query("listenDurationSeconds") listenDurationSeconds: Int,
         @Query("playbackPositionSeconds") playbackPositionSeconds: Int,
         @Query("totalDurationSeconds") totalDurationSeconds: Int,
+    ): NetworkResponse<Unit, ResponseError>
+
+    @NeedAuthentication
+    @POST("api/content/interactive-story/interact-progress")
+    suspend fun sendInteractiveStoryProgress(
+        @Body body: InteractiveStoryProgressBody,
     ): NetworkResponse<Unit, ResponseError>
 
     @NeedAuthentication

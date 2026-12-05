@@ -77,7 +77,7 @@ class InteractiveStoriesViewModel @Inject constructor(
             emitSideEffect(
                 if (url == null) InteractiveStoriesContract.Effect.ShowMessage(
                     UiText.StringResource(R.string.interactive_story_invalid_link),
-                ) else InteractiveStoriesContract.Effect.NavigateToStory(url, story.name),
+                ) else InteractiveStoriesContract.Effect.NavigateToStory(story.id, url, story.name),
             )
         }
     }

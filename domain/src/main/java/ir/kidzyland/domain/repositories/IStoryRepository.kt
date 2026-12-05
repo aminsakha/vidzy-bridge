@@ -44,6 +44,11 @@ interface IStoryRepository {
 
     suspend fun getInteractiveStories(): Result<List<InteractiveStory>>
 
+    suspend fun sendInteractiveStoryProgress(
+        entityId: Long,
+        interactDurationSeconds: Int,
+    ): Result<Boolean>
+
     suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails>
 
     suspend fun getAllProductsOfCategory(

@@ -78,6 +78,16 @@ constructor(
     override suspend fun getInteractiveStories(): Result<List<InteractiveStory>> =
         remoteStoryDataSource.getInteractiveStories()
 
+    override suspend fun sendInteractiveStoryProgress(
+        entityId: Long,
+        interactDurationSeconds: Int,
+    ): Result<Boolean> = requireLogin {
+        remoteStoryDataSource.sendInteractiveStoryProgress(
+            entityId = entityId,
+            interactDurationSeconds = interactDurationSeconds,
+        )
+    }
+
     override suspend fun getCategoryById(categoryId: Long): Result<CategoryDetails> {
         return remoteStoryDataSource.getCategoryById(categoryId)
     }

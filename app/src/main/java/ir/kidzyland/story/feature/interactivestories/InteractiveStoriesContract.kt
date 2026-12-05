@@ -26,7 +26,7 @@ object InteractiveStoriesContract {
     sealed interface Effect {
         data object NavigateBack : Effect
         data object NavigateToLogin : Effect
-        data class NavigateToStory(val url: String, val title: String) : Effect
+        data class NavigateToStory(val entityId: Long, val url: String, val title: String) : Effect
         data class ShowMessage(val message: UiText) : Effect
         data class OpenBannerLink(val link: String) : Effect
     }
