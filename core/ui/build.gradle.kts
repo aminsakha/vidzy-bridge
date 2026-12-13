@@ -34,7 +34,4 @@ dependencies {
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
     implementation(libs.adtrace)
-
-    // Utilities
-    implementation(libs.persian.date)
 }

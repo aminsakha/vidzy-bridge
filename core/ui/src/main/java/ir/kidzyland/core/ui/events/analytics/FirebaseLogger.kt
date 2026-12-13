@@ -7,12 +7,11 @@ import javax.inject.Inject
 
 class FirebaseLogger @Inject constructor(private val firebaseAnalytics: FirebaseAnalytics) :
     AnalyticsLogger {
-    override fun log(event: AnalyticsEventModel, commonAttributes: Map<String, String>) {
+    override fun log(event: AnalyticsEventModel) {
         event.firebaseKey?.let { key ->
             val bundle =
                 Bundle().apply {
                     event.params.forEach { param -> putString(param.key, param.value.toString()) }
-                    commonAttributes.forEach { putString(it.key, it.value) }
                 }
             firebaseAnalytics.logEvent(key, bundle)
         }
