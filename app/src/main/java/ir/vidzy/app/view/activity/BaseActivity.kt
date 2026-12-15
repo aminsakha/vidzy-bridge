@@ -5,16 +5,22 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.FrameLayout
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.R
+import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
+import ir.vidzy.app.*
 import ir.vidzy.app.feature.login.LoginActivity
 import ir.vidzy.app.feature.splash.SplashActivity
 import ir.vidzy.app.util.MusicManager
@@ -38,6 +44,16 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     fun showLoadingDialog() {
         loadingDialog?.dismiss()
         loadingDialog = DialogManager.showLoadingDialog(this)
+    }
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        val monitor = (application as VidzyApp).networkWarningMonitor
+        val host = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent { ProvideVidzyTheme { NetworkWarningHost(monitor) } }
+        }
+        window.addContentView(host, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP))
     }
 
     fun hideLoadingDialog() {

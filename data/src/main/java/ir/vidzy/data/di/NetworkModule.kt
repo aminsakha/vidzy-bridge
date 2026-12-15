@@ -1,12 +1,10 @@
 package ir.vidzy.data.di
 
-import android.content.Context
 import android.os.Build
 import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.*
@@ -16,6 +14,7 @@ import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.*
+import ir.vidzy.domain.util.INetworkWarningMonitor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -44,10 +43,7 @@ object NetworkModule {
     }
 
     @Provides
-    @Singleton
-    fun provideCheckConnectivityUtil(@ApplicationContext context: Context): CheckConnectivityUtil {
-        return CheckConnectivityUtil.initialize(context)
-    }
+    fun provideNetworkWarningMonitor(monitor: NetworkWarningMonitor): INetworkWarningMonitor = monitor
 
     @Provides
     @Singleton
@@ -85,14 +81,17 @@ object NetworkModule {
         headerInterceptor: HeaderInterceptor,
         tokenAuthenticator: TokenAuthenticator,
         apiMonitorInterceptor: ApiMonitorInterceptor,
+        networkWarningMonitor: NetworkWarningMonitor,
     ): OkHttpClient {
         return OkHttpClient.Builder()
+            .eventListenerFactory(SlowRequestListener.factory(networkWarningMonitor))
             .addInterceptor(headerInterceptor)
             .addInterceptor(apiMonitorInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .authenticator(tokenAuthenticator)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .build()
     }
 
@@ -102,13 +101,16 @@ object NetworkModule {
     fun provideAuthOkHttpClient(
         headerInterceptor: HeaderInterceptor,
         apiMonitorInterceptor: ApiMonitorInterceptor,
+        networkWarningMonitor: NetworkWarningMonitor,
     ): OkHttpClient {
         return OkHttpClient.Builder()
+            .eventListenerFactory(SlowRequestListener.factory(networkWarningMonitor))
             .addInterceptor(headerInterceptor)
             .addInterceptor(apiMonitorInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .build()
     }
 
@@ -164,6 +166,7 @@ object NetworkModule {
                 )
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(60, TimeUnit.SECONDS)
+                .writeTimeout(30, TimeUnit.SECONDS)
                 .build()
 
         val retrofit =

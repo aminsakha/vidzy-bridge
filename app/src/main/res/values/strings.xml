@@ -16,6 +16,9 @@
     <string name="myket">مایکت</string>
     <!--errors-->
     <string name="error_no_network">ای بابا، انگار اینترنت قطع شد!!</string>
+    <string name="network_quality_poor">اینترنتت ضعیف شده!</string>
+    <string name="network_quality_offline">اینترنتت قطع شده!</string>
+    <string name="network_slow_request">انگار اینترنتت ضعیفه!</string>
     <string name="error_server_timeout">
         <br>
          به نظر میرسه مشکلی پیش اومده! \n
@@ -199,7 +202,6 @@
     <string name="dialog_download_downloads"> صفحه دانلودها</string>
     <string name="activity_download_remove_impossible">این کارتون در حال دانلوده، اول متوقفش کن!</string>
     <string name="activity_download_remove_video">"میخوای این ویدیو رو پاک کنی ؟ "</string>
-    <string name="service_download_internet_is_connected">به نظر میرسه اینترنتت وصل شده</string>
     <string name="activity_download_no_downloaded_vidzy_title">هنوز کارتونی رو تو ویدزی دانلود نکردی</string>
     <!--film videos-->
     <string name="film_page_title"> سینمایی ها</string>

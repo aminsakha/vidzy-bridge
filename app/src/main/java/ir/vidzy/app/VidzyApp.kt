@@ -4,10 +4,9 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import dagger.hilt.android.HiltAndroidApp
-import io.adtrace.sdk.AdTrace
-import io.adtrace.sdk.AdTraceConfig
-import io.adtrace.sdk.LogLevel
+import io.adtrace.sdk.*
 import ir.vidzy.domain.usecase.environment.InitializeRuntimeConfigUseCase
+import ir.vidzy.domain.util.INetworkWarningMonitor
 import java.io.File
 import javax.inject.Inject
 
@@ -17,8 +16,11 @@ class VidzyApp : Application() {
     @Inject
     lateinit var initializeRuntimeConfigUseCase: InitializeRuntimeConfigUseCase
 
+    @Inject lateinit var networkWarningMonitor: INetworkWarningMonitor
+
     override fun onCreate() {
         super.onCreate()
+        networkWarningMonitor.start()
 
         // Some SDK cache implementations expect this path to exist before writing journal.tmp.
         runCatching { File(cacheDir, "caches").mkdirs() }
@@ -38,13 +40,13 @@ class VidzyApp : Application() {
         if (BuildConfig.DEBUG) config.setLogLevel(LogLevel.VERBOSE)
         AdTrace.onCreate(config)
 
-        registerActivityLifecycleCallbacks(AdTraceLifecycleCallbacks())
+        registerActivityLifecycleCallbacks(AppLifecycleCallbacks())
     }
 
-    inner class AdTraceLifecycleCallbacks : ActivityLifecycleCallbacks {
+    inner class AppLifecycleCallbacks : ActivityLifecycleCallbacks {
         override fun onActivityCreated(p0: Activity, p1: Bundle?) {}
 
-        override fun onActivityStarted(p0: Activity) {}
+        override fun onActivityStarted(activity: Activity) {}
 
         override fun onActivityResumed(activity: Activity) {
             AdTrace.onResume()
@@ -54,7 +56,7 @@ class VidzyApp : Application() {
             AdTrace.onPause()
         }
 
-        override fun onActivityStopped(p0: Activity) {}
+        override fun onActivityStopped(activity: Activity) {}
 
         override fun onActivitySaveInstanceState(p0: Activity, p1: Bundle) {}
 

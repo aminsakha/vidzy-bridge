@@ -1,14 +1,10 @@
 package ir.vidzy.data.model.response.adapter
 
-import ir.vidzy.data.util.CheckConnectivityUtil
-import java.net.HttpURLConnection
 import okhttp3.Request
 import okhttp3.ResponseBody
 import okio.Timeout
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Converter
-import retrofit2.Response
+import retrofit2.*
+import java.net.HttpURLConnection
 
 internal class NetworkResponseCall<S : Any, E : Any>(
     private val delegate: Call<S>,
@@ -73,16 +69,10 @@ internal class NetworkResponseCall<S : Any, E : Any>(
                 }
 
                 override fun onFailure(call: Call<S>, throwable: Throwable) {
-                    val networkResponse =
-                        if (
-                            CheckConnectivityUtil.checkHasConnectionAndInternet() ==
-                            CheckConnectivityUtil.ConnectivityState.HASINTERNET
-                        ) {
-                            NetworkResponse.UnknownError(throwable)
-                        } else {
-                            NetworkResponse.NetworkError(throwable)
-                        }
-                    callback.onResponse(this@NetworkResponseCall, Response.success(networkResponse))
+                    callback.onResponse(
+                        this@NetworkResponseCall,
+                        Response.success(NetworkResponse.UnknownError(throwable)),
+                    )
                 }
             }
         )

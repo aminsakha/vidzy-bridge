@@ -4,26 +4,14 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.annotation.OptIn
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.media3.common.C
-import androidx.media3.common.Format
-import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
-import androidx.media3.common.Timeline
-import androidx.media3.common.Tracks
+import androidx.compose.runtime.*
+import androidx.media3.common.*
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.analytics.AnalyticsListener
-import androidx.media3.exoplayer.analytics.PlaybackStats
-import androidx.media3.exoplayer.analytics.PlaybackStatsListener
+import androidx.media3.exoplayer.analytics.*
+import ir.vidzy.app.VidzyApp
 import ir.vidzy.app.feature.player.PlayVideoContract.Action
 import ir.vidzy.app.feature.player.PlayVideoContract.PlaybackErrorKind
 import ir.vidzy.domain.model.ClientMessageType
@@ -109,6 +97,8 @@ internal fun BindPlayerListeners(
         }
 
     DisposableEffect(player) {
+        val networkMonitor = (context.applicationContext as VidzyApp).networkWarningMonitor
+        val networkListener = PlaybackNetworkListener(player, networkMonitor)
         val listener =
             createPlayerListener(
                 context = context,
@@ -119,6 +109,7 @@ internal fun BindPlayerListeners(
         player.addListener(listener)
         player.addAnalyticsListener(playbackStatsListener)
         player.addAnalyticsListener(watchTimeFlushListener)
+        player.addAnalyticsListener(networkListener)
 
         onDispose {
             flushActiveItemStats(
@@ -130,6 +121,8 @@ internal fun BindPlayerListeners(
             player.removeListener(listener)
             player.removeAnalyticsListener(playbackStatsListener)
             player.removeAnalyticsListener(watchTimeFlushListener)
+            player.removeAnalyticsListener(networkListener)
+            networkListener.cancelBufferingWarning()
             clientMessageReporter.clear()
             player.release()
         }
@@ -220,15 +213,9 @@ private fun createPlayerListener(
         override fun onPlayerError(error: PlaybackException) {
             clientMessageReporter.reportError(player, error)
             val kind =
-                when (error.errorCode) {
-                    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ->
-                        PlaybackErrorKind.BadHttpStatus
-
-                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
-                        ->
-                        PlaybackErrorKind.Network
-
+                when {
+                    error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> PlaybackErrorKind.BadHttpStatus
+                    error.errorCode.isPlaybackNetworkError() -> PlaybackErrorKind.Network
                     else -> PlaybackErrorKind.Other
                 }
             onAction(
